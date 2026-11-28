@@ -1,0 +1,195 @@
+/*
+ * Frame-accurate offline export.
+ *
+ * Instead of screen-recording real-time playback (which drops frames, depends on the
+ * tab staying visible and can miss short-lived text), every frame is rendered at its
+ * exact timeline time with the same renderer as the preview, then encoded with
+ * WebCodecs. Audio is mixed offline with the same volumes, fades, EQ and speed.
+ * The file is exactly frames / fps long.
+ */
+import { createChain, loadPitchWorklet, needsPitch, volumeAt, panAt } from './audiofx.js';
+import { renderProject } from '../splits.js';
+import {
+  Output, Mp4OutputFormat, WebMOutputFormat, BufferTarget, CanvasSource, AudioBufferSource,
+  getFirstEncodableVideoCodec, getFirstEncodableAudioCodec, QUALITY_MEDIUM, QUALITY_HIGH, QUALITY_VERY_HIGH,
+} from 'mediabunny';
+import { getProject, projectDuration, clipDuration, clipEnd } from '../store.js';
+import { engine } from './engine.js';
+import { mediaFiles, decodeAudio } from './media.js';
+
+export const canExportOffline = () => typeof window !== 'undefined' && 'VideoEncoder' in window && 'AudioEncoder' in window;
+
+const QUALITY = { draft: QUALITY_MEDIUM, high: QUALITY_HIGH, max: QUALITY_VERY_HIGH };
+
+/** Pick codecs the browser can actually encode for this container. */
+export async function pickCodecs(container, width, height) {
+  const mp4 = container === 'mp4';
+  const video = await getFirstEncodableVideoCodec(mp4 ? ['avc', 'hevc', 'vp9', 'av1'] : ['vp9', 'vp8', 'av1'], { width, height });
+  const audio = await getFirstEncodableAudioCodec(mp4 ? ['aac', 'opus'] : ['opus', 'vorbis'], { numberOfChannels: 2, sampleRate: 48000 });
+  return { video, audio };
+}
+
+/* ------------------------------------------------------------------ */
+/* Offline audio mix                                                   */
+/* ------------------------------------------------------------------ */
+const decoded = new Map(); // mediaId -> AudioBuffer | null
+async function bufferFor(media) {
+  if (decoded.has(media.id)) return decoded.get(media.id);
+  let buf = null;
+  let file = mediaFiles.get(media.id);
+  if (!file && media.url) {
+    // Voice-overs / generated audio only have an object URL.
+    try {
+      file = await (await fetch(media.url)).blob();
+    } catch {
+      file = null;
+    }
+  }
+  if (file) {
+    try {
+      buf = await decodeAudio(file);
+    } catch {
+      buf = null; // video without an audio track
+    }
+  }
+  decoded.set(media.id, buf);
+  return buf;
+}
+
+export async function mixAudio(duration, sampleRate = 48000) {
+  const p = renderProject(getProject());
+  const length = Math.max(1, Math.ceil(duration * sampleRate));
+  const ctx = new OfflineAudioContext(2, length, sampleRate);
+  let sources = 0;
+  for (const c of p.clips) {
+    if (c.kind !== 'audio' && c.kind !== 'video') continue;
+    const track = p.tracks.find((t) => t.id === c.trackId);
+    if (!track || track.muted || c.muted || (c.kind === 'video' && c.audioDetached)) continue;
+    const media = p.media.find((m) => m.id === c.mediaId);
+    if (!media || (c.kind === 'video' && media.hasAudio === false)) continue;
+    const buf = await bufferFor(media);
+    if (!buf) continue;
+
+    const start = c.start;
+    const dur = clipDuration(c);
+    const end = Math.min(duration, start + dur);
+    if (end <= start) continue;
+    const tv = track.volume ?? 1;
+    const speed = c.speed || 1;
+
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.playbackRate.value = speed;
+    // Identical chain to the preview. The preview keeps pitch when speed changes (preservesPitch),
+    // so here the pitch shifter also cancels the pitch change that playbackRate introduces.
+    const speedSemis = Math.abs(speed - 1) > 1e-3 ? -12 * Math.log2(speed) : 0;
+    if (needsPitch(c) || speedSemis) await loadPitchWorklet(ctx);
+    const chain = createChain(ctx);
+    chain.apply(c, speedSemis);
+    // Volume (keyframes) × fades and balance (keyframes), sampled every 20 ms like the preview.
+    const fi = Math.min(c.fadeIn || 0, dur / 2);
+    const fo = Math.min(c.fadeOut || 0, dur / 2);
+    const gainAt = (local) => {
+      let v = volumeAt(c, local) * tv;
+      if (fi > 0) v *= Math.max(0, Math.min(1, local / fi));
+      if (fo > 0) v *= Math.max(0, Math.min(1, (dur - local) / fo));
+      return v;
+    };
+    const animatedPan = !!c.keyframes?.['audio.pan']?.length;
+    chain.gain.gain.setValueAtTime(gainAt(0), start);
+    chain.pan.pan.setValueAtTime(Math.max(-1, Math.min(1, panAt(c, 0) / 100)), start);
+    const STEP = 0.02;
+    for (let lt = STEP; start + lt < end; lt += STEP) {
+      chain.gain.gain.linearRampToValueAtTime(gainAt(lt), start + lt);
+      if (animatedPan) chain.pan.pan.linearRampToValueAtTime(Math.max(-1, Math.min(1, panAt(c, lt) / 100)), start + lt);
+    }
+    chain.gain.gain.linearRampToValueAtTime(gainAt(end - start), end);
+    src.connect(chain.input);
+    chain.output.connect(ctx.destination);
+    // offset & duration are in source seconds
+    src.start(start, Math.max(0, c.in), Math.max(0.001, (end - start) * speed));
+    sources++;
+  }
+  if (!sources) return null;
+  return ctx.startRendering();
+}
+
+/* ------------------------------------------------------------------ */
+/* Export                                                              */
+/* ------------------------------------------------------------------ */
+/**
+ * @returns {Promise<{blob: Blob, ext: string, codecs: object, frames: number, duration: number}>}
+ */
+export async function exportProject({ width, height, fps = 30, container = 'mp4', quality = 'high' }, onProgress, signal = {}) {
+  const duration = projectDuration(getProject());
+  if (duration <= 0) throw new Error('The timeline is empty.');
+  const frames = Math.max(1, Math.round(duration * fps));
+
+  let codecs = await pickCodecs(container, width, height);
+  if (!codecs.video) {
+    container = container === 'mp4' ? 'webm' : 'mp4';
+    codecs = await pickCodecs(container, width, height);
+  }
+  if (!codecs.video) throw new Error('This browser cannot encode video. Use a recent Chrome or Edge.');
+
+  const target = new BufferTarget();
+  const output = new Output({
+    format: container === 'mp4' ? new Mp4OutputFormat({ fastStart: 'in-memory' }) : new WebMOutputFormat(),
+    target,
+  });
+
+  await engine.beginOffline(width, height);
+  try {
+    const videoSource = new CanvasSource(engine.canvas, { codec: codecs.video, bitrate: QUALITY[quality] || QUALITY_HIGH, keyFrameInterval: 2 });
+    output.addVideoTrack(videoSource, { frameRate: fps });
+
+    onProgress?.(0, 'Mixing audio…');
+    const audio = codecs.audio ? await mixAudio(frames / fps) : null;
+    let audioSource = null;
+    if (audio) {
+      audioSource = new AudioBufferSource({ codec: codecs.audio, bitrate: QUALITY_HIGH });
+      output.addAudioTrack(audioSource);
+    }
+
+    await output.start();
+    if (audioSource) await audioSource.add(audio);
+
+    for (let i = 0; i < frames; i++) {
+      if (signal.cancelled) {
+        await output.cancel();
+        throw new Error('cancelled');
+      }
+      const t = i / fps;
+      await engine.renderAt(t);
+      await videoSource.add(t, 1 / fps);
+      if (i % 3 === 0) onProgress?.((i + 1) / frames, 'Rendering frames…');
+    }
+    onProgress?.(1, 'Finalizing…');
+    await output.finalize();
+  } finally {
+    engine.endOffline();
+  }
+
+  const ext = container === 'mp4' ? 'mp4' : 'webm';
+  return {
+    blob: new Blob([target.buffer], { type: ext === 'mp4' ? 'video/mp4' : 'video/webm' }),
+    ext,
+    codecs: { ...codecs, container },
+    frames,
+    duration: frames / fps,
+  };
+}
+
+/** Render the current preview frame at full project resolution as a PNG blob. */
+export async function snapshotFrame(width, height) {
+  const t = engine.t;
+  await engine.beginOffline(width, height);
+  try {
+    await engine.renderAt(t);
+    return await new Promise((res, rej) => engine.canvas.toBlob((b) => (b ? res(b) : rej(new Error('Snapshot failed'))), 'image/png'));
+  } finally {
+    engine.endOffline();
+  }
+}
+
+export { clipEnd };

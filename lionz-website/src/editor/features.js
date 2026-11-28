@@ -1,0 +1,66 @@
+/** FLARE EDIT editions and the feature tier each capability belongs to. Prices and licences live in billing.js. */
+export const EDITIONS = [
+  { id: 'lionz', v: 'V1', tier: 1, name: 'FLARE EDIT', short: 'FLARE', tagline: 'Essential Editing', colors: ['#2F6BFF', '#5BE0FF'], accent: '#8FD8FF' },
+  { id: 'plus', v: 'V2', tier: 2, name: 'FLARE EDIT PLUS', short: 'PLUS', tagline: 'Enhanced Creativity', colors: ['#3D6BFF', '#8A6BFF'], accent: '#AFBDFF' },
+  { id: 'pro', v: 'V3', tier: 3, name: 'FLARE EDIT PRO', short: 'PRO', tagline: 'Professional Editing', colors: ['#7B4DFF', '#C4B5FD'], accent: '#CDBFFF' },
+  { id: 'ultra', v: 'V4', tier: 4, name: 'FLARE EDIT ULTRA', short: 'ULTRA', tagline: 'AI Creative Studio', colors: ['#7B4DFF', '#C44BD8', '#FF7FC8'], accent: '#F6B0E6' },
+];
+
+export const editionById = (id) => EDITIONS.find((e) => e.id === id) || EDITIONS[3];
+export const editionByTier = (tier) => EDITIONS.find((e) => e.tier === tier);
+
+/** Minimum tier for every gated capability. */
+export const FEATURE_TIER = {
+  // V1 — FLARE EDIT: essential editing
+  import: 1,
+  timeline: 1,
+  trim: 1,
+  split: 1,
+  titles: 1,
+  audio: 1,
+  basicEffects: 1,
+  basicTransitions: 1,
+  splitScreen: 1,
+  export: 1,
+  // V2 — FLARE EDIT PLUS
+  advancedEffects: 2,
+  advancedTransitions: 2,
+  keyframes: 2,
+  masks: 2,
+  colorGrading: 2,
+  speed: 2,
+  enhancedTimeline: 2,
+  titleAnimations: 2,
+  // V3 — FLARE EDIT PRO
+  multiLayer: 3,
+  blendModes: 3,
+  cinematicColor: 3,
+  precision: 3,
+  proAudio: 3,
+  export4k: 3,
+  // V4 — FLARE EDIT ULTRA
+  ai: 4,
+};
+
+export const FEATURE_LABEL = {
+  advancedEffects: 'Advanced effects',
+  advancedTransitions: 'Advanced transitions',
+  keyframes: 'Keyframes',
+  masks: 'Masks',
+  colorGrading: 'Color grading',
+  speed: 'Speed controls',
+  enhancedTimeline: 'Enhanced timeline',
+  titleAnimations: 'Animated titles',
+  multiLayer: 'Multi-layer compositing',
+  blendModes: 'Blend modes',
+  cinematicColor: 'Cinematic color tools',
+  precision: 'Precision controls',
+  proAudio: 'Professional audio tools',
+  export4k: '4K export',
+  ai: 'AI creative tools',
+};
+
+/** Max video layers per edition (PRO unlocks multi-layer compositing). */
+export const MAX_VIDEO_TRACKS = { 1: 4, 2: 4, 3: 8, 4: 8 };
+
+export const canUse = (tier, feature) => tier >= (FEATURE_TIER[feature] ?? 1);

@@ -1,0 +1,147 @@
+import { useEffect } from 'react';
+import TopBar from './components/TopBar.jsx';
+import ToolRail from './components/ToolRail.jsx';
+import ToolPanel from './components/Panels.jsx';
+import Viewer, { toggleFullscreen, isFullscreen } from './components/Viewer.jsx';
+import Inspector from './components/Inspector.jsx';
+import Timeline from './components/Timeline.jsx';
+import { Modals, Toasts } from './components/Modals.jsx';
+import { PlanGate } from './components/Pricing.jsx';
+import AIEditor from './components/AIEditor.jsx';
+import { restorePanelWidths } from './components/ui.jsx';
+import { getProject, getUI, setUI, undo, redo, toast, useProject } from './store.js';
+import { engine } from './engine/engine.js';
+import { splitAtPlayhead, deleteClip, duplicateClip, copyClip, pasteClip, selectAll, deleteSelection, copySelection, tier, requireFeature } from './actions.js';
+import { timeStore, FPS, setFPS } from './timeStore.js';
+import { editionById } from './features.js';
+import { update } from './store.js';
+
+function useShortcuts() {
+  useEffect(() => {
+    const onKey = (e) => {
+      const tag = e.target.tagName;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag) || e.target.isContentEditable) return;
+      if (!getUI().owned) return; // locked until a plan is bought or redeemed
+      const mod = e.ctrlKey || e.metaKey;
+      const k = e.key.toLowerCase();
+      if (getUI().aiEditor) {
+        // Inside the AI Editor only play/pause and Esc (back to the editor) apply.
+        if (k === ' ') {
+          e.preventDefault();
+          if (!e.repeat) engine.toggle();
+        } else if (k === 'escape' && !getUI().modal) {
+          engine.pause();
+          setUI({ aiEditor: false });
+        }
+        return;
+      }
+      if (k === ' ') {
+        // Stop a focused button from also being "clicked" by the space bar.
+        e.preventDefault();
+        if (e.repeat) return;
+        document.activeElement?.blur?.();
+        engine.toggle();
+      } else if (mod && k === 'z') {
+        e.preventDefault();
+        e.shiftKey ? redo() : undo();
+      } else if (mod && k === 'y') {
+        e.preventDefault();
+        redo();
+      } else if (mod && k === 'a') {
+        e.preventDefault();
+        selectAll();
+      } else if (mod && k === 'c') {
+        if ((!getUI().selectedId && !getUI().multiSel?.length) || window.getSelection()?.toString()) return; // let normal text copy through
+        e.preventDefault();
+        getUI().multiSel?.length ? copySelection() : copyClip();
+      } else if (mod && k === 'v') {
+        e.preventDefault();
+        pasteClip();
+      } else if (mod && k === 'd') {
+        e.preventDefault();
+        duplicateClip();
+      } else if (!mod && k === 's') {
+        splitAtPlayhead();
+      } else if (k === 'delete' || k === 'backspace') {
+        if (getUI().multiSel?.length) {
+          e.preventDefault();
+          deleteSelection();
+          return;
+        }
+        if (!getUI().selectedId) return;
+        e.preventDefault();
+        if (e.shiftKey) requireFeature('enhancedTimeline', 'Ripple delete') && deleteClip(undefined, true);
+        else deleteClip();
+      } else if (k === 'arrowleft' || k === 'arrowright') {
+        e.preventDefault();
+        const dir = k === 'arrowleft' ? -1 : 1;
+        if (tier() >= 3) engine.step(dir * (e.shiftKey ? 10 : 1));
+        else engine.seek(timeStore.get().t + dir * (e.shiftKey ? 5 : 0.5));
+      } else if (e.key === '?' || (k === '/' && e.shiftKey)) {
+        e.preventDefault();
+        setUI({ modal: getUI().modal?.type === 'shortcuts' ? null : { type: 'shortcuts' } });
+      } else if (!mod && !e.altKey && ['v', 'c', 'b', 'h', 'z', 'a'].includes(k)) {
+        // timeline tools (Filmora keys): V select · C/B blade · H hand · Z zoom · A track select forward
+        setUI({ tool: { v: 'select', c: 'blade', b: 'blade', h: 'hand', z: 'zoom', a: 'trackfwd' }[k], toolMenu: false });
+      } else if (k === 'f' && !mod) {
+        e.preventDefault();
+        toggleFullscreen();
+      } else if (k === 'home') engine.seek(0);
+      else if (k === 'end') engine.seek(engine.duration());
+      else if (k === 'm' && !mod) {
+        if (!requireFeature('enhancedTimeline', 'Timeline markers')) return;
+        const t = timeStore.get().t;
+        update((d) => void d.markers.push({ id: `m${Date.now()}`, t, name: `Marker ${d.markers.length + 1}`, color: '#5BE0FF' }));
+      } else if (k === '+' || k === '=') setUI((u) => ({ zoom: Math.min(400, u.zoom * 1.25) }));
+      else if (k === '-') setUI((u) => ({ zoom: Math.max(0.2, u.zoom / 1.25) }));
+      else if (k === 'escape') {
+        if (document.fullscreenElement) return; // browser handles Esc for real full screen
+        if (isFullscreen()) toggleFullscreen();
+        else if (getUI().maskEdit) setUI({ maskEdit: false }); // leave mask editing first, like Filmora
+        else setUI({ selectedId: null, multiSel: [], modal: null });
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+}
+
+export default function EditorApp() {
+  useShortcuts();
+  // Settings › Frame Rate drives timecodes and frame stepping everywhere (set before children render).
+  setFPS(useProject((p) => p.fps) || 30);
+
+  useEffect(() => {
+    restorePanelWidths();
+    const e = editionById(getUI().version);
+    document.title = `${e.name} — FLAMESONE`;
+    if (getUI().owned) toast(`Welcome to ${e.name}`, `${e.tagline}. Import media to begin.`);
+    const warn = (ev) => {
+      if (getProject().clips.length) {
+        ev.preventDefault();
+        ev.returnValue = '';
+      }
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, []);
+
+  return (
+    <div className="ed-app">
+      <TopBar />
+      <div className="ed-main">
+        <ToolRail />
+        <ToolPanel />
+        <Viewer />
+        <Inspector />
+      </div>
+      <Timeline />
+      <AIEditor />
+      <Modals />
+      <PlanGate />
+      <Toasts />
+    </div>
+  );
+}
+
+export { FPS };
