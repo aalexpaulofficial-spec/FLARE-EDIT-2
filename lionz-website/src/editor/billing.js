@@ -38,9 +38,20 @@ export const paymentsReady = () => !!RZP_KEY;
 /* ------------------------------------------------------------------ */
 const KEY = 'lionz.license.v1';
 
+/**
+ * Coupon generation. Bump it whenever the access code is rotated: licences unlocked with an older
+ * code (cv missing or lower) are revoked on the next check — those users are logged out of the plan.
+ * cv 2 = current code (the previous, leaked code was revoked 2026-11-29).
+ */
+export const COUPON_EPOCH = 2;
+
 export function getLicense() {
   try {
     const l = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (l && l.via === 'coupon' && l.cv !== COUPON_EPOCH) {
+      localStorage.removeItem(KEY); // revoked access code → logged out
+      return null;
+    }
     return l && planById(l.plan) ? l : null;
   } catch {
     return null;
@@ -52,7 +63,7 @@ export const ownedTier = () => planById(getLicense()?.plan)?.tier || 0;
 function grant(plan, via, ref) {
   const prev = getLicense();
   // A purchase never downgrades what you already own.
-  const keep = prev && planById(prev.plan).tier > plan.tier ? prev : { plan: plan.id, via, ref: ref || null, at: new Date().toISOString() };
+  const keep = prev && planById(prev.plan).tier > plan.tier ? prev : { plan: plan.id, via, ref: ref || null, at: new Date().toISOString(), ...(via === 'coupon' ? { cv: COUPON_EPOCH } : {}) };
   localStorage.setItem(KEY, JSON.stringify(keep));
   const owned = planById(keep.plan).tier;
   setUI({ owned, version: plan.id, modal: null });
@@ -63,7 +74,7 @@ function grant(plan, via, ref) {
 /* Coupon                                                              */
 /* ------------------------------------------------------------------ */
 // SHA-256 of the 100%-off coupon (normalised: trimmed, upper-case). Valid for every plan.
-const COUPON_SHA256 = ['b1c2534cf6a15e9eb372534daef4a62440c5eb18f6e1e66846cdba189dab151a'];
+const COUPON_SHA256 = ['3e58e7f0ac17c30295a5de39987c4ccc5b37dbba2e579dce09eb1bcf0a4f0616'];
 
 async function sha256(text) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));

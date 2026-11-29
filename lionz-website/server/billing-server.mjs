@@ -28,7 +28,7 @@ import { PLAN_USD, USD_INR } from '../src/data/pricing.js';
 const { RAZORPAY_KEY_ID = '', RAZORPAY_KEY_SECRET = '', ALLOWED_ORIGIN = '*', PORT = 8787 } = process.env;
 
 // 100%-off coupons, stored as SHA-256 of the upper-cased code. Valid for every plan.
-const COUPONS = new Set(['b1c2534cf6a15e9eb372534daef4a62440c5eb18f6e1e66846cdba189dab151a']);
+const COUPONS = new Set(['3e58e7f0ac17c30295a5de39987c4ccc5b37dbba2e579dce09eb1bcf0a4f0616']); // rotated 2026-11-29 — the previous code is revoked
 
 const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const paise = (plan) => PLAN_USD[plan] * USD_INR * 100;
@@ -96,4 +96,4 @@ http
       send(res, 500, { error: e.message || 'Server error' });
     }
   })
-  .listen(PORT, () => console.log(`LIONZ billing server on :${PORT}`));
+  .listen(PORT, () => console.log(`FLARE EDIT billing server on :${PORT}`));

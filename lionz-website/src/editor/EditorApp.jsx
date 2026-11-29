@@ -123,7 +123,24 @@ export default function EditorApp() {
       }
     };
     window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
+    // Re-check the licence when the tab regains focus (and every minute) so a revoked access code
+    // logs the user out without needing a reload.
+    const recheck = () =>
+      import('./billing.js').then(({ ownedTier }) => {
+        const t = ownedTier();
+        if (t !== (getUI().owned || 0)) {
+          setUI({ owned: t, ...(t ? {} : { modal: null, aiEditor: false }) });
+          if (!t) toast('Access code no longer valid', 'That access code was revoked. Choose a plan or enter a current code to continue.', 'error');
+        }
+      });
+    recheck();
+    window.addEventListener('focus', recheck);
+    const iv = setInterval(recheck, 60000);
+    return () => {
+      window.removeEventListener('beforeunload', warn);
+      window.removeEventListener('focus', recheck);
+      clearInterval(iv);
+    };
   }, []);
 
   return (

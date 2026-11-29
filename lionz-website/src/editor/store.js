@@ -19,9 +19,15 @@ export const trackAccepts = (track, kind) =>
 const urlVersion = new URLSearchParams(location.search).get('v');
 // Owned plan from the saved licence (see billing.js). Read directly here to avoid an import cycle.
 const PLAN_TIER = { lionz: 1, plus: 2, pro: 3, ultra: 4 };
+const COUPON_EPOCH = 2; // keep in sync with billing.js — licences from a revoked access code don't count
 function ownedTierNow() {
   try {
-    return PLAN_TIER[JSON.parse(localStorage.getItem('lionz.license.v1') || 'null')?.plan] || 0;
+    const l = JSON.parse(localStorage.getItem('lionz.license.v1') || 'null');
+    if (l?.via === 'coupon' && l.cv !== COUPON_EPOCH) {
+      localStorage.removeItem('lionz.license.v1');
+      return 0;
+    }
+    return PLAN_TIER[l?.plan] || 0;
   } catch {
     return 0;
   }
