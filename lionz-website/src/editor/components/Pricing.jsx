@@ -3,6 +3,10 @@ import { useUI } from '../store.js';
 import { setVersion } from '../actions.js';
 import { EDITIONS } from '../features.js';
 import { PLANS, planById, fmtUSD, fmtINR, planName, redeemCoupon, checkout, paymentsReady } from '../billing.js';
+import PlanArt from '../../components/PlanArt.jsx';
+import { VERSIONS } from '../../data/versions.js';
+
+const DESC = Object.fromEntries(VERSIONS.map((v) => [v.id, v.desc]));
 
 const TAGLINE = Object.fromEntries(EDITIONS.map((e) => [e.id, e.tagline]));
 const V = Object.fromEntries(EDITIONS.map((e) => [e.id, e.v]));
@@ -58,16 +62,23 @@ export function PricingPanel({ initial, title, sub }) {
               type="button"
               role="radio"
               aria-checked={on}
-              className={`prc-card ${on ? 'is-sel' : ''} ${own ? 'is-owned' : ''} ${p.id === 'ultra' ? 'is-top' : ''}`}
+              className={`prc-card prc-card--${p.id} ${on ? "is-sel" : ""} ${own ? "is-owned" : ""} ${p.id === "ultra" ? "is-top" : ""}`}
               onClick={() => {
                 setSel(p.id);
                 setMsg(null);
               }}
             >
-              {p.id === 'ultra' && <span className="prc-card__flag">FLARE 1.0</span>}
-              <span className="prc-card__v">{V[p.id]}</span>
+              <span className="prc-card__art" aria-hidden="true">
+                <PlanArt plan={p.id} />
+                <span className="prc-card__v">{V[p.id]}</span>
+              </span>
+              {p.id === 'ultra' && (
+                <span className="prc-card__flag">
+                  <small>Best</small>Value
+                </span>
+              )}
               <b className="prc-card__name">{planName(p)}</b>
-              <span className="prc-card__tag">{TAGLINE[p.id]}</span>
+              <span className="prc-card__tag">{DESC[p.id] || TAGLINE[p.id]}</span>
               <span className="prc-card__price">
                 <strong>{fmtUSD(p.usd)}</strong>
                 <em>{fmtINR(p.inr)}</em>

@@ -4561,3 +4561,86 @@ body.is-resizing .ed-app .tl-resizer::after {
 }
 /* FLARE 1.0 label under the purple AI button fits the 45px rail */
 .rb-brand--rail .rb-brand__name { font-size: 8.5px; letter-spacing: 0.02em; white-space: nowrap; }
+
+/* ======================================================================
+   Plan cards (editor plan & checkout) — same premium design as the website:
+   silk artwork on top, dark gradient body, one accent per plan, ULTRA in red + purple.
+   ====================================================================== */
+.prc .prc-card {
+  --acc: #7fe3ff;
+  --tint: 47, 107, 255;
+  overflow: hidden;
+  padding: 0 16px 16px;
+  border-radius: 16px;
+  border: 0;
+  background:
+    linear-gradient(180deg, rgba(var(--tint), 0.16) 0%, rgba(var(--tint), 0.04) 45%, rgba(8, 9, 16, 0) 75%),
+    linear-gradient(180deg, #11121a, #0b0b11);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s;
+}
+.prc .prc-card--plus { --acc: #aab6ff; --tint: 75, 91, 255; }
+.prc .prc-card--pro { --acc: #cdb6ff; --tint: 123, 77, 255; }
+.prc .prc-card--ultra { --acc: #ff6b7a; --tint: 255, 59, 77; }
+.prc .prc-card:hover { transform: translateY(-3px); box-shadow: 0 0 0 1px rgba(var(--tint), 0.45), 0 20px 40px -24px rgba(var(--tint), 0.6); }
+.prc .prc-card.is-sel {
+  box-shadow: 0 0 0 2px rgba(var(--tint), 0.95), 0 22px 44px -22px rgba(var(--tint), 0.75);
+  background:
+    linear-gradient(180deg, rgba(var(--tint), 0.24) 0%, rgba(var(--tint), 0.07) 45%, rgba(8, 9, 16, 0) 75%),
+    linear-gradient(180deg, #13141d, #0b0b11);
+}
+.prc-card__art {
+  position: relative;
+  display: block;
+  height: 92px;
+  margin: 0 -16px 2px;
+  overflow: hidden;
+}
+.prc-card__art .plan-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.prc-card__art::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 40px;
+  background: linear-gradient(180deg, rgba(12, 12, 18, 0), #11121a);
+}
+.prc .prc-card__art .prc-card__v {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 1;
+  color: #fff;
+  background: rgba(8, 8, 14, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(6px);
+}
+.prc .prc-card__flag {
+  top: 0;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 48px;
+  padding: 6px 0 11px;
+  border-radius: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  background: linear-gradient(180deg, #1a0a12, #0b0609);
+  clip-path: polygon(0 0, 100% 0, 100% 76%, 50% 100%, 0 76%);
+  box-shadow: inset 0 -2px 0 rgba(255, 107, 122, 0.6);
+}
+.prc .prc-card__flag small { margin-bottom: 3px; font-size: 9px; font-weight: 600; color: #ff8a96; }
+.prc .prc-card__name { margin-top: 4px; font-size: 15px; }
+.prc .prc-card__tag { min-height: 34px; font-size: 11.5px; line-height: 1.45; color: rgba(255, 255, 255, 0.55); }
+.prc .prc-card__price strong { font-size: 30px; letter-spacing: -0.03em; }
+.prc .prc-card__price em { color: rgba(255, 255, 255, 0.7); }
+.prc .prc-card li svg { color: var(--acc); }
+.prc .prc-card li { color: rgba(255, 255, 255, 0.75); }
+.prc .prc-card__own { color: var(--acc); }
+.prc:has(.prc-card--ultra.is-sel) .prc-pay__btn {
+  background: linear-gradient(100deg, #ff3b4d 0%, #c13ad9 55%, #7b4dff 100%);
+  box-shadow: 0 12px 30px -12px rgba(255, 59, 77, 0.8);
+}
+.prc-card__art { align-self: stretch; width: auto; }

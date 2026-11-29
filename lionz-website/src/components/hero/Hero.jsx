@@ -1,6 +1,6 @@
 import Lighting from '../Lighting.jsx';
 import Icon from '../Icon.jsx';
-import EditorMockup from './EditorMockup.jsx';
+import HeroShot from './HeroShot.jsx';
 import { scrollToId } from '../../lib/scroll.js';
 import { useToast } from '../Toast.jsx';
 import './Hero.css';
@@ -31,21 +31,30 @@ export default function Hero() {
     <section className="section hero" id="top" aria-labelledby="hero-title">
       <Lighting design={[1920, 1080]} glows={GLOWS} beams={BEAMS} />
 
+      {/* deep navy ambient glow behind the headline */}
+      <div className="hero__aura" aria-hidden="true" />
+
       <div className="hero__copy">
-        <div className="chip hero__chip hero-in" style={{ '--i': 0 }}>
+        <div className="hero__pill hero-in" style={{ '--i': 0 }}>
           <span className="hero__badge">NEW</span>
           <span className="hero__chip-text">Introducing FLARE EDIT by FLAMESONE</span>
         </div>
 
-        <h1 id="hero-title" className="display hero__title hero-in" style={{ '--i': 1 }}>
-          Unleash Your <em>Creativity.</em>
+        {/* word-by-word entrance: each word rises in on its own beat */}
+        <h1 id="hero-title" className="hero__title" aria-label="Unleash Your Creativity.">
+          <span className="hero__line" aria-hidden="true">
+            <span className="hero__word" style={{ '--w': 0 }}>Unleash</span> <span className="hero__word" style={{ '--w': 1 }}>Your</span>
+          </span>{' '}
+          <em className="hero__word hero__accent" style={{ '--w': 2 }} aria-hidden="true">
+            Creativity.
+          </em>
         </h1>
 
-        <p className="lede hero__lede hero-in" style={{ '--i': 2 }}>
+        <p className="lede hero__lede hero-in" style={{ '--i': 3 }}>
           A powerful video editing studio designed to turn your imagination into extraordinary videos.
         </p>
 
-        <div className="hero__ctas hero-in" style={{ '--i': 3 }}>
+        <div className="hero__ctas hero-in" style={{ '--i': 4 }}>
           <button className="btn btn--primary btn--lg" onClick={enter}>
             Enter FLARE EDIT
             <Icon name="arrowRight" size={18} strokeWidth={1.8} className="arrow" />
@@ -60,7 +69,7 @@ export default function Hero() {
         </div>
       </div>
 
-      <EditorMockup />
+      <HeroShot />
 
       <div className="hero__fade" aria-hidden="true" />
       <div className="hero__vignette hero__vignette--l" aria-hidden="true" />
