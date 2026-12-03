@@ -353,16 +353,28 @@ export async function takeSnapshot() {
 
 /** Preview quality (affects only the editor preview — never the export). 1080p is the default. */
 const QUALITY = [
-  { long: 1920, label: '1080p', desc: 'Full HD preview (default)' },
-  { long: 1280, label: '720p', desc: 'Lighter on slower devices' },
-  { long: 960, label: '540p', desc: 'Smoother playback' },
-  { long: 640, label: '360p', desc: 'Fastest playback' },
+  { long: 1280, label: '720p', desc: 'HD · lighter' },
+  { long: 1920, label: '1080p', desc: 'Full HD · default' },
+  { long: 2560, label: '2K', desc: 'QHD · sharper' },
+  { long: 3840, label: '4K', desc: 'UHD · needs a fast GPU' },
 ];
+const ASPECT_MENU = [
+  ['16:9', 'Landscape', 16, 9],
+  ['9:16', 'Vertical', 9, 16],
+  ['1:1', 'Square', 1, 1],
+  ['4:5', 'Portrait', 4, 5],
+  ['21:9', 'Cinema', 21, 9],
+];
+const Tick = () => (
+  <svg className="vr-opt__tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3.8 8.4 6.6 11.2 12.2 5.2" />
+  </svg>
+);
 /** Preview frame rate while playing. 30 fps is the default; more rates can be added here. */
 const PREVIEW_FPS = [
-  { fps: 24, desc: 'Film' },
-  { fps: 30, desc: 'Default' },
-  { fps: 60, desc: 'Smooth motion — heavier' },
+  { fps: 24, desc: 'Cinematic' },
+  { fps: 30, desc: 'Standard · default' },
+  { fps: 60, desc: 'Smooth · heavier' },
 ];
 
 /** Render Preview: render the timeline once for smooth playback (export is unaffected). */
@@ -629,7 +641,7 @@ export default function Viewer() {
               <button type="button" className="vw-empty__btn" onClick={() => {
                   setUI({ side: 'media' });
                   // The Media panel may need a frame to mount before its file picker exists.
-                  setTimeout(() => document.querySelector('.side .lib input[type=file][accept*="video"]')?.click(), 50);
+                  setTimeout(() => document.querySelector('.lib input[type=file][accept*="video"]')?.click(), 50);
                 }}>
                 Import media
               </button>
@@ -671,18 +683,23 @@ export default function Viewer() {
               </svg>
             </button>
             {menu === 'aspect' && (
-              <div className="vr-menu" role="menu">
-                {[
-                  ['16:9', '16:9 Landscape'],
-                  ['9:16', '9:16 Vertical'],
-                  ['1:1', '1:1 Square'],
-                  ['4:5', '4:5 Portrait'],
-                  ['21:9', '21:9 Cinema'],
-                ].map(([v, l]) => (
-                  <button key={v} role="menuitemradio" aria-checked={aspect === v} className={aspect === v ? 'is-on' : ''} onClick={() => (update((p) => void (p.aspect = v)), setMenu(null))}>
-                    {l}
-                  </button>
-                ))}
+              <div className="vr-menu vr-menu--opts vr-menu--aspect" role="menu">
+                <span className="vr-menu__lab">Aspect ratio</span>
+                {ASPECT_MENU.map(([v, l, aw, ah]) => {
+                  const k = 18 / Math.max(aw, ah);
+                  return (
+                    <button key={v} role="menuitemradio" aria-checked={aspect === v} className={`vr-opt ${aspect === v ? 'is-on' : ''}`} onClick={() => (update((p) => void (p.aspect = v)), setMenu(null))}>
+                      <span className="vr-opt__icon" aria-hidden="true">
+                        <i style={{ width: Math.max(6, Math.round(aw * k)), height: Math.max(6, Math.round(ah * k)) }} />
+                      </span>
+                      <span className="vr-opt__text">
+                        <b>{l}</b>
+                        <small>{v}</small>
+                      </span>
+                      {aspect === v && <Tick />}
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -746,23 +763,32 @@ export default function Viewer() {
                 <rect x="2" y="2.5" width="12" height="11" rx="1.6" />
                 <path d="M5 2.5v11M11 2.5v11M2 8h3M11 8h3" />
               </svg>
-              {QUALITY.find((q) => q.long === quality)?.label || '1080p'} · {pfps}
+              {QUALITY.find((q) => q.long === quality)?.label || '1080p'} · {pfps} FPS
               <svg className="vr-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M4.5 6.5 8 10l3.5-3.5" />
               </svg>
             </button>
             {menu === 'q' && (
-              <div className="vr-menu vr-menu--right" role="menu">
-                <span className="vr-menu__lab">Preview quality</span>
+              <div className="vr-menu vr-menu--right vr-menu--opts" role="menu">
+                <span className="vr-menu__lab">Resolution</span>
                 {QUALITY.map((q) => (
-                  <button key={q.long} role="menuitemradio" aria-checked={quality === q.long} className={quality === q.long ? 'is-on' : ''} onClick={() => setQuality(q.long)}>
-                    {q.label} <em>{q.desc}</em>
+                  <button key={q.long} role="menuitemradio" aria-checked={quality === q.long} className={`vr-opt ${quality === q.long ? 'is-on' : ''}`} onClick={() => setQuality(q.long)}>
+                    <span className="vr-opt__text">
+                      <b>{q.label}</b>
+                      <small>{q.desc}</small>
+                    </span>
+                    {quality === q.long && <Tick />}
                   </button>
                 ))}
-                <span className="vr-menu__lab">Preview frame rate</span>
+                <span className="vr-menu__sep" />
+                <span className="vr-menu__lab">Frame rate</span>
                 {PREVIEW_FPS.map((f) => (
-                  <button key={f.fps} role="menuitemradio" aria-checked={pfps === f.fps} className={pfps === f.fps ? 'is-on' : ''} onClick={() => setPreviewFps(f.fps)}>
-                    {f.fps} fps <em>{f.desc}</em>
+                  <button key={f.fps} role="menuitemradio" aria-checked={pfps === f.fps} className={`vr-opt ${pfps === f.fps ? 'is-on' : ''}`} onClick={() => setPreviewFps(f.fps)}>
+                    <span className="vr-opt__text">
+                      <b>{f.fps} FPS</b>
+                      <small>{f.desc}</small>
+                    </span>
+                    {pfps === f.fps && <Tick />}
                   </button>
                 ))}
                 <span className="vr-menu__note">Preview only — export uses its own resolution and frame rate.</span>

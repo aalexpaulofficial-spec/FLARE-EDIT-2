@@ -16,7 +16,7 @@ export const PLANS = [
   { id: 'lionz', tier: 1, perks: ['Cut, trim, split & arrange', 'Titles, transitions & effects', '1080p export'] },
   { id: 'plus', tier: 2, perks: ['Everything in V1', 'Keyframes, masks & markers', 'Pro audio: fades, pitch & EQ'] },
   { id: 'pro', tier: 3, perks: ['Everything in V2', 'Colour grading & LUTs', '2K / 4K export'] },
-  { id: 'ultra', tier: 4, perks: ['Everything in V3', 'FLARE 1.0 AI prompt editing', 'AI captions, cut-outs & reframe'] },
+  { id: 'ultra', tier: 4, perks: ['Everything in V3', 'FLARE AI tools & prompt editing', 'AI captions, cut-outs & reframe'] },
 ].map((p) => ({ ...p, inr: PLAN_INR[p.id] }));
 
 export const planById = (id) => PLANS.find((p) => p.id === id);

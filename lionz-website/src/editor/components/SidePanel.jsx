@@ -13,8 +13,10 @@ export default function SidePanel() {
   const panel = useUI((u) => u.panel);
   const selectedId = useUI((u) => u.selectedId);
   const count = useProject((p) => p.media.length);
-  const propsHere = panel !== 'ai';
-  const view = propsHere ? side : 'media';
+  // Media open on the left → this column shows the clip Properties (no second media list).
+  const mediaLeft = panel === 'media';
+  const propsHere = panel !== 'ai' && !mediaLeft;
+  const view = mediaLeft ? 'props' : propsHere ? side : 'media';
   const first = useRef(true);
   // Selections made from inside this column (e.g. "Add to timeline") keep the media in view.
   const fromSide = useRef(false);
@@ -36,12 +38,16 @@ export default function SidePanel() {
     setUI({ side: selectedId ? 'props' : 'media' });
   }, [selectedId, propsHere]);
 
-  const pick = () => document.querySelector('.side .lib input[type=file][accept*="video"]')?.click();
+  const pick = () => document.querySelector('.lib input[type=file][accept*="video"]')?.click();
 
   return (
     <aside className={`side side--${view}`} aria-label={view === 'media' ? 'Project media' : 'Properties'}>
       <header className="side__head">
-        {propsHere ? (
+        {mediaLeft ? (
+          <div className="side__title">
+            <strong>Properties</strong>
+          </div>
+        ) : propsHere ? (
           <div className="side__tabs" role="tablist">
             <button type="button" role="tab" aria-selected={view === 'media'} className={view === 'media' ? 'is-on' : ''} onClick={() => setUI({ side: 'media' })}>
               Project media

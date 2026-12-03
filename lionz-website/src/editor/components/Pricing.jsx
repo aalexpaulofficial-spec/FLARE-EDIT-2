@@ -3,7 +3,6 @@ import { useUI } from '../store.js';
 import { setVersion } from '../actions.js';
 import { EDITIONS } from '../features.js';
 import { PLANS, planById, fmtINR, planName, redeemCoupon, checkout, PLAN_DAYS } from '../billing.js';
-import PlanArt from '../../components/PlanArt.jsx';
 import { VERSIONS } from '../../data/versions.js';
 
 const DESC = Object.fromEntries(VERSIONS.map((v) => [v.id, v.desc]));
@@ -69,15 +68,14 @@ export function PricingPanel({ initial, title, sub }) {
                 setMsg(null);
               }}
             >
-              <span className="prc-card__art" aria-hidden="true">
-                <PlanArt plan={p.id} />
+              <span className="prc-card__top">
                 <span className="prc-card__v">{V[p.id]}</span>
+                {own ? (
+                  <span className={`prc-card__state ${version === p.id ? 'is-current' : 'is-own'}`}>{version === p.id ? 'Current plan' : 'Owned'}</span>
+                ) : (
+                  <span className="prc-card__state is-up">{p.id === 'ultra' ? 'Best value' : 'Upgrade'}</span>
+                )}
               </span>
-              {p.id === 'ultra' && (
-                <span className="prc-card__flag">
-                  <small>Best</small>Value
-                </span>
-              )}
               <b className="prc-card__name">{planName(p)}</b>
               <span className="prc-card__tag">{DESC[p.id] || TAGLINE[p.id]}</span>
               <span className="prc-card__price">
@@ -92,7 +90,7 @@ export function PricingPanel({ initial, title, sub }) {
                   </li>
                 ))}
               </ul>
-              {own && <span className="prc-card__own">{version === p.id ? 'Owned · in use' : 'Owned'}</span>}
+              <span className={`prc-card__cta ${own ? 'is-own' : ''}`}>{own ? (version === p.id ? 'In use' : 'Switch to this plan') : on ? 'Selected' : 'Select'}</span>
             </button>
           );
         })}
@@ -154,7 +152,7 @@ export function PlanGate() {
   return (
     <div className="prc-gate" role="dialog" aria-modal="true" aria-label="Choose your FLARE EDIT plan">
       <div className="prc-gate__card">
-        <PricingPanel initial="ultra" sub="Pick a plan to start editing. FLARE EDIT is free; PLUS, PRO and ULTRA are ₹3 each. FLARE 1.0 is included with V4 — ULTRA." />
+        <PricingPanel initial="ultra" sub="Pick a plan to start editing. FLARE EDIT is free; PLUS, PRO and ULTRA are ₹3 each. FLARE AI tools are included with V4 — ULTRA." />
       </div>
     </div>
   );

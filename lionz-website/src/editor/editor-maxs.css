@@ -928,3 +928,134 @@
 .tkm__swatches button.is-active { box-shadow: 0 0 0 2px #17191a, 0 0 0 3.5px #dbff02; }
 .tkm__rename input { height: 30px; border-radius: 7px; background: #222426; border: 1px solid rgba(219, 255, 2, 0.5); color: #f4f4f5; font: 500 12.5px Inter, sans-serif; }
 .tkm__rename button { border-radius: 7px; background: #dbff02; color: #0e0f0a; font: 600 12px Inter, sans-serif; }
+
+/* ==== Playhead (final): knob centred on the line, sitting on the ruler; line ends at the last track ==== */
+.ed-app .tl-ph-handle { position: absolute; left: 0; top: 0; width: 0; height: 100%; margin: 0; z-index: 6; pointer-events: none; filter: none; }
+.ed-app .tl-ph-handle::before {
+  left: -6px; top: 3px; width: 12px; height: 12px; border-radius: 50%;
+  background: #fff; box-shadow: 0 0 0 2px #17191a, 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+.ed-app .tl-ph-line { top: 0; width: 2px; margin-left: -1px; background: #fff; }
+
+/* ======================================================================
+   Plans popup — dark charcoal cards, lime accent, no purple.
+   Current plan + upgrades clearly marked; logic unchanged.
+   ====================================================================== */
+.modal:has(.prc) { width: min(980px, calc(100vw - 32px)); padding: 28px 28px 22px; background: #1c1e1f; border: 1px solid #2a2c2e; border-radius: 14px; box-shadow: 0 30px 80px -20px rgba(0,0,0,.8); }
+.prc { font-family: Inter, system-ui, sans-serif; color: #fff; }
+.prc .prc__badge { color: #dbff02; background: rgba(219,255,2,.08); border-color: rgba(219,255,2,.3); font-family: Inter, sans-serif; }
+.prc .prc__head h2 { font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 30px; letter-spacing: .01em; text-transform: uppercase; color: #fff; }
+.prc .prc__head p { color: #a1a3a5; }
+.prc .prc__grid { gap: 12px; }
+.prc .prc-card {
+  --acc: #dbff02;
+  padding: 16px 16px 14px;
+  gap: 4px;
+  border-radius: 12px;
+  border: 1px solid #2c2e30;
+  background: #222426;
+  box-shadow: none;
+  opacity: 1;
+  transition: border-color .15s, background .15s, transform .2s, box-shadow .2s;
+}
+.prc .prc-card--plus, .prc .prc-card--pro, .prc .prc-card--ultra { --acc: #dbff02; }
+.prc .prc-card:hover { transform: translateY(-2px); border-color: #45484b; box-shadow: 0 16px 34px -22px rgba(0,0,0,.9); }
+.prc .prc-card.is-owned { opacity: 1; background: #1f2123; }
+.prc .prc-card.is-sel {
+  border-color: #dbff02;
+  background: linear-gradient(180deg, rgba(219,255,2,.09), rgba(219,255,2,0) 55%), #222426;
+  box-shadow: 0 0 0 1px #dbff02, 0 18px 40px -24px rgba(219,255,2,.55);
+}
+.prc .prc-card.is-top:not(.is-owned) { border-color: rgba(219,255,2,.35); }
+.prc-card__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; margin-bottom: 6px; }
+.prc .prc-card__v { padding: 2px 8px; border-radius: 5px; font: 700 11px/1.4 Inter, sans-serif; letter-spacing: .04em; color: #fff; background: #2f3234; border: 0; }
+.prc .prc-card.is-sel .prc-card__v { color: #0e0f0a; background: #dbff02; }
+.prc-card__state { padding: 2px 8px; border-radius: 999px; font: 600 10px/1.5 Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.prc-card__state.is-current { color: #0e0f0a; background: #dbff02; }
+.prc-card__state.is-own { color: #c9cbcd; background: #2f3234; }
+.prc-card__state.is-up { color: #dbff02; background: rgba(219,255,2,.08); border: 1px solid rgba(219,255,2,.28); }
+.prc .prc-card__name { margin-top: 2px; font: 400 20px/1.1 Anton, Impact, sans-serif; letter-spacing: .02em; text-transform: uppercase; color: #fff; }
+.prc .prc-card__tag { min-height: 34px; font-size: 11.5px; line-height: 1.45; color: #8a8c8f; }
+.prc .prc-card__price { margin: 10px 0 10px; padding-bottom: 10px; width: 100%; border-bottom: 1px solid #2f3234; }
+.prc .prc-card__price strong { font: 400 32px/1 Anton, Impact, sans-serif; letter-spacing: .01em; color: #fff; }
+.prc .prc-card__price em { font-size: 12px; color: #8a8c8f; }
+.prc .prc-card li { font-size: 11.5px; color: #c9cbcd; }
+.prc .prc-card li svg { color: #dbff02; }
+.prc-card__cta { display: flex; align-items: center; justify-content: center; width: 100%; height: 32px; margin-top: auto; padding-top: 0; border-radius: 8px; font: 600 12px Inter, sans-serif; color: #fff; background: #2f3234; transform: translateY(6px); }
+.prc .prc-card ul { margin-bottom: 14px; }
+.prc .prc-card.is-sel .prc-card__cta:not(.is-own) { color: #0e0f0a; background: #dbff02; }
+.prc-card__cta.is-own { color: #a1a3a5; background: transparent; border: 1px solid #2f3234; }
+.prc .prc__foot { border-top-color: #2a2c2e; }
+.prc .prc-coupon input { background: #17191a; border-color: #2f3234; font-family: Inter, sans-serif; }
+.prc .prc-coupon button { background: #2a2c2e; border-color: #36393b; font-family: Inter, sans-serif; }
+.prc .prc-pay__btn { border-radius: 8px; font-family: Inter, sans-serif; box-shadow: none; }
+.prc .prc-pay__note { color: #8a8c8f; }
+.prc .prc-owned svg { color: #dbff02; }
+.prc .prc-msg--error { color: #ffb3ad; background: rgba(255,90,79,.1); border-color: rgba(255,90,79,.35); }
+.prc-gate { background: rgba(14,15,16,.86); }
+.ed-app .tier-badge { background: rgba(219,255,2,.12) !important; color: #dbff02 !important; }
+@media (max-width: 860px) { .prc .prc__grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+
+/* ==== Preview dropdowns: Resolution & Frame Rate, Aspect Ratio — clean option rows ==== */
+.ed-app .vr-menu--opts { min-width: 236px; padding: 6px; gap: 1px; }
+.ed-app .vr-menu--opts .vr-menu__lab { padding: 8px 10px 5px; font: 600 10px Inter, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: #6b6d70; }
+.ed-app .vr-menu__sep { display: block; height: 1px; margin: 5px 4px; background: rgba(255, 255, 255, 0.07); }
+.ed-app .vr-menu--opts button.vr-opt { display: flex; align-items: center; justify-content: flex-start; gap: 12px; height: 40px; padding: 0 10px; }
+.vr-opt__text { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; line-height: 1.2; }
+.vr-opt__text b { font: 600 12.5px Inter, sans-serif; color: #f4f4f5; white-space: nowrap; }
+.vr-opt__text small { font: 500 10.5px Inter, sans-serif; color: #8a8c8f; white-space: nowrap; }
+.vr-opt__tick { flex: none; width: 14px; height: 14px; margin-left: auto; color: #dbff02; }
+.ed-app .vr-menu--opts button.vr-opt.is-on { background: rgba(219, 255, 2, 0.07); }
+.ed-app .vr-menu--opts button.vr-opt.is-on .vr-opt__text b { color: #dbff02; }
+.vr-opt__icon { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 6px; background: #222426; }
+.vr-opt__icon i { display: block; box-sizing: border-box; border: 1.5px solid #a1a3a5; border-radius: 2px; }
+.vr-opt:hover .vr-opt__icon i { border-color: #fff; }
+.vr-opt.is-on .vr-opt__icon { background: rgba(219, 255, 2, 0.12); }
+.vr-opt.is-on .vr-opt__icon i { border-color: #dbff02; background: rgba(219, 255, 2, 0.2); }
+.ed-app .vr-menu--aspect { min-width: 210px; }
+
+/* ==== Settings popover — editor palette, no overlapping labels ==== */
+.stg { width: 316px; font-family: Inter, system-ui, sans-serif; background: #1c1e1f; border-color: #2a2c2e; }
+.stg__head, .stg__sep { border-color: #2a2c2e; }
+.stg__sep { background: #2a2c2e; }
+.stg__head strong { font: 400 16px Anton, Impact, sans-serif; letter-spacing: .03em; text-transform: uppercase; color: #fff; }
+.stg__lab { font: 600 10px Inter, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #6b6d70; }
+.stg__aspects { gap: 5px; }
+.stg__aspects button { height: 72px; justify-content: center; gap: 3px; padding: 6px 0; background: #222426; border-color: #2c2e30; color: #a1a3a5; }
+.stg__ico { display: grid; place-items: center; width: 22px; height: 22px; margin-bottom: 2px; }
+.stg__aspects button i { box-sizing: border-box; border-width: 1.5px; }
+.stg__aspects button b { font: 600 10.5px Inter, sans-serif; color: #f4f4f5; }
+.stg__aspects button small { font: 500 8.5px Inter, sans-serif; color: #6b6d70; white-space: nowrap; }
+.stg__aspects button.is-on { color: #dbff02; background: rgba(219, 255, 2, .08); border-color: #dbff02; }
+.stg__aspects button.is-on i { background: rgba(219, 255, 2, .2); border-color: #dbff02; }
+.stg__aspects button.is-on b { color: #dbff02; }
+.stg__seg { gap: 3px; padding: 3px; background: #17191a; border-color: #2a2c2e; }
+.stg__seg button { display: flex; align-items: center; justify-content: center; gap: 4px; height: 32px; font: 600 12px Inter, sans-serif; color: #a1a3a5; }
+.stg__seg button small { font: 600 9px Inter, sans-serif; letter-spacing: .04em; opacity: .7; }
+.stg__seg button:hover:not(.is-on) { background: #222426; }
+.stg__seg button em.stg__pro { position: static; padding: 1px 4px; border-radius: 3px; font: 700 7.5px/1.3 Inter, sans-serif; letter-spacing: .05em; color: #dbff02; background: rgba(219, 255, 2, .12); }
+.stg__seg button.is-on em.stg__pro { color: #0e0f0a; background: rgba(14, 15, 10, .18); }
+.stg__out { background: #222426; color: #8a8c8f; }
+.stg__out b { font-family: Inter, sans-serif; color: #fff; }
+.stg__row select { background: #222426; border-color: #2f3234; }
+.stg__row kbd { background: #222426; border-color: #2f3234; font-family: Inter, sans-serif; }
+.stg__switch { background: #2f3234; }
+
+/* ==== Tool rail icons — one size, one stroke, clear hover / active states ==== */
+.ed-app .rb-item { width: 34px; height: 34px; border-radius: 8px; color: #8a8c8f; transition: color .15s, background .15s; }
+.ed-app .rb-item svg,
+.ed-app .rb-item.rb-item--small svg,
+.ed-app .rb-item.rb-item--icon svg { width: 18px; height: 18px; stroke-width: 1.75; }
+.ed-app .rb-item:hover { color: #fff; background: #222426; }
+.ed-app .rb-item:focus-visible { outline: 2px solid rgba(219, 255, 2, .6); outline-offset: 1px; }
+.ed-app .rb-item.is-active { color: #dbff02; background: rgba(219, 255, 2, .1); box-shadow: inset 0 0 0 1px rgba(219, 255, 2, .22); }
+.ed-app .rb-item.is-active::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -5px; height: 2px; border-radius: 2px; background: #dbff02; }
+.ed-app .rb-item:active { transform: scale(.94); }
+
+/* AI Tools lock card */
+.ed-app .aix-lock { align-items: flex-start; gap: 8px; padding: 16px; border-radius: 12px; background: #1f2123; box-shadow: inset 0 0 0 1px rgba(219, 255, 2, .22); line-height: 1.5; }
+.ed-app .aix-lock__ico { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; color: #dbff02; background: rgba(219, 255, 2, .1); }
+.ed-app .aix-lock__ico svg { width: 18px; height: 18px; }
+.ed-app .aix-lock b { font: 400 17px/1.15 Anton, Impact, sans-serif; letter-spacing: .02em; text-transform: uppercase; color: #fff; }
+.ed-app .aix-lock .aix-go { align-self: stretch; margin-top: 4px; }
+.ed-app .aix-lock em { align-self: center; padding: 2px 8px; border-radius: 999px; background: #2a2c2e; color: #a1a3a5; font-size: 10.5px; letter-spacing: .04em; }

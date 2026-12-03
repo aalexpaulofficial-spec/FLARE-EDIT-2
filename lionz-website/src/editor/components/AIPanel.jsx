@@ -471,12 +471,18 @@ export default function AIPanel() {
         </div>
         {locked && (
           <div className="aix-lock">
+            <span className="aix-lock__ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="4" y="11" width="16" height="10" rx="2" />
+                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+              </svg>
+            </span>
             <b>AI tools are part of FLARE EDIT ULTRA</b>
             <span>FLARE VISION images, FLARE MOTION video, captions, colour grading, background removal and more.</span>
             <button className="aix-go aix-go--sm" onClick={() => setVersion('ultra')}>
               Unlock FLARE EDIT ULTRA
             </button>
-            <em>Current edition: {version.toUpperCase()}</em>
+            <em>Current plan · {version.toUpperCase()}</em>
           </div>
         )}
         {tabBody[tab]}

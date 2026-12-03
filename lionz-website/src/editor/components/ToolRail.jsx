@@ -3,7 +3,6 @@ import { useUI, setUI, useProject, update, ASPECTS } from '../store.js';
 import { EDITIONS } from '../features.js';
 import { setVersion, tier, requireFeature, requireTier } from '../actions.js';
 import { planById, fmtINR } from '../billing.js';
-import { FPS_OPTIONS } from '../timeStore.js';
 import { RES } from './Modals.jsx';
 
 /** Kept for the "All tools" panel. */
@@ -19,11 +18,18 @@ export const MORE_TOOLS = [
 ];
 
 const I = {
-  media: (on) => (
-    <path
-      fill={on ? 'currentColor' : 'none'}
-      d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"
-    />
+  media: () => <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />,
+  gear: () => (
+    <>
+      <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
+  help: () => (
+    <>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01" />
+    </>
   ),
   stock: () => (
     <>
@@ -89,14 +95,14 @@ export const RAIL = [
   { id: 'transitions', label: 'Transitions', small: true },
   { id: 'effects', label: 'Effects', icon: 'effects' },
   { id: 'templates', label: 'Templates', small: true },
-  { id: 'ai', label: 'AI Studio', small: true },
+  { id: 'ai', label: 'AI Tools', small: true },
 ];
 
 const ASPECT_LIST = [
   ['16:9', 'Landscape'],
-  ['9:16', 'Portrait'],
+  ['9:16', 'Vertical'],
   ['1:1', 'Square'],
-  ['4:5', 'Social'],
+  ['4:5', 'Portrait'],
   ['21:9', 'Cinema'],
 ];
 const RES_SHORT = { 720: '720p', 1080: '1080p', 1440: '2K', 2160: '4K' };
@@ -105,7 +111,8 @@ const RES_SHORT = { 720: '720p', 1080: '1080p', 1440: '2K', 2160: '4K' };
 export function outputSize(aspect, resId) {
   const [aw, ah] = ASPECTS[aspect] || ASPECTS['16:9'];
   const r = RES.find((x) => x.id === resId) || RES[1];
-  const k = r.long / Math.max(aw, ah);
+  // Resolution names the short side (1080p = 1920×1080 landscape, 1080×1920 vertical) — same as Export.
+  const k = Number(r.id) / Math.min(aw, ah);
   return [Math.round((aw * k) / 2) * 2, Math.round((ah * k) / 2) * 2];
 }
 
@@ -149,8 +156,9 @@ function Settings({ onClose }) {
             const k = 18 / Math.max(aw, ah);
             return (
               <button key={id} type="button" role="radio" aria-checked={aspect === id} className={aspect === id ? 'is-on' : ''} onClick={() => update((d) => void (d.aspect = id))} title={`${name} ${id}`}>
-                <i style={{ width: Math.round(aw * k), height: Math.round(ah * k) }} />
+                <span className="stg__ico"><i style={{ width: Math.max(6, Math.round(aw * k)), height: Math.max(6, Math.round(ah * k)) }} /></span>
                 <b>{id}</b>
+                <small>{name}</small>
               </button>
             );
           })}
@@ -170,8 +178,8 @@ function Settings({ onClose }) {
               title={r.label + (r.tier > T ? ' — FLARE EDIT PRO' : '')}
               onClick={() => (r.tier <= T || requireFeature('export4k', `${r.label} export`)) && update((d) => void (d.resolution = r.id))}
             >
-              {RES_SHORT[r.id]}
-              {r.tier > T && <em>PRO</em>}
+              <span>{RES_SHORT[r.id]}</span>
+              {r.tier > T && <em className="stg__pro">PRO</em>}
             </button>
           ))}
         </div>
@@ -180,9 +188,9 @@ function Settings({ onClose }) {
       <div className="stg__sec">
         <span className="stg__lab">Frame Rate</span>
         <div className="stg__seg" role="radiogroup" aria-label="Frame rate">
-          {FPS_OPTIONS.map((v) => (
+          {[24, 30, 60].map((v) => (
             <button key={v} type="button" role="radio" aria-checked={fps === v} className={fps === v ? 'is-on' : ''} onClick={() => update((d) => void (d.fps = v))}>
-              {v}
+              {v} <small>FPS</small>
             </button>
           ))}
         </div>
@@ -233,11 +241,11 @@ export default function ToolRail() {
   return (
     <nav className="rail rb-rail" aria-label="Tools">
       {RAIL.map((t) => {
-        // Media lives in the right column (Project media); every other tool opens in the left panel.
-        const on = t.id === 'media' ? side === 'media' : t.match ? t.match.includes(panel) : panel === t.id;
+        // Every tool (Media included) opens in the left panel; AI Tools is the default on entry.
+        const on = t.match ? t.match.includes(panel) : panel === t.id;
         return (
-          <button key={t.id} className={`rb-item ${on ? 'is-active' : ''} ${t.small ? 'rb-item--small' : ''}`} onClick={() => setUI(t.id === 'media' ? { side: 'media' } : { panel: t.id })} aria-pressed={on} title={t.label}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <button key={t.id} className={`rb-item ${on ? 'is-active' : ''} ${t.small ? 'rb-item--small' : ''}`} onClick={() => setUI({ panel: t.id })} aria-pressed={on} title={t.label}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               {I[t.icon || t.id](on)}
             </svg>
             <span className="rb-item__label">{t.label}</span>
@@ -246,15 +254,13 @@ export default function ToolRail() {
       })}
       <span className="rb-spacer" />
       <button className="rb-item rb-item--icon" onClick={() => setUI({ modal: { type: 'shortcuts' } })} title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round">
-          <circle cx="8" cy="8" r="6" />
-          <path d="M6.3 6.2a1.8 1.8 0 1 1 2.5 1.7c-.5.2-.8.6-.8 1.1v.4M8 11.3v.1" />
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          {I.help()}
         </svg>
       </button>
       <button className={`rb-item rb-item--icon rail-gear ${settings ? 'is-active' : ''}`} onClick={() => setSettings((s) => !s)} title="Settings — aspect ratio, resolution, frame rate" aria-label="Settings">
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M6.9 1.8h2.2l.35 1.6c.4.15.78.37 1.12.64l1.56-.5 1.1 1.9-1.21 1.1a4.6 4.6 0 0 1 0 1.3l1.21 1.1-1.1 1.9-1.56-.5c-.34.27-.72.49-1.12.64l-.35 1.6H6.9l-.35-1.6a4.6 4.6 0 0 1-1.12-.64l-1.56.5-1.1-1.9 1.21-1.1a4.6 4.6 0 0 1 0-1.3L2.77 5.44l1.1-1.9 1.56.5c.34-.27.72-.49 1.12-.64z" />
-          <circle cx="8" cy="8" r="1.9" />
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          {I.gear()}
         </svg>
       </button>
       {settings && <Settings onClose={() => setSettings(false)} />}

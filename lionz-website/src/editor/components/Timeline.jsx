@@ -84,10 +84,30 @@ function PlayheadHandle({ zoom }) {
 
 function PlayheadLine({ zoom }) {
   const t = useTime();
-  return <div className="tl-ph-line" style={{ transform: `translateX(${HEAD_W + t * zoom}px)` }} />;
+  const ref = useRef(null);
+  const [h, setH] = useState(null);
+  // End exactly at the bottom of the last track (not in the empty space / scrollbar below it).
+  useEffect(() => {
+    const canvas = ref.current?.parentElement;
+    if (!canvas) return undefined;
+    const measure = () => {
+      const rows = [...canvas.querySelectorAll(':scope > .tl-row:not(.tl-dropzone)')];
+      const last = rows[rows.length - 1];
+      if (!last) return;
+      const bottom = last.offsetTop + last.offsetHeight;
+      setH((old) => (old === bottom ? old : bottom));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(canvas);
+    const mo = new MutationObserver(measure);
+    mo.observe(canvas, { childList: true });
+    return () => (ro.disconnect(), mo.disconnect());
+  }, []);
+  return <div ref={ref} className="tl-ph-line" style={{ transform: `translateX(${HEAD_W + t * zoom}px)`, ...(h ? { bottom: 'auto', height: h } : null) }} />;
 }
 
-const MARKER_COLORS = ['#5BE0FF', '#7FA2FF', '#C4B5FD', '#FF7FC8', '#FFC59E', '#FFE08A', '#7BD389', '#FF5F6D'];
+const MARKER_COLORS = ['#ff5a4f', '#4f8bff', '#dbff02', '#ffffff', '#ff9f43', '#3ddc97', '#5be0ff', '#a1a3a5'];
 
 /** Marker flag on the ruler: click = jump, drag = move, right-click = menu. */
 function Marker({ m, zoom, onMenu }) {
@@ -1316,7 +1336,7 @@ export default function Timeline() {
   const addMarker = () => {
     if (!requireFeature('enhancedTimeline', 'Timeline markers')) return;
     const t = timeStore.get().t;
-    update((d) => void d.markers.push({ id: `m${Date.now()}`, t, name: `Marker ${d.markers.length + 1}`, color: ['#5BE0FF', '#FFC59E', '#C4B5FD', '#FF7FC8'][d.markers.length % 4] }));
+    update((d) => void d.markers.push({ id: `m${Date.now()}`, t, name: `Marker ${d.markers.length + 1}`, color: ['#ff5a4f', '#4f8bff'][d.markers.length % 2] }));
   };
 
   // Resize the timeline by dragging its top edge
