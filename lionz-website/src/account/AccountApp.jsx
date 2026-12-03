@@ -439,12 +439,44 @@ function Reset({ go, session }) {
   );
 }
 
+/* Cinematic slideshow (Unsplash License — see public/auth/CREDITS.txt). */
+const SLIDES = [
+  { src: '/auth/film-crew-soundstage.jpg', pos: '50% 60%', caption: 'On set' },
+  { src: '/auth/cinema-camera.jpg', pos: '40% 55%', caption: 'Cinema camera' },
+  { src: '/auth/clapperboard.jpg', pos: '70% 50%', caption: 'Scene · Take' },
+  { src: '/auth/editing-desk.jpg', pos: '45% 50%', caption: 'In the edit' },
+];
+const SLIDE_MS = 6500;
+
+function Slideshow() {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    SLIDES.forEach((s) => (new Image().src = s.src)); // preload so cross-fades never flash
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const t = setInterval(() => setI((n) => (n + 1) % SLIDES.length), SLIDE_MS);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <div className="acc-slides" aria-hidden="true">
+      {SLIDES.map((s, n) => (
+        <div key={s.src} className={`acc-slide ${n === i ? 'is-on' : ''}`} style={{ backgroundImage: `url(${s.src})`, backgroundPosition: s.pos }} />
+      ))}
+      <div className="acc-slides__shade" />
+      <div className="acc-slides__dots">
+        {SLIDES.map((s, n) => (
+          <span key={s.src} className={n === i ? 'is-on' : ''} style={{ '--dur': `${SLIDE_MS}ms` }} />
+        ))}
+        <em>{SLIDES[i].caption}</em>
+      </div>
+    </div>
+  );
+}
+
 function AuthShell({ children }) {
   return (
     <div className="acc-auth">
-      <aside className="acc-auth__brand" aria-hidden="true">
-        <PlanArt plan="ultra" className="acc-auth__art" />
-        <div className="acc-auth__shade" />
+      <aside className="acc-auth__brand">
+        <Slideshow />
         <a className="acc-wordmark" href="/">
           <b>FLAMESONE</b>
           <i>|</i>

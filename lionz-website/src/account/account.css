@@ -41,28 +41,65 @@ body {
   min-height: 100vh;
 }
 .acc-auth__brand {
-  position: relative;
+  /* Stays in view while the form scrolls; content is sized to the window height so nothing clips. */
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
-  padding: 40px 56px;
+  padding: clamp(24px, 4.5vh, 40px) clamp(28px, 4vw, 56px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 24px;
   border-right: 1px solid rgba(255, 255, 255, 0.06);
+  background: #04050c;
 }
-.acc-auth__art { position: absolute; inset: 0; width: 100%; height: 100%; transform: scale(1.15); animation: acc-drift 22s ease-in-out infinite alternate; }
-@keyframes acc-drift { to { transform: scale(1.28) translate(-2%, 2%); } }
-.acc-auth__shade {
+
+/* The wordmark hugs its text (otherwise it stretches across the panel, under the slide dots). */
+.acc-auth__brand .acc-wordmark { align-self: flex-start; }
+
+/* ---- cinematic slideshow ---- */
+.acc-slides { position: absolute; inset: 0; overflow: hidden; }
+.acc-slide {
+  position: absolute;
+  inset: -2%;
+  background-size: cover;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 1.6s ease, transform 8s linear;
+  will-change: opacity, transform;
+}
+.acc-slide.is-on { opacity: 1; transform: scale(1.14); }
+.acc-slides__shade {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(120% 80% at 20% 100%, rgba(4, 5, 12, 0.96) 30%, rgba(4, 5, 12, 0.4) 70%, transparent),
-    linear-gradient(180deg, rgba(4, 5, 12, 0.55), transparent 30%);
+    linear-gradient(180deg, rgba(4, 5, 12, 0.72) 0%, rgba(4, 5, 12, 0.2) 22%, rgba(4, 5, 12, 0.35) 45%, rgba(4, 5, 12, 0.9) 72%, #04050c 100%),
+    linear-gradient(90deg, rgba(4, 5, 12, 0.55), transparent 60%),
+    radial-gradient(80% 60% at 20% 100%, rgba(61, 59, 160, 0.28), transparent 70%);
 }
-.acc-auth__copy { position: relative; z-index: 2; max-width: 520px; }
+.acc-slides__dots {
+  position: absolute;
+  z-index: 3;
+  top: clamp(24px, 4.5vh, 40px);
+  right: clamp(28px, 4vw, 56px);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.acc-slides__dots span { position: relative; width: 22px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.22); overflow: hidden; }
+.acc-slides__dots span.is-on::after { content: ''; position: absolute; inset: 0; background: #fff; transform-origin: left; animation: acc-dot var(--dur) linear forwards; }
+@keyframes acc-dot { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.acc-slides__dots em { margin-left: 8px; font-style: normal; font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255, 255, 255, 0.7); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6); }
+
+.acc-auth__copy { position: relative; z-index: 2; max-width: 520px; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.5); }
 .acc-auth__copy h2 {
-  margin: 22px 0 14px;
+  margin: clamp(12px, 2.2vh, 22px) 0 clamp(8px, 1.4vh, 14px);
   font-family: var(--font-display);
-  font-size: clamp(38px, 3.6vw, 60px);
+  font-size: clamp(30px, min(3.6vw, 6.4vh), 60px);
   line-height: 1.02;
   letter-spacing: -0.035em;
   color: #fff;
@@ -79,11 +116,18 @@ body {
   background-clip: text;
   color: transparent;
   padding-right: 0.1em;
+  text-shadow: none;
 }
-.acc-auth__copy p { color: rgba(255, 255, 255, 0.66); font-size: 16px; line-height: 1.6; margin: 0 0 22px; }
-.acc-auth__copy ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.acc-auth__copy li { display: flex; align-items: center; gap: 10px; color: rgba(255, 255, 255, 0.82); font-size: 14.5px; }
-.acc-auth__copy li svg { color: var(--lavender); }
+.acc-auth__copy p { color: rgba(255, 255, 255, 0.78); font-size: clamp(14px, 1.9vh, 16px); line-height: 1.55; margin: 0 0 clamp(12px, 2.2vh, 22px); }
+.acc-auth__copy ul { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(6px, 1.1vh, 10px); }
+.acc-auth__copy li { display: flex; align-items: center; gap: 10px; color: rgba(255, 255, 255, 0.9); font-size: clamp(13px, 1.8vh, 14.5px); }
+.acc-auth__copy li svg { color: var(--lavender); flex: none; }
+@media (max-height: 560px) {
+  .acc-auth__copy p { display: none; }
+}
+@media (max-width: 1180px) {
+  .acc-slides__dots em { display: none; }
+}
 
 .acc-auth__main {
   display: flex;
@@ -447,5 +491,6 @@ body {
   .acc-wordmark i { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .acc-auth__art { animation: none; }
+  .acc-slide { transition: opacity 0.6s ease; transform: none !important; }
+  .acc-slides__dots span.is-on::after { animation: none; transform: none; }
 }
