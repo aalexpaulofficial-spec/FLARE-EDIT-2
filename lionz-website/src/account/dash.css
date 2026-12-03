@@ -316,3 +316,14 @@ body:has(.ad) { background: #141414; }
   .ad *,
   .ad { animation: none !important; transition: none !important; }
 }
+
+/* Top bar: brand left, tabs centred, bell / Open editor / avatar pinned right — independent of the tabs */
+@media (min-width: 861px) {
+  .ad-nav__bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .ad-brand { grid-column: 1; justify-self: start; }
+  .ad-tabs { grid-column: 2; margin: 0; }
+  .ad-nav__end { grid-column: 3; justify-self: end; }
+}
+@media (max-width: 860px) {
+  .ad-nav__end { margin-left: auto; }
+}
