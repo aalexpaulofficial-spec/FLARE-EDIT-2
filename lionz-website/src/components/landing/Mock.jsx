@@ -6,7 +6,7 @@
 import './mock.css';
 
 const PORTRAIT = '/landing/filmmaker.jpg';
-const PLAYER = '/landing/cinematographer.jpg';
+const PLAYER = '/landing/hero-portrait.jpg';
 const STRIP = '/landing/film-crew.jpg';
 
 const Ico = ({ d, size = 12 }) => (
