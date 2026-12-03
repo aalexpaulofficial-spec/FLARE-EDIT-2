@@ -1,9 +1,9 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useUI, setUI, useProject, projectDuration, ASPECTS, update, dismissToast } from '../store.js';
 import { editionById, FEATURE_TIER } from '../features.js';
 import { setVersion, tier, requireFeature } from '../actions.js';
 import { engine, exportFormats } from '../engine/engine.js';
-import { exportProject, canExportOffline } from '../engine/exporter.js';
+import { exportProject, canExportOffline, encodableVideoCodecs, CODEC_LABEL } from '../engine/exporter.js';
 import { formatTC, FPS_OPTIONS } from '../timeStore.js';
 import { gradient } from '../../lib/color.js';
 import { FxPreviewModal, TitlePreviewModal, SplitPreviewModal } from './FxLibrary.jsx';
@@ -42,30 +42,76 @@ export const RES = [
   { id: '2160', label: '2160p 4K', long: 3840, tier: 3 },
 ];
 
+const fmtDur = (s) => {
+  const t = Math.max(0, Math.round(s));
+  const m = Math.floor(t / 60);
+  return m ? `${m}m ${t % 60}s` : `${t}s`;
+};
+const fmtSize = (b) => (b >= 1073741824 ? `${(b / 1073741824).toFixed(1)} GB` : b >= 1048576 ? `${Math.max(1, Math.round(b / 1048576))} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
+const BITRATES = [
+  { id: 'high', label: 'Recommended', bpp: 0.23 },
+  { id: 'draft', label: 'Low (smaller file)', bpp: 0.12 },
+  { id: 'max', label: 'High (best quality)', bpp: 0.4 },
+];
+const RES_SHORT = { 720: '720P', 1080: '1080P', 1440: '2K', 2160: '4K' };
+
+function Chev({ open }) {
+  return (
+    <svg className={`xp-chev ${open ? 'is-open' : ''}`} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 10l4-4 4 4" />
+    </svg>
+  );
+}
+function XpSelect({ label, value, onChange, children, disabled }) {
+  return (
+    <label className="xp-field">
+      <span className="xp-field__lab">{label}</span>
+      <span className="xp-select">
+        <select value={value} onChange={(e) => onChange(e.target.value)} disabled={disabled}>
+          {children}
+        </select>
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M4.5 6.5h7L8 10z" />
+        </svg>
+      </span>
+    </label>
+  );
+}
+const XIcon = () => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+    <path d="M4 4l8 8M12 4l-8 8" />
+  </svg>
+);
+
 function ExportModal() {
   const p = useProject();
   const share = useUI((u) => !!u.modal?.share);
   const [shareMsg, setShareMsg] = useState('');
   const offline = useMemo(() => canExportOffline(), []);
-  const formats = useMemo(
-    () =>
-      offline
-        ? [
-            { id: 'mp4', label: 'MP4 (H.264 + AAC)', ext: 'mp4' },
-            { id: 'webm', label: 'WebM (VP9 + Opus)', ext: 'webm' },
-          ]
-        : exportFormats(),
-    [offline],
-  );
-  // Resolution and frame rate are project settings (Settings panel) — the dialog edits the same values.
+  const recFormats = useMemo(() => (offline ? [] : exportFormats()), [offline]);
   const fps = p.fps || 30;
   const setFps = (v) => update((d) => void (d.fps = v));
   const job = useRef(null);
-  const [fmt, setFmt] = useState(formats[0]?.id);
+  const [fmt, setFmt] = useState(offline ? 'mp4' : recFormats[0]?.id);
   const res = RES.some((x) => x.id === p.resolution) ? p.resolution : '1080';
   const setRes = (v) => update((d) => void (d.resolution = v));
   const [quality, setQuality] = useState('high');
+  const [codec, setCodec] = useState('');
+  const [codecs, setCodecs] = useState([]);
+  const [channels, setChannels] = useState(2);
+  const [openV, setOpenV] = useState(true);
+  const [openA, setOpenA] = useState(true);
+  const [name, setName] = useState(() => (p.name || 'FLARE EDIT Export').replace(/[^\w\- ]+/g, '').trim() || 'FLARE EDIT Export');
+  const [saveHandle, setSaveHandle] = useState(null);
   const [state, setState] = useState({ phase: 'setup', progress: 0, url: null, size: 0 });
+  // Poster: the frame currently in the player.
+  const poster = useMemo(() => {
+    try {
+      return engine.canvas?.toDataURL('image/jpeg', 0.82) || null;
+    } catch {
+      return null;
+    }
+  }, []);
   const dur = projectDuration(p);
   const T = tier();
   const close = () => {
@@ -78,179 +124,313 @@ function ExportModal() {
   const k = r.long / Math.max(aw, ah);
   const W = Math.round((aw * k) / 2) * 2;
   const H = Math.round((ah * k) / 2) * 2;
-  const f = formats.find((x) => x.id === fmt);
-  const baseName = (p.name || 'FLARE EDIT Export').replace(/[^\w\- ]+/g, '').trim() || 'FLARE EDIT Export';
-  const fileName = `${baseName}.${state.ext || f?.ext || 'webm'}`;
+  const recF = recFormats.find((x) => x.id === fmt);
+  const ext = offline ? fmt : recF?.ext || 'webm';
+  const fileName = `${name || 'FLARE EDIT Export'}.${state.ext || ext}`;
+  const br = BITRATES.find((b) => b.id === quality);
+  const outFps = offline ? fps : 30;
+  const estBytes = (W * H * outFps * dur * br.bpp) / 8 + ((channels === 1 ? 64e3 : 128e3) * dur) / 8;
+
+  // Codecs this browser can really encode for the chosen container and size.
+  useEffect(() => {
+    if (!offline) return undefined;
+    let live = true;
+    encodableVideoCodecs(fmt, W, H).then((list) => {
+      if (!live) return;
+      setCodecs(list);
+      setCodec((c) => (list.includes(c) ? c : list[0] || ''));
+    });
+    return () => {
+      live = false;
+    };
+  }, [offline, fmt, W, H]);
+
+  const pickLocation = async () => {
+    try {
+      const h = await window.showSaveFilePicker({
+        suggestedName: `${name}.${ext}`,
+        types: [{ description: `${ext.toUpperCase()} video`, accept: { [ext === 'mp4' ? 'video/mp4' : 'video/webm']: [`.${ext}`] } }],
+      });
+      setSaveHandle(h);
+      setName(h.name.replace(/\.[^.]+$/, ''));
+    } catch (e) {
+      if (e?.name !== 'AbortError') setShareMsg(`Couldn’t choose a location: ${e.message}`);
+    }
+  };
 
   const start = async () => {
-    if (!f) return;
+    if (!offline && !recF) return;
     setState({ phase: 'rendering', progress: 0, label: 'Preparing…' });
     const onProgress = (pr, label) => setState((s) => ({ ...s, progress: pr, label: label || s.label }));
     try {
       let blob;
-      let ext = f.ext;
+      let outExt = ext;
       let info = null;
       if (offline) {
         job.current = { cancelled: false };
-        const out = await exportProject({ width: W, height: H, fps, container: f.id, quality }, onProgress, job.current);
+        const out = await exportProject({ width: W, height: H, fps, container: fmt, quality, videoCodec: codec || undefined, channels }, onProgress, job.current);
         blob = out.blob;
-        ext = out.ext;
+        outExt = out.ext;
         info = out;
       } else {
         const bitrate = { draft: 4e6, high: 12e6, max: 28e6 }[quality] * (r.long / 1920);
-        blob = await engine.exportVideo({ width: W, height: H, fps: 30, mimeType: f.mime, bitrate }, onProgress);
+        blob = await engine.exportVideo({ width: W, height: H, fps: 30, mimeType: recF.mime, bitrate }, onProgress);
       }
       const url = URL.createObjectURL(blob);
-      setState({ phase: 'done', progress: 1, url, size: blob.size, ext, info, blob });
-      if (!share) {
+      let savedTo = null;
+      if (saveHandle && saveHandle.name.toLowerCase().endsWith(`.${outExt}`)) {
+        const w = await saveHandle.createWritable();
+        await w.write(blob);
+        await w.close();
+        savedTo = saveHandle.name;
+      } else if (!share) {
         const a = document.createElement('a');
         a.href = url;
-        a.download = `${baseName}.${ext}`;
+        a.download = `${name || 'FLARE EDIT Export'}.${outExt}`;
         a.click();
       }
+      setState({ phase: 'done', progress: 1, url, size: blob.size, ext: outExt, info, blob, savedTo });
     } catch (e) {
       setState({ phase: e.message === 'cancelled' ? 'setup' : 'error', progress: 0, error: e.message });
     }
   };
+  const cancel = () => (offline ? job.current && (job.current.cancelled = true) : engine.cancelExport());
 
-  return (
-    <Shell onClose={state.phase === 'rendering' ? null : close} wide>
-      <div className="exp">
-        <h3>{share ? 'Share video' : 'Export video'}</h3>
-        {dur <= 0 ? (
-          <p className="exp__note">Your timeline is empty — add some clips first.</p>
-        ) : state.phase === 'rendering' ? (
-          <div className="exp__progress">
-            <div className="exp__bar">
-              <span style={{ width: `${state.progress * 100}%` }} />
-            </div>
-            <div className="exp__meta">
-              <span>
-                {state.label || 'Exporting…'} {Math.round(state.progress * 100)}% · {formatTC(state.progress * dur)} / {formatTC(dur)}
-              </span>
-              <button className="mbtn" onClick={() => (offline ? job.current && (job.current.cancelled = true) : engine.cancelExport())}>
-                Cancel
-              </button>
-            </div>
-            <p className="exp__note">
-              {offline
-                ? 'Every frame is rendered exactly as in the preview — titles, effects, transitions and audio — so the video matches your timeline to the frame.'
-                : 'FLARE EDIT renders in real time with full effects and audio — keep this tab open and visible.'}
-            </p>
-          </div>
-        ) : state.phase === 'done' ? (
-          <div className="exp__done">
-            <span className="exp__check">✓</span>
-            <strong>Export complete</strong>
-            <span>
-              {fileName} · {(state.size / 1048576).toFixed(1)} MB · {W}×{H}
-              {state.info ? ` · ${formatTC(state.info.duration)} · ${state.info.frames} frames` : ''}
+  const doShare = async () => {
+    const file = new File([state.blob], fileName, { type: state.blob.type || 'video/mp4' });
+    try {
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: p.name || 'FLARE EDIT video' });
+        setShareMsg('Shared.');
+      } else {
+        const a = document.createElement('a');
+        a.href = state.url;
+        a.download = fileName;
+        a.click();
+        setShareMsg('This browser can’t share files directly — the video was downloaded so you can send it.');
+      }
+    } catch (e) {
+      if (e?.name !== 'AbortError') setShareMsg(`Sharing failed: ${e.message}`);
+    }
+  };
+
+  const codecLabel = offline ? CODEC_LABEL[codec] || 'Auto' : recF?.label || '—';
+  const summary = [
+    ['Video Name', name || 'FLARE EDIT Export'],
+    ['Duration', fmtDur(dur)],
+    ['Size', `about ${fmtSize(estBytes)}`],
+    ['Resolution', `${RES_SHORT[res]} · ${W}×${H}`],
+    ['Bit rate', br.label],
+    ['Codec', codecLabel],
+    ['Format', ext],
+    ['Frame rate', `${outFps} fps`],
+    ['Channel Selection', channels === 1 ? 'Mono' : 'Stereo'],
+  ];
+
+  /* ---------- success ---------- */
+  if (state.phase === 'done') {
+    const c = state.info?.codecs;
+    return (
+      <div className="modal-scrim xp-scrim" onPointerDown={(e) => e.target === e.currentTarget && close()}>
+        <div className="xp-done" role="dialog" aria-modal="true" aria-label="Export complete">
+          {poster && <img className="xp-done__bg" src={poster} alt="" />}
+          <button className="xp-x xp-done__x" onClick={close} aria-label="Close">
+            <XIcon />
+          </button>
+          <div className="xp-done__body">
+            <span className="xp-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M6.5 12.5l3.5 3.5 7.5-8" />
+              </svg>
             </span>
-            <video className="exp__preview" src={state.url} controls />
-            <div className="upg__actions">
-              {share && (
-                <button
-                  className="mbtn mbtn--primary"
-                  onClick={async () => {
-                    const file = new File([state.blob], fileName, { type: state.blob.type || 'video/mp4' });
-                    try {
-                      if (navigator.canShare?.({ files: [file] })) {
-                        await navigator.share({ files: [file], title: p.name || 'FLARE EDIT video' });
-                        setShareMsg('Shared.');
-                      } else {
-                        const a = document.createElement('a');
-                        a.href = state.url;
-                        a.download = fileName;
-                        a.click();
-                        setShareMsg('This browser can’t share files directly — the video was downloaded so you can send it.');
-                      }
-                    } catch (e) {
-                      if (e?.name !== 'AbortError') setShareMsg(`Sharing failed: ${e.message}`);
-                    }
-                  }}
-                >
-                  Share…
-                </button>
-              )}
-              <a className={`mbtn ${share ? '' : 'mbtn--primary'}`} href={state.url} download={fileName}>
-                {share ? 'Download' : 'Download again'}
+            <h2 className="xp-done__title">Export success</h2>
+            <p className="xp-done__sub">
+              {state.savedTo ? `Saved as ${state.savedTo}` : `${fileName} downloaded`} · {fmtSize(state.size)} · {W}×{H}
+              {state.info ? ` · ${fmtDur(state.info.duration)}` : ''}
+              {c ? ` · ${CODEC_LABEL[c.video] || c.video}${c.hasAudio ? ` + ${CODEC_LABEL[c.audio] || c.audio}` : ' · no audio'}` : ''}
+            </p>
+            <div className="xp-done__actions">
+              <a className="xp-btn xp-btn--dark" href={state.url} target="_blank" rel="noopener noreferrer">
+                Open video
               </a>
-              <button className="mbtn" onClick={close}>
-                Back to editing
+              <button className="xp-btn xp-btn--lime" onClick={doShare}>
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <circle cx="11.5" cy="4" r="1.8" />
+                  <circle cx="4.5" cy="8" r="1.8" />
+                  <circle cx="11.5" cy="12" r="1.8" />
+                  <path d="M6.1 7.1 9.9 4.9M6.1 8.9l3.8 2.2" />
+                </svg>
+                Share
               </button>
             </div>
-            {shareMsg && <p className="exp__note">{shareMsg}</p>}
+            {shareMsg && <p className="xp-done__note">{shareMsg}</p>}
           </div>
-        ) : (
-          <>
-            {state.phase === 'error' && <p className="exp__err">Export failed: {state.error}</p>}
-            <div className="exp__grid">
-              <label>
-                Format
-                <select value={fmt} onChange={(e) => setFmt(e.target.value)}>
-                  {formats.map((x) => (
-                    <option key={x.id} value={x.id}>
-                      {x.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Resolution
-                <select
-                  value={res}
-                  onChange={(e) => {
-                    const pick = RES.find((x) => x.id === e.target.value);
-                    if (pick.tier > T && !requireFeature('export4k', `${pick.label} export`)) return;
-                    setRes(pick.id);
-                  }}
-                >
-                  {RES.map((x) => (
-                    <option key={x.id} value={x.id}>
-                      {x.label}
-                      {x.tier > T ? ' 🔒 PRO' : ''}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Quality
-                <select value={quality} onChange={(e) => setQuality(e.target.value)}>
-                  <option value="draft">Draft (small file)</option>
-                  <option value="high">High</option>
-                  <option value="max">Maximum</option>
-                </select>
-              </label>
-              <label>
-                Frame rate
-                <select disabled={!offline} value={offline ? fps : 30} onChange={(e) => setFps(Number(e.target.value))}>
-                  {FPS_OPTIONS.map((v) => (
-                    <option key={v} value={v}>
-                      {v} fps
-                    </option>
-                  ))}
-                </select>
-              </label>
+        </div>
+      </div>
+    );
+  }
+
+  const rendering = state.phase === 'rendering';
+  return (
+    <div className="modal-scrim xp-scrim" onPointerDown={(e) => e.target === e.currentTarget && !rendering && close()}>
+      <div className={`xp ${rendering ? 'xp--progress' : ''}`} role="dialog" aria-modal="true" aria-label="Export">
+        <header className="xp__head">
+          <strong>{share ? 'Share' : 'Export'}</strong>
+          {!rendering && (
+            <button className="xp-x" onClick={close} aria-label="Close">
+              <XIcon />
+            </button>
+          )}
+        </header>
+
+        <div className="xp__body">
+          <div className="xp__poster">{poster ? <img src={poster} alt="Current frame" /> : <span>No preview</span>}</div>
+
+          {dur <= 0 ? (
+            <div className="xp__form">
+              <p className="xp-note">Your timeline is empty — add some clips first.</p>
             </div>
-            <div className="exp__summary">
-              <span>{fileName}</span>
-              <span>
-                {W}×{H} · {formatTC(dur)} · {p.aspect}
-              </span>
-            </div>
-            {!formats.length && <p className="exp__err">This browser can’t record video. Use Chrome, Edge or Firefox.</p>}
-            <div className="upg__actions">
-              <button className="mbtn mbtn--primary" onClick={start} disabled={!formats.length}>
-                Export {res === '2160' ? '4K' : `${res}p`}
+          ) : rendering ? (
+            <dl className="xp-sum">
+              {summary.map(([a, b]) => (
+                <div key={a}>
+                  <dt>{a}</dt>
+                  <dd>{b}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <div className="xp__form">
+              {state.phase === 'error' && <p className="xp-err">Export failed: {state.error}</p>}
+              <label className="xp-field">
+                <span className="xp-field__lab">Name</span>
+                <input className="xp-input" value={name} onChange={(e) => setName(e.target.value.replace(/[\\/:*?"<>|]+/g, ''))} spellCheck={false} />
+              </label>
+              <div className="xp-field">
+                <span className="xp-field__lab">Export to</span>
+                <div className="xp-input xp-input--path">
+                  <span>{saveHandle ? saveHandle.name : 'Your Downloads folder'}</span>
+                  {'showSaveFilePicker' in window && (
+                    <button type="button" onClick={pickLocation} title="Choose where to save" aria-label="Choose where to save">
+                      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                        <path d="M1.5 4A1.5 1.5 0 0 1 3 2.5h3l1.5 1.6H13A1.5 1.5 0 0 1 14.5 5.6v6.9A1.5 1.5 0 0 1 13 14H3a1.5 1.5 0 0 1-1.5-1.5z" />
+                      </svg>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <button type="button" className="xp-sec" onClick={() => setOpenV(!openV)} aria-expanded={openV}>
+                Video settings <Chev open={openV} />
               </button>
-              <button className="mbtn" onClick={close}>
+              {openV && (
+                <>
+                  <XpSelect
+                    label="Resolution"
+                    value={res}
+                    onChange={(v) => {
+                      const pick = RES.find((x) => x.id === v);
+                      if (pick.tier > T && !requireFeature('export4k', `${pick.label} export`)) return;
+                      setRes(pick.id);
+                    }}
+                  >
+                    {RES.map((x) => (
+                      <option key={x.id} value={x.id}>
+                        {RES_SHORT[x.id]}
+                        {x.tier > T ? ' — PRO' : ''}
+                      </option>
+                    ))}
+                  </XpSelect>
+                  <XpSelect label="Bit rate" value={quality} onChange={setQuality}>
+                    {BITRATES.map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {b.label}
+                      </option>
+                    ))}
+                  </XpSelect>
+                  <XpSelect label="Codec" value={offline ? codec : 'rec'} onChange={setCodec} disabled={!offline || !codecs.length}>
+                    {!offline ? (
+                      <option value="rec">{recF?.label || 'Browser default'}</option>
+                    ) : codecs.length ? (
+                      codecs.map((c) => (
+                        <option key={c} value={c}>
+                          {CODEC_LABEL[c]}
+                        </option>
+                      ))
+                    ) : (
+                      <option value="">Checking…</option>
+                    )}
+                  </XpSelect>
+                  <XpSelect label="Format" value={fmt} onChange={setFmt}>
+                    {offline
+                      ? ['mp4', 'webm'].map((x) => (
+                          <option key={x} value={x}>
+                            {x}
+                          </option>
+                        ))
+                      : recFormats.map((x) => (
+                          <option key={x.id} value={x.id}>
+                            {x.ext}
+                          </option>
+                        ))}
+                  </XpSelect>
+                  <XpSelect label="Frame rate" value={outFps} onChange={(v) => setFps(Number(v))} disabled={!offline}>
+                    {(offline ? FPS_OPTIONS : [30]).map((v) => (
+                      <option key={v} value={v}>
+                        {v} fps
+                      </option>
+                    ))}
+                  </XpSelect>
+                </>
+              )}
+
+              <button type="button" className="xp-sec" onClick={() => setOpenA(!openA)} aria-expanded={openA}>
+                Audio settings <Chev open={openA} />
+              </button>
+              {openA && (
+                <XpSelect label="Channel Selection" value={channels} onChange={(v) => setChannels(Number(v))} disabled={!offline}>
+                  <option value={2}>Stereo out</option>
+                  <option value={1}>Mono out</option>
+                </XpSelect>
+              )}
+              {!offline && !recFormats.length && <p className="xp-err">This browser can’t record video. Use Chrome, Edge or Firefox.</p>}
+              {shareMsg && <p className="xp-note">{shareMsg}</p>}
+            </div>
+          )}
+        </div>
+
+        <footer className="xp__foot">
+          {rendering ? (
+            <>
+              <span className="xp-pct">{Math.round(state.progress * 100)} %</span>
+              <div className="xp-bar" role="progressbar" aria-valuenow={Math.round(state.progress * 100)} aria-valuemin={0} aria-valuemax={100} aria-label={state.label || 'Exporting'}>
+                <span style={{ width: `${state.progress * 100}%` }} />
+              </div>
+              <span className="xp-stage">{state.label}</span>
+              <button className="xp-btn xp-btn--dark" onClick={cancel}>
                 Cancel
               </button>
-            </div>
-          </>
-        )}
+            </>
+          ) : (
+            <>
+              <span className="xp-meta">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true">
+                  <rect x="2" y="3" width="12" height="10" rx="1.6" />
+                  <path d="M2 6h12" />
+                </svg>
+                Duration: {fmtDur(dur)} | Size: about {fmtSize(estBytes)}
+              </span>
+              <button className="xp-btn xp-btn--lime" onClick={start} disabled={dur <= 0 || (!offline && !recF) || (offline && !codecs.length)}>
+                <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <path d="M5 7V5a3 3 0 0 1 6 0v2h.5A1.5 1.5 0 0 1 13 8.5v4A1.5 1.5 0 0 1 11.5 14h-7A1.5 1.5 0 0 1 3 12.5v-4A1.5 1.5 0 0 1 4.5 7zm1.5 0h3V5a1.5 1.5 0 0 0-3 0z" />
+                </svg>
+                {share ? 'Export & share' : 'Export'}
+              </button>
+            </>
+          )}
+        </footer>
       </div>
-    </Shell>
+    </div>
   );
 }
 

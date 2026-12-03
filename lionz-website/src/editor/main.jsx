@@ -6,6 +6,7 @@ import '../styles/global.css';
 import './editor.css';
 import './editor-ref.css';
 import './editor-theme.css';
+import './editor-maxs.css';
 
 const root = createRoot(document.getElementById('root'));
 

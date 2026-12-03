@@ -4,22 +4,25 @@ import { MediaPanel } from './Panels.jsx';
 import Inspector from './Inspector.jsx';
 
 /**
- * Right column (reference layout): "Project media" grid, with the clip Properties
- * (the full Inspector) one tab away. Selecting a clip shows its properties;
- * clearing the selection returns to the media.
+ * Right column (reference layout): "Project media". While the left column shows AI
+ * Tools, clip properties live there (reference); with any other tool open on the
+ * left, the clip Properties (the full Inspector) are one tab away here instead.
  */
 export default function SidePanel() {
   const side = useUI((u) => u.side);
+  const panel = useUI((u) => u.panel);
   const selectedId = useUI((u) => u.selectedId);
   const count = useProject((p) => p.media.length);
+  const propsHere = panel !== 'ai';
+  const view = propsHere ? side : 'media';
   const first = useRef(true);
   // Selections made from inside this column (e.g. "Add to timeline") keep the media in view.
   const fromSide = useRef(false);
   useEffect(() => {
     const down = (e) => {
       fromSide.current = !!e.target.closest?.('.side');
-      // Clicking a clip (timeline or player) always brings up its properties, even if already selected.
-      if (e.target.closest?.('.tl-clip, .viewer__stage')) setTimeout(() => getUI().selectedId && setUI({ side: 'props' }), 0);
+      // Clicking a clip (timeline or player) brings up its properties, even if already selected.
+      if (e.target.closest?.('.tl-clip, .viewer__stage')) setTimeout(() => getUI().selectedId && getUI().panel !== 'ai' && setUI({ side: 'props' }), 0);
     };
     window.addEventListener('pointerdown', down, true);
     return () => window.removeEventListener('pointerdown', down, true);
@@ -29,29 +32,47 @@ export default function SidePanel() {
       first.current = false;
       return;
     }
-    if (fromSide.current) return;
+    if (fromSide.current || !propsHere) return;
     setUI({ side: selectedId ? 'props' : 'media' });
-  }, [selectedId]);
+  }, [selectedId, propsHere]);
+
+  const pick = () => document.querySelector('.side .lib input[type=file][accept*="video"]')?.click();
 
   return (
-    <aside className={`side side--${side}`} aria-label={side === 'media' ? 'Project media' : 'Properties'}>
+    <aside className={`side side--${view}`} aria-label={view === 'media' ? 'Project media' : 'Properties'}>
       <header className="side__head">
-        <div className="side__tabs" role="tablist">
-          <button type="button" role="tab" aria-selected={side === 'media'} className={side === 'media' ? 'is-on' : ''} onClick={() => setUI({ side: 'media' })}>
-            Project media
-          </button>
-          <button type="button" role="tab" aria-selected={side === 'props'} className={side === 'props' ? 'is-on' : ''} onClick={() => setUI({ side: 'props' })}>
-            Properties
-          </button>
-        </div>
-        {side === 'media' && (
+        {propsHere ? (
+          <div className="side__tabs" role="tablist">
+            <button type="button" role="tab" aria-selected={view === 'media'} className={view === 'media' ? 'is-on' : ''} onClick={() => setUI({ side: 'media' })}>
+              Project media
+            </button>
+            <button type="button" role="tab" aria-selected={view === 'props'} className={view === 'props' ? 'is-on' : ''} onClick={() => setUI({ side: 'props' })}>
+              Properties
+            </button>
+          </div>
+        ) : (
+          <div className="side__title">
+            <button type="button" className="side__ico" onClick={() => setUI({ panel: 'stock' })} title="Browse stock media" aria-label="Browse stock media">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true">
+                <path d="M2.5 4h11M4.5 8h7M6.5 12h3" />
+              </svg>
+            </button>
+            <strong>Project media</strong>
+            <button type="button" className="side__ico" onClick={pick} title="Import media" aria-label="Import media">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M8 10.5V3M5 6l3-3 3 3M3 10.5V13h10v-2.5" />
+              </svg>
+            </button>
+          </div>
+        )}
+        {view === 'media' && (
           <span className="side__count">
-            {count} {count === 1 ? 'item' : 'items'}
+            {count} {count === 1 ? 'Item' : 'Items'}
           </span>
         )}
       </header>
       <div className="side__body">
-        {side === 'media' ? (
+        {view === 'media' ? (
           <div className="side__scroll">
             <MediaPanel />
           </div>

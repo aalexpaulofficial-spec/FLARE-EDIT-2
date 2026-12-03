@@ -80,7 +80,7 @@ function waveformImage(audioBuffer, color = '#ffffff') {
 }
 
 /** Import user files into the project media bin. Returns the created media items. */
-export async function importFiles(fileList) {
+export async function importFiles(fileList, { quiet = false } = {}) {
   const files = [...fileList];
   const created = [];
   for (const file of files) {
@@ -119,7 +119,7 @@ export async function importFiles(fileList) {
     update((p) => {
       p.media.push(...created);
     });
-    toast(`Imported ${created.length} file${created.length > 1 ? 's' : ''}`, 'Drag media onto the timeline, or press + to append.');
+    if (!quiet) toast(`Imported ${created.length} file${created.length > 1 ? 's' : ''}`, 'Drag media onto the timeline, or press + to append.');
   }
   return created;
 }

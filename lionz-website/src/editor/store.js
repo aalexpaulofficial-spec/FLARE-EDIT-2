@@ -67,6 +67,8 @@ const initialUI = () => ({
   modal: null, // { type, ... }
   toast: null,
   busy: null, // { label, progress }
+  aiResults: [], // scenes generated in AI Tools this session (newest first)
+  aiTab: 'generate', // AI Tools card tab: generate · transcribe · grade
 });
 
 let project = initialProject();

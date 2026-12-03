@@ -14,6 +14,7 @@ import { splitAtPlayhead, deleteClip, duplicateClip, copyClip, pasteClip, select
 import { timeStore, FPS, setFPS } from './timeStore.js';
 import { editionById } from './features.js';
 import { update } from './store.js';
+import { loadSampleProject, isUntouchedSample } from './sample.js';
 
 function useShortcuts() {
   useEffect(() => {
@@ -114,7 +115,8 @@ export default function EditorApp() {
     restorePanelWidths();
     const e = editionById(getUI().version);
     document.title = `${e.name} — FLAMESONE`;
-    if (getUI().owned) toast(`Welcome to ${e.name}`, `${e.tagline}. Import media to begin.`);
+    if (getUI().owned) toast(`Welcome to ${e.name}`, `${e.tagline}. A sample project is loaded — import your own media any time.`);
+    if (getUI().owned) loadSampleProject();
     const wanted = editionById(new URLSearchParams(location.search).get('v') || '');
     if (new URLSearchParams(location.search).get('v') && wanted.tier > (getUI().owned || 0)) setUI({ modal: { type: 'upgrade', label: wanted.name, edition: wanted.id } });
     // In-app notifications: surface the newest unread announcement / new feature.
@@ -124,7 +126,7 @@ export default function EditorApp() {
       }),
     );
     const warn = (ev) => {
-      if (getProject().clips.length) {
+      if (getProject().clips.length && !isUntouchedSample()) {
         ev.preventDefault();
         ev.returnValue = '';
       }

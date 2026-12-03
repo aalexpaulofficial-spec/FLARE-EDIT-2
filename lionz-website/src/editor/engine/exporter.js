@@ -22,11 +22,42 @@ export const canExportOffline = () => typeof window !== 'undefined' && 'VideoEnc
 const QUALITY = { draft: QUALITY_MEDIUM, high: QUALITY_HIGH, max: QUALITY_VERY_HIGH };
 
 /** Pick codecs the browser can actually encode for this container. */
-export async function pickCodecs(container, width, height) {
+export const VIDEO_CODECS = {
+  mp4: ['avc', 'hevc', 'vp9', 'av1'],
+  webm: ['vp9', 'vp8', 'av1'],
+};
+export const CODEC_LABEL = { avc: 'H.264', hevc: 'H.265 / HEVC', vp9: 'VP9', vp8: 'VP8', av1: 'AV1', aac: 'AAC', opus: 'Opus', vorbis: 'Vorbis' };
+
+export async function pickCodecs(container, width, height, prefer, channels = 2) {
   const mp4 = container === 'mp4';
-  const video = await getFirstEncodableVideoCodec(mp4 ? ['avc', 'hevc', 'vp9', 'av1'] : ['vp9', 'vp8', 'av1'], { width, height });
-  const audio = await getFirstEncodableAudioCodec(mp4 ? ['aac', 'opus'] : ['opus', 'vorbis'], { numberOfChannels: 2, sampleRate: 48000 });
+  const list = VIDEO_CODECS[mp4 ? 'mp4' : 'webm'];
+  const order = prefer && list.includes(prefer) ? [prefer, ...list.filter((c) => c !== prefer)] : list;
+  const video = await getFirstEncodableVideoCodec(order, { width, height });
+  const audio = await getFirstEncodableAudioCodec(mp4 ? ['aac', 'opus'] : ['opus', 'vorbis'], { numberOfChannels: channels, sampleRate: 48000 });
   return { video, audio };
+}
+
+/** Video codecs this browser can actually encode for a container at this size. */
+export async function encodableVideoCodecs(container, width, height) {
+  const out = [];
+  for (const c of VIDEO_CODECS[container === 'mp4' ? 'mp4' : 'webm']) {
+    try {
+      if (await getFirstEncodableVideoCodec([c], { width, height })) out.push(c);
+    } catch {
+      /* not supported */
+    }
+  }
+  return out;
+}
+
+/** Fold a stereo mix down to one channel. */
+function toMono(buf) {
+  const out = new AudioBuffer({ numberOfChannels: 1, length: buf.length, sampleRate: buf.sampleRate });
+  const m = out.getChannelData(0);
+  const l = buf.getChannelData(0);
+  const r = buf.numberOfChannels > 1 ? buf.getChannelData(1) : l;
+  for (let i = 0; i < m.length; i++) m[i] = (l[i] + r[i]) * 0.5;
+  return out;
 }
 
 /* ------------------------------------------------------------------ */
@@ -120,15 +151,15 @@ export async function mixAudio(duration, sampleRate = 48000) {
 /**
  * @returns {Promise<{blob: Blob, ext: string, codecs: object, frames: number, duration: number}>}
  */
-export async function exportProject({ width, height, fps = 30, container = 'mp4', quality = 'high' }, onProgress, signal = {}) {
+export async function exportProject({ width, height, fps = 30, container = 'mp4', quality = 'high', videoCodec, channels = 2 }, onProgress, signal = {}) {
   const duration = projectDuration(getProject());
   if (duration <= 0) throw new Error('The timeline is empty.');
   const frames = Math.max(1, Math.round(duration * fps));
 
-  let codecs = await pickCodecs(container, width, height);
+  let codecs = await pickCodecs(container, width, height, videoCodec, channels);
   if (!codecs.video) {
     container = container === 'mp4' ? 'webm' : 'mp4';
-    codecs = await pickCodecs(container, width, height);
+    codecs = await pickCodecs(container, width, height, videoCodec, channels);
   }
   if (!codecs.video) throw new Error('This browser cannot encode video. Use a recent Chrome or Edge.');
 
@@ -138,13 +169,15 @@ export async function exportProject({ width, height, fps = 30, container = 'mp4'
     target,
   });
 
+  let audioUsed = false;
   await engine.beginOffline(width, height);
   try {
     const videoSource = new CanvasSource(engine.canvas, { codec: codecs.video, bitrate: QUALITY[quality] || QUALITY_HIGH, keyFrameInterval: 2 });
     output.addVideoTrack(videoSource, { frameRate: fps });
 
     onProgress?.(0, 'Mixing audio…');
-    const audio = codecs.audio ? await mixAudio(frames / fps) : null;
+    const mixed = codecs.audio ? await mixAudio(frames / fps) : null;
+    const audio = mixed && channels === 1 ? toMono(mixed) : mixed;
     let audioSource = null;
     if (audio) {
       audioSource = new AudioBufferSource({ codec: codecs.audio, bitrate: QUALITY_HIGH });
@@ -153,6 +186,7 @@ export async function exportProject({ width, height, fps = 30, container = 'mp4'
 
     await output.start();
     if (audioSource) await audioSource.add(audio);
+    audioUsed = !!audioSource;
 
     for (let i = 0; i < frames; i++) {
       if (signal.cancelled) {
@@ -174,7 +208,7 @@ export async function exportProject({ width, height, fps = 30, container = 'mp4'
   return {
     blob: new Blob([target.buffer], { type: ext === 'mp4' ? 'video/mp4' : 'video/webm' }),
     ext,
-    codecs: { ...codecs, container },
+    codecs: { ...codecs, container, hasAudio: !!audioUsed },
     frames,
     duration: frames / fps,
   };
