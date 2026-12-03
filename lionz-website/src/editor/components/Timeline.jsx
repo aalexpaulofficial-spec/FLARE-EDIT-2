@@ -28,7 +28,7 @@ export const HEAD_W = 140;
 const RULER_H = 26;
 const ROW_GAP = 4;
 // Video rows are taller: clip name + a lane for its titles + its effect chips.
-const TRACK_H = { text: 40, video: 80, audio: 54 };
+const TRACK_H = { text: 40, video: 56, audio: 48 }; // reference (MAXS) row heights
 const rowH = (p, t) => (t.kind === 'audio' ? TRACK_H.audio : t.kind === 'text' ? TRACK_H.text : TRACK_H.video);
 const SUB_H = 30; // Titles / Effects rows that sit above each Video row
 const MEDIA_KINDS = new Set(['video', 'audio']);

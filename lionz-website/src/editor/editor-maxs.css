@@ -578,3 +578,64 @@
 .ed-app .aix-prog__bar.is-indet span { position: absolute; width: 32%; animation: aix-indet 1.3s ease-in-out infinite; }
 @keyframes aix-indet { 0% { left: -32%; } 100% { left: 100%; } }
 .ed-app .aix-prog__cancel { margin-top: 8px; width: 100%; }
+
+/* ---- Timeline spacing — matched to the reference (MAXS) ---- */
+/* toolbar: small icon tools on the left, zoom on the right, never spilling into the media column */
+.ed-app .tl-bar.tlr-bar { height: 40px; min-width: 0; gap: 12px; padding: 0 4px 0 2px; overflow: hidden; }
+.ed-app .tlr-bar .tlr-tools { display: flex; align-items: center; gap: 1px; min-width: 0; flex: 1 1 auto; overflow: hidden; }
+.ed-app .tlr-bar .tlr-btn { flex: none; width: 26px; height: 26px; border-radius: 6px; color: #8a8c8f; background: transparent; }
+.ed-app .tlr-bar .tlr-btn svg { width: 15px; height: 15px; }
+.ed-app .tlr-bar .tlr-btn:hover:not(:disabled) { color: #f4f4f5; background: #222426; }
+.ed-app .tlr-bar .tlr-btn:disabled { color: #45474a; }
+.ed-app .tlr-bar .tlr-btn.is-on { color: #dbff02; background: transparent; }
+.ed-app .tlr-bar .tlr-sep { flex: none; width: 1px; height: 14px; margin: 0 6px; background: rgba(255, 255, 255, 0.08); }
+.ed-app .tlr-bar .tlr-addtrack { flex: none; height: 24px; margin-left: 2px; padding: 0 9px; border: 0; border-radius: 6px; font-size: 11px; font-weight: 500; color: #a1a3a5; background: #1f2123; white-space: nowrap; }
+.ed-app .tlr-bar .tlr-addtrack:hover { color: #0e0f0a; background: #dbff02; }
+.ed-app .tlr-bar .tlr-zoom { flex: 0 1 150px; min-width: 92px; display: flex; align-items: center; gap: 6px; }
+.ed-app .tlr-bar .tlr-zoom input { flex: 1 1 auto; min-width: 0; width: auto; }
+.ed-app .tlr-bar .tlr-zoom button { flex: none; width: 22px; height: 22px; color: #8a8c8f; }
+.ed-app .tlr-bar .tlr-zoom button svg { width: 14px; height: 14px; }
+
+/* track headers: plain column, name centred above small grey icons (no boxed cards) */
+.ed-app .tl-head.tlr-head {
+  grid-template-columns: repeat(4, 22px);
+  justify-content: center;
+  align-content: center;
+  row-gap: 4px;
+  column-gap: 3px;
+  padding: 0 8px;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--rf-panel);
+}
+.ed-app .tl-head.tlr-head::before,
+.ed-app .tl-head.tlr-head::after { display: none; }
+.ed-app .tlr-head .tlr-name,
+.ed-app .tlr-head .tlr-name--edit { text-align: center; font-size: 11px; font-weight: 500; color: #8a8c8f; }
+.ed-app .tlr-head .tlr-hbtn { width: 22px; height: 18px; color: #6b6d70; }
+.ed-app .tlr-head .tlr-hbtn svg { width: 13px; height: 13px; }
+.ed-app .tlr-head .tlr-hbtn:hover { color: #f4f4f5; }
+.ed-app .tlr-head .tlr-hbtn.is-on { color: #dbff02; }
+
+/* rows: thin separators, one flat lane colour */
+.ed-app .tl-scroll,
+.ed-app .tl-lane { background: var(--rf-panel); }
+.ed-app .tl-row { margin: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.045); }
+.ed-app .tl-row--ruler { border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+
+/* clips sit inside the row with a small inset, like the reference */
+.ed-app .tl-row:not(.tl-row--ruler) .tl-clip { top: 5px; bottom: 5px; height: auto; }
+
+/* timecode + ruler */
+.ed-app .tl-corner { padding: 0 0 0 16px; }
+.ed-app .tl-corner__tc { font-size: 18px; letter-spacing: 0.02em; color: #f4f4f5; }
+.ed-app .tl-ruler { font-size: 10px; color: #6b6d70; }
+/* video clips: full-height filmstrip like the reference (the audio stays audible; mute badge still shows) */
+.ed-app .tl-clip--video.has-wave .tl-clip__wave { display: none; }
+.ed-app .tl-clip--video.has-wave .tl-strip { bottom: 0; }
+.ed-app .tl-clip--video.has-wave .tl-clip__sheen { bottom: 0; }
+/* narrow widths: the tool row scrolls sideways instead of hiding tools */
+.ed-app .tlr-bar .tlr-tools { overflow-x: auto; scrollbar-width: none; }
+.ed-app .tlr-bar .tlr-tools::-webkit-scrollbar { display: none; }
