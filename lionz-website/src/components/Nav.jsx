@@ -22,7 +22,7 @@ function useSignedIn() {
 }
 
 const LINKS = [
-  { label: 'Flare Edit', target: 'top' },
+  { label: 'Home', target: 'top' },
   { label: 'Features', target: 'features' },
   { label: 'Versions', target: 'versions' },
   { label: 'Creative Tools', target: 'tools' },
@@ -96,8 +96,8 @@ export default function Nav() {
   return (
     <header className={`nav ${scrolled ? 'nav--scrolled' : ''} ${open ? 'nav--open' : ''}`}>
       <nav className="nav__bar" aria-label="Primary">
-        <button className="nav__brand" onClick={() => go('top')} aria-label="FLAMESONE — back to top">
-          FLAMESONE
+        <button className="nav__brand" onClick={() => go('top')} aria-label="FLARE EDIT — back to top">
+          FLARE EDIT
         </button>
 
         <ul className="nav__links">
