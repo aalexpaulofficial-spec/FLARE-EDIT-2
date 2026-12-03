@@ -7,7 +7,7 @@
 // lionz-website/public/desktop/, writes latest.json for tauri-plugin-updater, and updates
 // lionz-website/src/data/desktop.js so the website shows the download button.
 // Run it only after installing and testing that exact installer.
-import { readFileSync, writeFileSync, copyFileSync, statSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, copyFileSync, statSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -21,6 +21,10 @@ if (!existsSync(built) || !existsSync(`${built}.sig`)) {
 }
 const site = resolve(here, '../../lionz-website');
 const name = `FLARE-EDIT_${v}_x64-setup.exe`;
+// Only the current installer is deployed (older ones stay in git history).
+for (const f of readdirSync(resolve(site, 'public/desktop'))) {
+  if (/^FLARE-EDIT_.*_x64-setup\.exe$/.test(f) && f !== name) rmSync(resolve(site, 'public/desktop', f));
+}
 copyFileSync(built, resolve(site, 'public/desktop', name));
 const mb = Math.round(statSync(built).size / 1048576);
 

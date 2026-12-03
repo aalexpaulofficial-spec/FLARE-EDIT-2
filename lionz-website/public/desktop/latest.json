@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "notes": "First release of FLARE EDIT for Windows.",
+  "pub_date": "2026-12-03T20:11:35.250Z",
+  "platforms": {
+    "windows-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUpWODEwVGNzc1NKMjE5enB3WFhrY3BjV0Nud1hNS1VQZDAwNkd3WEk4S2dzaGQ5bG5EVTcyb2IrZ21ZWVJMT1ZhbHJuUVNkMDFmaFJHZjBZMFpBTEFnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MzI4NTQ1CWZpbGU6RkxBUkUgRURJVF8xLjAuMF94NjQtc2V0dXAuZXhlCXZlcnNpb246MS4wLjAKLzBNSHpBejB3cEtKM1V1WDdJaFY0NjN1NFp0ZXJCbTZJc2phcnFpdlNqOUZzNGdGdHdOcWNxc2IvOVB1TWo1VFNISzF4OHhoTWVOd3lLa1c3YTZqQWc9PQo=",
+      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.0_x64-setup.exe"
+    }
+  }
+}
