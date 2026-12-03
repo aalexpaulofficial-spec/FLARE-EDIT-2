@@ -639,23 +639,11 @@ function AuthShell({ children }) {
 const PLANS = VERSIONS.map((v) => ({ id: v.id, name: PLAN_NAME[v.id], tier: PLAN_TIER[v.id], inr: PLAN_INR[v.id], edition: v.edition, desc: v.desc, features: v.features }));
 
 const TABS = [
-  ['overview', 'Overview', I.grid],
-  ['subscription', 'Subscription', I.crown],
-  ['payments', 'Payments', I.receipt],
-  ['notifications', 'Notifications', I.bell],
-  ['settings', 'Settings', I.gear],
+  ['overview', 'Overview'],
+  ['subscription', 'Subscription'],
+  ['payments', 'Payments'],
+  ['settings', 'Settings'],
 ];
-const PLAN_ICON = { lionz: I.film, plus: I.spark, pro: I.bolt, ultra: I.crown };
-const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const dayKey = (d) => new Date(d).toDateString();
-function lastDays(n) {
-  return Array.from({ length: n }, (_, i) => {
-    const d = new Date();
-    d.setHours(0, 0, 0, 0);
-    d.setDate(d.getDate() - (n - 1 - i));
-    return d;
-  });
-}
 
 function StatusPill({ status }) {
   const label = { paid: 'Paid', failed: 'Failed', created: 'Pending', refunded: 'Refunded' }[status] || status;
@@ -811,30 +799,34 @@ export function Dashboard({ session, demo }) {
     const h = location.hash.slice(1);
     return TABS.some((t) => t[0] === h) ? h : 'overview';
   });
-  const [menu, setMenu] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
-  const [query, setQuery] = useState('');
-  const [seg, setSeg] = useState('all');
+  const [bell, setBell] = useState(() => location.hash === '#notifications');
+  const bellRef = useRef(null);
   const setTab = useCallback((t) => {
     setTabState(t);
-    setMenu(false);
+    setBell(false);
     history.replaceState(null, '', `${location.pathname}${location.search}#${t}`);
     window.scrollTo({ top: 0 });
   }, []);
   useEffect(() => {
     const onHash = () => {
       const h = location.hash.slice(1);
-      if (TABS.some((t) => t[0] === h)) setTabState(h);
+      if (h === 'notifications') setBell(true);
+      else if (TABS.some((t) => t[0] === h)) setTabState(h);
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 901px)');
-    const close = () => mq.matches && setMenu(false);
-    mq.addEventListener('change', close);
-    return () => mq.removeEventListener('change', close);
-  }, []);
+    if (!bell) return;
+    const away = (e) => bellRef.current && !bellRef.current.contains(e.target) && setBell(false);
+    const esc = (e) => e.key === 'Escape' && setBell(false);
+    document.addEventListener('pointerdown', away);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('pointerdown', away);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [bell]);
 
   if (!acc)
     return (
@@ -860,868 +852,423 @@ export function Dashboard({ session, demo }) {
   const current = PLANS.find((p) => p.id === acc.plan_id) || PLANS[0];
   const paid = current.inr > 0;
   const verified = !!session.user.email_confirmed_at;
-  const now = Date.now();
-  const end = paid && acc.plan_expires_at ? new Date(acc.plan_expires_at).getTime() : null;
-  const start = end ? (acc.plan_started_at ? new Date(acc.plan_started_at).getTime() : end - PLAN_DAYS * 864e5) : null;
-  const span = end && start ? Math.max(864e5, end - start) : PLAN_DAYS * 864e5;
-  const usedPct = end ? Math.max(0, Math.min(100, ((now - start) / span) * 100)) : 0;
-  const leftMs = end ? Math.max(0, end - now) : 0;
-  const leftLabel = end ? `${Math.floor(leftMs / 864e5)}d ${Math.floor((leftMs % 864e5) / 36e5)}h` : '∞';
+  const short = (p) => p.name.replace('FLARE EDIT', '').trim() || 'FREE';
+  const providers = (session.user.app_metadata?.providers || [session.user.app_metadata?.provider || 'email']).map((p) => (p === 'google' ? 'Google' : 'Email & password')).join(' · ');
+  const upgrades = PLANS.filter((p) => p.tier > current.tier && p.inr > 0);
   const paidRows = payments.filter((p) => p.status === 'paid');
   const totalPaid = paidRows.reduce((s, p) => s + (p.amount_paise || 0), 0) / 100;
-  const providers = (session.user.app_metadata?.providers || [session.user.app_metadata?.provider || 'email']).map((p) => (p === 'google' ? 'Google' : 'Email & password')).join(' · ');
-  const q = query.trim().toLowerCase();
-  const payList = q ? payments.filter((p) => [PLAN_NAME[p.plan_id], p.status, p.receipt_no, p.method, p.razorpay_payment_id].join(' ').toLowerCase().includes(q)) : payments;
-  const noteList = q ? notes.filter((n) => [n.title, n.body, n.kind].join(' ').toLowerCase().includes(q)) : notes;
-  const nextPlan = PLANS.find((p) => p.tier > current.tier && p.inr > 0);
-  const upsell = PLANS[PLANS.length - 1];
-  const planState = (p) => (p.id === current.id ? 'current' : p.tier < current.tier || p.inr === 0 ? 'included' : 'upgrade');
-
-  const days7 = lastDays(7);
-  const dayCount = (d, src) => src.filter((x) => dayKey(x.paid_at || x.created_at) === dayKey(d)).length;
-  const actSrc = seg === 'payments' ? payments : seg === 'updates' ? notes : [...payments, ...notes];
-  const act = days7.map((d) => dayCount(d, actSrc));
-  const actMax = Math.max(1, ...act);
-  const notes10 = lastDays(10).map((d) => dayCount(d, notes));
-  const notesMax = Math.max(1, ...notes10);
-  const months = Array.from({ length: 8 }, (_, i) => {
-    const d = new Date();
-    d.setDate(1);
-    d.setMonth(d.getMonth() - (7 - i));
-    return paidRows.filter((p) => {
-      const t = new Date(p.paid_at || p.created_at);
-      return t.getMonth() === d.getMonth() && t.getFullYear() === d.getFullYear();
-    }).reduce((s, p) => s + p.amount_paise, 0);
-  });
-  const monthMax = Math.max(1, ...months);
+  const METHOD = { upi: 'UPI', card: 'Card', netbanking: 'Net banking', wallet: 'Wallet', emi: 'EMI', coupon: 'Access code' };
+  const PAY_WORD = { paid: 'Payment received', failed: 'Payment failed', created: 'Checkout started', refunded: 'Refunded' };
 
   const recent = [
     ...payments.map((p) => ({
       id: `p${p.id}`,
       at: p.paid_at || p.created_at,
-      icon: I.receipt,
-      tone: p.status === 'paid' ? 'ok' : p.status === 'failed' ? 'bad' : 'mid',
-      text: `${PLAN_NAME[p.plan_id]} · ₹${(p.amount_paise / 100).toLocaleString('en-IN')} — ${{ paid: 'payment received', failed: 'payment failed', created: 'checkout started', refunded: 'refunded' }[p.status] || p.status}`,
-      go: 'payments',
+      icon: I.card,
+      title: `${PAY_WORD[p.status] || p.status} · ${PLAN_NAME[p.plan_id]}`,
+      meta: `₹${(p.amount_paise / 100).toLocaleString('en-IN')}`,
+      go: () => setTab('payments'),
     })),
-    ...notes.map((n) => ({ id: `n${n.id}`, at: n.created_at, icon: n.kind === 'feature' ? I.spark : I.bell, tone: reads.has(n.id) ? '' : 'new', text: n.title, go: 'notifications' })),
+    ...notes.map((n) => ({ id: `n${n.id}`, at: n.created_at, icon: I.bell, title: n.title, meta: reads.has(n.id) ? '' : 'New', go: () => setBell(true) })),
   ]
     .sort((a, b) => new Date(b.at) - new Date(a.at))
-    .slice(0, 6);
+    .slice(0, 5);
 
-  /* ---------- small visuals ---------- */
-  const tierViz = (
-    <svg className="fd-viz" viewBox="0 0 170 62" aria-hidden="true">
-      {[0, 1, 2, 3].map((g) =>
-        [0, 1, 2, 3].map((c) => {
-          const n = 3 + g * 2 + (c % 2);
-          return Array.from({ length: n }, (_, k) => <rect key={`${g}${c}${k}`} x={g * 44 + c * 8} y={58 - k * 5} width="4" height="3" rx="1" className={g < current.tier ? 'is-on' : ''} />);
-        }),
+  /* ---------- shared pieces (plain JSX, not components, so inputs keep focus) ---------- */
+  const planCard = (
+    <section className="ad-card ad-plan" aria-labelledby="ad-plan-h">
+      <div className="ad-plan__head">
+        <span className="ad-eyebrow">Current plan</span>
+        <span className="ad-chip ad-chip--ok">Active</span>
+      </div>
+      <h2 id="ad-plan-h" className="ad-plan__name">
+        {current.name}
+      </h2>
+      <p className="ad-plan__ed">{current.edition}</p>
+      <dl className="ad-facts">
+        <div>
+          <dt>Price</dt>
+          <dd>{paid ? `₹${current.inr} / ${PLAN_DAYS} days` : 'Free forever'}</dd>
+        </div>
+        <div>
+          <dt>{paid ? 'Started' : 'Member since'}</dt>
+          <dd>{fmtDate(paid ? acc.plan_started_at : acc.created_at)}</dd>
+        </div>
+        <div>
+          <dt>Valid until</dt>
+          <dd>{paid ? fmtDate(acc.plan_expires_at) : 'No expiry'}</dd>
+        </div>
+      </dl>
+      {validity && (
+        <div className="ad-validity">
+          <div>
+            <span>
+              <b>{validity.days}</b> {validity.days === 1 ? 'day' : 'days'} left
+            </span>
+            <span>{fmtDate(acc.plan_expires_at)}</span>
+          </div>
+          <i>
+            <s style={{ width: `${validity.pct}%` }} />
+          </i>
+        </div>
       )}
-    </svg>
-  );
-  const arcPct = end ? Math.max(2, 100 - usedPct) : 100;
-  const arcViz = (
-    <svg className="fd-viz fd-viz--arc" viewBox="0 0 170 70" aria-hidden="true">
-      <defs>
-        <linearGradient id="fdArc" x1="0" x2="1">
-          <stop offset="0" stopColor="#3d6bff" />
-          <stop offset="1" stopColor="#a07bff" />
-        </linearGradient>
-      </defs>
-      <path d="M15 64 A70 56 0 0 1 155 64" className="fd-arc-bg" pathLength="100" />
-      <path d="M15 64 A70 56 0 0 1 155 64" className="fd-arc" pathLength="100" strokeDasharray={`${arcPct} 100`} />
-      <circle cx="15" cy="64" r="3" className="fd-arc-dot" />
-    </svg>
-  );
-  const spendViz = (
-    <svg className="fd-viz" viewBox="0 0 170 62" aria-hidden="true">
-      {months.map((m, i) => {
-        const n = m ? 3 + Math.round((m / monthMax) * 8) : 2;
-        return [0, 1].map((c) => Array.from({ length: n }, (_, k) => <rect key={`${i}${c}${k}`} x={i * 21 + c * 7} y={58 - k * 5} width="4" height="3" rx="1" className={m ? 'is-on' : ''} />));
-      })}
-    </svg>
-  );
-  const notesViz = (
-    <svg className="fd-viz" viewBox="0 0 170 62" aria-hidden="true">
-      {notes10.map((n, i) => {
-        const x = 8 + i * 17;
-        const h = 8 + (n / notesMax) * 40;
-        const top = n === notesMax && n > 0;
-        return (
-          <g key={i} className={top ? 'is-top' : n ? 'is-on' : ''}>
-            <line x1={x} x2={x} y1={60} y2={60 - h} />
-            <circle cx={x} cy={60 - h} r={top ? 3.2 : 2} />
-          </g>
-        );
-      })}
-    </svg>
-  );
-
-  // Big "plan validity" chart — remaining access from start to expiry, today highlighted.
-  const W = 700;
-  const H = 190;
-  const xOf = (t) => 24 + ((t - start) / span) * (W - 48);
-  const yOf = (rem) => 26 + (1 - rem) * (H - 52);
-  const ticks = end ? Array.from({ length: 7 }, (_, i) => start + (span * i) / 6) : lastDays(7).map((d) => d.getTime());
-  const todayX = end ? xOf(Math.min(Math.max(now, start), end)) : W - 24;
-  const todayY = end ? yOf((end - Math.min(Math.max(now, start), end)) / span) : 60;
-  const linePts = end ? `24,${yOf(1)} ${W - 24},${yOf(0)}` : `24,60 ${W - 24},60`;
-  const validityChart = (
-    <div className="fd-chart">
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="fdArea" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#7b4dff" stopOpacity="0.35" />
-            <stop offset="1" stopColor="#3d6bff" stopOpacity="0" />
-          </linearGradient>
-          <linearGradient id="fdBand" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#a07bff" stopOpacity="0.55" />
-            <stop offset="1" stopColor="#3d6bff" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        {ticks.map((t, i) => {
-          const x = 24 + (i * (W - 48)) / 6;
-          return <line key={i} x1={x} x2={x} y1="14" y2={H - 10} className="fd-grid" />;
-        })}
-        <polygon points={`${linePts} ${W - 24},${H - 10} 24,${H - 10}`} fill="url(#fdArea)" />
-        <polyline points={linePts} className="fd-line" vectorEffect="non-scaling-stroke" />
-        <rect x={todayX - 9} y={todayY} width="18" height={H - 10 - todayY} fill="url(#fdBand)" rx="4" />
-      </svg>
-      <span className="fd-chart__dot" style={{ left: `${(todayX / W) * 100}%`, top: `${(todayY / H) * 100}%` }}>
-        <em>{end ? `Today · ${Math.ceil(leftMs / 864e5)} days left` : 'Free forever'}</em>
-      </span>
-      <div className="fd-chart__x">
-        {ticks.map((t, i) => (
-          <span key={i}>{end ? new Date(t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : WD[new Date(t).getDay()]}</span>
-        ))}
+      <div className="ad-actions">
+        <a className="lp-btn lp-btn--accent lp-btn--sm" href={`/editor.html?v=${current.id}`}>
+          Open {short(current) === 'FREE' ? 'editor' : current.name}
+          <Svg d={I.arrow} size={14} />
+        </a>
+        {paid ? (
+          <button className="lp-btn lp-btn--dark lp-btn--sm" disabled={!!busy || !verified} onClick={() => buy(current.id)}>
+            {busy === current.id ? 'Opening checkout…' : `Renew · ₹${current.inr}`}
+          </button>
+        ) : (
+          <button className="lp-btn lp-btn--dark lp-btn--sm" onClick={() => setTab('subscription')}>
+            See upgrade options
+          </button>
+        )}
       </div>
-    </div>
-  );
-  const usedBars = 46;
-  const usedCount = Math.round((usedPct / 100) * usedBars);
-  const timeViz = (
-    <div className="fd-bars" aria-hidden="true">
-      {Array.from({ length: usedBars }, (_, i) => {
-        const near = end && Math.abs(i - usedCount) < 3;
-        return <i key={i} className={!end ? '' : i < usedCount ? 'is-used' : near ? 'is-now' : 'is-left'} />;
-      })}
-    </div>
+    </section>
   );
 
-  /* ---------- pieces ---------- */
-  const planRow = (p) => {
-    const st = planState(p);
-    const action = st === 'upgrade' || (st === 'current' && p.inr > 0);
-    return (
-      <li key={p.id}>
-        <button
-          className="fd-row"
-          disabled={action ? !!busy || !verified : false}
-          onClick={() => (action ? buy(p.id) : (location.href = `/editor.html?v=${p.id}`))}
-          title={action ? `${st === 'current' ? 'Renew' : 'Upgrade to'} ${p.name}` : `Open ${p.name}`}
-        >
-          <span className="fd-row__ic" style={{ '--c1': VERSIONS[p.tier - 1].colors[0], '--c2': VERSIONS[p.tier - 1].colors[1] }}>
-            <Svg d={PLAN_ICON[p.id]} size={15} />
-          </span>
-          <span className="fd-row__txt">
-            <small>{p.name}</small>
-            <b>{p.inr ? `₹${p.inr} / ${PLAN_DAYS} days` : 'Free forever'}</b>
-          </span>
-          <span className={`fd-tag fd-tag--${st}`}>{busy === p.id ? 'Opening…' : st === 'current' ? 'Active' : st === 'included' ? 'Included' : 'Upgrade'}</span>
-          <Svg d={I.chev} size={14} />
-        </button>
-      </li>
-    );
-  };
-
-  const codeForm = (
-    <form className="fd-code" onSubmit={applyCode}>
-      <div className="fd-code__fields">
-        <select value={codePlan} onChange={(e) => setCodePlan(e.target.value)} aria-label="Plan for the code">
-          {PLANS.filter((p) => p.inr > 0).map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
-        <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Enter access code" autoComplete="off" spellCheck={false} aria-label="Access code" />
+  const profileRows = (
+    <dl className="ad-kv">
+      <div>
+        <dt>Email</dt>
+        <dd>
+          <span className="ad-trunc">{acc.email}</span>
+          {verified ? <span className="ad-chip ad-chip--ok">Verified</span> : <span className="ad-chip ad-chip--warn">Unverified</span>}
+        </dd>
       </div>
-      <button className="fd-btn fd-btn--grad" disabled={busy === 'coupon' || !code.trim()}>
-        {busy === 'coupon' ? 'Checking…' : 'Apply code'}
-      </button>
-    </form>
+      <div>
+        <dt>Sign-in</dt>
+        <dd>{providers}</dd>
+      </div>
+      <div>
+        <dt>Member since</dt>
+        <dd>{fmtDate(acc.created_at)}</dd>
+      </div>
+    </dl>
   );
 
-  const notesListEl = noteList.length ? (
-    <ul className="fd-notes">
-      {noteList.map((n) => (
+  const notesList = notes.length ? (
+    <ul className="ad-notes">
+      {notes.map((n) => (
         <li key={n.id} className={reads.has(n.id) ? '' : 'is-unread'}>
           <a
-            href={n.link || '#notifications'}
+            href={n.link || '#'}
             onClick={(e) => {
               markRead([n.id]);
               if (!n.link || n.link.startsWith('/account.html') || n.link.startsWith('#')) e.preventDefault();
             }}
           >
-            <span className="fd-notes__ic">
-              <Svg d={n.kind === 'feature' ? I.spark : I.bell} size={15} />
-            </span>
-            <span className="fd-notes__body">
-              <span className={`fd-kind fd-kind--${n.kind}`}>{n.user_id ? n.kind : n.kind === 'feature' ? 'New feature' : 'Announcement'}</span>
-              <b>{n.title}</b>
-              {n.body && <span>{n.body}</span>}
-            </span>
+            <span className="ad-notes__kind">{n.user_id ? n.kind : n.kind === 'feature' ? 'New feature' : 'Announcement'}</span>
+            <b>{n.title}</b>
+            {n.body && <span className="ad-notes__body">{n.body}</span>}
             <time dateTime={n.created_at}>{fmtDateTime(n.created_at)}</time>
           </a>
         </li>
       ))}
     </ul>
   ) : (
-    <p className="fd-empty">{q ? 'No updates match your search.' : 'You’re all caught up. New features and announcements show up here.'}</p>
+    <p className="ad-empty">You’re all caught up.</p>
   );
 
-  const payTable = payList.length ? (
-    <div className="fd-table-wrap">
-      <table className="fd-table">
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Plan</th>
-            <th>Amount</th>
-            <th>Method</th>
-            <th>Status</th>
-            <th>Receipt</th>
-          </tr>
-        </thead>
-        <tbody>
-          {payList.map((p) => (
-            <tr key={p.id}>
-              <td>{fmtDateTime(p.paid_at || p.created_at)}</td>
-              <td>{PLAN_NAME[p.plan_id]}</td>
-              <td>₹{(p.amount_paise / 100).toLocaleString('en-IN')}</td>
-              <td className="fd-cap">{{ upi: 'UPI', card: 'Card', netbanking: 'Net banking', wallet: 'Wallet', emi: 'EMI', coupon: 'Access code' }[p.method] || p.method || '—'}</td>
-              <td>
-                <StatusPill status={p.status} />
-              </td>
-              <td className="fd-mono" title={p.razorpay_payment_id || p.failure_reason || ''}>
-                {p.receipt_no || (p.status === 'failed' ? p.failure_reason || '—' : '—')}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  ) : (
-    <p className="fd-empty">{q ? 'No payments match your search.' : 'No payments yet. Upgrades and renewals will appear here with their receipts.'}</p>
-  );
-
-  const more = (t) => (
-    <button className="fd-more" onClick={() => setTab(t)} aria-label="Open details">
-      <i />
-      <i />
-      <i />
-    </button>
-  );
-
-  /* ---------- tabs ---------- */
+  /* ---------- pages ---------- */
   const overview = (
     <>
-      <div className="fd-stats">
-        <article className="fd-card fd-stat">
-          <header>
-            <span>Current Plan</span>
-            {more('subscription')}
-          </header>
-          <strong>{current.name.replace('FLARE EDIT ', '') || 'FREE'}</strong>
-          {tierViz}
-          <footer>
-            <b>Tier {current.tier}</b> of 4 · {current.edition}
-          </footer>
-        </article>
-        <article className="fd-card fd-stat">
-          <header>
-            <span>Plan Validity</span>
-            {more('subscription')}
-          </header>
-          <strong>{end ? `${Math.ceil(leftMs / 864e5)} days` : 'No expiry'}</strong>
-          {arcViz}
-          <footer>
-            <b>{end ? `Until ${fmtDate(end)}` : 'Free forever'}</b>
-          </footer>
-        </article>
-        <article className="fd-card fd-stat">
-          <header>
-            <span>Total Paid</span>
-            {more('payments')}
-          </header>
-          <strong>₹{totalPaid.toLocaleString('en-IN')}</strong>
-          {spendViz}
-          <footer>
-            <b>{paidRows.length}</b> {paidRows.length === 1 ? 'payment' : 'payments'} · last 8 months
-          </footer>
-        </article>
-        <article className="fd-card fd-stat">
-          <header>
-            <span>Notifications</span>
-            {more('notifications')}
-          </header>
-          <strong>{unread.length} unread</strong>
-          {notesViz}
-          <footer>
-            <b>{notes.length}</b> updates · last 10 days shown
-          </footer>
-        </article>
-      </div>
-
-      <div className="fd-split">
-        <article className="fd-card fd-hero">
-          <header className="fd-hero__head">
-            <h2>Your plan validity</h2>
-            <span>
-              Current plan: <b>{current.name}</b>
-            </span>
-          </header>
-          {validityChart}
-          {!end && (
-            <div className="fd-hero__cta">
-              <p>Unlock PLUS, PRO or ULTRA for ₹3 · {PLAN_DAYS} days.</p>
-              <button className="fd-btn fd-btn--grad" onClick={() => setTab('subscription')}>
-                Compare plans <Svg d={I.arrow} size={14} />
-              </button>
-            </div>
-          )}
-        </article>
-        <article className="fd-card fd-time">
-          <header>
-            <span>Access Time Left</span>
-            {more('subscription')}
-          </header>
-          <strong>{end ? leftLabel : 'Unlimited'}</strong>
-          {timeViz}
-          <footer>
-            <span>Used: {end ? `${Math.round(usedPct)}%` : '—'}</span>
-            <span>Left: {end ? `${100 - Math.round(usedPct)}%` : '100%'}</span>
-          </footer>
-        </article>
-      </div>
-
-      <div className="fd-trio">
-        <article className="fd-card fd-profile">
-          <header>
-            <span>Account</span>
-            {more('settings')}
-          </header>
-          <div className="fd-profile__id">
-            <span className="fd-avatar fd-avatar--lg">{acc.avatar_url ? <img src={acc.avatar_url} alt="" referrerPolicy="no-referrer" /> : initial}</span>
+      <div className="ad-grid">
+        {planCard}
+        <section className="ad-card ad-me" aria-labelledby="ad-me-h">
+          <span className="ad-eyebrow" id="ad-me-h">
+            Account
+          </span>
+          <div className="ad-id">
+            <span className="ad-avatar ad-avatar--lg">{acc.avatar_url ? <img src={acc.avatar_url} alt="" referrerPolicy="no-referrer" /> : initial}</span>
             <span>
               <b>{displayName}</b>
-              <small>{acc.email}</small>
+              <small>{short(current)} plan</small>
             </span>
           </div>
-          <dl className="fd-kv fd-kv--compact">
-            <div>
-              <dt>Email</dt>
-              <dd>{verified ? <span className="fd-tag fd-tag--current">Verified</span> : <span className="fd-tag fd-tag--warn">Unverified</span>}</dd>
-            </div>
-            <div>
-              <dt>Sign-in</dt>
-              <dd>{providers}</dd>
-            </div>
-            <div>
-              <dt>Member since</dt>
-              <dd>{fmtDate(acc.created_at)}</dd>
-            </div>
-          </dl>
-        </article>
+          {profileRows}
+          <button className="ad-textbtn" onClick={() => setTab('settings')}>
+            Manage settings <Svg d={I.arrow} size={13} />
+          </button>
+        </section>
+      </div>
 
-        <article className="fd-card fd-activity">
-          <header>
-            <span className="fd-title">Account Activity</span>
-            {more('payments')}
-          </header>
-          <div className="fd-activity__bar">
-            <span>Last 7 days</span>
-            <div className="fd-seg" role="tablist" aria-label="Activity type">
-              {[
-                ['all', 'All'],
-                ['payments', 'Payments'],
-                ['updates', 'Updates'],
-              ].map(([k, l]) => (
-                <button key={k} role="tab" aria-selected={seg === k} className={seg === k ? 'is-on' : ''} onClick={() => setSeg(k)}>
-                  {l}
+      <section className="ad-card" aria-labelledby="ad-act-h">
+        <div className="ad-cardhead">
+          <h2 id="ad-act-h">Recent activity</h2>
+        </div>
+        {recent.length ? (
+          <ul className="ad-list">
+            {recent.map((r) => (
+              <li key={r.id}>
+                <button onClick={r.go}>
+                  <span className="ad-ico">
+                    <Svg d={r.icon} size={15} />
+                  </span>
+                  <span className="ad-list__txt">
+                    <b>{r.title}</b>
+                    <small>{fmtDateTime(r.at)}</small>
+                  </span>
+                  {r.meta && <span className={`ad-list__meta ${r.meta === 'New' ? 'is-new' : ''}`}>{r.meta}</span>}
                 </button>
-              ))}
-            </div>
-          </div>
-          <div className="fd-pills">
-            {days7.map((d, i) => (
-              <div key={i} className={act[i] === actMax && act[i] > 0 ? 'is-top' : act[i] ? 'is-on' : ''} title={`${act[i]} on ${fmtDate(d)}`}>
-                <span style={{ height: `${18 + (act[i] / actMax) * 70}%` }} />
-                <i />
-                <small>{WD[d.getDay()]}</small>
-              </div>
+              </li>
             ))}
-          </div>
-        </article>
-
-        <article className="fd-card fd-planlist">
-          <header>
-            <span className="fd-title">Plans</span>
-            {more('subscription')}
-          </header>
-          <ul>{PLANS.map(planRow)}</ul>
-        </article>
-      </div>
-
-      <div className="fd-split fd-split--even">
-        <article className="fd-card fd-recent">
-          <header>
-            <span className="fd-title">Recent Activity</span>
-            {more('notifications')}
-          </header>
-          {recent.length ? (
-            <ul>
-              {recent.map((r) => (
-                <li key={r.id}>
-                  <button className="fd-row" onClick={() => setTab(r.go)}>
-                    <span className={`fd-row__ic fd-row__ic--${r.tone || 'plain'}`}>
-                      <Svg d={r.icon} size={15} />
-                    </span>
-                    <span className="fd-row__txt">
-                      <b className="fd-clamp">{r.text}</b>
-                      <small>{fmtDateTime(r.at)}</small>
-                    </span>
-                    <Svg d={I.chev} size={14} />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="fd-empty">Your payments and FLARE EDIT updates will appear here.</p>
-          )}
-        </article>
-        <article className="fd-card fd-codecard">
-          <header>
-            <span className="fd-title">Access Code</span>
-            <span className="fd-row__ic fd-row__ic--plain">
-              <Svg d={I.key} size={15} />
-            </span>
-          </header>
-          <p>Have a FLAMESONE access code? Apply it to unlock a plan instantly.</p>
-          {codeForm}
-        </article>
-      </div>
+          </ul>
+        ) : (
+          <p className="ad-empty">Your payments and account updates will appear here.</p>
+        )}
+      </section>
     </>
   );
 
   const subscription = (
     <>
-      <div className="fd-split">
-        <article className={`fd-card fd-current fd-current--${current.id}`}>
-          <span className="fd-kicker">Current plan</span>
-          <h2>{current.name}</h2>
-          <p className="fd-current__ed">{current.edition}</p>
-          <dl className="fd-facts">
-            <div>
-              <dt>Status</dt>
-              <dd>
-                <span className="fd-tag fd-tag--current">Active</span>
-              </dd>
-            </div>
-            <div>
-              <dt>Price</dt>
-              <dd>{paid ? `₹${current.inr} / ${PLAN_DAYS} days` : 'Free forever'}</dd>
-            </div>
-            <div>
-              <dt>{paid ? 'Started' : 'Member since'}</dt>
-              <dd>{fmtDate(paid ? acc.plan_started_at : acc.created_at)}</dd>
-            </div>
-            <div>
-              <dt>Valid until</dt>
-              <dd>{paid ? fmtDate(acc.plan_expires_at) : 'No expiry'}</dd>
-            </div>
-          </dl>
-          {validity && (
-            <div className="fd-progress">
-              <span>
-                <b>{validity.days}</b> {validity.days === 1 ? 'day' : 'days'} left
-              </span>
-              <i>
-                <s style={{ width: `${Math.max(3, 100 - usedPct)}%` }} />
-              </i>
-            </div>
-          )}
-          <div className="fd-actions">
-            <a className="fd-btn fd-btn--grad" href={`/editor.html?v=${current.id}`}>
-              Open {current.name} <Svg d={I.arrow} size={14} />
-            </a>
-            {paid && (
-              <button className="fd-btn" disabled={!!busy || !verified} onClick={() => buy(current.id)}>
-                <Svg d={I.refresh} size={14} /> {busy === current.id ? 'Opening checkout…' : `Renew · ₹${current.inr}`}
-              </button>
-            )}
-            {nextPlan && (
-              <button className="fd-btn" disabled={!!busy || !verified} onClick={() => buy(nextPlan.id)}>
-                <Svg d={I.crown} size={14} /> {busy === nextPlan.id ? 'Opening checkout…' : `Upgrade to ${nextPlan.name.replace('FLARE EDIT ', '')}`}
-              </button>
-            )}
-          </div>
-        </article>
-        <article className="fd-card fd-time">
-          <header>
-            <span>Renewal</span>
-          </header>
-          <strong>{end ? leftLabel : 'Unlimited'}</strong>
-          {timeViz}
-          <p className="fd-note">Renewing adds {PLAN_DAYS} days on top of the time you have left — nothing is lost. Payments are secured by Razorpay (UPI &amp; cards).</p>
-        </article>
-      </div>
-
-      <section className="fd-section" aria-labelledby="cmp-h">
-        <div className="fd-section__head">
-          <h2 id="cmp-h">Compare plans</h2>
-          <p>Free forever, or unlock PLUS, PRO or ULTRA for ₹3 · {PLAN_DAYS} days. Every edition includes everything before it.</p>
+      {planCard}
+      <section className="ad-card" aria-labelledby="ad-up-h">
+        <div className="ad-cardhead">
+          <h2 id="ad-up-h">{upgrades.length ? 'Upgrade options' : 'Plans'}</h2>
+          <p>₹3 for {PLAN_DAYS} days · renewing adds {PLAN_DAYS} days to the time you have left.</p>
         </div>
-        <div className="fd-compare">
+        <ul className="ad-plans">
           {PLANS.map((p) => {
-            const st = planState(p);
-            const v = VERSIONS[p.tier - 1];
+            const isCurrent = p.id === current.id;
+            const isUp = p.tier > current.tier && p.inr > 0;
             return (
-              <article key={p.id} className={`fd-card fd-plan ${st === 'current' ? 'is-current' : ''}`} style={{ '--c1': v.colors[0], '--c2': v.colors[1] }}>
-                <div className="fd-plan__top">
-                  <span className="fd-row__ic">
-                    <Svg d={PLAN_ICON[p.id]} size={16} />
-                  </span>
-                  <span className="fd-meter" aria-label={`Tier ${p.tier} of 4`}>
-                    {[1, 2, 3, 4].map((t) => (
-                      <i key={t} className={t <= p.tier ? 'is-on' : ''} />
-                    ))}
-                  </span>
-                </div>
-                <h3>{p.name}</h3>
-                <p className="fd-plan__ed">{p.edition}</p>
-                <span className="fd-plan__price">
-                  {fmtINR(p.inr)}
-                  {p.inr > 0 && <small> / {PLAN_DAYS} days</small>}
-                </span>
-                <small className="fd-plan__inc">{v.includes}</small>
-                <ul>
-                  {p.features.map((x) => (
-                    <li key={x}>
-                      <Svg d={I.check} size={13} />
-                      {x}
-                    </li>
+              <li key={p.id} className={isCurrent ? 'is-current' : ''}>
+                <span className="ad-plans__meter" aria-hidden="true">
+                  {[1, 2, 3, 4].map((t) => (
+                    <i key={t} className={t <= p.tier ? 'is-on' : ''} />
                   ))}
-                </ul>
-                {st === 'current' ? (
-                  p.inr > 0 ? (
-                    <button className="fd-btn" disabled={!!busy || !verified} onClick={() => buy(p.id)}>
-                      {busy === p.id ? 'Opening…' : `Renew · ₹${p.inr}`}
-                    </button>
-                  ) : (
-                    <span className="fd-plan__tag">Current plan</span>
-                  )
-                ) : st === 'included' ? (
-                  <span className="fd-plan__tag">Included</span>
-                ) : (
-                  <button className="fd-btn fd-btn--grad" disabled={!!busy || !verified} onClick={() => buy(p.id)}>
-                    {busy === p.id ? 'Opening…' : `Upgrade · ₹${p.inr}`}
+                </span>
+                <span className="ad-plans__txt">
+                  <b>{p.name}</b>
+                  <small>{p.edition}</small>
+                </span>
+                <span className="ad-plans__price">{p.inr ? `₹${p.inr}` : 'Free'}</span>
+                {isCurrent ? (
+                  <span className="ad-chip">Current</span>
+                ) : isUp ? (
+                  <button className="lp-btn lp-btn--accent lp-btn--sm" disabled={!!busy || !verified} onClick={() => buy(p.id)}>
+                    {busy === p.id ? 'Opening…' : 'Upgrade'}
                   </button>
+                ) : (
+                  <span className="ad-chip">Included</span>
                 )}
-              </article>
+              </li>
             );
           })}
-        </div>
-      </section>
-
-      <article className="fd-card fd-codecard fd-codecard--wide">
-        <header>
-          <span className="fd-title">Have an access code?</span>
-          <span className="fd-row__ic fd-row__ic--plain">
-            <Svg d={I.key} size={15} />
-          </span>
-        </header>
-        {codeForm}
-      </article>
-    </>
-  );
-
-  const paymentsTab = (
-    <>
-      <div className="fd-stats fd-stats--3">
-        <article className="fd-card fd-mini">
-          <span className="fd-row__ic">
-            <Svg d={I.card} size={15} />
-          </span>
-          <span>
-            <small>Total paid</small>
-            <b>₹{totalPaid.toLocaleString('en-IN')}</b>
-          </span>
-        </article>
-        <article className="fd-card fd-mini">
-          <span className="fd-row__ic fd-row__ic--ok">
-            <Svg d={I.check} size={15} />
-          </span>
-          <span>
-            <small>Successful</small>
-            <b>{paidRows.length}</b>
-          </span>
-        </article>
-        <article className="fd-card fd-mini">
-          <span className="fd-row__ic fd-row__ic--bad">
-            <Svg d={I.x} size={15} />
-          </span>
-          <span>
-            <small>Failed or pending</small>
-            <b>{payments.length - paidRows.length}</b>
-          </span>
-        </article>
-      </div>
-      <article className="fd-card">
-        <header className="fd-cardhead">
-          <span className="fd-title">Payment history &amp; receipts</span>
-          <small>Receipts are also emailed after every payment</small>
-        </header>
-        {payTable}
-      </article>
-    </>
-  );
-
-  const notificationsTab = (
-    <article className="fd-card">
-      <header className="fd-cardhead">
-        <span className="fd-title">Notifications &amp; updates</span>
-        {unread.length > 0 && (
-          <button className="fd-link" onClick={() => markRead(unread.map((n) => n.id))}>
-            Mark all read
+        </ul>
+        <form className="ad-code" onSubmit={applyCode}>
+          <span>Have an access code?</span>
+          <select value={codePlan} onChange={(e) => setCodePlan(e.target.value)} aria-label="Plan for the code">
+            {PLANS.filter((p) => p.inr > 0).map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+          <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Enter code" autoComplete="off" spellCheck={false} aria-label="Access code" />
+          <button className="lp-btn lp-btn--dark lp-btn--sm" disabled={busy === 'coupon' || !code.trim()}>
+            {busy === 'coupon' ? 'Checking…' : 'Apply'}
           </button>
-        )}
-      </header>
-      {notesListEl}
-    </article>
+        </form>
+      </section>
+    </>
   );
 
-  const settingsTab = (
-    <div className="fd-settings">
-      <article className="fd-card">
-        <header className="fd-cardhead">
-          <span className="fd-title">
-            <Svg d={I.user} /> Profile
-          </span>
-        </header>
-        <div className="fd-profile__id">
-          <span className="fd-avatar fd-avatar--lg">{acc.avatar_url ? <img src={acc.avatar_url} alt="" referrerPolicy="no-referrer" /> : initial}</span>
-          <span>
-            <b>{displayName}</b>
-            <small>{current.name}</small>
-          </span>
+  const paymentsPage = (
+    <section className="ad-card" aria-labelledby="ad-pay-h">
+      <div className="ad-cardhead">
+        <h2 id="ad-pay-h">Payment history</h2>
+        <p>
+          {paidRows.length} successful · ₹{totalPaid.toLocaleString('en-IN')} total · secured by Razorpay
+        </p>
+      </div>
+      {payments.length ? (
+        <div className="ad-table-wrap">
+          <table className="ad-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Plan</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Receipt</th>
+              </tr>
+            </thead>
+            <tbody>
+              {payments.map((p) => (
+                <tr key={p.id}>
+                  <td data-l="Date">{fmtDateTime(p.paid_at || p.created_at)}</td>
+                  <td data-l="Plan">{PLAN_NAME[p.plan_id]}</td>
+                  <td data-l="Amount">
+                    <span>
+                      ₹{(p.amount_paise / 100).toLocaleString('en-IN')}
+                      {p.method && <small> · {METHOD[p.method] || p.method}</small>}
+                    </span>
+                  </td>
+                  <td data-l="Status">
+                    <StatusPill status={p.status} />
+                  </td>
+                  <td data-l="Receipt" className="ad-mono" title={p.razorpay_payment_id || p.failure_reason || ''}>
+                    {p.receipt_no || (p.status === 'failed' ? p.failure_reason || '—' : '—')}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-        <dl className="fd-kv">
-          <div>
-            <dt>Full name</dt>
-            <dd>
-              {editing ? (
-                <span className="fd-inline">
-                  <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoFocus onKeyDown={(e) => e.key === 'Enter' && saveName()} aria-label="Full name" />
-                  <button className="fd-btn fd-btn--grad fd-btn--sm" onClick={saveName} disabled={busy === 'name'}>
-                    Save
-                  </button>
-                  <button
-                    className="fd-btn fd-btn--sm"
-                    onClick={() => {
-                      setEditing(false);
-                      setName(acc.full_name || '');
-                    }}
-                  >
-                    Cancel
-                  </button>
-                </span>
-              ) : (
-                <>
-                  {acc.full_name || '—'}{' '}
-                  <button className="fd-link" onClick={() => setEditing(true)}>
-                    Edit
-                  </button>
-                </>
-              )}
-            </dd>
-          </div>
-          <div>
-            <dt>Email</dt>
-            <dd>
-              {acc.email} {verified ? <span className="fd-tag fd-tag--current">Verified</span> : <span className="fd-tag fd-tag--warn">Unverified</span>}
-            </dd>
-          </div>
-          <div>
-            <dt>Sign-in</dt>
-            <dd>{providers}</dd>
-          </div>
-          <div>
-            <dt>Member since</dt>
-            <dd>{fmtDate(acc.created_at)}</dd>
-          </div>
-        </dl>
-      </article>
-      <div className="fd-settings__side">
-        <article className="fd-card">
-          <header className="fd-cardhead">
-            <span className="fd-title">
-              <Svg d={I.mail} /> Preferences
-            </span>
-          </header>
-          <div className="fd-pref">
+      ) : (
+        <p className="ad-empty">No payments yet. Upgrades and renewals will appear here with their receipts.</p>
+      )}
+    </section>
+  );
+
+  const settings = (
+    <section className="ad-card ad-settings">
+      <div className="ad-set">
+        <div className="ad-set__label">
+          <h2>Profile</h2>
+          <p>Your name and sign-in details.</p>
+        </div>
+        <div className="ad-set__body">
+          <dl className="ad-kv">
+            <div>
+              <dt>Full name</dt>
+              <dd>
+                {editing ? (
+                  <span className="ad-inline">
+                    <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoFocus onKeyDown={(e) => e.key === 'Enter' && saveName()} aria-label="Full name" />
+                    <button className="lp-btn lp-btn--accent ad-btn-xs" onClick={saveName} disabled={busy === 'name'}>
+                      Save
+                    </button>
+                    <button
+                      className="lp-btn lp-btn--dark ad-btn-xs"
+                      onClick={() => {
+                        setEditing(false);
+                        setName(acc.full_name || '');
+                      }}
+                    >
+                      Cancel
+                    </button>
+                  </span>
+                ) : (
+                  <>
+                    {acc.full_name || '—'}
+                    <button className="ad-textbtn" onClick={() => setEditing(true)}>
+                      Edit
+                    </button>
+                  </>
+                )}
+              </dd>
+            </div>
+          </dl>
+          {profileRows}
+        </div>
+      </div>
+      <div className="ad-set">
+        <div className="ad-set__label">
+          <h2>Email preferences</h2>
+          <p>Choose what we send to {acc.email}.</p>
+        </div>
+        <div className="ad-set__body">
+          <div className="ad-pref">
             <span>
-              <b>Product updates by email</b>
-              <small>New features, announcements and tips.</small>
+              <b>Product updates</b>
+              <small>New features and announcements. Receipts are always sent.</small>
             </span>
-            <button className={`fd-switch ${acc.email_updates ? 'is-on' : ''}`} role="switch" aria-checked={!!acc.email_updates} aria-label="Product updates by email" onClick={toggleUpdates}>
+            <button className={`ad-switch ${acc.email_updates ? 'is-on' : ''}`} role="switch" aria-checked={!!acc.email_updates} aria-label="Product updates by email" onClick={toggleUpdates}>
               <i />
             </button>
           </div>
-        </article>
-        <article className="fd-card">
-          <header className="fd-cardhead">
-            <span className="fd-title">
-              <Svg d={I.shield} /> Security
-            </span>
-          </header>
-          <p className="fd-note">We’ll email a secure link to change your password.</p>
-          <div className="fd-actions">
-            <button className="fd-btn" onClick={changePassword} disabled={busy === 'pw'}>
-              <Svg d={I.lock} size={14} /> {busy === 'pw' ? 'Sending…' : 'Change password'}
-            </button>
-            <button className="fd-btn fd-btn--danger" onClick={signOut}>
-              <Svg d={I.out} size={14} /> Sign out
-            </button>
-          </div>
-        </article>
+        </div>
       </div>
-    </div>
+      <div className="ad-set">
+        <div className="ad-set__label">
+          <h2>Security</h2>
+          <p>Password and session.</p>
+        </div>
+        <div className="ad-set__body ad-actions">
+          <button className="lp-btn lp-btn--dark lp-btn--sm" onClick={changePassword} disabled={busy === 'pw'}>
+            {busy === 'pw' ? 'Sending link…' : 'Change password'}
+          </button>
+          <button className="lp-btn lp-btn--dark lp-btn--sm" onClick={signOut}>
+            Sign out
+          </button>
+        </div>
+      </div>
+    </section>
   );
 
-  const tabInfo = {
-    overview: ['Overview', 'Account — your plan, payments and updates in one place.'],
-    subscription: ['Subscription', 'Your current plan, validity, renewals and upgrades.'],
-    payments: ['Payments', 'Every payment and receipt for your FLARE EDIT account.'],
-    notifications: ['Notifications', 'New features, announcements and account updates.'],
-    settings: ['Settings', 'Your profile, preferences and security.'],
+  const head = {
+    overview: [`Welcome back, ${first}`, 'Your plan and account at a glance.'],
+    subscription: ['Subscription', 'Your plan, expiry, renewal and upgrades.'],
+    payments: ['Payments', 'Every payment and receipt for your account.'],
+    settings: ['Settings', 'Profile, email preferences and security.'],
   }[tab];
 
   return (
-    <div className={`fd ${collapsed ? 'is-collapsed' : ''} ${menu ? 'is-menu' : ''}`}>
-      <aside className="fd-side" aria-label="Dashboard navigation">
-        <div className="fd-side__top">
-          <a className="fd-brand" href="/">
-            <span className="fd-logo">
-              <Svg d={I.bolt} size={15} />
-            </span>
-            <b>FLARE EDIT</b>
+    <div className="ad">
+      <header className="ad-nav">
+        <div className="ad-nav__bar">
+          <a className="ad-brand" href="/">
+            FLARE EDIT
           </a>
-          <button className="fd-iconbtn fd-side__collapse" onClick={() => (menu ? setMenu(false) : setCollapsed((c) => !c))} aria-label={menu ? 'Close menu' : collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
-            <Svg d={menu ? I.x : I.collapse} size={15} />
-          </button>
-        </div>
-
-        <button className="fd-switcher" onClick={() => setTab('overview')}>
-          <Svg d={I.grid} size={15} />
-          <b>Account Dashboard</b>
-          <Svg d={I.updown} size={13} />
-        </button>
-
-        <nav className="fd-nav">
-          {TABS.map(([id, label, icon]) => (
-            <button key={id} className={tab === id ? 'is-on' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)} title={label}>
-              <Svg d={icon} size={16} />
-              <span>{label}</span>
-              {id === 'notifications' && unread.length > 0 && <em>{unread.length}</em>}
+          <nav className="ad-tabs" aria-label="Account">
+            {TABS.map(([id, label]) => (
+              <button key={id} className={tab === id ? 'is-on' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
+                {label}
+              </button>
+            ))}
+          </nav>
+          <div className="ad-nav__end">
+            <div className="ad-bell" ref={bellRef}>
+              <button className={`ad-iconbtn ${bell ? 'is-on' : ''}`} onClick={() => setBell((b) => !b)} aria-haspopup="dialog" aria-expanded={bell} aria-label={`Notifications, ${unread.length} unread`}>
+                <Svg d={I.bell} size={17} />
+                {unread.length > 0 && <b>{unread.length}</b>}
+              </button>
+              {bell && (
+                <div className="ad-pop" role="dialog" aria-label="Notifications">
+                  <div className="ad-pop__head">
+                    <b>Notifications</b>
+                    {unread.length > 0 && (
+                      <button className="ad-textbtn" onClick={() => markRead(unread.map((n) => n.id))}>
+                        Mark all read
+                      </button>
+                    )}
+                  </div>
+                  {notesList}
+                </div>
+              )}
+            </div>
+            <a className="lp-btn lp-btn--accent ad-nav__cta" href={`/editor.html?v=${current.id}`}>
+              Open editor
+            </a>
+            <button className="ad-avatar" onClick={() => setTab('settings')} aria-label="Settings" title={displayName}>
+              {acc.avatar_url ? <img src={acc.avatar_url} alt="" referrerPolicy="no-referrer" /> : initial}
             </button>
-          ))}
-          <p className="fd-nav__label">Studio</p>
-          <a href={`/editor.html?v=${current.id}`} title="Open editor">
-            <Svg d={I.film} size={16} />
-            <span>Open Editor</span>
-          </a>
-          <a href="/#versions" title="Plans & pricing">
-            <Svg d={I.crown} size={16} />
-            <span>Plans &amp; Pricing</span>
-          </a>
-          <a href="/" title="Website">
-            <Svg d={I.home} size={16} />
-            <span>Website</span>
-          </a>
-        </nav>
-
-        <div className="fd-promo">
-          <span className="fd-logo fd-logo--lg">
-            <Svg d={I.crown} size={18} />
-          </span>
-          {current.id === upsell.id ? (
-            <>
-              <h3>You’re on ULTRA</h3>
-              <p>Every FLARE EDIT feature is unlocked{end ? ` until ${fmtDate(end)}` : ''}. Renew anytime to add {PLAN_DAYS} more days.</p>
-              <button className="fd-promo__btn" disabled={!!busy || !verified} onClick={() => buy(upsell.id)}>
-                {busy === upsell.id ? 'Opening…' : `Renew · ₹${upsell.inr}`} <Svg d={I.arrow} size={14} />
-              </button>
-            </>
-          ) : (
-            <>
-              <h3>Unlock ULTRA</h3>
-              <p>Every FLARE EDIT feature in one edition — ₹{upsell.inr} for {PLAN_DAYS} days.</p>
-              <button className="fd-promo__btn" disabled={!!busy || !verified} onClick={() => buy(upsell.id)}>
-                {busy === upsell.id ? 'Opening…' : 'Upgrade Now'} <Svg d={I.arrow} size={14} />
-              </button>
-            </>
-          )}
-        </div>
-
-        <div className="fd-me">
-          <span className="fd-avatar">{acc.avatar_url ? <img src={acc.avatar_url} alt="" referrerPolicy="no-referrer" /> : initial}</span>
-          <span className="fd-me__txt">
-            <b>{displayName}</b>
-            <small>{current.name.replace('FLARE EDIT', '').trim() || 'FREE'} Plan</small>
-          </span>
-          <button className="fd-iconbtn" onClick={signOut} title="Sign out" aria-label="Sign out">
-            <Svg d={I.out} size={15} />
-          </button>
-        </div>
-      </aside>
-      <button className="fd-scrim" aria-label="Close menu" onClick={() => setMenu(false)} tabIndex={menu ? 0 : -1} />
-
-      <div className="fd-main">
-        <header className="fd-top">
-          <button className="fd-iconbtn fd-top__menu" onClick={() => setMenu(true)} aria-label="Open menu">
-            <Svg d={I.menu} size={17} />
-          </button>
-          <h1>{tabInfo[0]}</h1>
-          <label className="fd-search">
-            <Svg d={I.search} size={15} />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search payments & updates…" aria-label="Search payments and updates" onKeyDown={(e) => e.key === 'Enter' && query.trim() && tab !== 'payments' && tab !== 'notifications' && setTab('payments')} />
-          </label>
-          <button className={`fd-iconbtn fd-bell ${tab === 'notifications' ? 'is-on' : ''}`} onClick={() => setTab('notifications')} aria-label={`${unread.length} unread notifications`}>
-            <Svg d={I.bell} size={16} />
-            {unread.length > 0 && <b>{unread.length}</b>}
-          </button>
-          <a className="fd-btn fd-btn--grad fd-top__cta" href={`/editor.html?v=${current.id}`}>
-            Open editor <Svg d={I.arrow} size={14} />
-          </a>
-          <button className="fd-avatar fd-top__avatar" onClick={() => setTab('settings')} title="Settings" aria-label="Settings">
-            {acc.avatar_url ? <img src={acc.avatar_url} alt="" referrerPolicy="no-referrer" /> : initial}
-          </button>
-        </header>
-
-        <main className="fd-content">
-          <p className="fd-sub">
-            <span>{tab === 'overview' ? `Welcome back, ${first}` : tabInfo[0]}</span> — {tabInfo[1]}
-          </p>
-          {!verified && <Notice msg={{ kind: 'warn', text: 'Verify your email address to purchase plans. Check your inbox for the link.' }} />}
-          {acc.expired && <Notice msg={{ kind: 'warn', text: `Your ${PLAN_NAME[acc.paid_plan_id]} plan expired on ${fmtDate(acc.plan_expires_at)}. You’re on the Free plan — renew for ₹3 to get every feature back.` }} />}
-          <Notice msg={flash} />
-          <div className="fd-tab" key={tab}>
-            {tab === 'overview' ? overview : tab === 'subscription' ? subscription : tab === 'payments' ? paymentsTab : tab === 'notifications' ? notificationsTab : settingsTab}
           </div>
-        </main>
-      </div>
+        </div>
+      </header>
+
+      <main className="ad-main">
+        <header className="ad-head">
+          <h1 className="lp-h2">
+            {head[0]}
+            <br />
+            <span className="lp-mute">{head[1]}</span>
+          </h1>
+        </header>
+        {!verified && <Notice msg={{ kind: 'warn', text: 'Verify your email address to purchase plans. Check your inbox for the link.' }} />}
+        {acc.expired && <Notice msg={{ kind: 'warn', text: `Your ${PLAN_NAME[acc.paid_plan_id]} plan expired on ${fmtDate(acc.plan_expires_at)}. You’re on the Free plan — renew for ₹3 to get every feature back.` }} />}
+        <Notice msg={flash} />
+        <div className="ad-page" key={tab}>
+          {tab === 'overview' ? overview : tab === 'subscription' ? subscription : tab === 'payments' ? paymentsPage : settings}
+        </div>
+      </main>
     </div>
   );
 }
