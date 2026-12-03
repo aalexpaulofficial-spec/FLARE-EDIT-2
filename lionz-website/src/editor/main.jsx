@@ -5,6 +5,7 @@ import { setAccess } from '../lib/access.js';
 import '../styles/global.css';
 import './editor.css';
 import './editor-ref.css';
+import './editor-theme.css';
 
 const root = createRoot(document.getElementById('root'));
 
@@ -23,6 +24,14 @@ function Gate({ title, text, action }) {
 
 /** FLARE EDIT requires an account: no session → sign in (and come back here); then load the plan. */
 async function boot() {
+  // Local design preview without signing in (dev server only — removed from production builds).
+  if (import.meta.env.DEV && new URLSearchParams(location.search).has('preview')) {
+    window.__FE_PREVIEW = true;
+    setAccess({ tier: 4, plan_id: 'ultra', plan_name: 'FLARE EDIT ULTRA', email: 'preview@example.com' });
+    const { default: EditorApp } = await import('./EditorApp.jsx');
+    root.render(<EditorApp />);
+    return;
+  }
   if (!authConfigured()) {
     root.render(<Gate title="Accounts are being set up" text="Sign-in isn’t configured on this deployment yet. Please check back shortly." />);
     return;

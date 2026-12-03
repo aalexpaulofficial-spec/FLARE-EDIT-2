@@ -226,19 +226,21 @@ function Settings({ onClose }) {
 
 export default function ToolRail() {
   const panel = useUI((u) => u.panel);
+  const side = useUI((u) => u.side);
   const version = useUI((u) => u.version);
   const ed = EDITIONS.find((e) => e.id === version) || EDITIONS[EDITIONS.length - 1];
   const [settings, setSettings] = useState(false);
   return (
     <nav className="rail rb-rail" aria-label="Tools">
       {RAIL.map((t) => {
-        const on = t.match ? t.match.includes(panel) : panel === t.id;
+        // Media lives in the right column (Project media); every other tool opens in the left panel.
+        const on = t.id === 'media' ? side === 'media' : t.match ? t.match.includes(panel) : panel === t.id;
         return (
-          <button key={t.id} className={`rb-item ${on ? 'is-active' : ''} ${t.small ? 'rb-item--small' : ''}`} onClick={() => setUI({ panel: t.id })} aria-pressed={on}>
+          <button key={t.id} className={`rb-item ${on ? 'is-active' : ''} ${t.small ? 'rb-item--small' : ''}`} onClick={() => setUI(t.id === 'media' ? { side: 'media' } : { panel: t.id })} aria-pressed={on} title={t.label}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               {I[t.icon || t.id](on)}
             </svg>
-            {t.label}
+            <span className="rb-item__label">{t.label}</span>
           </button>
         );
       })}

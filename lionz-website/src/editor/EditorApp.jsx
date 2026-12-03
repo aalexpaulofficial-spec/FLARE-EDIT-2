@@ -1,9 +1,8 @@
 import { useEffect } from 'react';
 import TopBar from './components/TopBar.jsx';
-import ToolRail from './components/ToolRail.jsx';
 import ToolPanel from './components/Panels.jsx';
 import Viewer, { toggleFullscreen, isFullscreen } from './components/Viewer.jsx';
-import Inspector from './components/Inspector.jsx';
+import SidePanel from './components/SidePanel.jsx';
 import Timeline from './components/Timeline.jsx';
 import { Modals, Toasts } from './components/Modals.jsx';
 import { PlanGate } from './components/Pricing.jsx';
@@ -134,6 +133,7 @@ export default function EditorApp() {
     // Re-check the account when the tab regains focus (and every minute): signed out → sign in again;
     // a plan that expired or was bought in another tab is reflected without a reload.
     const recheck = () =>
+      !(import.meta.env.DEV && window.__FE_PREVIEW) &&
       Promise.all([import('./billing.js'), import('../lib/account.js')]).then(async ([{ refreshAccess }, { getSession, signInUrl }]) => {
         if (!(await getSession())) {
           location.replace(signInUrl());
@@ -157,10 +157,9 @@ export default function EditorApp() {
     <div className="ed-app">
       <TopBar />
       <div className="ed-main">
-        <ToolRail />
         <ToolPanel />
         <Viewer />
-        <Inspector />
+        <SidePanel />
       </div>
       <Timeline />
       <AIEditor />

@@ -18,6 +18,12 @@ import { splitById, polyLabel } from '../splits.js';
 import { DRAG_TYPE, dragState } from './Panels.jsx';
 import { gradient } from '../../lib/color.js';
 
+/** Playhead timecode in the timeline's top-left corner (reference layout). */
+function CornerTime() {
+  const t = useTime();
+  return <span className="tl-corner__tc">{formatTC(t)}</span>;
+}
+
 export const HEAD_W = 140;
 const RULER_H = 26;
 const ROW_GAP = 4;
@@ -1456,7 +1462,9 @@ export default function Timeline() {
         <div className="tl-canvas" style={{ width: HEAD_W + width }}>
           {tool === 'blade' && bladeX != null && <div className="tl-blade-line" style={{ left: HEAD_W + bladeX * zoom }} />}
           <div className="tl-row tl-row--ruler">
-            <div className="tl-corner" />
+            <div className="tl-corner">
+              <CornerTime />
+            </div>
             <Ruler zoom={zoom} width={width} markers={p.markers} onMarkerMenu={(id, x, y) => setMarkerMenu({ id, x, y })} />
           </div>
 

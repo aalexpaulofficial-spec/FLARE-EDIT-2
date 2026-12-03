@@ -249,7 +249,7 @@ function MediaCard({ m, menu, setMenu, closeMenu }) {
   );
 }
 
-function MediaPanel() {
+export function MediaPanel() {
   const media = useProject((p) => p.media);
   const [over, setOver] = useState(false);
   const [openV, setOpenV] = useState(true);

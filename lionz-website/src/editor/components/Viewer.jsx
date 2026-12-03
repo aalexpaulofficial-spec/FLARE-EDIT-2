@@ -582,8 +582,52 @@ export default function Viewer() {
 
   return (
     <section className={`viewer ${fs ? 'is-fullscreen' : ''}`} ref={section}>
-      <div className="viewer__head vr-head">
-        <div className="vr-head__left">
+      <div
+        className={`viewer__stage ${dropFx ? 'is-drop' : ''}`}
+        ref={stage}
+        onPointerDown={onStagePointerDown}
+        onDragOver={(e) => {
+          e.preventDefault();
+          if (!dropFx) setDropFx(true);
+        }}
+        onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget) && setDropFx(false)}
+        onDrop={onDrop}
+        onDoubleClick={(e) => !e.target.closest('.xform') && engine.toggle()}
+      >
+        <canvas ref={canvas} className={`viewer__canvas ${empty ? 'is-empty' : ''}`} />
+        {empty && (
+          <div className="vw-empty" role="status">
+            <span className="vw-empty__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="5" width="18" height="14" rx="2.5" />
+                <path d="m10 9.5 4.5 2.5-4.5 2.5z" />
+              </svg>
+            </span>
+            <strong>Your preview will appear here</strong>
+            <span>Import a video or image, then drag it onto the timeline.</span>
+            <div className="vw-empty__actions">
+              <button type="button" className="vw-empty__btn" onClick={() => {
+                  setUI({ side: 'media' });
+                  // The Media panel may need a frame to mount before its file picker exists.
+                  setTimeout(() => document.querySelector('.side .lib input[type=file][accept*="video"]')?.click(), 50);
+                }}>
+                Import media
+              </button>
+              <button type="button" className="vw-empty__btn vw-empty__btn--ghost" onClick={() => setUI({ panel: 'templates' })}>
+                Browse templates
+              </button>
+            </div>
+          </div>
+        )}
+        {guides && <SafeGuides canvas={canvas} stage={stage} />}
+        {!playing && <SelectionBox stage={stage} canvas={canvas} />}
+        {!playing && <MaskOverlay stage={stage} canvas={canvas} />}
+      </div>
+
+      <Scrubber />
+      {/* Player controls (reference): canvas options · transport (centred) · view options */}
+      <div className="transport vr-transport">
+        <div className="vr-ctrl vr-ctrl--left">
           <label className="vr-render vr-pill" title="Canvas background colour">
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.25">
               <circle cx="6" cy="6.5" r="3.6" />
@@ -623,7 +667,46 @@ export default function Viewer() {
             )}
           </div>
         </div>
-        <div className="vr-head__right">
+
+        <div className="vr-transport__left">
+          <button onClick={() => engine.seek(0)} title="Go to start (Home)" aria-label="Go to start">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" strokeLinecap="round">
+              <path d="M4 3.5v9" />
+              <path d="M12 3.6v8.8L6 8z" />
+            </svg>
+          </button>
+          <button onClick={() => engine.seek(engine.duration())} title="Go to end (End)" aria-label="Go to end">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" strokeLinecap="round">
+              <path d="M4 3.6v8.8L10 8z" />
+              <path d="M12 3.5v9" />
+            </svg>
+          </button>
+          <button onClick={() => engine.toggle()} title="Play / Pause (Space)" aria-label={playing ? 'Pause' : 'Play'}>
+            {playing ? (
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3">
+                <rect x="4" y="3.5" width="2.6" height="9" rx="0.6" />
+                <rect x="9.4" y="3.5" width="2.6" height="9" rx="0.6" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round">
+                <path d="M5 3.4v9.2L12.4 8z" />
+              </svg>
+            )}
+          </button>
+          <button
+            onClick={() => {
+              engine.pause();
+              engine.seek(0);
+            }}
+            title="Stop"
+            aria-label="Stop"
+          >
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3">
+              <rect x="3.8" y="3.8" width="8.4" height="8.4" rx="1.4" />
+            </svg>
+          </button>
+        </div>
+        <div className="vr-transport__right">
           <RenderButton />
           <div className="vr-menuwrap">
             <button className={`vr-quality ${menu === 'q' ? 'is-on' : ''}`} onClick={() => setMenu(menu === 'q' ? null : 'q')} title="Preview quality" aria-label="Preview quality">
@@ -676,92 +759,7 @@ export default function Viewer() {
               </div>
             )}
           </div>
-        </div>
-      </div>
-
-      <div
-        className={`viewer__stage ${dropFx ? 'is-drop' : ''}`}
-        ref={stage}
-        onPointerDown={onStagePointerDown}
-        onDragOver={(e) => {
-          e.preventDefault();
-          if (!dropFx) setDropFx(true);
-        }}
-        onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget) && setDropFx(false)}
-        onDrop={onDrop}
-        onDoubleClick={(e) => !e.target.closest('.xform') && engine.toggle()}
-      >
-        <canvas ref={canvas} className={`viewer__canvas ${empty ? 'is-empty' : ''}`} />
-        {empty && (
-          <div className="vw-empty" role="status">
-            <span className="vw-empty__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="3" y="5" width="18" height="14" rx="2.5" />
-                <path d="m10 9.5 4.5 2.5-4.5 2.5z" />
-              </svg>
-            </span>
-            <strong>Your preview will appear here</strong>
-            <span>Import a video or image, then drag it onto the timeline.</span>
-            <div className="vw-empty__actions">
-              <button type="button" className="vw-empty__btn" onClick={() => {
-                  setUI({ panel: 'media' });
-                  // The Media panel may need a frame to mount before its file picker exists.
-                  setTimeout(() => document.querySelector('.lib input[type=file][accept*="video"]')?.click(), 50);
-                }}>
-                Import media
-              </button>
-              <button type="button" className="vw-empty__btn vw-empty__btn--ghost" onClick={() => setUI({ panel: 'templates' })}>
-                Browse templates
-              </button>
-            </div>
-          </div>
-        )}
-        {guides && <SafeGuides canvas={canvas} stage={stage} />}
-        {!playing && <SelectionBox stage={stage} canvas={canvas} />}
-        {!playing && <MaskOverlay stage={stage} canvas={canvas} />}
-      </div>
-
-      <Scrubber />
-      <div className="transport vr-transport">
-        <div className="vr-transport__left">
-          <button onClick={() => engine.seek(0)} title="Go to start (Home)" aria-label="Go to start">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" strokeLinecap="round">
-              <path d="M4 3.5v9" />
-              <path d="M12 3.6v8.8L6 8z" />
-            </svg>
-          </button>
-          <button onClick={() => engine.seek(engine.duration())} title="Go to end (End)" aria-label="Go to end">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" strokeLinecap="round">
-              <path d="M4 3.6v8.8L10 8z" />
-              <path d="M12 3.5v9" />
-            </svg>
-          </button>
-          <button onClick={() => engine.toggle()} title="Play / Pause (Space)" aria-label={playing ? 'Pause' : 'Play'}>
-            {playing ? (
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3">
-                <rect x="4" y="3.5" width="2.6" height="9" rx="0.6" />
-                <rect x="9.4" y="3.5" width="2.6" height="9" rx="0.6" />
-              </svg>
-            ) : (
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round">
-                <path d="M5 3.4v9.2L12.4 8z" />
-              </svg>
-            )}
-          </button>
-          <button
-            onClick={() => {
-              engine.pause();
-              engine.seek(0);
-            }}
-            title="Stop"
-            aria-label="Stop"
-          >
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3">
-              <rect x="3.8" y="3.8" width="8.4" height="8.4" rx="1.4" />
-            </svg>
-          </button>
-        </div>
-        <div className="vr-transport__right">
+        
           <button className={guides ? 'is-on' : ''} onClick={() => setGuides(!guides)} title="Safe-area guides" aria-label="Safe-area guides">
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
               <path d="M3 2.5v11h10.5" />
