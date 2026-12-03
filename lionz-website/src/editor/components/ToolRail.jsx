@@ -244,15 +244,6 @@ export default function ToolRail() {
           </button>
         );
       })}
-      {/* FLARE 1.0 (video generation) — purple button directly below AI Studio */}
-      <button className="rb-brand rb-brand--rail" onClick={() => requireTier(4, 'FLARE 1.0') && setUI({ aiEditor: true })} title="FLARE 1.0 — generate and edit video with a prompt (V4 ULTRA)" aria-label="Open FLARE 1.0">
-        <span className="rb-logo">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M8.5 5.5v13M8.5 5.5h8M8.5 12h6" />
-          </svg>
-        </span>
-        <span className="rb-brand__name">FLARE 1.0</span>
-      </button>
       <span className="rb-spacer" />
       <button className="rb-item rb-item--icon" onClick={() => setUI({ modal: { type: 'shortcuts' } })} title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round">

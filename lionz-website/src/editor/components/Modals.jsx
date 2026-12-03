@@ -3,7 +3,7 @@ import { useUI, setUI, useProject, projectDuration, ASPECTS, update, dismissToas
 import { editionById, FEATURE_TIER } from '../features.js';
 import { setVersion, tier, requireFeature } from '../actions.js';
 import { engine, exportFormats } from '../engine/engine.js';
-import { exportProject, canExportOffline, encodableVideoCodecs, CODEC_LABEL } from '../engine/exporter.js';
+import { exportProject, canExportOffline, encodableVideoCodecs, CODEC_LABEL, videoBitrate } from '../engine/exporter.js';
 import { formatTC, FPS_OPTIONS } from '../timeStore.js';
 import { gradient } from '../../lib/color.js';
 import { FxPreviewModal, TitlePreviewModal, SplitPreviewModal } from './FxLibrary.jsx';
@@ -89,12 +89,12 @@ function ExportModal() {
   const [shareMsg, setShareMsg] = useState('');
   const offline = useMemo(() => canExportOffline(), []);
   const recFormats = useMemo(() => (offline ? [] : exportFormats()), [offline]);
-  const fps = p.fps || 30;
-  const setFps = (v) => update((d) => void (d.fps = v));
+  // Export frame rate: 30 or 60 fps (independent of the editing frame rate).
+  const [fps, setFps] = useState(() => ((p.fps || 30) >= 50 ? 60 : 30));
   const job = useRef(null);
   const [fmt, setFmt] = useState(offline ? 'mp4' : recFormats[0]?.id);
-  const res = RES.some((x) => x.id === p.resolution) ? p.resolution : '1080';
-  const setRes = (v) => update((d) => void (d.resolution = v));
+  // Every export is rendered in Full HD: the short side is always 1080 px (16:9 → 1920×1080).
+  const res = '1080';
   const [quality, setQuality] = useState('high');
   const [codec, setCodec] = useState('');
   const [codecs, setCodecs] = useState([]);
@@ -120,8 +120,7 @@ function ExportModal() {
     setUI({ modal: null });
   };
   const [aw, ah] = ASPECTS[p.aspect];
-  const r = RES.find((x) => x.id === res);
-  const k = r.long / Math.max(aw, ah);
+  const k = 1080 / Math.min(aw, ah);
   const W = Math.round((aw * k) / 2) * 2;
   const H = Math.round((ah * k) / 2) * 2;
   const recF = recFormats.find((x) => x.id === fmt);
@@ -129,13 +128,13 @@ function ExportModal() {
   const fileName = `${name || 'FLARE EDIT Export'}.${state.ext || ext}`;
   const br = BITRATES.find((b) => b.id === quality);
   const outFps = offline ? fps : 30;
-  const estBytes = (W * H * outFps * dur * br.bpp) / 8 + ((channels === 1 ? 64e3 : 128e3) * dur) / 8;
+  const estBytes = (videoBitrate(W, H, outFps, quality) * dur) / 8 + ((channels === 1 ? 64e3 : 128e3) * dur) / 8;
 
   // Codecs this browser can really encode for the chosen container and size.
   useEffect(() => {
     if (!offline) return undefined;
     let live = true;
-    encodableVideoCodecs(fmt, W, H).then((list) => {
+    encodableVideoCodecs(fmt, W, H, videoBitrate(W, H, fps, quality)).then((list) => {
       if (!live) return;
       setCodecs(list);
       setCodec((c) => (list.includes(c) ? c : list[0] || ''));
@@ -143,7 +142,7 @@ function ExportModal() {
     return () => {
       live = false;
     };
-  }, [offline, fmt, W, H]);
+  }, [offline, fmt, W, H, fps, quality]);
 
   const pickLocation = async () => {
     try {
@@ -173,7 +172,7 @@ function ExportModal() {
         outExt = out.ext;
         info = out;
       } else {
-        const bitrate = { draft: 4e6, high: 12e6, max: 28e6 }[quality] * (r.long / 1920);
+        const bitrate = videoBitrate(W, H, 30, quality);
         blob = await engine.exportVideo({ width: W, height: H, fps: 30, mimeType: recF.mime, bitrate }, onProgress);
       }
       const url = URL.createObjectURL(blob);
@@ -325,21 +324,10 @@ function ExportModal() {
               </button>
               {openV && (
                 <>
-                  <XpSelect
-                    label="Resolution"
-                    value={res}
-                    onChange={(v) => {
-                      const pick = RES.find((x) => x.id === v);
-                      if (pick.tier > T && !requireFeature('export4k', `${pick.label} export`)) return;
-                      setRes(pick.id);
-                    }}
-                  >
-                    {RES.map((x) => (
-                      <option key={x.id} value={x.id}>
-                        {RES_SHORT[x.id]}
-                        {x.tier > T ? ' — PRO' : ''}
-                      </option>
-                    ))}
+                  <XpSelect label="Resolution" value={res} onChange={() => {}}>
+                    <option value="1080">
+                      1080P · {W}×{H}
+                    </option>
                   </XpSelect>
                   <XpSelect label="Bit rate" value={quality} onChange={setQuality}>
                     {BITRATES.map((b) => (
@@ -375,7 +363,7 @@ function ExportModal() {
                         ))}
                   </XpSelect>
                   <XpSelect label="Frame rate" value={outFps} onChange={(v) => setFps(Number(v))} disabled={!offline}>
-                    {(offline ? FPS_OPTIONS : [30]).map((v) => (
+                    {(offline ? [30, 60] : [30]).map((v) => (
                       <option key={v} value={v}>
                         {v} fps
                       </option>

@@ -83,11 +83,10 @@ export async function loadSampleProject() {
           text.content = content;
           d.clips.push(makeClip('text', { name: 'Subtitle', out: dur, text, trackId: 't1', start }));
         });
-        d.markers = [
-          { id: 'm1', t: 0.4, name: 'Gate drop', color: '#ff5a4f' },
-          { id: 'm2', t: d1 - 0.5, name: 'Cut to berm', color: '#4f8bff' },
-          { id: 'm3', t: d1 + (v2?.duration || 7) - 1, name: 'Final lap', color: '#ff5a4f' },
-        ];
+        // Evenly spaced beat markers, alternating red / blue (reference scrubber).
+        const total = d1 + (v2?.duration || 7) - 1 + Math.min(10, v3?.duration || 10);
+        const names = ['Gate drop', 'Holeshot', 'Cut to berm', 'Whoops', 'Jump', 'Pass', 'Final lap'];
+        d.markers = names.map((name, i) => ({ id: `m${i + 1}`, t: Math.round(((total * (i + 0.5)) / names.length) * 10) / 10, name, color: i % 2 ? '#4f8bff' : '#ff5a4f' }));
       });
     }
     setUI({ selectedId: null, multiSel: [] });

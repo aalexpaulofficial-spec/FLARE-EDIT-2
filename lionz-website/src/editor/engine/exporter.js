@@ -11,7 +11,7 @@ import { createChain, loadPitchWorklet, needsPitch, volumeAt, panAt } from './au
 import { renderProject } from '../splits.js';
 import {
   Output, Mp4OutputFormat, WebMOutputFormat, BufferTarget, CanvasSource, AudioBufferSource,
-  getFirstEncodableVideoCodec, getFirstEncodableAudioCodec, QUALITY_MEDIUM, QUALITY_HIGH, QUALITY_VERY_HIGH,
+  getFirstEncodableVideoCodec, getFirstEncodableAudioCodec, QUALITY_HIGH,
 } from 'mediabunny';
 import { getProject, projectDuration, clipDuration, clipEnd } from '../store.js';
 import { engine } from './engine.js';
@@ -19,7 +19,14 @@ import { mediaFiles, decodeAudio } from './media.js';
 
 export const canExportOffline = () => typeof window !== 'undefined' && 'VideoEncoder' in window && 'AudioEncoder' in window;
 
-const QUALITY = { draft: QUALITY_MEDIUM, high: QUALITY_HIGH, max: QUALITY_VERY_HIGH };
+/**
+ * Bits per pixel per frame for each Bit rate choice. The video bitrate is
+ * width × height × fps × bpp, so 60 fps gets twice the bits of 30 fps and every frame keeps
+ * the same quality; nothing is lowered for long timelines.
+ * 1080p: Recommended ≈ 14 Mb/s at 30 fps / 29 Mb/s at 60 fps.
+ */
+export const BPP = { draft: 0.12, high: 0.23, max: 0.4 };
+export const videoBitrate = (width, height, fps, quality = 'high') => Math.round(width * height * fps * (BPP[quality] || BPP.high));
 
 /** Pick codecs the browser can actually encode for this container. */
 export const VIDEO_CODECS = {
@@ -28,21 +35,21 @@ export const VIDEO_CODECS = {
 };
 export const CODEC_LABEL = { avc: 'H.264', hevc: 'H.265 / HEVC', vp9: 'VP9', vp8: 'VP8', av1: 'AV1', aac: 'AAC', opus: 'Opus', vorbis: 'Vorbis' };
 
-export async function pickCodecs(container, width, height, prefer, channels = 2) {
+export async function pickCodecs(container, width, height, prefer, channels = 2, bitrate) {
   const mp4 = container === 'mp4';
   const list = VIDEO_CODECS[mp4 ? 'mp4' : 'webm'];
   const order = prefer && list.includes(prefer) ? [prefer, ...list.filter((c) => c !== prefer)] : list;
-  const video = await getFirstEncodableVideoCodec(order, { width, height });
+  const video = await getFirstEncodableVideoCodec(order, { width, height, ...(bitrate ? { bitrate } : {}) });
   const audio = await getFirstEncodableAudioCodec(mp4 ? ['aac', 'opus'] : ['opus', 'vorbis'], { numberOfChannels: channels, sampleRate: 48000 });
   return { video, audio };
 }
 
 /** Video codecs this browser can actually encode for a container at this size. */
-export async function encodableVideoCodecs(container, width, height) {
+export async function encodableVideoCodecs(container, width, height, bitrate) {
   const out = [];
   for (const c of VIDEO_CODECS[container === 'mp4' ? 'mp4' : 'webm']) {
     try {
-      if (await getFirstEncodableVideoCodec([c], { width, height })) out.push(c);
+      if (await getFirstEncodableVideoCodec([c], { width, height, ...(bitrate ? { bitrate } : {}) })) out.push(c);
     } catch {
       /* not supported */
     }
@@ -156,10 +163,11 @@ export async function exportProject({ width, height, fps = 30, container = 'mp4'
   if (duration <= 0) throw new Error('The timeline is empty.');
   const frames = Math.max(1, Math.round(duration * fps));
 
-  let codecs = await pickCodecs(container, width, height, videoCodec, channels);
+  const bitrate = videoBitrate(width, height, fps, quality);
+  let codecs = await pickCodecs(container, width, height, videoCodec, channels, bitrate);
   if (!codecs.video) {
     container = container === 'mp4' ? 'webm' : 'mp4';
-    codecs = await pickCodecs(container, width, height, videoCodec, channels);
+    codecs = await pickCodecs(container, width, height, videoCodec, channels, bitrate);
   }
   if (!codecs.video) throw new Error('This browser cannot encode video. Use a recent Chrome or Edge.');
 
@@ -172,7 +180,7 @@ export async function exportProject({ width, height, fps = 30, container = 'mp4'
   let audioUsed = false;
   await engine.beginOffline(width, height);
   try {
-    const videoSource = new CanvasSource(engine.canvas, { codec: codecs.video, bitrate: QUALITY[quality] || QUALITY_HIGH, keyFrameInterval: 2 });
+    const videoSource = new CanvasSource(engine.canvas, { codec: codecs.video, bitrate, keyFrameInterval: 2, latencyMode: 'quality' });
     output.addVideoTrack(videoSource, { frameRate: fps });
 
     onProgress?.(0, 'Mixing audio…');
@@ -196,7 +204,7 @@ export async function exportProject({ width, height, fps = 30, container = 'mp4'
       const t = i / fps;
       await engine.renderAt(t);
       await videoSource.add(t, 1 / fps);
-      if (i % 3 === 0) onProgress?.((i + 1) / frames, 'Rendering frames…');
+      if (i % 3 === 0) onProgress?.((i + 1) / frames, `Rendering frame ${i + 1} of ${frames}…`);
     }
     onProgress?.(1, 'Finalizing…');
     await output.finalize();
@@ -209,6 +217,10 @@ export async function exportProject({ width, height, fps = 30, container = 'mp4'
     blob: new Blob([target.buffer], { type: ext === 'mp4' ? 'video/mp4' : 'video/webm' }),
     ext,
     codecs: { ...codecs, container, hasAudio: !!audioUsed },
+    width,
+    height,
+    fps,
+    bitrate,
     frames,
     duration: frames / fps,
   };

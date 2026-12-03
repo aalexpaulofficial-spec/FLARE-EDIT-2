@@ -271,7 +271,7 @@ function Ruler({ zoom, width, markers, onMarkerMenu }) {
     window.addEventListener('pointerup', up);
   };
   return (
-    <div className="tl-ruler" style={{ width }} onPointerDown={scrub}>
+    <div className="tl-ruler" style={{ width, '--minor': `${minor * zoom}px` }} onPointerDown={scrub}>
       <RenderBar zoom={zoom} />
       {ticks}
       {markers.map((m) => (
