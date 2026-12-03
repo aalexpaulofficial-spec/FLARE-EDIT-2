@@ -1,9 +1,11 @@
+import { useEffect, useRef } from 'react';
 import Reveal from '../Reveal.jsx';
 import Icon from '../Icon.jsx';
 import { useToast } from '../Toast.jsx';
 import { scrollToId } from '../../lib/scroll.js';
 import { EditorMock, AdjustPanel, TimelineMock } from './Mock.jsx';
 import './landing.css';
+import './landing-theme.css';
 
 function useEnterEditor() {
   const toast = useToast();
@@ -13,30 +15,62 @@ function useEnterEditor() {
   };
 }
 
-/** Silky dark backdrop (pure CSS/SVG, no image). */
+/**
+ * Scroll-linked progress: writes --p (0 → 1) on the element as it travels from the
+ * bottom of the viewport to its top. Used to flatten the tilted mock-ups while scrolling.
+ */
+function useScrollProgress() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const p = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height * 0.5)));
+      el.style.setProperty('--p', p.toFixed(3));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+  return ref;
+}
+
+/** Glossy dark silk streaks behind the hero (pure SVG, no image). */
 function Silk() {
   return (
     <div className="lp-silk" aria-hidden="true">
-      <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <linearGradient id="lpSilkA" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#ffffff" stopOpacity="0" />
-            <stop offset="0.5" stopColor="#ffffff" stopOpacity="0.09" />
-            <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+          <linearGradient id="lpSilkA" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stopColor="#fff" stopOpacity="0" />
+            <stop offset="0.45" stopColor="#fff" stopOpacity="0.13" />
+            <stop offset="0.6" stopColor="#fff" stopOpacity="0.05" />
+            <stop offset="1" stopColor="#fff" stopOpacity="0" />
           </linearGradient>
-          <linearGradient id="lpSilkB" x1="1" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#ff6a4d" stopOpacity="0" />
-            <stop offset="0.55" stopColor="#ff6a4d" stopOpacity="0.1" />
-            <stop offset="1" stopColor="#ff6a4d" stopOpacity="0" />
+          <linearGradient id="lpSilkB" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#000" stopOpacity="0.55" />
+            <stop offset="1" stopColor="#000" stopOpacity="0" />
           </linearGradient>
-          <filter id="lpSilkBlur">
-            <feGaussianBlur stdDeviation="18" />
+          <filter id="lpBlur" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="22" />
           </filter>
         </defs>
-        <g filter="url(#lpSilkBlur)">
-          <path d="M-100 520 C 200 300, 520 760, 860 470 S 1400 260, 1700 420 L 1700 560 C 1400 420, 1120 720, 840 600 S 240 480, -100 700 Z" fill="url(#lpSilkA)" />
-          <path d="M-100 300 C 300 120, 640 420, 980 260 S 1500 120, 1700 200 L 1700 280 C 1440 220, 1180 400, 960 360 S 320 230, -100 420 Z" fill="url(#lpSilkB)" />
-          <path d="M-100 760 C 260 640, 600 900, 1000 760 S 1500 640, 1700 700 L 1700 820 C 1480 760, 1220 920, 980 880 S 300 780, -100 900 Z" fill="url(#lpSilkA)" />
+        <g filter="url(#lpBlur)">
+          <path d="M-120 640 C 220 560, 420 520, 700 420 S 1180 160, 1560 120 L 1560 230 C 1220 260, 960 420, 700 520 S 200 700, -120 760 Z" fill="url(#lpSilkA)" />
+          <path d="M-120 520 C 260 470, 520 380, 780 280 S 1220 60, 1560 30 L 1560 90 C 1240 120, 980 300, 760 360 S 240 560, -120 600 Z" fill="url(#lpSilkA)" opacity="0.6" />
+          <path d="M-120 760 C 300 700, 640 640, 980 520 S 1400 360, 1560 330 L 1560 420 C 1380 460, 1100 600, 900 660 S 300 820, -120 880 Z" fill="url(#lpSilkB)" />
         </g>
       </svg>
     </div>
@@ -45,24 +79,22 @@ function Silk() {
 
 export function LandingHero() {
   const enter = useEnterEditor();
+  const stage = useScrollProgress();
   return (
     <section className="lp-hero" id="top" aria-labelledby="lp-hero-title">
       <Silk />
-      <div className="lp-hero__copy">
-        <span className="lp-eyebrow lp-in" style={{ '--i': 0 }}>
-          <span className="lp-dot" /> FLARE EDIT by FLAMESONE
-        </span>
-        <h1 id="lp-hero-title" className="lp-hero__title lp-in" style={{ '--i': 1 }}>
-          The video editor built
+      <div className="lp-wrap lp-hero__copy">
+        <h1 id="lp-hero-title" className="lp-h1 lp-in" style={{ '--i': 0 }}>
+          Edit cinematic videos
           <br />
-          for modern creators
+          <span className="lp-mute">right in your browser</span>
         </h1>
-        <p className="lp-hero__lede lp-in" style={{ '--i': 2 }}>
-          Cut, colour-grade and export cinematic videos right in your browser. FLARE EDIT brings a professional timeline, filters and pro adjustments together in one fast studio.
+        <p className="lp-lede lp-in" style={{ '--i': 1 }}>
+          Meet FLARE EDIT, the video studio by FLAMESONE. Cut, colour-grade and export your projects with a professional timeline, filters and pro adjustments — all in one place.
         </p>
-        <div className="lp-hero__ctas lp-in" style={{ '--i': 3 }}>
-          <button className="lp-btn lp-btn--coral" onClick={enter}>
-            Start Editing <Icon name="arrowRight" size={17} strokeWidth={1.9} className="arrow" />
+        <div className="lp-ctas lp-in" style={{ '--i': 2 }}>
+          <button className="lp-btn lp-btn--accent" onClick={enter}>
+            Start Editing <Icon name="arrowRight" size={15} strokeWidth={1.9} className="arrow" />
           </button>
           <button className="lp-btn lp-btn--dark" onClick={() => scrollToId('overview')}>
             Learn More
@@ -70,7 +102,7 @@ export function LandingHero() {
         </div>
       </div>
 
-      <div className="lp-hero__stage lp-in" style={{ '--i': 4 }}>
+      <div className="lp-hero__stage lp-in" style={{ '--i': 3 }} ref={stage}>
         <div className="lp-hero__tilt">
           <EditorMock />
         </div>
@@ -80,64 +112,41 @@ export function LandingHero() {
 }
 
 export function Purpose() {
-  const enter = useEnterEditor();
   return (
     <section className="lp-sec lp-purpose" id="overview" aria-labelledby="lp-purpose-title">
       <div className="lp-wrap">
         <Reveal as="header" className="lp-head">
-          <span className="lp-eyebrow">
-            <span className="lp-dot" /> Why FLARE EDIT
-          </span>
           <h2 id="lp-purpose-title" className="lp-h2">
-            Purpose-built for creators
+            A creator-first <span className="lp-mute">studio for cutting</span>
             <br />
-            who want results
+            and colouring videos
           </h2>
-          <p className="lp-sub">Everything you need to go from raw footage to a finished story — without the learning curve or the heavy install.</p>
+          <p className="lp-p">
+            FLARE EDIT is designed for modern video creators. Trim with frame accuracy, perfect every colour and bring your story to life — without heavy installs.
+          </p>
         </Reveal>
-
-        <div className="lp-bento">
-          <Reveal className="lp-card lp-card--adjust" delay={60}>
-            <div className="lp-card__media lp-card__media--panel">
-              <AdjustPanel compact tabs={['Basic', 'HSL', 'Curves', 'Color Wheel']} />
-            </div>
-            <div className="lp-card__text">
-              <h3>Pro colour, made simple</h3>
-              <p>Live histogram, LUTs and precise adjustments that keep skin tones natural.</p>
-            </div>
-          </Reveal>
-
-          <Reveal className="lp-card lp-card--intro" delay={120}>
-            <span className="lp-badge">
-              <Icon name="sparkle" size={13} /> FLARE 1.0
-            </span>
-            <h3 className="lp-card__big">Edit your videos with ease</h3>
-            <p>
-              Drag clips onto the timeline, trim with frame accuracy, add music, titles and transitions, then export in high quality. FLARE EDIT runs in the browser on any modern computer — your projects stay with you.
-            </p>
-            <ul className="lp-ticks">
-              {['Multi-track timeline', 'Filters, LUTs & adjustments', 'Titles, music & transitions', 'Fast export in HD and 4K'].map((t) => (
-                <li key={t}>
-                  <Icon name="check" size={14} strokeWidth={2.2} /> {t}
-                </li>
-              ))}
-            </ul>
-            <button className="lp-btn lp-btn--coral lp-btn--sm" onClick={enter}>
-              Try it free <Icon name="arrowRight" size={15} strokeWidth={1.9} className="arrow" />
-            </button>
-          </Reveal>
-
-          <Reveal className="lp-card lp-card--timeline" delay={180}>
-            <div className="lp-card__media">
-              <TimelineMock rows="short" />
-            </div>
-            <div className="lp-card__text">
-              <h3>A timeline that keeps up</h3>
-              <p>Video, audio and overlays on separate tracks with snapping, splitting and smooth scrubbing.</p>
-            </div>
-          </Reveal>
-        </div>
       </div>
+
+      <div className="lp-rail">
+        <Reveal className="lp-tile lp-tile--panel" delay={60}>
+          <AdjustPanel compact />
+        </Reveal>
+        <Reveal className="lp-rail__text" delay={140}>
+          <h3 className="lp-h3">
+            Colour, cut and
+            <br />
+            <span className="lp-mute">export</span> with ease
+          </h3>
+          <p className="lp-p">From LUTs and histograms to a multi-track timeline, FLARE EDIT gives you the tools to make editing fast and enjoyable.</p>
+        </Reveal>
+        <Reveal className="lp-tile lp-tile--timeline" delay={220}>
+          <TimelineMock rows="short" />
+        </Reveal>
+      </div>
+
+      <Reveal className="lp-wrap lp-purpose__shot" delay={100}>
+        <EditorMock />
+      </Reveal>
     </section>
   );
 }
@@ -146,39 +155,26 @@ export function Showcase() {
   return (
     <section className="lp-sec lp-showcase" aria-labelledby="lp-showcase-title">
       <div className="lp-wrap">
-        <Reveal className="lp-quote">
+        <Reveal as="header" className="lp-head">
+          <h2 id="lp-showcase-title" className="lp-h2">
+            Made by creators,
+            <br />
+            <span className="lp-mute">for</span> creators
+          </h2>
+          <p className="lp-p">Why FLAMESONE built FLARE EDIT — and what you can count on.</p>
+        </Reveal>
+
+        <Reveal className="lp-quote" delay={100}>
+          <div className="lp-quote__body">
+            <h3>Our promise</h3>
+            <p>
+              FLARE EDIT exists so every creator can make videos that look and feel professional — without expensive software, powerful hardware or years of practice. Start free, and upgrade to PLUS, PRO or ULTRA for just ₹3.
+            </p>
+            <span className="lp-quote__by">The FLAMESONE team · Makers of FLARE EDIT</span>
+          </div>
           <figure className="lp-quote__photo">
             <img src="/landing/creator-portrait.jpg" alt="Portrait of a creator in sunglasses against a red background" loading="lazy" width="900" height="1350" />
           </figure>
-          <div className="lp-quote__body">
-            <span className="lp-eyebrow">
-              <span className="lp-dot" /> Our promise
-            </span>
-            <blockquote id="lp-showcase-title" className="lp-quote__text">
-              “We built FLARE EDIT so every creator can make videos that look and feel professional — without expensive software, powerful hardware or years of practice.”
-            </blockquote>
-            <div className="lp-quote__by">
-              <span className="lp-quote__mark">F</span>
-              <span>
-                <b>The FLAMESONE team</b>
-                <small>Makers of FLARE EDIT</small>
-              </span>
-            </div>
-            <dl className="lp-stats">
-              <div>
-                <dt>₹0</dt>
-                <dd>to start with the Free plan</dd>
-              </div>
-              <div>
-                <dt>₹3</dt>
-                <dd>for PLUS, PRO or ULTRA</dd>
-              </div>
-              <div>
-                <dt>30 days</dt>
-                <dd>of access per paid plan</dd>
-              </div>
-            </dl>
-          </div>
         </Reveal>
       </div>
     </section>
@@ -187,31 +183,24 @@ export function Showcase() {
 
 export function EditSmarter() {
   const enter = useEnterEditor();
+  const stage = useScrollProgress();
   return (
     <section className="lp-sec lp-smarter" aria-labelledby="lp-smarter-title">
       <div className="lp-wrap">
-        <Reveal className="lp-smarter__card">
-          <Silk />
-          <div className="lp-smarter__copy">
-            <h2 id="lp-smarter-title" className="lp-h2">
-              Edit smarter, not harder.
-            </h2>
-            <p className="lp-sub">Open FLARE EDIT, drop in your footage and start creating in seconds. Upgrade only when you need more.</p>
-            <div className="lp-hero__ctas">
-              <button className="lp-btn lp-btn--coral" onClick={enter}>
-                Start Editing <Icon name="arrowRight" size={17} strokeWidth={1.9} className="arrow" />
-              </button>
-              <button className="lp-btn lp-btn--dark" onClick={() => scrollToId('versions')}>
-                View Plans
-              </button>
-            </div>
-          </div>
-          <div className="lp-smarter__stage" aria-hidden="true">
-            <div className="lp-smarter__tilt">
-              <TimelineMock rows="full" />
-            </div>
-          </div>
+        <Reveal as="header" className="lp-head">
+          <h2 id="lp-smarter-title" className="lp-h2">
+            Create more, <span className="lp-mute">stress less.</span>
+          </h2>
+          <p className="lp-p">Begin your next project with FLARE EDIT today.</p>
+          <button className="lp-btn lp-btn--accent lp-btn--sm" onClick={enter}>
+            Start Editing <Icon name="arrowRight" size={14} strokeWidth={1.9} className="arrow" />
+          </button>
         </Reveal>
+      </div>
+      <div className="lp-smarter__stage" ref={stage} aria-hidden="true">
+        <div className="lp-smarter__tilt">
+          <TimelineMock rows="full" />
+        </div>
       </div>
     </section>
   );
@@ -223,8 +212,8 @@ const FOOT = [
     links: [
       ['FLARE EDIT', () => scrollToId('top')],
       ['Features', () => scrollToId('features')],
-      ['Plans & Pricing', () => scrollToId('versions')],
-      ['Open Editor', () => (window.location.href = '/editor.html')],
+      ['Plans', () => scrollToId('versions')],
+      ['Open Editor', '/editor.html'],
     ],
   },
   {
@@ -247,7 +236,7 @@ const FOOT = [
     title: 'Developers',
     links: [
       ['Concept editor', '/concept.html'],
-      ["Editor app", "/editor.html"],
+      ['Editor app', '/editor.html'],
     ],
   },
 ];
@@ -258,17 +247,20 @@ export function Footer() {
       <div className="lp-wrap lp-footer__grid">
         <div className="lp-footer__brand">
           <span className="lp-footer__logo">FLAMESONE</span>
-          <p>FLARE EDIT is a browser-based video editor by FLAMESONE — made for creators who want professional results without the complexity.</p>
-          <div className="lp-footer__pay">Secure payments by Razorpay</div>
+          <p>
+            Edit your videos with FLARE EDIT.
+            <br />
+            Cut, grade and export in your browser.
+            <br />
+            All in one studio.
+          </p>
         </div>
         {FOOT.map((col) => (
           <nav key={col.title} className="lp-footer__col" aria-label={col.title}>
             <h4>{col.title}</h4>
             <ul>
               {col.links.map(([label, act]) => (
-                <li key={label}>
-                  {typeof act === 'string' ? <a href={act}>{label}</a> : <button onClick={act}>{label}</button>}
-                </li>
+                <li key={label}>{typeof act === 'string' ? <a href={act}>{label}</a> : <button onClick={act}>{label}</button>}</li>
               ))}
             </ul>
           </nav>
@@ -276,7 +268,7 @@ export function Footer() {
       </div>
       <div className="lp-wrap lp-footer__base">
         <span>© {new Date().getFullYear()} FLAMESONE. All rights reserved.</span>
-        <span>FLARE EDIT · Made for creators</span>
+        <span>Secure payments by Razorpay</span>
       </div>
     </footer>
   );

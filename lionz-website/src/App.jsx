@@ -9,12 +9,12 @@ export default function App() {
   return (
     <ToastProvider>
       <Nav />
-      <main>
+      <main className="lp-page">
         <LandingHero />
         <Purpose />
+        <Showcase />
         <Versions />
         <CreativeTools showCta={false} />
-        <Showcase />
         <EditSmarter />
       </main>
       <Footer />
