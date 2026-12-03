@@ -1124,3 +1124,31 @@
   .ed-app .vr-transport .vr-render:not(.vr-pill) { display: none; }
   .ed-app .vr-tsep { display: none; }
 }
+
+/* ==== Ruler: labels fully inside the sticky ruler (never over the tracks or under the timecode corner) ==== */
+.ed-app .tl-ruler { overflow: hidden; }
+.ed-app .tl-ruler i { bottom: 20px; }
+.ed-app .tl-ruler i.is-major { bottom: 0; }
+.ed-app .tl-ruler i.is-major span { top: auto; bottom: 5px; line-height: 12px; }
+.ed-app .tl-row--ruler { z-index: 8; background: var(--rf-panel); }
+
+/* ==== Markers: pin centred exactly on its line, no extra stub ==== */
+.ed-app .tl-marker { display: block; width: 12px; margin-left: -6px; padding: 0; gap: 0; }
+.ed-app .tl-marker i { top: 2px; left: 0; width: 12px; height: 12px; filter: none; transform: none; }
+.ed-app .tl-marker:hover i { transform: none; filter: brightness(1.15); }
+.ed-app .tl-marker::after { left: 5.5px; top: 12px; bottom: 0; width: 1px; height: auto; opacity: 0.85; background: var(--mc, #dbff02); }
+/* the marker pin lives inside .tl-ruler — don't let the ruler's tick-dot rules reach it */
+.ed-app .tl-ruler .tl-marker i { position: absolute; top: 2px; bottom: auto; left: 0; width: 12px; height: 12px; margin: 0; border-radius: 0; background: var(--mc, #dbff02); clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%); }
+
+/* Inspector transitions: label · type · length on one line */
+.ed-app .inspector .tr-row { grid-template-columns: 34px minmax(0, 1fr) 72px; gap: 8px; }
+.ed-app .inspector .tr-dur { display: flex; align-items: center; height: 32px; padding: 0 8px 0 0; border-radius: 7px; background: #222426; border: 1px solid #2f3234; }
+.ed-app .inspector .tr-dur:focus-within { border-color: #dbff02; }
+.ed-app .inspector .tr-dur input { width: 100%; min-width: 0; height: 30px; padding: 0 2px 0 9px; border: 0; background: none; font: 500 12.5px Inter, sans-serif; color: #fff; text-align: right; -moz-appearance: textfield; }
+.ed-app .inspector .tr-dur input::-webkit-inner-spin-button { opacity: .5; }
+.ed-app .inspector .tr-dur input:focus { outline: none; }
+.ed-app .inspector .tr-dur span { font-size: 11px; color: #8a8c8f; }
+.ed-app .inspector .tr-dur--off { justify-content: center; padding: 0; color: #4a4c4f; background: transparent; border-style: dashed; }
+.ed-app .inspector .tr-dur input::-webkit-inner-spin-button,
+.ed-app .inspector .tr-dur input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.ed-app .inspector .tr-dur input { appearance: textfield; }

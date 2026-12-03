@@ -72,6 +72,19 @@ const I = {
       <path d="M17.5 13.5c.25 1.9 1.1 2.75 3 3-1.9.25-2.75 1.1-3 3-.25-1.9-1.1-2.75-3-3 1.9-.25 2.75-1.1 3-3z" />
     </>
   ),
+  fx: () => (
+    <>
+      <rect x="2.5" y="3.5" width="19" height="17" rx="3" />
+      <path d="M10.5 8H8.5a1.5 1.5 0 0 0-1.5 1.5V17M5.5 12H9.5M13 11l4.5 6M17.5 11 13 17" />
+    </>
+  ),
+  split: () => (
+    <>
+      <rect x="2.5" y="4" width="19" height="16" rx="2.5" />
+      <path d="M12 4v16" />
+      <path d="M5.5 9.5h3M15.5 14.5h3" />
+    </>
+  ),
   templates: () => (
     <>
       <rect x="3" y="3" width="18" height="18" rx="2.5" />
@@ -87,15 +100,15 @@ const I = {
 };
 
 
-/** Rail items exactly as in the reference: Media · Stock · Audio · Image · Titles · Effect · Presets. */
+/** Top toolbar order: AI Tools · Stock · Titles · Transitions · Effects · Split Screen · Project Folder (then Help · Settings). */
 export const RAIL = [
-  { id: 'media', label: 'Media' },
+  { id: 'ai', label: 'AI Tools', small: true },
   { id: 'stock', label: 'Stock' },
   { id: 'titles', label: 'Titles' },
   { id: 'transitions', label: 'Transitions', small: true },
-  { id: 'effects', label: 'Effects', icon: 'effects' },
-  { id: 'templates', label: 'Templates', small: true },
-  { id: 'ai', label: 'AI Tools', small: true },
+  { id: 'effects', label: 'Effects', icon: 'fx' },
+  { id: 'templates', label: 'Split Screen', icon: 'split', small: true },
+  { id: 'media', label: 'Project Folder' },
 ];
 
 const ASPECT_LIST = [
@@ -272,7 +285,7 @@ export default function ToolRail() {
         );
       })}
       <span className="rb-spacer" />
-      <button className="rb-item rb-item--icon" onClick={() => setUI({ modal: { type: 'shortcuts' } })} title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">
+      <button className="rb-item rb-item--icon" onClick={() => setUI({ modal: { type: 'shortcuts' } })} title="Help — keyboard shortcuts (?)" aria-label="Help">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           {I.help()}
         </svg>

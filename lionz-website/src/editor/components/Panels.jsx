@@ -816,7 +816,7 @@ const TEMPLATE_GROUPS = [
 function TemplatesPanel() {
   return (
     <div className="panel">
-      <PanelHead title="Templates" />
+      <PanelHead title="Split Screen" />
       {TEMPLATE_GROUPS.map(([head, test]) => [head, SPLIT_TEMPLATES.filter((tpl) => test(tpl.slots.length))])
         .filter(([, list]) => list.length)
         .map(([head, list]) => (

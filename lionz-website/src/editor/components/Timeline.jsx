@@ -1111,7 +1111,8 @@ export default function Timeline() {
   }, []);
 
   const total = projectDuration(p);
-  const width = Math.max(vw - HEAD_W - 20, (total + 20) * zoom);
+  // Content width: the edit plus a short drop zone after it (was 20 s of empty timeline — a big blank gap when scrolled).
+  const width = Math.max(vw - HEAD_W - 20, Math.ceil(total * zoom + Math.min(240, Math.max(80, (vw - HEAD_W) * 0.25))));
 
   /* ---- drag & drop ---- */
   const timeAt = (e, laneEl) => Math.max(0, (e.clientX - laneEl.getBoundingClientRect().left) / zoom);

@@ -21,13 +21,56 @@ import { useTime, formatTC, FPS } from '../timeStore.js';
 import { setClip, setTransform, toggleKeyframe, deleteClip, tier, requireFeature, requireTier } from '../actions.js';
 import { setUI } from '../store.js';
 import { kfValue } from '../engine/engine.js';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { engine } from '../engine/engine.js';
 import { VfxInspectorRow } from './VfxLibrary.jsx';
 import { effectById, transitionById, TRANSITIONS, TITLE_ANIMATIONS, FONTS, EFFECTS, MASK_SHAPES, MASK_CONTROLS, MASK_DEFAULTS, getMasks } from '../library.js';
 import { setMaskValue, resetMaskProp, resetMask, addMask, deleteMask, selectMask } from '../actions.js';
 import { canUse, editionById } from '../features.js';
 import { Section, Slider, Toggle, Seg, LockedBadge, Empty, PanelResizer } from './ui.jsx';
 import { gradient } from '../../lib/color.js';
+
+/** Show a just-changed transition in the preview: park the playhead inside it (only while paused). */
+function showTransition(clip, k, duration) {
+  if (engine.playing) return;
+  const len = clipDuration(clip);
+  const t = k === 'transitionIn' ? clip.start + Math.min(len, duration) * 0.5 : clip.start + len - duration * 0.5;
+  engine.seek(Math.max(0, t));
+}
+
+/** Transition length in seconds: free typing, applied on Enter / blur / arrows, clamped to half the clip. */
+function TrDuration({ value, max, onCommit }) {
+  const [draft, setDraft] = useState(String(value));
+  useEffect(() => setDraft(String(+(+value).toFixed(2))), [value]);
+  const commit = (raw) => {
+    const n = parseFloat(String(raw).replace(',', '.'));
+    if (!Number.isFinite(n)) return setDraft(String(+(+value).toFixed(2)));
+    const v = Math.round(Math.min(max, Math.max(0.1, n)) * 100) / 100;
+    setDraft(String(v));
+    if (v !== value) onCommit(v);
+  };
+  return (
+    <label className="tr-dur" title={`Transition length (0.1 – ${max.toFixed(1)} s)`}>
+      <input
+        type="number"
+        inputMode="decimal"
+        min="0.1"
+        max={max}
+        step="0.1"
+        value={draft}
+        onChange={(e) => {
+          setDraft(e.target.value);
+          // spinner arrows / complete numbers apply immediately; partial input waits for Enter or blur
+          if (!e.nativeEvent?.inputType || e.nativeEvent.inputType === 'insertReplacementText') commit(e.target.value);
+        }}
+        onBlur={(e) => commit(e.target.value)}
+        onKeyDown={(e) => e.key === 'Enter' && (commit(e.currentTarget.value), e.currentTarget.blur())}
+        aria-label="Transition duration (seconds)"
+      />
+      <span>s</span>
+    </label>
+  );
+}
 
 const BLENDS = [
   ['source-over', 'Normal'],
@@ -526,7 +569,9 @@ export default function Inspector() {
                     if (!v) return set((c) => void (c[k] = null));
                     const def = transitionById(v);
                     if (!requireTier(def.tier, def.name)) return;
-                    set((c) => void (c[k] = { type: v, duration: c[k]?.duration || Math.min(0.8, dur / 2) }));
+                    const d = clip[k]?.duration || Math.min(0.8, dur / 2);
+                    set((c) => void (c[k] = { ...(c[k] || {}), type: v, duration: d }));
+                    showTransition(clip, k, d);
                   }}
                 >
                   <option value="">None</option>
@@ -538,16 +583,17 @@ export default function Inspector() {
                     </option>
                   ))}
                 </select>
-                {clip[k] && (
-                  <input
-                    type="number"
-                    min="0.1"
-                    max={dur / 2}
-                    step="0.1"
+                {clip[k] ? (
+                  <TrDuration
                     value={clip[k].duration}
-                    onChange={(e) => set((c) => void (c[k].duration = Math.min(dur / 2, Math.max(0.1, +e.target.value))))}
-                    aria-label="Transition duration (s)"
+                    max={Math.max(0.1, dur / 2)}
+                    onCommit={(v) => {
+                      set((c) => void (c[k] && (c[k].duration = v)));
+                      showTransition(clip, k, v);
+                    }}
                   />
+                ) : (
+                  <span className="tr-dur tr-dur--off" aria-hidden="true">—</span>
                 )}
               </div>
             ))}
