@@ -3,6 +3,8 @@
  * (player, filters, adjustment panel with histogram, timeline). Pure HTML/CSS/SVG — no screenshots.
  * Photos: Unsplash License — see public/landing/CREDITS.txt.
  */
+import './mock.css';
+
 const PORTRAIT = '/landing/creator-portrait.jpg';
 const PLAYER = '/landing/player-frame.jpg';
 const STRIP = '/landing/filmstrip.jpg';

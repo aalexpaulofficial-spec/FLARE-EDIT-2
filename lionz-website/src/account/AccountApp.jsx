@@ -4,6 +4,8 @@ import { supabase, authConfigured } from '../lib/supabase.js';
 import { getAccount, checkoutPlan, redeemCouponCode, sendWelcome, PLAN_NAME, PLAN_TIER } from '../lib/account.js';
 import { PLAN_INR, PLAN_DAYS, fmtINR } from '../data/pricing.js';
 import { VERSIONS } from '../data/versions.js';
+import { EditorMock } from '../components/landing/Mock.jsx';
+import './auth.css';
 
 /* ------------------------------------------------------------------ */
 /* URL state                                                           */
@@ -185,12 +187,12 @@ function SignIn({ go }) {
   return (
     <form className="acc-form" onSubmit={submit} noValidate>
       <header className="acc-form__head">
-        <h1>Welcome back</h1>
-        <p>Sign in to open your FLARE EDIT workspace.</p>
+        <h1>Log In to FLARE EDIT</h1>
+        <p>Welcome back — enter your details to open your studio.</p>
       </header>
       <GoogleButton />
       <div className="acc-or">
-        <span>or sign in with email</span>
+        <span>Or</span>
       </div>
       <Field label="Email" type="email" value={email} onChange={setEmail} error={errors.email} autoComplete="email" placeholder="you@example.com" autoFocus />
       <Field
@@ -268,12 +270,12 @@ function SignUp({ go, setPendingEmail }) {
   return (
     <form className="acc-form" onSubmit={submit} noValidate>
       <header className="acc-form__head">
-        <h1>Create your account</h1>
-        <p>Start free. Upgrade to PLUS, PRO or ULTRA for ₹3.</p>
+        <h1>Create Your Account</h1>
+        <p>Enter your details to start editing — free forever, upgrades just ₹3.</p>
       </header>
       <GoogleButton label="Sign up with Google" />
       <div className="acc-or">
-        <span>or create an account with email</span>
+        <span>Or</span>
       </div>
       <Field label="Full name" value={f.name} onChange={set('name')} error={errors.name} autoComplete="name" placeholder="Your full name" maxLength={80} autoFocus />
       <Field label="Email" type="email" value={f.email} onChange={set('email')} error={errors.email} autoComplete="email" placeholder="you@example.com" />
@@ -439,70 +441,135 @@ function Reset({ go, session }) {
   );
 }
 
-/* Cinematic slideshow (Unsplash License — see public/auth/CREDITS.txt). */
-const SLIDES = [
-  { src: '/auth/film-crew-soundstage.jpg', pos: '50% 60%', caption: 'On set' },
-  { src: '/auth/cinema-camera.jpg', pos: '40% 55%', caption: 'Cinema camera' },
-  { src: '/auth/clapperboard.jpg', pos: '70% 50%', caption: 'Scene · Take' },
-  { src: '/auth/editing-desk.jpg', pos: '45% 50%', caption: 'In the edit' },
-];
-const SLIDE_MS = 6500;
+/* Promo bento for the auth pages (photos: Unsplash License — see public/auth & public/landing CREDITS.txt). */
+const CURSOR = 'M2 1.5 13 6.6 7.8 8 5.9 13.4Z';
+const LOOKS = ['none', 'grayscale(1) contrast(1.15)', 'saturate(1.5)', 'sepia(0.5) saturate(1.2)'];
 
-function Slideshow() {
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    SLIDES.forEach((s) => (new Image().src = s.src)); // preload so cross-fades never flash
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    const t = setInterval(() => setI((n) => (n + 1) % SLIDES.length), SLIDE_MS);
-    return () => clearInterval(t);
-  }, []);
+function Cursor({ className, label }) {
   return (
-    <div className="acc-slides" aria-hidden="true">
-      {SLIDES.map((s, n) => (
-        <div key={s.src} className={`acc-slide ${n === i ? 'is-on' : ''}`} style={{ backgroundImage: `url(${s.src})`, backgroundPosition: s.pos }} />
-      ))}
-      <div className="acc-slides__shade" />
-      <div className="acc-slides__dots">
-        {SLIDES.map((s, n) => (
-          <span key={s.src} className={n === i ? 'is-on' : ''} style={{ '--dur': `${SLIDE_MS}ms` }} />
-        ))}
-        <em>{SLIDES[i].caption}</em>
-      </div>
-    </div>
+    <span className={`acc-cursor ${className}`} aria-hidden="true">
+      <svg viewBox="0 0 15 15" width="16" height="16">
+        <path d={CURSOR} fill="currentColor" />
+      </svg>
+      <b>{label}</b>
+    </span>
+  );
+}
+
+/** Scales the full-size editor mock-up (designed at 1000px) to the stage width. */
+function useFitScale(base = 1000) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(([e]) => el.style.setProperty('--s', (e.contentRect.width / base).toFixed(4)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [base]);
+  return ref;
+}
+
+function AuthPromo() {
+  const stage = useFitScale();
+  return (
+    <aside className="acc-auth__brand acc-bento">
+      <section className="acc-tile acc-tile--hero">
+        <a className="acc-wordmark" href="/">
+          <b>FLAMESONE</b>
+          <i>|</i>
+          <span>FLARE EDIT</span>
+        </a>
+        <h2>
+          Ready to Create Your
+          <br />
+          <span>Next Cinematic Story?</span>
+        </h2>
+        <p>Cut, colour-grade and export studio-quality videos right in your browser. It’s as easy as dragging a clip.</p>
+        <div className="acc-stage" ref={stage}>
+          <div className="acc-stage__tilt">
+            <EditorMock />
+          </div>
+        </div>
+        <Cursor className="acc-cursor--a" label="Trim" />
+        <Cursor className="acc-cursor--b" label="Colour grade" />
+        <Cursor className="acc-cursor--c" label="FLARE AI" />
+      </section>
+
+      <section className="acc-tile acc-tile--looks" style={{ backgroundImage: 'url(/auth/film-crew-soundstage.jpg)' }}>
+        <h3>
+          Create Faster
+          <br />
+          <span>Than Ever</span>
+        </h3>
+        <p>Pro looks, LUTs, titles and transitions — applied in a single click.</p>
+        <div className="acc-looks">
+          {LOOKS.map((f) => (
+            <span key={f} style={{ backgroundImage: 'url(/landing/creator-portrait.jpg)', filter: f }} />
+          ))}
+          <em>+12</em>
+        </div>
+      </section>
+
+      <section className="acc-tile acc-tile--flow">
+        <h3>
+          Your Whole Workflow
+          <br />
+          <span>In One Studio</span>
+        </h3>
+        <p>Plan, edit and export every project from one place.</p>
+        <div className="acc-minis">
+          <div className="acc-mini">
+            <div className="acc-mini__head">
+              <span className="acc-mini__logo">F</span>
+              <span>
+                <b>Travel Reel</b>
+                <small>4K export</small>
+              </span>
+            </div>
+            <p>Colour grade, captions and music — ready to share.</p>
+            <div className="acc-mini__bar">
+              <span>Exporting</span>
+              <span>75%</span>
+            </div>
+            <i className="acc-mini__progress" />
+            <div className="acc-mini__foot">
+              <span className="acc-mini__thumbs">
+                <i style={{ backgroundImage: 'url(/landing/player-frame.jpg)' }} />
+                <i style={{ backgroundImage: 'url(/landing/filmstrip.jpg)' }} />
+              </span>
+              <small>5 clips</small>
+            </div>
+          </div>
+          <div className="acc-mini">
+            <div className="acc-mini__head">
+              <span className="acc-mini__logo acc-mini__logo--teal">✦</span>
+              <span>
+                <b>Edit Checklist</b>
+                <small>Brand promo</small>
+              </span>
+            </div>
+            <ul>
+              <li className="is-done">Trim the clips</li>
+              <li className="is-done">Grade the colour</li>
+              <li>Add captions with AI</li>
+            </ul>
+            <div className="acc-mini__foot">
+              <span className="acc-mini__thumbs">
+                <i style={{ backgroundImage: 'url(/landing/creator-portrait.jpg)' }} />
+              </span>
+              <small>3 tasks</small>
+            </div>
+          </div>
+        </div>
+      </section>
+    </aside>
   );
 }
 
 function AuthShell({ children }) {
   return (
     <div className="acc-auth">
-      <aside className="acc-auth__brand">
-        <Slideshow />
-        <a className="acc-wordmark" href="/">
-          <b>FLAMESONE</b>
-          <i>|</i>
-          <span>FLARE EDIT</span>
-        </a>
-        <div className="acc-auth__copy">
-          <span className="acc-pill">
-            <Svg d={I.bolt} size={13} /> FLARE 1.0 AI inside ULTRA
-          </span>
-          <h2>
-            Unleash your <em>creativity.</em>
-          </h2>
-          <p>A cinematic video studio in your browser. Start free — unlock PLUS, PRO or ULTRA for ₹3.</p>
-          <ul>
-            <li>
-              <Svg d={I.check} size={14} /> Timeline, titles, transitions &amp; effects
-            </li>
-            <li>
-              <Svg d={I.check} size={14} /> Colour grading, keyframes &amp; masks
-            </li>
-            <li>
-              <Svg d={I.check} size={14} /> AI captions, cut-outs &amp; reframing
-            </li>
-          </ul>
-        </div>
-      </aside>
+      <AuthPromo />
       <main className="acc-auth__main">
         <a className="acc-wordmark acc-wordmark--mobile" href="/">
           <b>FLAMESONE</b>
@@ -517,6 +584,7 @@ function AuthShell({ children }) {
     </div>
   );
 }
+
 
 /* ------------------------------------------------------------------ */
 /* Dashboard                                                           */
