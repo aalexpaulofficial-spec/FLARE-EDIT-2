@@ -173,7 +173,7 @@ export function Showcase() {
             <span className="lp-quote__by">The FLAMESONE team · Makers of FLARE EDIT</span>
           </div>
           <figure className="lp-quote__photo">
-            <img src="/landing/creator-portrait.jpg" alt="Portrait of a creator in sunglasses against a red background" loading="lazy" width="900" height="1350" />
+            <img src="/landing/founder.webp" alt="The founder of FLAMESONE standing beside a car" loading="lazy" width="1254" height="1254" style={{ objectPosition: '80% 50%' }} />
           </figure>
         </Reveal>
       </div>
