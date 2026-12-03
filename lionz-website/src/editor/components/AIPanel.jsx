@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useProject, useUI, setUI, getProject, toast } from '../store.js';
 import { tier, setVersion, selectedClip, addMedia } from '../actions.js';
-import { autoCaptions, setBackground, smartReframe, sceneDetect, autoEnhance } from '../ai/runtime.js';
+import { autoCaptions, setBackground, smartReframe, sceneDetect, sceneDetectOff, autoEnhance, autoEnhanceOff } from '../ai/runtime.js';
 import { gradeFromPrompt } from '../ai/scene.js';
 import { MODEL_INFO, FLARE_LIVE, flareConfig, runFlare, removeResult } from '../ai/flare.js';
 import { mediaFiles } from '../engine/media.js';
@@ -239,6 +239,7 @@ export default function AIPanel() {
   const rawTab = useUI((u) => u.aiTab) || 'image';
   const tab = TABS.some(([id]) => id === rawTab) ? rawTab : 'image';
   const aspect = useProject((p) => p.aspect);
+  const reframeOn = useProject((p) => p.clips.some((c) => c.ai?.reframe));
   const allMedia = useProject((p) => p.media);
   const videos = allMedia.filter((m) => m.type === 'video');
   const [cfg, setCfg] = useState(null);
@@ -541,7 +542,11 @@ export default function AIPanel() {
               <p className="aix-note">Select a video or image clip.</p>
             )}
           </Section>
-          <Section title="Smart reframe" dot>
+          <Section
+            title="Smart reframe"
+            on={reframeOn}
+            onToggle={() => !disabled && smartReframe(reframeOn ? '16:9' : aspect === '16:9' ? '9:16' : aspect)}
+          >
             <div className="aix-seg">
               {['16:9', '9:16', '1:1', '4:5'].map((v) => (
                 <button key={v} type="button" disabled={disabled} className={aspect === v ? 'is-on' : ''} onClick={() => smartReframe(v)}>
@@ -551,13 +556,23 @@ export default function AIPanel() {
             </div>
             <p className="aix-note">Tracks the subject and re-centres every clip for the new shape.</p>
           </Section>
-          <Section title="Scene detect" dot={clip?.kind === 'video'} defaultOpen={false}>
+          <Section
+            title="Scene detect"
+            on={!!clip?.ai?.scenes}
+            onToggle={() => clip?.kind === 'video' && !disabled && (clip.ai?.scenes ? sceneDetectOff(clip.id) : sceneDetect(clip.id))}
+            defaultOpen={false}
+          >
             <button className="aix-ghost" disabled={disabled || clip?.kind !== 'video'} onClick={() => sceneDetect(clip.id)}>
               Detect & split scenes
             </button>
             {clip?.kind !== 'video' && <p className="aix-note">Select a video clip.</p>}
           </Section>
-          <Section title="Auto enhance" dot={visual} defaultOpen={false}>
+          <Section
+            title="Auto enhance"
+            on={visual && !!clip.ai?.enhance}
+            onToggle={() => visual && !disabled && (clip.ai?.enhance ? autoEnhanceOff(clip.id) : autoEnhance(clip.id))}
+            defaultOpen={false}
+          >
             <button className="aix-ghost" disabled={disabled || !visual} onClick={() => autoEnhance(clip.id)}>
               Enhance selected clip
             </button>

@@ -953,7 +953,7 @@ export const TOOLS = [
   { id: 'select', name: 'Select', key: 'V', icon: <path d="M4.04 4.69a.5.5 0 0 1 .65-.65l16 6.5a.5.5 0 0 1-.06.95l-6.13 1.58a2 2 0 0 0-1.43 1.43l-1.58 6.13a.5.5 0 0 1-.95.06z" />, hint: 'Select, move and trim clips' },
   {
     id: 'blade',
-    name: 'Blade',
+    name: 'Blade (Cut)',
     key: 'C',
     icon: (
       <>
@@ -997,10 +997,20 @@ export function setTool(id) {
   setUI({ tool: t.id, toolMenu: false });
 }
 
-/** First toolbar button: opens the tool palette. Second button shows the active tool. */
-function ToolPicker({ snapping }) {
+const Ico = ({ children }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {children}
+  </svg>
+);
+
+/**
+ * Grid button → every timeline tool (edit actions, tracks, zoom, snapping).
+ * Cursor button → the pointer tools (Select · Blade/Cut · Hand · Zoom · Track Select Forward).
+ */
+function ToolPicker({ snapping, actions }) {
   const tool = useUI((u) => u.tool || 'select');
-  const open = useUI((u) => !!u.toolMenu);
+  const raw = useUI((u) => u.toolMenu);
+  const open = raw === true ? 'pointer' : raw || null; // 'all' | 'pointer' | null
   const ref = useRef(null);
   useEffect(() => {
     if (!open) return undefined;
@@ -1014,34 +1024,53 @@ function ToolPicker({ snapping }) {
     };
   }, [open]);
   const cur = toolById(tool);
+  const toggle = (m) => setUI({ toolMenu: open === m ? false : m });
+  const run = (fn) => () => {
+    setUI({ toolMenu: false });
+    fn();
+  };
   return (
     <span className="tlr-toolpick" ref={ref}>
-      <TB title="Tools — choose an editing tool" on={open} onClick={() => setUI({ toolMenu: !open })}>
+      <TB title="All timeline tools" on={open === 'all'} onClick={() => toggle('all')}>
         <rect x="3.5" y="3.5" width="7" height="7" rx="2" />
         <rect x="13.5" y="3.5" width="7" height="7" rx="2" />
         <rect x="3.5" y="13.5" width="7" height="7" rx="2" />
         <rect x="13.5" y="13.5" width="7" height="7" rx="2" />
       </TB>
-      <TB title={`${cur.name} tool (${cur.key}) — ${cur.hint}`} on onClick={() => (tool === 'select' ? select(null) : setTool('select'))}>
+      <TB title={`Pointer tools — now: ${cur.name} (${cur.key})`} on onClick={() => toggle('pointer')}>
         {cur.icon}
       </TB>
-      {open && (
-        <div className="tlr-toolmenu" role="menu" aria-label="Editing tools">
-          <div className="tlr-toolmenu__head">Tools</div>
+      {open === 'pointer' && (
+        <div className="tlr-toolmenu" role="menu" aria-label="Pointer tools">
+          <div className="tlr-toolmenu__head">Pointer tools</div>
           {TOOLS.map((t) => (
             <button key={t.id} type="button" role="menuitemradio" aria-checked={tool === t.id} className={`tlr-toolmenu__item ${tool === t.id ? 'is-on' : ''}`} onClick={() => setTool(t.id)} title={t.hint}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                {t.icon}
-              </svg>
+              <Ico>{t.icon}</Ico>
               <span>{t.name}</span>
               <kbd>{t.key}</kbd>
             </button>
           ))}
+        </div>
+      )}
+      {open === 'all' && (
+        <div className="tlr-toolmenu tlr-toolmenu--all" role="menu" aria-label="All timeline tools">
+          <div className="tlr-toolmenu__head">Timeline tools</div>
+          {actions.map((a, i) =>
+            a === '-' ? (
+              <div key={`sep${i}`} className="tlr-toolmenu__sep" />
+            ) : (
+              <button key={a.label} type="button" role="menuitem" className="tlr-toolmenu__item" disabled={a.disabled} onClick={run(a.onClick)} title={a.disabled ? a.why || 'Select a clip first' : a.label}>
+                <Ico>{a.icon}</Ico>
+                <span>{a.label}</span>
+                {a.key && <kbd>{a.key}</kbd>}
+              </button>
+            ),
+          )}
           <div className="tlr-toolmenu__sep" />
           <button type="button" role="menuitemcheckbox" aria-checked={!!snapping} className="tlr-toolmenu__item" onClick={() => setUI({ snapping: !snapping })}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <Ico>
               <path d="M6 3v7a6 6 0 0 0 12 0V3M6 7h4M14 7h4" />
-            </svg>
+            </Ico>
             <span>Magnetic snapping</span>
             <i className={`stg__switch ${snapping ? 'is-on' : ''}`} />
           </button>
@@ -1396,12 +1425,35 @@ export default function Timeline() {
     if (tlHeight) document.querySelector('.ed-app')?.style.setProperty('--tl-h', `clamp(160px, ${tlHeight}px, max(160px, calc(100vh - 240px)))`);
   }, [tlHeight]);
 
+  // Everything the timeline can do — listed in the grid-button menu (same handlers as the toolbar buttons).
+  const toolActions = [
+    { label: 'Undo', key: 'Ctrl+Z', onClick: undo, icon: <><path d="m9 20-5-5 5-5" /><path d="M4 15h10.5a5.5 5.5 0 0 0 0-11H11" /></> },
+    { label: 'Redo', key: 'Ctrl+Shift+Z', onClick: redo, icon: <><path d="m15 20 5-5-5-5" /><path d="M20 15H9.5a5.5 5.5 0 0 1 0-11H13" /></> },
+    '-',
+    { label: 'Split at playhead', key: 'S', onClick: splitAtPlayhead, icon: <><circle cx="18" cy="6" r="3" /><circle cx="18" cy="18" r="3" /><path d="M15.88 8.12 12 12M4 4l11.88 11.88M9.2 14.8 4 20" /></> },
+    { label: 'Delete', key: 'Del', disabled: !selectedId && !multiSel?.length, onClick: () => (multiSel?.length ? deleteSelection() : deleteClip()), icon: <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6" /> },
+    { label: 'Duplicate', key: 'Ctrl+D', disabled: !selectedId, onClick: () => duplicateClip(), icon: <><rect x="8" y="8" width="13" height="13" rx="2.5" /><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-8A2.5 2.5 0 0 0 3 5.5v8A2.5 2.5 0 0 0 5.5 16H8" /></> },
+    { label: 'Crop', disabled: !selectedVisual, why: 'Select a video or image clip', onClick: () => (setClip(selectedId, (c) => void (c.off = { ...(c.off || {}), crop: false })), openInspectorSection('video', 'Crop')), icon: <><path d="M6 2v14a2 2 0 0 0 2 2h14" /><path d="M18 22V8a2 2 0 0 0-2-2H2" /></> },
+    { label: 'Speed', disabled: !speedable, why: 'Select a video or audio clip', onClick: () => setUI({ inspTab: 'speed' }), icon: <><path d="M10 2h4M12 14l3-3" /><circle cx="12" cy="14" r="8" /></> },
+    { label: 'Mask', disabled: !selectedVisual, why: 'Select a video or image clip', onClick: () => (addMask(selectedId, 'rect'), openInspectorSection('video', 'MASK')), icon: <><rect x="3" y="3" width="18" height="18" rx="3" /><circle cx="12" cy="12" r="4.5" /></> },
+    { label: 'Colour', disabled: !selectedVisual, why: 'Select a video or image clip', onClick: () => setUI({ inspTab: 'color' }), icon: <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.83-.44-1.12-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z" /> },
+    '-',
+    { label: 'Add title at playhead', onClick: () => addTitle('default'), icon: <path d="M4 7V4h16v3M9 20h6M12 4v16" /> },
+    { label: 'Add marker', key: 'M', onClick: addMarker, icon: <path d="M6 21V4h12l-3 4.5L18 13H6" /> },
+    { label: 'Add video track', onClick: () => insertTrack('video', 'top'), icon: <><rect x="2.5" y="5" width="15" height="14" rx="2" /><path d="M17.5 10l4-2.5v9l-4-2.5M10 9v6M7 12h6" /></> },
+    { label: 'Add audio track', onClick: () => insertTrack('audio', 'bottom'), icon: <><path d="M9 18V5l10-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="16" cy="16" r="3" /></> },
+    '-',
+    { label: 'Zoom in', key: '+', onClick: () => setZoom(zoom * 1.4), icon: <><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3M11 8v6M8 11h6" /></> },
+    { label: 'Zoom out', key: '−', onClick: () => setZoom(zoom / 1.4), icon: <><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3M8 11h6" /></> },
+    { label: 'Fit timeline to window', onClick: fit, icon: <path d="M3 9V4h5M21 9V4h-5M3 15v5h5M21 15v5h-5" /> },
+  ];
+
   return (
     <section className="timeline" data-snap={snapping ? '1' : '0'}>
       <div className="tl-resizer" onPointerDown={startResize} title="Drag to resize the timeline" />
       <div className="tl-bar tlr-bar">
         <div className="tlr-tools">
-          <ToolPicker snapping={snapping} />
+          <ToolPicker snapping={snapping} actions={toolActions} />
           <span className="tlr-sep" />
           <TB title="Undo (Ctrl+Z)" onClick={undo}>
             <path d="m9 20-5-5 5-5" />

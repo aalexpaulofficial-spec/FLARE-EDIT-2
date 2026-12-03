@@ -1172,3 +1172,11 @@
 .ed-app .tl-corner { box-shadow: -4px 0 0 var(--rf-panel), 6px 0 12px -8px rgba(0, 0, 0, 0.7); }
 .ed-app .tl-corner { box-shadow: -4px 0 0 var(--rf-panel); }
 .ed-app .tl-head.tlr-head { height: 100%; }
+
+/* "All timeline tools" menu: two tidy columns */
+.ed-app .tlr-toolmenu.tlr-toolmenu--all { display: grid; grid-template-columns: 1fr 1fr; column-gap: 4px; width: 460px; max-height: calc(100vh - 120px); overflow-y: auto; }
+.ed-app .tlr-toolmenu--all .tlr-toolmenu__head,
+.ed-app .tlr-toolmenu--all .tlr-toolmenu__sep,
+.ed-app .tlr-toolmenu--all > button[role='menuitemcheckbox'] { grid-column: 1 / -1; }
+.ed-app .tlr-toolmenu__item:disabled { opacity: .4; cursor: not-allowed; }
+.ed-app .tlr-toolmenu__item kbd { white-space: nowrap; }

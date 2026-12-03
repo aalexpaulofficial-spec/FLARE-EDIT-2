@@ -420,6 +420,8 @@ export async function sceneDetect(clipId) {
     v.removeAttribute('src');
   }
   if (!cuts.length) return toast('No shot changes found', 'This clip looks like a single continuous shot.');
+  // Tag the clip first: every scene made from it carries the tag, so Scene Detect can be switched off again.
+  setClip(clip.id, (x) => void (x.ai = { ...x.ai, scenes: clip.id, scenesOut: clip.out }));
   let id = clip.id;
   for (const s of cuts) {
     const t = clip.start + (s - clip.in) / clip.speed;
@@ -427,6 +429,27 @@ export async function sceneDetect(clipId) {
     if (nid) id = nid;
   }
   toast(`Split into ${cuts.length + 1} scenes`, 'Each shot is now its own clip.');
+}
+
+/** Scene Detect off: join the scenes cut from one clip back into the original clip. */
+export function sceneDetectOff(clipId) {
+  const p = getProject();
+  const clip = p.clips.find((c) => c.id === clipId);
+  const group = clip?.ai?.scenes;
+  if (!group) return;
+  const parts = p.clips.filter((c) => c.ai?.scenes === group && c.trackId === clip.trackId).sort((a, b) => a.start - b.start);
+  const first = parts.find((c) => c.id === group) || parts[0];
+  const last = parts[parts.length - 1];
+  const keep = new Set(parts.map((c) => c.id));
+  keep.delete(first.id);
+  update((d) => {
+    const f = d.clips.find((c) => c.id === first.id);
+    f.out = first.ai.scenesOut ?? f.out;
+    f.transitionOut = last.transitionOut || null;
+    f.ai = { ...f.ai, scenes: null, scenesOut: null };
+    d.clips = d.clips.filter((c) => !keep.has(c.id) && !keep.has(c.parentId));
+  });
+  toast('Scenes joined', `${parts.length} scenes are one clip again.`);
 }
 
 /* ------------------------------------------------------------------ */
@@ -462,6 +485,7 @@ export function autoEnhance(clipId) {
   const std = Math.sqrt(sq / n - mean * mean);
   const clampv = (v, a = -0.6, b = 0.6) => Math.max(a, Math.min(b, v));
   setClip(clipId, (x) => {
+    x.ai = { ...x.ai, enhance: true, preEnhance: x.ai?.enhance ? x.ai.preEnhance : { ...(x.color || {}) } };
     x.color = {
       ...x.color,
       exposure: +clampv((0.48 - mean) * 1.1).toFixed(2),
@@ -471,6 +495,16 @@ export function autoEnhance(clipId) {
     };
   });
   toast('Auto Enhance applied', `Exposure, contrast, saturation and white balance balanced for this shot.`);
+}
+
+/** Auto Enhance off: put the clip's colour back exactly as it was before enhancing. */
+export function autoEnhanceOff(clipId) {
+  setClip(clipId, (x) => {
+    if (!x.ai?.enhance) return false;
+    x.color = { ...(x.ai.preEnhance || {}) };
+    x.ai = { ...x.ai, enhance: false, preEnhance: null };
+  });
+  toast('Auto Enhance off', 'Original colour restored.');
 }
 
 /* ------------------------------------------------------------------ */
