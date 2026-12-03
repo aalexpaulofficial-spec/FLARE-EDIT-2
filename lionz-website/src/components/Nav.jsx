@@ -22,7 +22,7 @@ function useSignedIn() {
 }
 
 const LINKS = [
-  { label: 'FLARE EDIT', target: 'top' },
+  { label: 'Flare Edit', target: 'top' },
   { label: 'Features', target: 'features' },
   { label: 'Versions', target: 'versions' },
   { label: 'Creative Tools', target: 'tools' },
