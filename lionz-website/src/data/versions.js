@@ -1,5 +1,5 @@
 /** The four FLARE EDIT editions (prices: src/data/pricing.js). */
-import { priceOf, fmtUSD, fmtINR } from './pricing.js';
+import { priceOf, fmtINR, PLAN_DAYS } from './pricing.js';
 
 export const VERSIONS = [
   {
@@ -57,10 +57,10 @@ export const VERSIONS = [
   },
 ];
 
-/** Display prices for a version, e.g. { usd: '$10', inr: '₹880' }. */
+/** Display price for a version, e.g. { amount: '₹3', per: '30 days', free: false } or { amount: 'Free', per: 'forever', free: true }. */
 export const priceLabel = (v) => {
-  const p = priceOf(v.id);
-  return { usd: fmtUSD(p.usd), inr: fmtINR(p.inr) };
+  const { inr } = priceOf(v.id);
+  return { amount: fmtINR(inr), per: inr ? `${PLAN_DAYS} days` : 'forever', free: !inr };
 };
 
 export const versionName = (v) => (v.suffix ? `${v.base} ${v.suffix}` : v.base);

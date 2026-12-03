@@ -1,0 +1,7 @@
+{
+  "name": "flare-edit-api",
+  "private": true,
+  "type": "module",
+  "description": "Vercel serverless functions for FLARE EDIT (auth-protected billing, Razorpay, emails). No dependencies.",
+  "engines": { "node": ">=20" }
+}

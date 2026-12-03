@@ -1,0 +1,43 @@
+/**
+ * GET /api/cron/subscriptions — daily (see vercel.json "crons").
+ *  1. Renewal reminders for paid plans expiring within 3 days (once per expiry date).
+ *  2. Expires finished plans (back to Free) and emails the user.
+ * Vercel Cron sends "Authorization: Bearer <CRON_SECRET>".
+ */
+import { json, env } from '../_lib/http.js';
+import { db, rpc } from '../_lib/supabase.js';
+import { sendEmail } from '../_lib/email.js';
+import * as T from '../_lib/templates.js';
+
+export async function GET(request) {
+  if (request.headers.get('authorization') !== `Bearer ${env('CRON_SECRET')}`) return json({ error: 'unauthorized' }, 401);
+
+  const plans = Object.fromEntries((await db('plans?select=id,name')).map((p) => [p.id, p.name]));
+  const now = new Date();
+  const soon = new Date(now.getTime() + 3 * 864e5);
+
+  // 1. Reminders
+  const due = await db(
+    `profiles?select=id,email,full_name,plan_id,plan_expires_at,renewal_reminder_for&plan_expires_at=gt.${now.toISOString()}&plan_expires_at=lte.${soon.toISOString()}`,
+  );
+  let reminded = 0;
+  for (const p of due) {
+    if (p.renewal_reminder_for && new Date(p.renewal_reminder_for).getTime() === new Date(p.plan_expires_at).getTime()) continue;
+    await db(`profiles?id=eq.${p.id}`, { method: 'PATCH', body: { renewal_reminder_for: p.plan_expires_at }, prefer: 'return=minimal' });
+    await db('notifications', {
+      method: 'POST',
+      body: { user_id: p.id, kind: 'plan', title: 'Your plan expires soon', body: `${plans[p.plan_id]} ends on ${T.date(p.plan_expires_at)}. Renew for ₹3 to keep every feature.`, link: '/account.html?view=dashboard' },
+      prefer: 'return=minimal',
+    });
+    await sendEmail({ to: p.email, userId: p.id, kind: 'renewal_reminder', template: T.renewalReminder({ name: p.full_name, planName: plans[p.plan_id], expiresAt: p.plan_expires_at }) });
+    reminded++;
+  }
+
+  // 2. Expiry
+  const expired = (await rpc('expire_plans')) || [];
+  for (const r of expired) {
+    await sendEmail({ to: r.o_email, userId: r.o_user_id, kind: 'plan_expired', template: T.planExpired({ name: r.o_full_name, planName: plans[r.o_plan_id] || 'Your plan' }) });
+  }
+
+  return json({ ok: true, reminded, expired: expired.length });
+}

@@ -1,0 +1,120 @@
+/**
+ * Account helpers shared by the landing page, the account pages and the editor:
+ * session, the user's effective plan (from Supabase), authenticated API calls and Razorpay checkout.
+ */
+import { supabase, authConfigured } from './supabase.js';
+
+const API = (import.meta.env.VITE_BILLING_API || '/api').replace(/\/$/, '');
+export const PLAN_TIER = { lionz: 1, plus: 2, pro: 3, ultra: 4 };
+export const PLAN_NAME = { lionz: 'FLARE EDIT', plus: 'FLARE EDIT PLUS', pro: 'FLARE EDIT PRO', ultra: 'FLARE EDIT ULTRA' };
+
+export { authConfigured };
+
+export async function getSession() {
+  if (!authConfigured()) return null;
+  const { data } = await supabase().auth.getSession();
+  return data.session || null;
+}
+
+/** { id, full_name, email, plan_id, plan_name, tier, plan_expires_at, expired, … } or null. */
+export async function getAccount() {
+  const { data, error } = await supabase().rpc('get_my_account');
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+/** Where to send someone who must sign in first, returning them to `next` afterwards. */
+export function signInUrl(next = location.pathname + location.search, view = 'signin') {
+  return `/account.html?view=${view}&next=${encodeURIComponent(next)}`;
+}
+
+/** POST to our API with the user's access token. */
+export async function api(path, body) {
+  const session = await getSession();
+  if (!session) throw new Error('Please sign in to continue.');
+  const r = await fetch(`${API}${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+    body: JSON.stringify(body || {}),
+  });
+  const json = (r.headers.get('content-type') || '').includes('json') ? await r.json() : null;
+  if (!r.ok || !json) throw new Error(json?.error || 'The server is not reachable right now. Please try again.');
+  return json;
+}
+
+/** Send the one-time welcome email (server checks it's verified and not sent before). */
+export const sendWelcome = () => api('/account/welcome').catch(() => null);
+
+export const redeemCouponCode = (plan, code) => api('/coupon', { plan, code });
+
+let rzpScript;
+function loadRazorpay() {
+  if (window.Razorpay) return Promise.resolve();
+  rzpScript ||= new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    s.onload = resolve;
+    s.onerror = () => {
+      rzpScript = null;
+      reject(new Error('Could not load Razorpay. Check your connection and try again.'));
+    };
+    document.head.appendChild(s);
+  });
+  return rzpScript;
+}
+
+/**
+ * Buy or renew a plan: server creates the order (price from the database), Razorpay Checkout takes
+ * the payment, the server verifies the signature and activates the plan. Resolves to the verify result.
+ */
+export async function checkoutPlan(planId) {
+  const order = await api('/razorpay/order', { plan: planId });
+  await loadRazorpay();
+  return new Promise((resolve, reject) => {
+    // Razorpay keeps its window open after a failed attempt so the user can retry — remember the
+    // failure and report it only if they close the window without paying.
+    let failure = null;
+    const rzp = new window.Razorpay({
+      key: order.keyId,
+      order_id: order.orderId,
+      amount: order.amount,
+      currency: order.currency,
+      name: 'FLAMESONE',
+      description: `${order.plan.name} — ${order.plan.renewal ? 'renewal, ' : ''}30 days`,
+      prefill: order.prefill,
+      theme: { color: '#7b4dff' },
+      handler: async (resp) => {
+        try {
+          resolve(await api('/razorpay/verify', resp));
+        } catch (e) {
+          reject(e);
+        }
+      },
+      modal: { ondismiss: () => reject(failure || Object.assign(new Error('Payment cancelled.'), { cancelled: true })) },
+    });
+    rzp.on('payment.failed', (r) => {
+      failure = new Error(`Payment failed: ${r?.error?.description || 'the payment did not go through'}. If money was debited, your bank reverses it automatically.`);
+    });
+    rzp.open();
+  });
+}
+
+/** Newest announcement / new-feature notice the user hasn't read (marked read once shown). */
+export async function latestUnreadAnnouncement() {
+  try {
+    const sb = supabase();
+    const session = await getSession();
+    if (!session) return null;
+    const [{ data: notes }, { data: reads }] = await Promise.all([
+      sb.from('notifications').select('id,title,body,kind,created_at').is('user_id', null).order('created_at', { ascending: false }).limit(5),
+      sb.from('notification_reads').select('notification_id'),
+    ]);
+    const seen = new Set((reads || []).map((r) => r.notification_id));
+    const n = (notes || []).find((x) => !seen.has(x.id));
+    if (!n) return null;
+    await sb.from('notification_reads').upsert({ user_id: session.user.id, notification_id: n.id }, { onConflict: 'user_id,notification_id', ignoreDuplicates: true });
+    return n;
+  } catch {
+    return null;
+  }
+}

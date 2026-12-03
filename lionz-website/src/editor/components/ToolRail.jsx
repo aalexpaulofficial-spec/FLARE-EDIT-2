@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useUI, setUI, useProject, update, ASPECTS } from '../store.js';
 import { EDITIONS } from '../features.js';
 import { setVersion, tier, requireFeature, requireTier } from '../actions.js';
-import { planById, fmtUSD } from '../billing.js';
+import { planById, fmtINR } from '../billing.js';
 import { FPS_OPTIONS } from '../timeStore.js';
 import { RES } from './Modals.jsx';
 
@@ -205,7 +205,7 @@ function Settings({ onClose }) {
           {EDITIONS.map((e) => (
             <option key={e.id} value={e.id}>
               {e.name}
-              {e.tier > owned ? ` — unlock ${fmtUSD(planById(e.id).usd)}` : ''}
+              {e.tier > owned ? ` — unlock ${fmtINR(planById(e.id).inr)}` : ''}
             </option>
           ))}
         </select>

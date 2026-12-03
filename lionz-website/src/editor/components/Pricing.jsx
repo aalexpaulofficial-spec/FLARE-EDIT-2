@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useUI } from '../store.js';
 import { setVersion } from '../actions.js';
 import { EDITIONS } from '../features.js';
-import { PLANS, planById, fmtUSD, fmtINR, planName, redeemCoupon, checkout, paymentsReady } from '../billing.js';
+import { PLANS, planById, fmtINR, planName, redeemCoupon, checkout, PLAN_DAYS } from '../billing.js';
 import PlanArt from '../../components/PlanArt.jsx';
 import { VERSIONS } from '../../data/versions.js';
 
@@ -18,19 +18,20 @@ const Check = () => (
 );
 
 /**
- * Plan picker + checkout: four plans (USD & INR), coupon, and Razorpay payment.
- * Owned plans show “Owned” (and switch the editor to them); higher plans can be bought or redeemed.
+ * Plan picker + checkout: Free + three ₹3 plans, access code, and Razorpay payment.
+ * Owned plans show “Owned” (and switch the editor to them); higher plans can be bought, the current paid plan renewed.
  */
 export function PricingPanel({ initial, title, sub }) {
   const owned = useUI((u) => u.owned) || 0;
   const version = useUI((u) => u.version);
   const firstOpen = PLANS.find((p) => p.tier > owned)?.id || 'ultra';
-  const [sel, setSel] = useState(planById(initial)?.tier > owned ? initial : firstOpen);
+  const [sel, setSel] = useState(planById(initial)?.tier >= owned && planById(initial)?.inr ? initial : firstOpen);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(null); // 'coupon' | 'pay'
   const [msg, setMsg] = useState(null); // { kind, text }
   const plan = planById(sel);
-  const canBuy = plan && plan.tier > owned;
+  const renew = plan && plan.inr > 0 && plan.tier === owned;
+  const canBuy = plan && plan.inr > 0 && plan.tier >= owned;
 
   const run = async (what, fn) => {
     setBusy(what);
@@ -49,7 +50,7 @@ export function PricingPanel({ initial, title, sub }) {
       <header className="prc__head">
         <span className="prc__badge">FLARE EDIT by FLAMESONE</span>
         <h2>{title || 'Choose your FLARE EDIT plan'}</h2>
-        <p>{sub || 'One-time unlock. Higher plans include everything below them. Prices in US dollars and Indian rupees.'}</p>
+        <p>{sub || `FLARE EDIT is free. PLUS, PRO and ULTRA are ₹3 each for ${PLAN_DAYS} days. Higher plans include everything below them.`}</p>
       </header>
 
       <div className="prc__grid" role="radiogroup" aria-label="Plans">
@@ -80,8 +81,8 @@ export function PricingPanel({ initial, title, sub }) {
               <b className="prc-card__name">{planName(p)}</b>
               <span className="prc-card__tag">{DESC[p.id] || TAGLINE[p.id]}</span>
               <span className="prc-card__price">
-                <strong>{fmtUSD(p.usd)}</strong>
-                <em>{fmtINR(p.inr)}</em>
+                <strong>{fmtINR(p.inr)}</strong>
+                <em>{p.inr ? `${PLAN_DAYS} days` : 'Forever'}</em>
               </span>
               <ul>
                 {p.perks.map((x) => (
@@ -117,21 +118,21 @@ export function PricingPanel({ initial, title, sub }) {
             </form>
             <div className="prc-pay">
               <button type="button" className="prc-pay__btn" disabled={!!busy} onClick={() => run('pay', () => checkout(sel))}>
-                {busy === 'pay' ? 'Opening checkout…' : `Pay ${fmtUSD(plan.usd)} · ${fmtINR(plan.inr)}`}
+                {busy === 'pay' ? 'Opening checkout…' : `${renew ? 'Renew' : 'Pay'} ${fmtINR(plan.inr)} · ${PLAN_DAYS} days`}
               </button>
               <span className="prc-pay__note">
                 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <rect x="3.5" y="7" width="9" height="6.5" rx="1.5" />
                   <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
                 </svg>
-                {paymentsReady() ? 'Secure checkout by Razorpay · UPI, cards, net banking' : 'Secure checkout by Razorpay'}
+                Secure checkout by Razorpay · UPI, cards, net banking
               </span>
             </div>
           </>
         ) : (
           <div className="prc-owned">
             <span>
-              <Check /> You own {planName(plan)}.
+              <Check /> {plan.inr ? `You own ${planName(plan)}.` : `${planName(plan)} is free and included with your account.`}
             </span>
             {version !== plan.id && (
               <button type="button" className="prc-pay__btn" onClick={() => setVersion(plan.id)}>
@@ -146,14 +147,14 @@ export function PricingPanel({ initial, title, sub }) {
   );
 }
 
-/** Full-screen lock shown until a plan is bought or a coupon is redeemed. */
+/** Full-screen lock — only shown if the account has no plan at all (every account gets Free at sign-up). */
 export function PlanGate() {
   const owned = useUI((u) => u.owned) || 0;
   if (owned > 0) return null;
   return (
     <div className="prc-gate" role="dialog" aria-modal="true" aria-label="Choose your FLARE EDIT plan">
       <div className="prc-gate__card">
-        <PricingPanel initial="ultra" sub="Pick a plan to start editing. Higher plans include everything below them. FLARE 1.0 is included with V4 — ULTRA." />
+        <PricingPanel initial="ultra" sub="Pick a plan to start editing. FLARE EDIT is free; PLUS, PRO and ULTRA are ₹3 each. FLARE 1.0 is included with V4 — ULTRA." />
       </div>
     </div>
   );

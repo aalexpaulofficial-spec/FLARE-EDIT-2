@@ -12,9 +12,10 @@ export default function VersionCard({ version: v }) {
   const price = priceLabel(v);
   const toast = useToast();
 
+  // Free → straight into the editor (sign-in required there). Paid → dashboard checkout (sign-up first if needed).
   const start = () => {
-    toast(`Opening ${versionName(v)}…`, `${v.edition} · ${price.usd} · ${price.inr} — choose your plan in FLARE EDIT.`);
-    window.location.href = `/editor.html?v=${v.id}`;
+    toast(`Opening ${versionName(v)}…`, price.free ? 'Free forever — sign in to start creating.' : `${v.edition} · ${price.amount} for ${price.per} — secure checkout by Razorpay.`);
+    window.location.href = price.free ? '/editor.html' : `/account.html?view=signup&buy=${v.id}`;
   };
 
   return (
@@ -38,15 +39,15 @@ export default function VersionCard({ version: v }) {
         <p className="pcard__desc">{v.desc}</p>
 
         <div className="pcard__price">
-          <span className="pcard__amount">{price.usd}</span>
+          <span className="pcard__amount">{price.amount}</span>
           <span className="pcard__per">
-            / one-time
-            <b>{price.inr}</b>
+            / {price.per}
+            <b>{price.free ? 'No card needed' : 'UPI · cards'}</b>
           </span>
         </div>
 
         <button className="pcard__btn" onClick={start}>
-          {v.featured ? `Get ${v.suffix}` : 'Start creating'}
+          {price.free ? 'Start free' : `Get ${v.suffix}`}
           <Icon name="arrowRight" size={16} strokeWidth={1.8} className="arrow" />
         </button>
 

@@ -4,6 +4,23 @@ import { scrollToId } from '../lib/scroll.js';
 import { useToast } from './Toast.jsx';
 import './Nav.css';
 
+/** true / false once the session is known (Supabase is loaded lazily so the landing page stays light). */
+function useSignedIn() {
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => {
+    let unsub = () => {};
+    import('../lib/supabase.js').then(({ supabase, authConfigured }) => {
+      if (!authConfigured()) return;
+      const sb = supabase();
+      sb.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
+      const { data } = sb.auth.onAuthStateChange((_e, s) => setSignedIn(!!s));
+      unsub = () => data.subscription.unsubscribe();
+    });
+    return () => unsub();
+  }, []);
+  return signedIn;
+}
+
 const LINKS = [
   { label: 'FLARE EDIT', target: 'top' },
   { label: 'Features', target: 'features' },
@@ -19,6 +36,7 @@ export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const toast = useToast();
+  const signedIn = useSignedIn();
 
   useEffect(() => {
     const onScroll = () => {
@@ -47,9 +65,33 @@ export default function Nav() {
 
   const enterEditor = () => {
     setOpen(false);
-    toast('Opening FLARE EDIT…', 'Plans from $10 · ₹880 — choose yours in the editor.');
+    toast('Opening FLARE EDIT…', 'Start free — PLUS, PRO and ULTRA are ₹3 each.');
     window.location.href = '/editor.html';
   };
+  const to = (url) => {
+    setOpen(false);
+    window.location.href = url;
+  };
+  const authButtons = (cls) =>
+    signedIn ? (
+      <>
+        <button className={`btn btn--glass btn--sm ${cls}`} onClick={() => to('/account.html?view=dashboard')}>
+          Dashboard
+        </button>
+        <button className={`btn btn--light btn--sm ${cls}`} onClick={enterEditor}>
+          Enter Editor
+        </button>
+      </>
+    ) : (
+      <>
+        <button className={`btn btn--glass btn--sm ${cls}`} onClick={() => to('/account.html?view=signin')}>
+          Sign In
+        </button>
+        <button className={`btn btn--light btn--sm ${cls}`} onClick={() => to('/account.html?view=signup')}>
+          Sign Up
+        </button>
+      </>
+    );
 
   return (
     <header className={`nav ${scrolled ? 'nav--scrolled' : ''} ${open ? 'nav--open' : ''}`}>
@@ -68,9 +110,7 @@ export default function Nav() {
           ))}
         </ul>
 
-        <button className="btn btn--light btn--sm nav__cta" onClick={enterEditor}>
-          Enter Editor
-        </button>
+        <div className="nav__auth">{authButtons('nav__cta')}</div>
 
         <button className="nav__toggle" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Toggle menu">
           <Icon name={open ? 'close' : 'menu'} size={20} />
@@ -83,9 +123,7 @@ export default function Nav() {
             {l.label}
           </button>
         ))}
-        <button className="btn btn--light btn--sm" onClick={enterEditor}>
-          Enter Editor
-        </button>
+        <div className="nav__sheet-auth">{authButtons('')}</div>
       </div>
     </header>
   );

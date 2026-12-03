@@ -1,9 +1,9 @@
 /**
- * FLARE EDIT plan prices — one place for the website and the editor checkout.
- * INR prices = USD × USD_INR (change the rate here to update every price).
+ * FLARE EDIT plan prices — display only. The real price is enforced on the server from the
+ * Supabase "plans" table (supabase/schema.sql), so changing this file never changes what is charged.
  */
-export const USD_INR = 88;
-export const PLAN_USD = { lionz: 10, plus: 20, pro: 30, ultra: 50 };
-export const priceOf = (id) => ({ usd: PLAN_USD[id], inr: PLAN_USD[id] * USD_INR });
-export const fmtUSD = (n) => '$' + n.toLocaleString('en-US');
-export const fmtINR = (n) => '₹' + n.toLocaleString('en-IN');
+export const PLAN_INR = { lionz: 0, plus: 3, pro: 3, ultra: 3 };
+export const PLAN_DAYS = 30; // paid plans run for 30 days; renewing adds 30 more
+export const priceOf = (id) => ({ inr: PLAN_INR[id] ?? 0 });
+export const isFree = (id) => !PLAN_INR[id];
+export const fmtINR = (n) => (n ? '₹' + n.toLocaleString('en-IN') : 'Free');

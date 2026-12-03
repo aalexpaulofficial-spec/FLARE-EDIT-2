@@ -133,7 +133,16 @@
   color: #fff;
 }
 
-.nav__sheet .btn {
+.nav__auth {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav__sheet-auth {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
   margin-top: 8px;
 }
 
@@ -152,7 +161,7 @@
     padding: 0 8px 0 24px;
   }
   .nav .nav__links,
-  .nav .nav__cta {
+  .nav .nav__auth {
     display: none;
   }
   .nav__toggle {

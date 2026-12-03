@@ -1,0 +1,60 @@
+/** Supabase access from the server with the service-role (secret) key — bypasses RLS, never sent to browsers. */
+import { env, HttpError } from './http.js';
+
+const base = () => env('SUPABASE_URL', 'VITE_SUPABASE_URL').replace(/\/$/, '');
+const key = () => env('SUPABASE_SERVICE_ROLE_KEY');
+
+/** PostgREST call. `path` like "profiles?id=eq.123". Returns parsed JSON (or null for empty bodies). */
+export async function db(path, { method = 'GET', body, prefer } = {}) {
+  const r = await fetch(`${base()}/rest/v1/${path}`, {
+    method,
+    headers: {
+      apikey: key(),
+      Authorization: `Bearer ${key()}`,
+      'Content-Type': 'application/json',
+      ...(prefer ? { Prefer: prefer } : {}),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const text = await r.text();
+  const data = text ? JSON.parse(text) : null;
+  if (!r.ok) throw new Error(`Supabase ${method} ${path.split('?')[0]} failed (${r.status}): ${data?.message || text}`);
+  return data;
+}
+
+export const rpc = (fn, args = {}) => db(`rpc/${fn}`, { method: 'POST', body: args });
+export const one = async (path) => (await db(path))?.[0] || null;
+
+/** The signed-in user behind the request's "Authorization: Bearer <access token>", or a 401. */
+export async function requireUser(request) {
+  const token = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim();
+  if (!token) throw new HttpError(401, 'Please sign in to continue.');
+  const r = await fetch(`${base()}/auth/v1/user`, { headers: { apikey: key(), Authorization: `Bearer ${token}` } });
+  if (!r.ok) throw new HttpError(401, 'Your session has expired. Please sign in again.');
+  const user = await r.json();
+  if (!user?.id) throw new HttpError(401, 'Please sign in to continue.');
+  return user;
+}
+
+export async function getProfile(userId) {
+  return one(`profiles?id=eq.${encodeURIComponent(userId)}&select=*`);
+}
+
+export async function getPlan(planId) {
+  return one(`plans?id=eq.${encodeURIComponent(planId)}&is_active=is.true&select=*`);
+}
+
+/** Effective tier: an expired paid plan counts as Free (tier 1). */
+export async function effectiveTier(profile) {
+  if (!profile) return 1;
+  if (profile.plan_expires_at && new Date(profile.plan_expires_at) <= new Date()) return 1;
+  return (await getPlan(profile.plan_id))?.tier || 1;
+}
+
+export async function notify(userId, kind, title, body, link = '/account.html?view=dashboard') {
+  try {
+    await db('notifications', { method: 'POST', body: { user_id: userId, kind, title, body, link }, prefer: 'return=minimal' });
+  } catch (e) {
+    console.error('[notify]', e.message);
+  }
+}

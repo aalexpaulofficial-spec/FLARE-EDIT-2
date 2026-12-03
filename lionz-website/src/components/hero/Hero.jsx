@@ -23,7 +23,7 @@ export default function Hero() {
   const toast = useToast();
 
   const enter = () => {
-    toast('Opening FLARE EDIT…', 'Plans from $10 · ₹880 — FLARE 1.0 is included with ULTRA.');
+    toast('Opening FLARE EDIT…', 'Start free — FLARE 1.0 is included with ULTRA (₹3).');
     window.location.href = '/editor.html';
   };
 

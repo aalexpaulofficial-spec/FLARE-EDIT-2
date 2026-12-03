@@ -61,7 +61,7 @@ export default function Versions() {
             Choose Your <em>Creative Power.</em>
           </Reveal>
           <Reveal as="p" className="lede versions__lede" delay={160}>
-            Four editions. One creative universe. <strong>From $10 · ₹880.</strong>
+            Four editions. One creative universe. <strong>Start free · upgrades just ₹3.</strong>
           </Reveal>
         </header>
 
@@ -76,7 +76,7 @@ export default function Versions() {
         </div>
 
         <Reveal as="p" className="versions__footnote" delay={200}>
-          One-time unlock — $10, $20, $30 or $50 (₹880 – ₹4,400). Each edition includes everything before it.
+          FLARE EDIT is free forever. PLUS, PRO and ULTRA are ₹3 each for 30 days. Each edition includes everything before it.
         </Reveal>
       </div>
     </section>

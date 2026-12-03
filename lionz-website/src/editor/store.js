@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { editionById } from './features.js';
+import { getAccessTier } from '../lib/access.js';
 
 /* ------------------------------------------------------------------ */
 /* Ids & helpers                                                      */
@@ -17,20 +18,9 @@ export const trackAccepts = (track, kind) =>
   track.kind === 'video' ? LAYER_KINDS.has(kind) : track.kind === 'audio' ? kind === 'audio' : track.kind === 'text' ? kind === 'text' : false;
 
 const urlVersion = new URLSearchParams(location.search).get('v');
-// Owned plan from the saved licence (see billing.js). Read directly here to avoid an import cycle.
-const PLAN_TIER = { lionz: 1, plus: 2, pro: 3, ultra: 4 };
-const COUPON_EPOCH = 2; // keep in sync with billing.js — licences from a revoked access code don't count
+// Owned plan = the signed-in user's effective plan from Supabase (loaded in main.jsx before the editor mounts).
 function ownedTierNow() {
-  try {
-    const l = JSON.parse(localStorage.getItem('lionz.license.v1') || 'null');
-    if (l?.via === 'coupon' && l.cv !== COUPON_EPOCH) {
-      localStorage.removeItem('lionz.license.v1');
-      return 0;
-    }
-    return PLAN_TIER[l?.plan] || 0;
-  } catch {
-    return 0;
-  }
+  return getAccessTier();
 }
 /** Start in the edition asked for in the URL only if it's owned; otherwise the highest owned edition. */
 function startVersion(owned) {
@@ -67,7 +57,7 @@ const initialUI = () => ({
   previewRender: { state: 'none' }, // Render Preview: none | rendering (progress) | ready
   tool: 'select', // timeline tool: select | blade | hand | zoom | trackfwd
   multiSel: [], // Ctrl+A / group selection (clip ids); selectedId is the single selection
-  owned: ownedTierNow(), // highest purchased / redeemed tier (0 = no plan yet)
+  owned: ownedTierNow(), // effective plan tier from the user's account (1 = Free … 4 = ULTRA)
   version: startVersion(ownedTierNow()),
   panel: 'media',
   selectedId: null,

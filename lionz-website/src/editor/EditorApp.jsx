@@ -116,6 +116,14 @@ export default function EditorApp() {
     const e = editionById(getUI().version);
     document.title = `${e.name} — FLAMESONE`;
     if (getUI().owned) toast(`Welcome to ${e.name}`, `${e.tagline}. Import media to begin.`);
+    const wanted = editionById(new URLSearchParams(location.search).get('v') || '');
+    if (new URLSearchParams(location.search).get('v') && wanted.tier > (getUI().owned || 0)) setUI({ modal: { type: 'upgrade', label: wanted.name, edition: wanted.id } });
+    // In-app notifications: surface the newest unread announcement / new feature.
+    import('../lib/account.js').then(({ latestUnreadAnnouncement }) =>
+      latestUnreadAnnouncement().then((n) => {
+        if (n) setTimeout(() => toast(n.title, n.body || 'See what’s new in your dashboard.'), 2600);
+      }),
+    );
     const warn = (ev) => {
       if (getProject().clips.length) {
         ev.preventDefault();
@@ -123,15 +131,17 @@ export default function EditorApp() {
       }
     };
     window.addEventListener('beforeunload', warn);
-    // Re-check the licence when the tab regains focus (and every minute) so a revoked access code
-    // logs the user out without needing a reload.
+    // Re-check the account when the tab regains focus (and every minute): signed out → sign in again;
+    // a plan that expired or was bought in another tab is reflected without a reload.
     const recheck = () =>
-      import('./billing.js').then(({ ownedTier }) => {
-        const t = ownedTier();
-        if (t !== (getUI().owned || 0)) {
-          setUI({ owned: t, ...(t ? {} : { modal: null, aiEditor: false }) });
-          if (!t) toast('Access code no longer valid', 'That access code was revoked. Choose a plan or enter a current code to continue.', 'error');
+      Promise.all([import('./billing.js'), import('../lib/account.js')]).then(async ([{ refreshAccess }, { getSession, signInUrl }]) => {
+        if (!(await getSession())) {
+          location.replace(signInUrl());
+          return;
         }
+        const before = getUI().owned || 0;
+        const acc = await refreshAccess().catch(() => null);
+        if (acc && acc.tier < before) toast('Your plan has ended', `You’re on ${acc.plan_name} now. Renew for ₹3 from Plans or your dashboard.`, 'error');
       });
     recheck();
     window.addEventListener('focus', recheck);

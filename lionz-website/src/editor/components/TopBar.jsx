@@ -80,6 +80,12 @@ export default function TopBar() {
           </svg>
           {saved}
         </span>
+        <a className="rb-btn" href="/account.html?view=dashboard" title="Your account — plan, payments and notifications">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M8 8a2.8 2.8 0 1 0 0-5.6A2.8 2.8 0 0 0 8 8Zm-5 6c.6-2.6 2.6-4 5-4s4.4 1.4 5 4" />
+          </svg>
+          Account
+        </a>
         <button className="rb-btn" onClick={preview} disabled={!hasClips} title="Play the whole edit full screen">
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round">
             <path d="M5 3.5v9l7-4.5z" />
