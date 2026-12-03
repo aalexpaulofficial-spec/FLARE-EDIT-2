@@ -6,9 +6,9 @@ import { TimelineMock, Histogram } from './Mock.jsx';
  * each card carries a small FLARE EDIT UI mock-up or photo composition.
  * Photos: Unsplash License — see public/landing/CREDITS.txt.
  */
-const PLAYER = '/landing/cinematographer.jpg';
-const PORTRAIT = '/landing/filmmaker.jpg';
-const STRIP = '/landing/film-crew.jpg';
+const PLAYER = '/landing/portrait-blazer.jpg';
+const PORTRAIT = '/landing/portrait-leather.jpg';
+const STRIP = '/landing/lifestyle-blazer.jpg';
 
 function EffectsVisual() {
   return (

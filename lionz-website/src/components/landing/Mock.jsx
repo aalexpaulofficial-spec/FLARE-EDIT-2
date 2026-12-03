@@ -5,9 +5,9 @@
  */
 import './mock.css';
 
-const PORTRAIT = '/landing/filmmaker.jpg';
+const PORTRAIT = '/landing/portrait-leather.jpg';
 const PLAYER = '/landing/hero-portrait.jpg';
-const STRIP = '/landing/film-crew.jpg';
+const STRIP = '/landing/lifestyle-blazer.jpg';
 
 const Ico = ({ d, size = 12 }) => (
   <svg viewBox="0 0 16 16" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
