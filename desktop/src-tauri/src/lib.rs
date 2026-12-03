@@ -1,0 +1,42 @@
+//! FLARE EDIT for Windows — a thin native shell around the shared web frontend (lionz-website).
+//!
+//! Everything the user sees (splash, editor, account pages) is the same React build as
+//! flareedit.com, bundled inside the app and served from the local `tauri.localhost` origin —
+//! no remote page is ever loaded into the app window. Native pieces live here:
+//! - single instance: launching again (or opening a `flareedit://` link) focuses the open window;
+//! - deep links: `flareedit://auth-callback?code=…` completes Google sign-in started in the browser;
+//! - opener: payments and external links open in the user's default browser;
+//! - http: account/billing API calls to https://flareedit.com/api only (see capabilities);
+//! - updater + process: signed (minisign) updates with Update Now / Update Later in the UI.
+
+use tauri::Manager;
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    tauri::Builder::default()
+        // Must be registered first so a second launch hands its arguments to this one.
+        .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
+            if let Some(w) = app.get_webview_window("main") {
+                let _ = w.unminimize();
+                let _ = w.show();
+                let _ = w.set_focus();
+            }
+        }))
+        .plugin(tauri_plugin_deep_link::init())
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_http::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
+        .setup(|app| {
+            // The installer registers flareedit:// too; registering at runtime also covers dev runs.
+            #[cfg(windows)]
+            {
+                use tauri_plugin_deep_link::DeepLinkExt;
+                let _ = app.deep_link().register_all();
+            }
+            let _ = app;
+            Ok(())
+        })
+        .run(tauri::generate_context!())
+        .expect("FLARE EDIT failed to start");
+}

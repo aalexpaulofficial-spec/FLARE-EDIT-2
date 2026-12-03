@@ -1,0 +1,61 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "FLARE EDIT",
+  "mainBinaryName": "FLARE EDIT",
+  "version": "1.0.0",
+  "identifier": "com.flamesone.flareedit",
+  "build": {
+    "frontendDist": "../../lionz-website/dist",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "npm --prefix ../lionz-website run build"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "FLARE EDIT",
+        "url": "splash.html",
+        "width": 1280,
+        "height": 720,
+        "minWidth": 1024,
+        "minHeight": 600,
+        "center": true,
+        "resizable": true,
+        "dragDropEnabled": false,
+        "backgroundColor": "#07040d"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "publisher": "FLAMESONE",
+    "copyright": "© 2026 FLAMESONE",
+    "category": "Video",
+    "shortDescription": "FLARE EDIT — video editor by FLAMESONE",
+    "longDescription": "FLARE EDIT by FLAMESONE: a multi-track video editor with titles, transitions, effects, colour grading and AI tools.",
+    "createUpdaterArtifacts": true,
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.ico"],
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },
+      "nsis": {
+        "installMode": "both",
+        "installerIcon": "icons/icon.ico",
+        "startMenuFolder": "FLAMESONE"
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEQ0MzEwMjBCNDUxMDM2NjIKUldSaU5oQkZDd0l4MUZXY250cTdKL25LaFBvYmxJd1RqUXBqWEZMU01IRDhMSVlCa1dHd0duVkMK",
+      "endpoints": ["https://flareedit.com/desktop/latest.json"],
+      "windows": { "installMode": "passive" }
+    },
+    "deep-link": {
+      "desktop": { "schemes": ["flareedit"] }
+    }
+  }
+}

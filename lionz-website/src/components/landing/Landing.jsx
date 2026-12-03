@@ -4,6 +4,8 @@ import Icon from '../Icon.jsx';
 import { useToast } from '../Toast.jsx';
 import { scrollToId } from '../../lib/scroll.js';
 import { EditorMock, AdjustPanel, TimelineMock } from './Mock.jsx';
+import { WINDOWS_DOWNLOAD } from '../../data/desktop.js';
+import { isDesktop } from '../../lib/platform.js';
 import './landing.css';
 import './sections.css';
 
@@ -77,6 +79,20 @@ function Silk() {
   );
 }
 
+/** "Download for Windows" — only once a tested installer is published (src/data/desktop.js), never inside the app. */
+function WindowsDownload() {
+  if (!WINDOWS_DOWNLOAD.url || isDesktop()) return null;
+  return (
+    <a className="lp-btn lp-btn--win" href={WINDOWS_DOWNLOAD.url} download aria-label={`Download FLARE EDIT for Windows${WINDOWS_DOWNLOAD.version ? ` ${WINDOWS_DOWNLOAD.version}` : ''} — Windows only`}>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M3 5.1 10.4 4v7.1H3V5.1Zm8.4-1.2L21 2.5v8.6h-9.6V3.9ZM3 12.9h7.4V20L3 18.9v-6Zm8.4 0H21v8.6l-9.6-1.4v-7.2Z" />
+      </svg>
+      Download for Windows
+      <small>Windows only{WINDOWS_DOWNLOAD.size ? ` · ${WINDOWS_DOWNLOAD.size}` : ''}</small>
+    </a>
+  );
+}
+
 export function LandingHero() {
   const enter = useEnterEditor();
   const stage = useScrollProgress();
@@ -99,6 +115,7 @@ export function LandingHero() {
           <button className="lp-btn lp-btn--dark" onClick={() => scrollToId('overview')}>
             Learn More
           </button>
+          <WindowsDownload />
         </div>
       </div>
 

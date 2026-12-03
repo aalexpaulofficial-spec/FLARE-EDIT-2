@@ -3,8 +3,9 @@
  * session, the user's effective plan (from Supabase), authenticated API calls and Razorpay checkout.
  */
 import { supabase, authConfigured, verifiedSession, watchAuth } from './supabase.js';
+import { apiBase, apiFetch, isDesktop, openExternal, WEB_ORIGIN } from './platform.js';
 
-const API = (import.meta.env.VITE_BILLING_API || '/api').replace(/\/$/, '');
+const API = apiBase((import.meta.env.VITE_BILLING_API || '/api').replace(/\/$/, ''));
 export const PLAN_TIER = { lionz: 1, plus: 2, pro: 3, ultra: 4 };
 export const PLAN_NAME = { lionz: 'FLARE EDIT', plus: 'FLARE EDIT PLUS', pro: 'FLARE EDIT PRO', ultra: 'FLARE EDIT ULTRA' };
 
@@ -32,7 +33,7 @@ export function signInUrl(next = location.pathname + location.search, view = 'si
 export async function api(path, body) {
   const session = await getSession();
   if (!session) throw new Error('Please sign in to continue.');
-  const r = await fetch(`${API}${path}`, {
+  const r = await apiFetch(`${API}${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
     body: JSON.stringify(body || {}),
@@ -51,7 +52,7 @@ export const restoreProfile = (name) => api('/account/profile', name ? { name } 
  */
 export async function accountExists(email) {
   try {
-    const r = await fetch(`${API}/account/exists`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
+    const r = await apiFetch(`${API}/account/exists`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
     if (!r.ok) return null;
     return await r.json();
   } catch {
@@ -85,6 +86,12 @@ function loadRazorpay() {
  * the payment, the server verifies the signature and activates the plan. Resolves to the verify result.
  */
 export async function checkoutPlan(planId) {
+  // Windows app: payments happen in the user's default browser on flareedit.com; the app picks the
+  // new plan up from the account (it re-checks on focus and every minute).
+  if (isDesktop()) {
+    await openExternal(`${WEB_ORIGIN}/account.html?view=dashboard&buy=${encodeURIComponent(planId)}`);
+    throw Object.assign(new Error('Finish the payment in your browser — your plan unlocks here automatically once it’s paid.'), { external: true });
+  }
   const order = await api('/razorpay/order', { plan: planId });
   await loadRazorpay();
   return new Promise((resolve, reject) => {

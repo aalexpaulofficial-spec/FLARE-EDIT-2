@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PlanArt from '../components/PlanArt.jsx';
 import { supabase, authConfigured } from '../lib/supabase.js';
+import { isDesktop, webOrigin, openExternal, DESKTOP_AUTH_CALLBACK } from '../lib/platform.js';
 import { getAccount, checkoutPlan, redeemCouponCode, sendWelcome, restoreProfile, accountExists, watchAuth, PLAN_NAME, PLAN_TIER } from '../lib/account.js';
 import { PLAN_INR, PLAN_DAYS, fmtINR } from '../data/pricing.js';
 import { VERSIONS } from '../data/versions.js';
@@ -18,7 +19,8 @@ const nextParam = () => safeNext(params().get('next'));
 
 /** Where auth emails / Google send the user back to (keeps ?next=). */
 function returnUrl(view = 'dashboard') {
-  const u = new URL('/account.html', location.origin);
+  // On the desktop app, links in emails open in the browser → send them to the website.
+  const u = new URL('/account.html', webOrigin());
   u.searchParams.set('view', view);
   const next = nextParam();
   if (next) u.searchParams.set('next', next);
@@ -154,9 +156,23 @@ function GoogleButton({ label = 'Continue with Google' }) {
         onClick={async () => {
           setBusy(true);
           setErr(null);
+          if (isDesktop()) {
+            // Google doesn't allow sign-in inside embedded app windows: continue in the default browser,
+            // which hands the result back to the app through flareedit://auth-callback.
+            const { data, error } = await supabase().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: DESKTOP_AUTH_CALLBACK, skipBrowserRedirect: true } });
+            if (error || !data?.url) {
+              setErr({ kind: 'error', text: friendly(error || 'Google sign-in could not start.') });
+              setBusy(false);
+              return;
+            }
+            await openExternal(data.url);
+            setErr({ kind: 'ok', text: 'Continue in your browser — FLARE EDIT opens again here once you’ve signed in with Google.' });
+            setBusy(false);
+            return;
+          }
           const { error } = await supabase().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: returnUrl('dashboard') } });
           if (error) {
-            setErr(friendly(error));
+            setErr({ kind: 'error', text: friendly(error) });
             setBusy(false);
           }
         }}
@@ -164,7 +180,7 @@ function GoogleButton({ label = 'Continue with Google' }) {
         <Google />
         {busy ? 'Redirecting to Google…' : label}
       </button>
-      {err && <Notice msg={{ kind: 'error', text: err }} />}
+      {err && <Notice msg={err} />}
     </>
   );
 }
@@ -781,7 +797,7 @@ export function Dashboard({ session, demo }) {
         await load();
         setFlash({ kind: 'ok', text: `${PLAN_NAME[planId]} is active${r.expiresAt ? ` until ${fmtDate(r.expiresAt)}` : ''}. A receipt is on its way to your inbox.` });
       } catch (e) {
-        if (!e.cancelled) setFlash({ kind: 'error', text: e.message });
+        if (!e.cancelled) setFlash({ kind: e.external ? 'ok' : 'error', text: e.message });
         await load();
       } finally {
         setBusy(null);
@@ -837,7 +853,7 @@ export function Dashboard({ session, demo }) {
 
   const changePassword = async () => {
     setBusy('pw');
-    const { error } = await sb.auth.resetPasswordForEmail(acc.email, { redirectTo: `${location.origin}/account.html?view=reset` });
+    const { error } = await sb.auth.resetPasswordForEmail(acc.email, { redirectTo: `${webOrigin()}/account.html?view=reset` });
     setBusy(null);
     setFlash(error ? { kind: 'error', text: friendly(error) } : { kind: 'ok', text: `We sent a secure password-change link to ${acc.email}.` });
   };

@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { verifiedSession, watchAuth, getAccount, signInUrl, authConfigured } from '../lib/account.js';
 import { setAccess } from '../lib/access.js';
+import { installDesktopLinks, listenForAuthCallback, isDesktop } from '../lib/platform.js';
 import '../styles/global.css';
 import './editor.css';
 import './editor-ref.css';
@@ -116,4 +117,6 @@ function watchSignOut(userId) {
   });
 }
 
-boot();
+installDesktopLinks();
+listenForAuthCallback((error) => !error && location.reload());
+boot().then(() => isDesktop() && import('../desktop/updates.js').then((m) => m.checkForUpdates()));

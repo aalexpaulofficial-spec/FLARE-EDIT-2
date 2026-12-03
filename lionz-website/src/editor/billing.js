@@ -64,6 +64,10 @@ export async function checkout(planId) {
     return r;
   } catch (e) {
     if (e.cancelled) return null;
+    if (e.external) {
+      toast('Opened in your browser', e.message);
+      return null;
+    }
     throw e;
   }
 }
