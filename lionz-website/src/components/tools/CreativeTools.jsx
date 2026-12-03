@@ -47,7 +47,7 @@ function FeatureCard({ feature: f }) {
   );
 }
 
-export default function CreativeTools() {
+export default function CreativeTools({ showCta = true }) {
   return (
     <section className="section tools" id="tools" aria-labelledby="tools-title">
       <Lighting design={[1920, 1805]} glows={GLOWS} seam />
@@ -74,7 +74,7 @@ export default function CreativeTools() {
           ))}
         </div>
 
-        <FinalCTA />
+        {showCta && <FinalCTA />}
       </div>
     </section>
   );
