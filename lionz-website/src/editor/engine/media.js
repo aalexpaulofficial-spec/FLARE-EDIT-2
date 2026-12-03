@@ -147,15 +147,16 @@ export async function recordVoiceover() {
 
 /** Bring a bundled stock photo into the project (re-uses it if it's already in the media bin). */
 export async function importStock(photo, getProject) {
-  const file = `${photo.name}.jpg`;
+  const video = photo.kind === 'video';
+  const file = `${photo.name}.${video ? 'mp4' : 'jpg'}`;
   const have = getProject?.().media.find((m) => m.name === file);
   if (have) return have;
   const res = await fetch(photo.src);
   if (!res.ok) {
-    toast('Stock photo unavailable', `${photo.name} could not be loaded.`, 'error');
+    toast(video ? 'Stock video unavailable' : 'Stock photo unavailable', `${photo.name} could not be loaded.`, 'error');
     return null;
   }
   const blob = await res.blob();
-  const [item] = await importFiles([new File([blob], file, { type: blob.type || 'image/jpeg' })]);
+  const [item] = await importFiles([new File([blob], file, { type: blob.type || (video ? 'video/mp4' : 'image/jpeg') })]);
   return item || null;
 }

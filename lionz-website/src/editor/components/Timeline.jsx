@@ -86,6 +86,16 @@ function PlayheadLine({ zoom }) {
   const t = useTime();
   const ref = useRef(null);
   const [h, setH] = useState(null);
+  const [sl, setSl] = useState(0);
+  // Hide the line while it is scrolled under the sticky track headers (it would peek through their gaps).
+  useEffect(() => {
+    const sc = ref.current?.closest('.tl-scroll');
+    if (!sc) return undefined;
+    const on = () => setSl(sc.scrollLeft);
+    on();
+    sc.addEventListener('scroll', on, { passive: true });
+    return () => sc.removeEventListener('scroll', on);
+  }, []);
   // End exactly at the bottom of the last track (not in the empty space / scrollbar below it).
   useEffect(() => {
     const canvas = ref.current?.parentElement;
@@ -104,7 +114,8 @@ function PlayheadLine({ zoom }) {
     mo.observe(canvas, { childList: true });
     return () => (ro.disconnect(), mo.disconnect());
   }, []);
-  return <div ref={ref} className="tl-ph-line" style={{ transform: `translateX(${HEAD_W + t * zoom}px)`, ...(h ? { bottom: 'auto', height: h } : null) }} />;
+  const hidden = t * zoom < sl - 1;
+  return <div ref={ref} className="tl-ph-line" style={{ transform: `translateX(${HEAD_W + t * zoom}px)`, visibility: hidden ? 'hidden' : undefined, ...(h ? { bottom: 'auto', height: h } : null) }} />;
 }
 
 const MARKER_COLORS = ['#ff5a4f', '#4f8bff', '#dbff02', '#ffffff', '#ff9f43', '#3ddc97', '#5be0ff', '#a1a3a5'];
@@ -1344,7 +1355,7 @@ export default function Timeline() {
     const sy = e.clientY;
     // .timeline is display:contents in the grid layout: measure the tracks area (+ its toolbar row).
     const h0 = scroller.current.getBoundingClientRect().height;
-    const move = (ev) => setUI({ tlHeight: Math.min(window.innerHeight - 260, Math.max(120, h0 - (ev.clientY - sy))) });
+    const move = (ev) => setUI({ tlHeight: Math.max(160, Math.min(window.innerHeight - 240, h0 - (ev.clientY - sy))) });
     const up = () => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
@@ -1380,7 +1391,8 @@ export default function Timeline() {
   }, []);
 
   useEffect(() => {
-    if (tlHeight) document.querySelector('.ed-app')?.style.setProperty('--tl-h', `${tlHeight}px`);
+    // Never let a saved height hide the timeline or squeeze the preview out on a smaller window.
+    if (tlHeight) document.querySelector('.ed-app')?.style.setProperty('--tl-h', `clamp(160px, ${tlHeight}px, max(160px, calc(100vh - 240px)))`);
   }, [tlHeight]);
 
   return (

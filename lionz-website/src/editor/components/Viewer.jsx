@@ -457,7 +457,7 @@ function Scrubber() {
 }
 
 /** Title-safe (80%) and action-safe (90%) guides over the picture. */
-function SafeGuides({ canvas, stage }) {
+function SafeGuides({ canvas, stage, safe, grid }) {
   const [r, setR] = useState(null);
   useEffect(() => {
     const fit = () => {
@@ -466,7 +466,12 @@ function SafeGuides({ canvas, stage }) {
       if (!c || !s) return;
       const cr = c.getBoundingClientRect();
       const sr = s.getBoundingClientRect();
-      setR({ left: cr.left - sr.left, top: cr.top - sr.top, width: cr.width, height: cr.height });
+      // The canvas is object-fit: contain — measure the picture itself, not the letterboxed box.
+      const k = Math.min(cr.width / (c.width || 1), cr.height / (c.height || 1));
+      const w = c.width * k;
+      const h = c.height * k;
+      const r = { left: cr.left - sr.left + (cr.width - w) / 2, top: cr.top - sr.top + (cr.height - h) / 2, width: w, height: h };
+      setR((o) => (o && Math.abs(o.left - r.left) < 0.5 && Math.abs(o.top - r.top) < 0.5 && Math.abs(o.width - r.width) < 0.5 && Math.abs(o.height - r.height) < 0.5 ? o : r));
     };
     fit();
     window.addEventListener('resize', fit);
@@ -479,10 +484,22 @@ function SafeGuides({ canvas, stage }) {
   if (!r) return null;
   return (
     <div className="vr-guides" style={r} aria-hidden="true">
-      <i className="vr-guides__action" />
-      <i className="vr-guides__title" />
-      <i className="vr-guides__h" />
-      <i className="vr-guides__v" />
+      {safe && (
+        <>
+          <i className="vr-guides__action" />
+          <i className="vr-guides__title" />
+          <i className="vr-guides__h" />
+          <i className="vr-guides__v" />
+        </>
+      )}
+      {grid && (
+        <>
+          <i className="vr-guides__g vr-guides__g--v1" />
+          <i className="vr-guides__g vr-guides__g--v2" />
+          <i className="vr-guides__g vr-guides__g--h1" />
+          <i className="vr-guides__g vr-guides__g--h2" />
+        </>
+      )}
     </div>
   );
 }
@@ -498,7 +515,10 @@ export default function Viewer() {
   const [vol, setVol] = useState(1);
   const [dropFx, setDropFx] = useState(false);
   const [menu, setMenu] = useState(null);
-  const [guides, setGuides] = useState(false);
+  const guides = useUI((u) => !!u.safeArea);
+  const grid = useUI((u) => !!u.gridGuides);
+  const setGuides = (v) => setUI({ safeArea: v });
+  const setGrid = (v) => setUI({ gridGuides: v });
   const [quality, setQualityState] = useState(engine.previewLong);
   const [pfps, setPfpsState] = useState(engine.previewFps);
   const setPreviewFps = (fps) => {
@@ -651,7 +671,7 @@ export default function Viewer() {
             </div>
           </div>
         )}
-        {guides && <SafeGuides canvas={canvas} stage={stage} />}
+        {(guides || grid) && <SafeGuides canvas={canvas} stage={stage} safe={guides} grid={grid} />}
         {!playing && <SelectionBox stage={stage} canvas={canvas} />}
         {!playing && <MaskOverlay stage={stage} canvas={canvas} />}
       </div>
@@ -660,11 +680,12 @@ export default function Viewer() {
       {/* Player controls (reference): canvas options · transport (centred) · view options */}
       <div className="transport vr-transport">
         <div className="vr-ctrl vr-ctrl--left">
-          <label className="vr-render vr-pill" title="Canvas background colour">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.25">
-              <circle cx="6" cy="6.5" r="3.6" />
-              <circle cx="10" cy="6.5" r="3.6" />
-              <circle cx="8" cy="10" r="3.6" />
+          <label className="vr-render vr-pill" title="Background colour — fills empty areas of the frame">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 22a10 10 0 1 1 10-10c0 2.2-1.8 3.5-3.6 3.5H16a2 2 0 0 0-1.5 3.3A2 2 0 0 1 12 22z" />
+              <circle cx="7.5" cy="11" r="1" />
+              <circle cx="10.5" cy="7" r="1" />
+              <circle cx="15" cy="7.5" r="1" />
             </svg>
             <span className="vr-pill__txt">Background</span>
             <i className="vr-pill__swatch" style={{ background: bg }} />
@@ -672,10 +693,9 @@ export default function Viewer() {
           </label>
           <div className="vr-menuwrap">
             <button className={`vr-render vr-pill ${menu === 'aspect' ? 'is-open' : ''}`} onClick={() => setMenu(menu === 'aspect' ? null : 'aspect')} title={`Aspect ratio · ${aspect}`} aria-label="Aspect ratio">
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinejoin="round">
-                <rect x="2" y="3" width="10.5" height="8" rx="1.3" />
-                <path d="M9.5 13.5h4v-4" strokeLinecap="round" />
-                <circle cx="12.2" cy="12.2" r="1.3" />
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="2.5" y="5" width="19" height="14" rx="2" />
+                <path d="M6 12V9h3M18 12v3h-3" />
               </svg>
               {aspect}
               <svg className="vr-pill__chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
@@ -706,7 +726,7 @@ export default function Viewer() {
         </div>
 
         <div className="vr-transport__left">
-          <button onClick={() => engine.seek(Math.max(0, engine.t - 5))} title="Back 5 seconds" aria-label="Back 5 seconds">
+          <button onClick={() => engine.seek(Math.max(0, engine.t - 5))} className="vr-opt-skip" title="Back 5 seconds" aria-label="Back 5 seconds">
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
               <path d="M3.6 8a4.6 4.6 0 1 0 1.4-3.3" />
               <path d="M3.2 2.6v2.6h2.6" />
@@ -748,7 +768,7 @@ export default function Viewer() {
               <path d="M12 3.5v9" />
             </svg>
           </button>
-          <button onClick={() => engine.seek(Math.min(engine.duration(), engine.t + 5))} title="Forward 5 seconds" aria-label="Forward 5 seconds">
+          <button onClick={() => engine.seek(Math.min(engine.duration(), engine.t + 5))} className="vr-opt-skip" title="Forward 5 seconds" aria-label="Forward 5 seconds">
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12.4 8a4.6 4.6 0 1 1-1.4-3.3" />
               <path d="M12.8 2.6v2.6h-2.6" />
@@ -759,9 +779,9 @@ export default function Viewer() {
           <RenderButton />
           <div className="vr-menuwrap">
             <button className={`vr-quality ${menu === 'q' ? 'is-on' : ''}`} onClick={() => setMenu(menu === 'q' ? null : 'q')} title="Preview quality" aria-label="Preview quality">
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinejoin="round">
-                <rect x="2" y="2.5" width="12" height="11" rx="1.6" />
-                <path d="M5 2.5v11M11 2.5v11M2 8h3M11 8h3" />
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="2.5" y="4.5" width="19" height="15" rx="2" />
+                <path d="M7 15V9M7 12h3M10 9v6M13.5 9h1.8a3 3 0 0 1 0 6h-1.8z" />
               </svg>
               {QUALITY.find((q) => q.long === quality)?.label || '1080p'} · {pfps} FPS
               <svg className="vr-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
@@ -769,7 +789,9 @@ export default function Viewer() {
               </svg>
             </button>
             {menu === 'q' && (
-              <div className="vr-menu vr-menu--right vr-menu--opts" role="menu">
+              <div className="vr-menu vr-menu--right vr-menu--opts vr-menu--q" role="menu">
+                <div className="vr-qcols">
+                <div className="vr-qcol">
                 <span className="vr-menu__lab">Resolution</span>
                 {QUALITY.map((q) => (
                   <button key={q.long} role="menuitemradio" aria-checked={quality === q.long} className={`vr-opt ${quality === q.long ? 'is-on' : ''}`} onClick={() => setQuality(q.long)}>
@@ -780,7 +802,8 @@ export default function Viewer() {
                     {quality === q.long && <Tick />}
                   </button>
                 ))}
-                <span className="vr-menu__sep" />
+                </div>
+                <div className="vr-qcol">
                 <span className="vr-menu__lab">Frame rate</span>
                 {PREVIEW_FPS.map((f) => (
                   <button key={f.fps} role="menuitemradio" aria-checked={pfps === f.fps} className={`vr-opt ${pfps === f.fps ? 'is-on' : ''}`} onClick={() => setPreviewFps(f.fps)}>
@@ -791,44 +814,29 @@ export default function Viewer() {
                     {pfps === f.fps && <Tick />}
                   </button>
                 ))}
+                </div>
+                </div>
                 <span className="vr-menu__note">Preview only — export uses its own resolution and frame rate.</span>
               </div>
             )}
           </div>
-          <div className="vr-menuwrap">
-            <button className={`vr-icon ${menu === 'more' ? 'is-on' : ''}`} onClick={() => setMenu(menu === 'more' ? null : 'more')} title="More" aria-label="More preview options">
-              <svg viewBox="0 0 16 16" fill="currentColor">
-                <circle cx="3.5" cy="8" r="1.2" />
-                <circle cx="8" cy="8" r="1.2" />
-                <circle cx="12.5" cy="8" r="1.2" />
-              </svg>
-            </button>
-            {menu === 'more' && (
-              <div className="vr-menu vr-menu--right" role="menu">
-                <button role="menuitemcheckbox" aria-checked={guides} className={guides ? 'is-on' : ''} onClick={() => (setGuides(!guides), setMenu(null))}>
-                  Safe-area guides
-                </button>
-                <button role="menuitem" onClick={() => (takeSnapshot(), setMenu(null))}>
-                  Save frame as PNG
-                </button>
-                <button role="menuitem" onClick={() => (toggleFullscreen(), setMenu(null))}>
-                  Full screen
-                </button>
-              </div>
-            )}
-          </div>
-        
-          <button className={guides ? 'is-on' : ''} onClick={() => setGuides(!guides)} title="Safe-area guides" aria-label="Safe-area guides">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M3 2.5v11h10.5" />
-              <rect x="5.5" y="4" width="4" height="2.6" rx="0.6" />
-              <rect x="5.5" y="8.4" width="6.5" height="2.6" rx="0.6" />
+          <span className="vr-tsep" aria-hidden="true" />
+          <button className={`vr-tbtn ${guides ? 'is-on' : ''}`} onClick={() => setGuides(!guides)} title="Safe area — title and action safe zones" aria-label="Safe area" aria-pressed={guides}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="2.5" y="4.5" width="19" height="15" rx="2" />
+              <rect x="6" y="8" width="12" height="8" rx="1" strokeDasharray="2 2" />
             </svg>
           </button>
-          <button className="transport__snap" onClick={takeSnapshot} title="Snapshot — save the current frame as PNG" aria-label="Take snapshot">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round">
-              <path d="M2 5.2c0-.7.5-1.2 1.2-1.2h1.9l1-1.5h3.8l1 1.5h1.9c.7 0 1.2.5 1.2 1.2v7.1c0 .7-.5 1.2-1.2 1.2H3.2c-.7 0-1.2-.5-1.2-1.2V5.2z" />
-              <circle cx="8" cy="8.6" r="2.4" />
+          <button className={`vr-tbtn ${grid ? 'is-on' : ''}`} onClick={() => setGrid(!grid)} title="Guides — rule-of-thirds grid" aria-label="Guides" aria-pressed={grid}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="2.5" y="4.5" width="19" height="15" rx="2" />
+              <path d="M8.8 4.5v15M15.2 4.5v15M2.5 9.5h19M2.5 14.5h19" />
+            </svg>
+          </button>
+          <button className="vr-tbtn" onClick={takeSnapshot} title="Snapshot — save the current frame as PNG" aria-label="Save frame as PNG">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+              <circle cx="12" cy="13" r="3" />
             </svg>
           </button>
           <div className="vr-vol">
@@ -841,9 +849,9 @@ export default function Viewer() {
               title={vol > 0 ? 'Mute preview' : 'Unmute preview'}
               aria-label="Preview volume"
             >
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" strokeLinecap="round">
-                <path d="M2.5 6.2h2.3L8 3.5v9L4.8 9.8H2.5z" />
-                {vol > 0 ? <path d="M10.5 5.8a3 3 0 0 1 0 4.4M12.3 4a5.6 5.6 0 0 1 0 8" /> : <path d="M10.5 6.2l3.3 3.6M13.8 6.2l-3.3 3.6" />}
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" strokeLinecap="round">
+                <path d="M11 5 6 9H2v6h4l5 4V5z" />
+                {vol > 0 ? <path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" /> : <path d="m16 9 6 6M22 9l-6 6" />}
               </svg>
             </button>
             <input
@@ -861,9 +869,9 @@ export default function Viewer() {
               aria-label="Preview volume level"
             />
           </div>
-          <button onClick={toggleFullscreen} title={fs ? 'Exit full screen (F / Esc)' : 'Full screen (F)'} className={fs ? 'is-on' : ''} aria-label="Full screen">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
-              {fs ? <path d="M6 2v4H2M10 2v4h4M6 14v-4H2M10 14v-4h4" /> : <path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10M2.5 2.5l3.5 3.5M13.5 2.5 10 6M13.5 13.5 10 10M2.5 13.5 6 10" />}
+          <button onClick={toggleFullscreen} title={fs ? 'Exit full screen (F / Esc)' : 'Full screen (F)'} className={`vr-tbtn ${fs ? 'is-on' : ''}`} aria-label="Full screen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+              {fs ? <path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3" /> : <path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3" />}
             </svg>
           </button>
         </div>

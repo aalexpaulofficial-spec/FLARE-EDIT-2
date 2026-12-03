@@ -37,6 +37,8 @@ import {
   LUTS,
   GEN_PALETTES,
   STOCK_PHOTOS,
+  STOCK_VIDEOS,
+  STOCK_COLORS,
 } from "../library.js";
 import { MAIN_TOOLS, MORE_TOOLS } from "./ToolRail.jsx";
 import { TierBadge, LockedBadge, Slider, Empty, PanelResizer } from "./ui.jsx";
@@ -100,22 +102,24 @@ function LibHead({ icon, title, onAdd, open, setOpen, addTitle }) {
     <div className="lib-head">
       <span className="lib-head__icon">{icon}</span>
       <span className="lib-head__title">{title}</span>
-      <button
-        className="lib-head__btn"
-        onClick={onAdd}
-        title={addTitle}
-        aria-label={addTitle}
-      >
-        <svg
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
+      {onAdd && (
+        <button
+          className="lib-head__btn"
+          onClick={onAdd}
+          title={addTitle}
+          aria-label={addTitle}
         >
-          <path d="M8 3.5v9M3.5 8h9" />
-        </svg>
-      </button>
+          <svg
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          >
+            <path d="M8 3.5v9M3.5 8h9" />
+          </svg>
+        </button>
+      )}
       <button
         className="lib-head__btn"
         onClick={() => setOpen(!open)}
@@ -349,9 +353,16 @@ export function MediaPanel() {
 }
 
 /* Stock: generated motion backgrounds */
+const PlusIco = () => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+    <path d="M8 3.5v9M3.5 8h9" />
+  </svg>
+);
+
 function StockPanel() {
   const [busy, setBusy] = useState(null);
-  const [openP, setOpenP] = useState(true);
+  const [open, setOpen] = useState({ bg: true, ph: true, vid: true });
+  const toggle = (k) => (v) => setOpen((o) => ({ ...o, [k]: typeof v === "function" ? v(o[k]) : v }));
   const input = useRef(null);
   const add = async (ph) => {
     setBusy(ph.id);
@@ -362,64 +373,44 @@ function StockPanel() {
       setBusy(null);
     }
   };
+  const addColor = (c) => addGenerated({ color: c.color }, { kind: "color", name: c.name, duration: 5 });
+  const card = (ph, tag) => (
+    <div
+      key={ph.id}
+      className={`lib-vcard ${busy === ph.id ? "is-busy" : ""}`}
+      onDoubleClick={() => add(ph)}
+      style={{ backgroundImage: `url(${ph.poster || ph.src})` }}
+      title={`${ph.name} — double-click or + to add to the timeline`}
+    >
+      <span className="lib-vcard__name">{ph.name}</span>
+      <span className="lib-vcard__dur">{tag}</span>
+      <button className="lib-vcard__add" onClick={() => add(ph)} disabled={!!busy} title="Append to timeline" aria-label={`Add ${ph.name} to the timeline`}>
+        <PlusIco />
+      </button>
+    </div>
+  );
   return (
     <div className="panel lib">
-      <input
-        ref={input}
-        type="file"
-        accept="image/*,video/*"
-        multiple
-        hidden
-        onChange={(e) =>
-          importFiles(e.target.files).then(() => (e.target.value = ""))
-        }
-      />
-      <LibHead
-        icon={FolderIcon}
-        title="Photos"
-        onAdd={() => input.current.click()}
-        addTitle="Import your own photos or videos"
-        open={openP}
-        setOpen={setOpenP}
-      />
-      {openP && (
-        <div className="lib-videos">
-          {STOCK_PHOTOS.filter((ph) => !ph.hidden).map((ph) => (
-            <div
-              key={ph.id}
-              className={`lib-vcard ${busy === ph.id ? "is-busy" : ""}`}
-              onDoubleClick={() => add(ph)}
-              style={{ backgroundImage: `url(${ph.src})` }}
-              title={`${ph.name} — click + to add to the timeline`}
-            >
-              <span className="lib-vcard__name">{ph.name}</span>
-              <span className="lib-vcard__dur">IMG</span>
-              <button
-                className="lib-vcard__add"
-                onClick={() => add(ph)}
-                disabled={!!busy}
-                title="Append to timeline"
-                aria-label={`Add ${ph.name} to the timeline`}
-              >
-                <svg
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                >
-                  <path d="M8 3.5v9M3.5 8h9" />
-                </svg>
-              </button>
-            </div>
+      <input ref={input} type="file" accept="image/*,video/*" multiple hidden onChange={(e) => importFiles(e.target.files).then(() => (e.target.value = ""))} />
+      <LibHead icon={FolderIcon} title="Backgrounds" onAdd={() => input.current.click()} addTitle="Import your own photos or videos" open={open.bg} setOpen={toggle("bg")} />
+      {open.bg && (
+        <div className="stk-colors">
+          {STOCK_COLORS.map((c) => (
+            <button key={c.id} type="button" className="stk-color" onClick={() => addColor(c)} title={`${c.name} background — adds a 5 s colour clip at the playhead`}>
+              <i style={{ background: c.color }} />
+              <span>{c.name}</span>
+            </button>
           ))}
         </div>
       )}
+      <LibHead icon={FolderIcon} title="Videos" open={open.vid} setOpen={toggle("vid")} />
+      {open.vid && <div className="lib-videos">{STOCK_VIDEOS.map((v) => card(v, "VIDEO"))}</div>}
+      <LibHead icon={FolderIcon} title="Photos" open={open.ph} setOpen={toggle("ph")} />
+      {open.ph && <div className="lib-videos">{STOCK_PHOTOS.filter((ph) => !ph.hidden).map((ph) => card(ph, "IMG"))}</div>}
+      <p className="stk-note">Free for commercial use — photos: Unsplash License, videos: Pexels License.</p>
     </div>
   );
 }
-
-
 
 /* ------------------------------------------------------------------ */
 /* Titles                                                             */

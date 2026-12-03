@@ -334,11 +334,33 @@ export function interpretPrompt(prompt) {
 }
 
 /** Ready-to-use stock photos bundled in /public/stock (Unsplash License — free to use, no credit required). */
+/**
+ * Stock library (Stock panel). Every file is bundled with the site and licensed for commercial use —
+ * photos: Unsplash License, videos: Pexels License (see /public/editor-samples/CREDITS.txt).
+ */
 export const STOCK_PHOTOS = [
-  { id: 'mountain-mist', hidden: true, name: 'Mountain Mist', src: '/stock/mountain-mist.jpg' },
-  { id: 'lake-shore', name: 'Lake Shore', src: '/stock/lake-shore.jpg' },
-  { id: 'forest-river', name: 'Forest River', src: '/stock/forest-river.jpg' },
-  { id: 'golden-cliff', name: 'Golden Cliff', src: '/stock/golden-cliff.jpg' },
-  { id: 'coast-aerial', hidden: true, name: 'Coast Aerial', src: '/stock/coast-aerial.jpg' },
-  { id: 'classic-car', name: 'Classic Car', src: '/stock/classic-car.jpg' },
+  { id: 'st-moto-01', name: 'Motocross Jump', src: '/editor-samples/moto-01.jpg' },
+  { id: 'st-moto-03', name: 'Dirt Track Turn', src: '/editor-samples/moto-03.jpg' },
+  { id: 'st-moto-05', name: 'Rider Portrait', src: '/editor-samples/moto-05.jpg' },
+  { id: 'st-moto-06', name: 'Race Action', src: '/editor-samples/moto-06.jpg' },
+  { id: 'st-moto-07', name: 'Sunset Ride', src: '/editor-samples/moto-07.jpg' },
+  { id: 'st-moto-09', name: 'Helmet Close-up', src: '/editor-samples/moto-09.jpg' },
+  { id: 'st-moto-10', name: 'Off-road Trail', src: '/editor-samples/moto-10.jpg' },
+  { id: 'st-moto-11', name: 'Paddock', src: '/editor-samples/moto-11.jpg' },
+];
+export const STOCK_VIDEOS = [
+  { id: 'st-ride-01', kind: 'video', name: 'Track Race', src: '/editor-samples/ride-01.mp4', poster: '/editor-samples/moto-02.jpg' },
+  { id: 'st-ride-02', kind: 'video', name: 'Pack Start', src: '/editor-samples/ride-02.mp4', poster: '/editor-samples/moto-04.jpg' },
+  { id: 'st-ride-03', kind: 'video', name: 'Berm Turn', src: '/editor-samples/ride-03.mp4', poster: '/editor-samples/moto-08.jpg' },
+];
+/** Clean solid backgrounds (colour clips — any length, any resolution). */
+export const STOCK_COLORS = [
+  { id: 'white', name: 'White', color: '#ffffff' },
+  { id: 'black', name: 'Black', color: '#000000' },
+  { id: 'red', name: 'Red', color: '#e5262b' },
+  { id: 'green', name: 'Green', color: '#1fae4b' },
+  { id: 'blue', name: 'Blue', color: '#1f5fe0' },
+  { id: 'lime', name: 'Lime', color: '#dbff02' },
+  { id: 'charcoal', name: 'Charcoal', color: '#1c1e1f' },
+  { id: 'chroma', name: 'Chroma Green', color: '#00b140' },
 ];

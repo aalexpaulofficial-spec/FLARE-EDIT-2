@@ -492,8 +492,7 @@ body { background: #1c1e1f; }
   .ed-app .vr-transport button.vr-render { font-size: 0; gap: 0; padding: 0 8px; }
   .ed-app .vr-transport button.vr-quality { font-size: 0; gap: 2px; padding: 0 8px; }
   /* also in the player's ⋯ menu (Safe-area guides · Save frame as PNG) */
-  .ed-app .vr-transport__right > button[aria-label='Safe-area guides'],
-  .ed-app .vr-transport__right > .transport__snap { display: none; }
+  
   .ed-app .vr-transport__left button { width: 26px; }
   .ed-app .tlr-btn { width: 24px; }
   .ed-app .tlr-addtrack { padding: 0 8px; font-size: 11px; }

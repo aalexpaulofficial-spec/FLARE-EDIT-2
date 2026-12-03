@@ -121,6 +121,8 @@ function Settings({ onClose }) {
   const version = useUI((u) => u.version);
   const owned = useUI((u) => u.owned) || 0;
   const snapping = useUI((u) => u.snapping);
+  const safeArea = useUI((u) => !!u.safeArea);
+  const gridGuides = useUI((u) => !!u.gridGuides);
   const aspect = useProject((p) => p.aspect);
   const resolution = useProject((p) => p.resolution || '1080');
   const fps = useProject((p) => p.fps || 30);
@@ -140,7 +142,7 @@ function Settings({ onClose }) {
   return (
     <div className="stg" ref={ref} role="dialog" aria-label="Settings">
       <header className="stg__head">
-        <strong>Settings</strong>
+        <strong>Project Settings</strong>
         <button className="stg__x" onClick={onClose} aria-label="Close settings">
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
             <path d="M4 4l8 8M12 4l-8 8" />
@@ -148,6 +150,7 @@ function Settings({ onClose }) {
         </button>
       </header>
 
+      <h4 className="stg__grp">Project</h4>
       <div className="stg__sec">
         <span className="stg__lab">Aspect Ratio</span>
         <div className="stg__aspects" role="radiogroup" aria-label="Aspect ratio">
@@ -204,6 +207,22 @@ function Settings({ onClose }) {
       </div>
 
       <div className="stg__sep" />
+      <h4 className="stg__grp">Preview</h4>
+      <button type="button" className="stg__row" onClick={() => setUI({ safeArea: !safeArea })} role="switch" aria-checked={safeArea}>
+        <span className="stg__rowtxt">
+          Safe area<small>Title-safe and action-safe zones</small>
+        </span>
+        <i className={`stg__switch ${safeArea ? 'is-on' : ''}`} />
+      </button>
+      <button type="button" className="stg__row" onClick={() => setUI({ gridGuides: !gridGuides })} role="switch" aria-checked={gridGuides}>
+        <span className="stg__rowtxt">
+          Guides<small>Rule-of-thirds grid</small>
+        </span>
+        <i className={`stg__switch ${gridGuides ? 'is-on' : ''}`} />
+      </button>
+
+      <div className="stg__sep" />
+      <h4 className="stg__grp">Editor</h4>
       <button type="button" className="stg__row" onClick={() => setUI({ snapping: !snapping })} role="switch" aria-checked={!!snapping}>
         Magnetic snapping <i className={`stg__switch ${snapping ? 'is-on' : ''}`} />
       </button>

@@ -785,8 +785,7 @@
 .ed-app .vr-transport .vr-quality:hover { color: #f4f4f5; background: #222426; }
 .ed-app .vr-transport .vr-pill__txt { display: none; }
 .ed-app .vr-transport .vr-pill__swatch { width: 10px; height: 10px; border-radius: 3px; }
-.ed-app .vr-transport__right > button[aria-label='Safe-area guides'],
-.ed-app .vr-transport__right > .transport__snap { display: none; }
+
 .ed-app .vr-transport__right { gap: 2px; }
 .ed-app .vr-transport__right button:not(.vr-render):not(.vr-quality) { color: #8a8c8f; }
 .ed-app .vr-transport__right button:not(.vr-render):not(.vr-quality):hover { color: #f4f4f5; }
@@ -1059,3 +1058,69 @@
 .ed-app .aix-lock b { font: 400 17px/1.15 Anton, Impact, sans-serif; letter-spacing: .02em; text-transform: uppercase; color: #fff; }
 .ed-app .aix-lock .aix-go { align-self: stretch; margin-top: 4px; }
 .ed-app .aix-lock em { align-self: center; padding: 2px 8px; border-radius: 999px; background: #2a2c2e; color: #a1a3a5; font-size: 10.5px; letter-spacing: .04em; }
+
+/* ==== Preview toolbar (bottom) — one icon size, toggles with lime active state, tooltips via title ==== */
+.ed-app .vr-transport svg { width: 16px; height: 16px; }
+.ed-app .vr-transport .vr-pill svg, .ed-app .vr-transport .vr-quality svg:not(.vr-chev) { width: 16px; height: 16px; }
+.ed-app .vr-transport button.vr-tbtn { width: 30px; height: 30px; border-radius: 7px; color: #8a8c8f; }
+.ed-app .vr-transport button.vr-tbtn:hover { color: #fff; background: #222426; }
+.ed-app .vr-transport button.vr-tbtn.is-on { color: #dbff02; background: rgba(219, 255, 2, 0.1); box-shadow: inset 0 0 0 1px rgba(219, 255, 2, 0.25); }
+.ed-app .vr-transport__right .vr-vol > button { width: 30px; height: 30px; }
+.vr-tsep { width: 1px; height: 18px; margin: 0 4px; background: #2f3234; }
+/* menus inside the toolbar are lists, not icon squares */
+.ed-app .vr-transport .vr-menu button {
+  display: flex; align-items: center; justify-content: flex-start; place-items: initial;
+  width: 100%; height: auto; min-height: 32px; padding: 0 10px; white-space: nowrap;
+}
+.ed-app .vr-transport .vr-menu--opts button.vr-opt { height: 40px; }
+.ed-app .vr-transport .vr-menu .vr-opt__tick { width: 14px; height: 14px; }
+.ed-app .vr-transport .vr-menu .vr-opt__icon { width: 26px; height: 26px; }
+.ed-app .vr-transport .vr-menu__note { white-space: normal; max-width: 236px; }
+/* guides overlay: rule-of-thirds grid */
+.vr-guides i.vr-guides__g { border: 0; background: rgba(255, 255, 255, 0.3); }
+.vr-guides__g--v1, .vr-guides__g--v2 { top: 0; bottom: 0; width: 1px; }
+.vr-guides__g--v1 { left: 33.333%; }
+.vr-guides__g--v2 { left: 66.666%; }
+.vr-guides__g--h1, .vr-guides__g--h2 { left: 0; right: 0; height: 1px; }
+.vr-guides__g--h1 { top: 33.333%; }
+.vr-guides__g--h2 { top: 66.666%; }
+.vr-guides i.vr-guides__action { border-color: rgba(219, 255, 2, 0.55); }
+.stg__grp { margin: 12px 0 2px; font: 400 13px/1.2 Anton, Impact, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #dbff02; }
+.stg__head + .stg__grp { margin-top: 8px; }
+.stg__row { min-height: 40px; height: auto; padding: 4px 0; gap: 12px; text-align: left; }
+.stg__rowtxt { display: flex; flex-direction: column; gap: 1px; }
+.stg__rowtxt small { font-size: 10.5px; color: #6b6d70; }
+.stg__switch { flex: none; }
+.stg { max-height: calc(100vh - 80px); }
+
+/* ==== Stock panel: solid backgrounds ==== */
+.stk-colors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 2px 12px 12px; }
+.stk-color { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 0; background: none; border: 0; color: #a1a3a5; cursor: pointer; }
+.stk-color i { display: block; width: 100%; aspect-ratio: 16 / 10; border-radius: 7px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); transition: transform .15s, box-shadow .15s; }
+.stk-color span { font: 500 10.5px Inter, sans-serif; white-space: nowrap; }
+.stk-color:hover i { transform: translateY(-1px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3), 0 0 0 2px #dbff02; }
+.stk-color:hover span { color: #fff; }
+.stk-note { margin: 4px 12px 14px; font-size: 10.5px; line-height: 1.45; color: #6b6d70; }
+.ed-app .vr-menu--q { width: 440px; min-width: 0; }
+.vr-qcols { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.vr-qcol { display: grid; align-content: start; gap: 1px; min-width: 0; }
+.vr-qcol + .vr-qcol { padding-left: 6px; border-left: 1px solid rgba(255, 255, 255, 0.07); }
+.ed-app .vr-transport .vr-menu--q .vr-menu__note { max-width: none; margin-top: 6px; }
+.ed-app .vr-transport .vr-menu { max-height: calc(100vh - 140px); overflow-y: auto; }
+
+/* Toolbar menus may extend above the preview while open */
+.ed-app .viewer:has(.vr-menu) { overflow: visible; z-index: 30; }
+/* Preview toolbar fits any width: drop secondary controls as the preview narrows (no overlaps) */
+.ed-app .viewer { container-type: inline-size; container-name: viewer; }
+@container viewer (max-width: 860px) {
+  .ed-app .vr-transport .vr-opt-skip,
+  .ed-app .vr-transport button[aria-label='Stop'],
+  .ed-app .vr-transport button[aria-label='Save frame as PNG'],
+  .ed-app .vr-transport .vr-vol input { display: none; }
+}
+@container viewer (max-width: 640px) {
+  .ed-app .vr-transport button.vr-quality { font-size: 0; gap: 2px; padding: 0 6px; }
+  .ed-app .vr-transport .vr-pill { font-size: 0; gap: 2px; }
+  .ed-app .vr-transport .vr-render:not(.vr-pill) { display: none; }
+  .ed-app .vr-tsep { display: none; }
+}
