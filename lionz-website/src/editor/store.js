@@ -40,13 +40,11 @@ const initialProject = () => ({
   fps: 30, // Settings › Frame Rate — timecodes, frame stepping and export
   background: '#000000',
   media: [],
-  // Clean default timeline: one video and one audio track. Titles and effects live on clips.
-  // Default timeline: Video 4 → Video 1 (top to bottom) and Audio 1. Video 1 / Audio 1 are permanent.
+  // Default timeline: exactly one Video, one Text and one Audio track — all three are permanent.
+  // More tracks are added with + Video Track / + Audio Track (or automatically when titles stack).
   tracks: [
-    { id: 'v4', kind: 'video', name: 'Video 4', muted: false, hidden: false, locked: false },
-    { id: 'v3', kind: 'video', name: 'Video 3', muted: false, hidden: false, locked: false },
-    { id: 'v2', kind: 'video', name: 'Video 2', muted: false, hidden: false, locked: false },
     { id: 'v1', kind: 'video', name: 'Video 1', base: true, muted: false, hidden: false, locked: false },
+    { id: 't1', kind: 'text', name: 'Text', base: true, muted: false, hidden: false, locked: false },
     { id: 'a1', kind: 'audio', name: 'Audio 1', base: true, muted: false, hidden: false, locked: false, volume: 1 },
   ],
   clips: [],
@@ -99,10 +97,16 @@ export function renumberTracks(p) {
       t.num = i + 1;
       if (!t.custom) t.name = `Audio ${t.num}`;
     });
-  // the first video and audio tracks are permanent
+  // One Text track always exists (above the audio tracks), so titles never need a + click first.
+  if (!p.tracks.some((t) => t.kind === 'text')) {
+    const at = p.tracks.findIndex((t) => t.kind === 'audio');
+    p.tracks.splice(at < 0 ? p.tracks.length : at, 0, { id: 't1', kind: 'text', name: 'Text', muted: false, hidden: false, locked: false });
+  }
+  // the first video, text and audio tracks are permanent
   const v1 = vids[vids.length - 1];
   const a1 = p.tracks.find((t) => t.kind === 'audio');
-  p.tracks.forEach((t) => (t.base = t === v1 || t === a1));
+  const tx = p.tracks.filter((t) => t.kind === 'text').find((t) => t.id === 't1') || p.tracks.find((t) => t.kind === 'text');
+  p.tracks.forEach((t) => (t.base = t === v1 || t === a1 || t === tx));
 }
 
 /** Mutate the project through a draft. Pushes an undo step unless history=false. */
@@ -112,9 +116,9 @@ export function update(mutator, { history = true } = {}) {
   if (res === false) return;
   // Video layers created automatically for titles/effects disappear again once they're empty.
   const used = (t) => draft.clips.some((c) => c.trackId === t.id);
-  if (draft.tracks.some((t) => (t.auto || t.kind === 'text') && !used(t))) {
-    draft.tracks = draft.tracks.filter((t) => !(t.auto || t.kind === 'text') || used(t));
-  }
+  // (the permanent Text track stays even when empty)
+  const removable = (t) => (t.auto || t.kind === 'text') && !(t.kind === 'text' && t.base) && !used(t);
+  if (draft.tracks.some(removable)) draft.tracks = draft.tracks.filter((t) => !removable(t));
   renumberTracks(draft);
   if (history) {
     past.push(project);

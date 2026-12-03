@@ -1534,14 +1534,6 @@ export default function Timeline() {
                       <path d={t.locked ? 'M5.5 7V5a2.5 2.5 0 0 1 5 0v2' : 'M5.5 7V5a2.5 2.5 0 0 1 4.9-.7'} />
                     </svg>
                   </button>
-                  {t.kind === 'video' && (
-                    <span className="tlr-hbtn tlr-hbtn--type" title={`${t.name} · video track`}>
-                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinejoin="round">
-                        <rect x="2" y="3.5" width="12" height="9" rx="1.6" />
-                        <path d="M5 3.5v9M11 3.5v9M2 6.5h3M2 9.5h3M11 6.5h3M11 9.5h3" />
-                      </svg>
-                    </span>
-                  )}
                   <button className={`tlr-hbtn ${t.hidden ? 'is-on' : ''}`} onClick={() => setTrack(t.id, { hidden: !t.hidden })} title={t.hidden ? 'Show track' : 'Hide track'} aria-label="Show / hide track" disabled={t.kind === 'audio'}>
                     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round">
                       <path d="M1.8 8S4 3.8 8 3.8 14.2 8 14.2 8 12 12.2 8 12.2 1.8 8 1.8 8z" />
@@ -1549,7 +1541,8 @@ export default function Timeline() {
                       {t.hidden && <path d="M3 13 13 3" />}
                     </svg>
                   </button>
-                  {/* Speaker: always on every track. On video tracks it mutes / unmutes the clips' own embedded audio (nothing is detached). */}
+                  {/* Speaker on video and audio tracks (text has no sound). On video tracks it mutes / unmutes the clips' own embedded audio (nothing is detached). */}
+                  {t.kind !== 'text' && (
                   <button
                     className={`tlr-hbtn tlr-hbtn--mute ${t.muted ? 'is-on is-muted' : ''}`}
                     onClick={() => {
@@ -1565,6 +1558,7 @@ export default function Timeline() {
                       {t.muted ? <path d="M10.5 6.2l3.3 3.6M13.8 6.2l-3.3 3.6" /> : <path d="M10.5 5.8a3 3 0 0 1 0 4.4" />}
                     </svg>
                   </button>
+                  )}
                 </div>
                 <div
                   data-track={t.id}

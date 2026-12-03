@@ -565,7 +565,7 @@ export function renameTrack(id, name) {
 export function deleteTrack(id) {
   const t = getProject().tracks.find((x) => x.id === id);
   if (!t) return;
-  if (t.base) return toast(`${t.name} can’t be deleted`, 'The first video and audio tracks are always kept.');
+  if (t.base) return toast(`${t.name} can’t be deleted`, 'The first video, text and audio tracks are always kept.');
   const n = getProject().clips.filter((c) => c.trackId === id).length;
   update((d) => {
     const gone = new Set(d.clips.filter((c) => c.trackId === id).map((c) => c.id));

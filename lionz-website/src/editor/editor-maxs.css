@@ -1160,3 +1160,15 @@
   background: #fff; border: 0; border-radius: 0; transform: none; pointer-events: none;
 }
 .ed-app .tl-ruler .tl-ph-handle::before { z-index: 1; }
+
+/* ==== Track-name column: no stray pill, nothing leaking at its left edge ==== */
+/* the top/bottom drop-zone rows drew a faint rounded pill in the name column */
+.ed-app .tl-dropzone__head::before,
+.ed-app .tl-dropzone__head::after { display: none !important; }
+.ed-app .tl-dropzone__head { background: var(--rf-panel) !important; }
+/* sticky names / timecode corner: paint a few px past their left edge so scrolled clips and the
+   playhead can't show through as a thin line at fractional zoom levels (125 %, 150 % …) */
+.ed-app .tl-head,
+.ed-app .tl-corner { box-shadow: -4px 0 0 var(--rf-panel), 6px 0 12px -8px rgba(0, 0, 0, 0.7); }
+.ed-app .tl-corner { box-shadow: -4px 0 0 var(--rf-panel); }
+.ed-app .tl-head.tlr-head { height: 100%; }

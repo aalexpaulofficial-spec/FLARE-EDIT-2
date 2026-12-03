@@ -60,7 +60,13 @@ export async function loadSampleProject() {
     });
     // Staggered across three video layers, like the reference timeline.
     // Reference cascade: the first shot on the top row, each next shot one row lower.
-    update((d) => void (d.tracks = d.tracks.filter((t) => t.id !== 'v4')));
+    // The sample uses three video layers (a new project starts with one).
+    update((d) => {
+      const at = d.tracks.findIndex((t) => t.id === 'v1');
+      for (const id of ['v3', 'v2']) if (!d.tracks.some((t) => t.id === id)) d.tracks.splice(d.tracks.findIndex((t) => t.id === 'v1'), 0, { id, kind: 'video', name: id, muted: false, hidden: false, locked: false });
+      d.tracks = d.tracks.filter((t) => t.id !== 'v4');
+      return at < 0 ? false : undefined;
+    });
     if (v1) addMedia(v1.id, { trackId: 'v3', start: 0 });
     if (v2) addMedia(v2.id, { trackId: 'v2', start: Math.max(0, (v1?.duration || 8) - 0.5) });
     if (v3) {
@@ -72,8 +78,10 @@ export async function loadSampleProject() {
     const d1 = v1?.duration || 8;
     if (sub) {
       update((d) => {
-        const at = d.tracks.findIndex((t) => t.kind === 'audio');
-        d.tracks.splice(at < 0 ? d.tracks.length : at, 0, { id: 't1', kind: 'text', name: 'Text', muted: false, hidden: false, locked: false });
+        if (!d.tracks.some((t) => t.id === 't1')) {
+          const at = d.tracks.findIndex((t) => t.kind === 'audio');
+          d.tracks.splice(at < 0 ? d.tracks.length : at, 0, { id: 't1', kind: 'text', name: 'Text', muted: false, hidden: false, locked: false });
+        }
         [
           [0.4, 3.2, 'Gate drops — Moto Session 2026'],
           [d1 - 0.2, 3, 'Into the berm'],
