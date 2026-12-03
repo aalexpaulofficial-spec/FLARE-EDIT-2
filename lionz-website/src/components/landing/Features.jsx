@@ -8,7 +8,7 @@ import { TimelineMock, Histogram } from './Mock.jsx';
  */
 const PLAYER = '/landing/cinematographer.jpg';
 const PORTRAIT = '/landing/filmmaker.jpg';
-const STRIP = '/landing/filmstrip.jpg';
+const STRIP = '/landing/film-crew.jpg';
 
 function EffectsVisual() {
   return (
