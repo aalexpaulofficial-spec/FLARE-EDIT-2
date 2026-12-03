@@ -4,7 +4,8 @@
  * opens blank. Everything is ordinary project media — users can remove it, replace it
  * or import their own files exactly as usual.
  */
-import { getProject, setUI, update } from './store.js';
+import { getProject, setUI, update, makeClip } from './store.js';
+import { TITLE_TEMPLATES } from './library.js';
 import { importFiles } from './engine/media.js';
 import { addMedia, setClip } from './actions.js';
 
@@ -58,11 +59,36 @@ export async function loadSampleProject() {
       d.name = 'Moto Session 2026';
     });
     // Staggered across three video layers, like the reference timeline.
-    if (v1) addMedia(v1.id, { trackId: 'v1', start: 0 });
+    // Reference cascade: the first shot on the top row, each next shot one row lower.
+    update((d) => void (d.tracks = d.tracks.filter((t) => t.id !== 'v4')));
+    if (v1) addMedia(v1.id, { trackId: 'v3', start: 0 });
     if (v2) addMedia(v2.id, { trackId: 'v2', start: Math.max(0, (v1?.duration || 8) - 0.5) });
     if (v3) {
-      const id = addMedia(v3.id, { trackId: 'v3', start: Math.max(0, (v1?.duration || 8) + (v2?.duration || 7) - 1) });
+      const id = addMedia(v3.id, { trackId: 'v1', start: Math.max(0, (v1?.duration || 8) + (v2?.duration || 7) - 1) });
       if (id) setClip(id, (c) => void (c.out = Math.min(c.out, c.in + 10)));
+    }
+    // Text track between the video layers and the music, with three subtitles (reference timeline).
+    const sub = TITLE_TEMPLATES.find((t) => t.id === 'subtitle');
+    const d1 = v1?.duration || 8;
+    if (sub) {
+      update((d) => {
+        const at = d.tracks.findIndex((t) => t.kind === 'audio');
+        d.tracks.splice(at < 0 ? d.tracks.length : at, 0, { id: 't1', kind: 'text', name: 'Text', muted: false, hidden: false, locked: false });
+        [
+          [0.4, 3.2, 'Gate drops — Moto Session 2026'],
+          [d1 - 0.2, 3, 'Into the berm'],
+          [d1 + (v2?.duration || 7) - 0.6, 3.4, 'Full send on the final lap'],
+        ].forEach(([start, dur, content]) => {
+          const text = structuredClone(sub.text);
+          text.content = content;
+          d.clips.push(makeClip('text', { name: 'Subtitle', out: dur, text, trackId: 't1', start }));
+        });
+        d.markers = [
+          { id: 'm1', t: 0.4, name: 'Gate drop', color: '#ff5a4f' },
+          { id: 'm2', t: d1 - 0.5, name: 'Cut to berm', color: '#4f8bff' },
+          { id: 'm3', t: d1 + (v2?.duration || 7) - 1, name: 'Final lap', color: '#ff5a4f' },
+        ];
+      });
     }
     setUI({ selectedId: null, multiSel: [] });
     sampleState = getProject();

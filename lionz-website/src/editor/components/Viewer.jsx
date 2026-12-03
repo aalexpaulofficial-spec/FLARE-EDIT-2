@@ -404,8 +404,27 @@ function Scrubber() {
   const t = useTime();
   const dur = useProject((p) => p.clips.reduce((m, c) => Math.max(m, c.start + (c.out - c.in) / (c.speed || 1)), 0));
   const pct = dur ? Math.min(100, (t / dur) * 100) : 0;
+  const markers = useProject((p) => p.markers);
   return (
     <div className="vr-scrub">
+      <span className="vr-scrub__track">
+      {dur > 0 && markers.length > 0 && (
+        <div className="vr-scrub__marks">
+          {markers
+            .filter((m) => m.t <= dur)
+            .map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                className="vr-scrub__mark"
+                style={{ left: `${(m.t / dur) * 100}%`, '--mk': m.color || '#dbff02' }}
+                onClick={() => (engine.pause(), engine.seek(m.t))}
+                title={`${m.name || 'Marker'} · ${formatTC(m.t).slice(3)}`}
+                aria-label={`Go to ${m.name || 'marker'}`}
+              />
+            ))}
+        </div>
+      )}
       <input
         type="range"
         min="0"
@@ -417,6 +436,7 @@ function Scrubber() {
         onChange={(e) => engine.seek(parseFloat(e.target.value))}
         aria-label="Playhead position"
       />
+      </span>
       <span className="vr-scrub__now">{formatTC(t).slice(3)}</span>
       <span className="vr-scrub__sep">/</span>
       <span className="vr-scrub__total">{formatTC(dur).slice(3)}</span>
@@ -669,16 +689,16 @@ export default function Viewer() {
         </div>
 
         <div className="vr-transport__left">
+          <button onClick={() => engine.seek(Math.max(0, engine.t - 5))} title="Back 5 seconds" aria-label="Back 5 seconds">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3.6 8a4.6 4.6 0 1 0 1.4-3.3" />
+              <path d="M3.2 2.6v2.6h2.6" />
+            </svg>
+          </button>
           <button onClick={() => engine.seek(0)} title="Go to start (Home)" aria-label="Go to start">
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" strokeLinecap="round">
               <path d="M4 3.5v9" />
               <path d="M12 3.6v8.8L6 8z" />
-            </svg>
-          </button>
-          <button onClick={() => engine.seek(engine.duration())} title="Go to end (End)" aria-label="Go to end">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" strokeLinecap="round">
-              <path d="M4 3.6v8.8L10 8z" />
-              <path d="M12 3.5v9" />
             </svg>
           </button>
           <button onClick={() => engine.toggle()} title="Play / Pause (Space)" aria-label={playing ? 'Pause' : 'Play'}>
@@ -703,6 +723,18 @@ export default function Viewer() {
           >
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3">
               <rect x="3.8" y="3.8" width="8.4" height="8.4" rx="1.4" />
+            </svg>
+          </button>
+          <button onClick={() => engine.seek(engine.duration())} title="Go to end (End)" aria-label="Go to end">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" strokeLinecap="round">
+              <path d="M4 3.6v8.8L10 8z" />
+              <path d="M12 3.5v9" />
+            </svg>
+          </button>
+          <button onClick={() => engine.seek(Math.min(engine.duration(), engine.t + 5))} title="Forward 5 seconds" aria-label="Forward 5 seconds">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12.4 8a4.6 4.6 0 1 1-1.4-3.3" />
+              <path d="M12.8 2.6v2.6h-2.6" />
             </svg>
           </button>
         </div>

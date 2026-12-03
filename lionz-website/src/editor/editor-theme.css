@@ -36,7 +36,7 @@ body { background: #1c1e1f; }
   --font-display: 'Anton', 'Impact', 'Inter', sans-serif;
   --left-w: 288px;
   --right-w: 272px;
-  --tl-h: clamp(220px, 36vh, 400px); /* reference: timeline ≈ a third of the workspace */
+  --tl-h: clamp(250px, 42vh, 480px); /* reference: timeline ≈ a third of the workspace */
 
   grid-template-columns: var(--left-w) minmax(0, 1fr) var(--right-w);
   grid-template-rows: 56px minmax(0, 1fr) 44px var(--tl-h);

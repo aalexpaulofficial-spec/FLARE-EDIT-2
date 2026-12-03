@@ -28,7 +28,7 @@ export const HEAD_W = 140;
 const RULER_H = 26;
 const ROW_GAP = 4;
 // Video rows are taller: clip name + a lane for its titles + its effect chips.
-const TRACK_H = { text: 40, video: 56, audio: 48 }; // reference (MAXS) row heights
+const TRACK_H = { text: 56, video: 56, audio: 56 }; // reference (MAXS) row heights
 const rowH = (p, t) => (t.kind === 'audio' ? TRACK_H.audio : t.kind === 'text' ? TRACK_H.text : TRACK_H.video);
 const SUB_H = 30; // Titles / Effects rows that sit above each Video row
 const MEDIA_KINDS = new Set(['video', 'audio']);
@@ -191,9 +191,10 @@ function MarkerMenu({ menu, onClose }) {
 /** "00:05" ruler labels, like the reference (sub-second steps get a decimal). */
 function rulerLabel(s) {
   const m = Math.floor(s / 60);
-  const sec = s - m * 60;
-  const ss = Number.isInteger(Math.round(sec * 10) / 10) ? String(Math.round(sec)).padStart(2, '0') : sec.toFixed(1).padStart(4, '0');
-  return `${String(m).padStart(2, '0')}:${ss}`;
+  const sec = Math.round((s - m * 60) * 10) / 10;
+  const ss = Number.isInteger(sec) ? String(sec) : sec.toFixed(1);
+  if (!m) return `${ss}S`;
+  return sec ? `${m}M ${ss.padStart(2, '0')}S` : `${m}M`;
 }
 
 /**
@@ -594,7 +595,7 @@ function ClipView({ clip, track, zoom, media, selected, joinedIn, titles, select
           </svg>
         </button>
       )}
-      {(clip.kind === 'video' || clip.kind === 'image' || clip.kind === 'audio' || clip.kind === 'split') && w > 64 && <span className="tl-clip__dur">{formatShort(dur)}</span>}
+      {(clip.kind === 'video' || clip.kind === 'image' || clip.kind === 'audio' || clip.kind === 'split' || clip.kind === 'text') && w > 64 && <span className="tl-clip__dur">{formatShort(dur)}</span>}
       <span className="tl-clip__sheen" />
       {(clip.kind === 'text' || clip.kind === 'effect' || clip.kind === 'mograph') && (
         <span className={`tlr-tile tlr-tile--${clip.kind}`} aria-hidden="true">

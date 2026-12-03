@@ -635,7 +635,80 @@
 /* video clips: full-height filmstrip like the reference (the audio stays audible; mute badge still shows) */
 .ed-app .tl-clip--video.has-wave .tl-clip__wave { display: none; }
 .ed-app .tl-clip--video.has-wave .tl-strip { bottom: 0; }
-.ed-app .tl-clip--video.has-wave .tl-clip__sheen { bottom: 0; }
+.ed-app .tl-clip--video.has-wave .tl-clip__sheen { display: none; }
 /* narrow widths: the tool row scrolls sideways instead of hiding tools */
 .ed-app .tlr-bar .tlr-tools { overflow-x: auto; scrollbar-width: none; }
 .ed-app .tlr-bar .tlr-tools::-webkit-scrollbar { display: none; }
+
+/* ==== Preview + multitrack timeline — reference screenshot pass ==== */
+/* preview scrubber: track with marker pins above it */
+.ed-app .vr-scrub__track { position: relative; display: flex; align-items: center; min-width: 0; height: 18px; }
+.ed-app .vr-scrub__track input { flex: 1 1 auto; min-width: 0; }
+.ed-app .vr-scrub__marks { position: absolute; left: 0; right: 0; top: -3px; height: 8px; pointer-events: none; }
+.ed-app .vr-scrub__mark {
+  position: absolute; top: 0; width: 7px; height: 8px; padding: 0; border: 0; transform: translateX(-50%);
+  background: var(--mk); clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%); pointer-events: auto; cursor: pointer;
+}
+.ed-app .vr-scrub__mark:hover { filter: brightness(1.3); }
+/* transport: quiet grey icons, play/pause in white */
+.ed-app .vr-transport__left { gap: 4px; }
+.ed-app .vr-transport__left button { color: #8a8c8f; }
+.ed-app .vr-transport__left button:hover { color: #f4f4f5; }
+.ed-app .vr-transport__left button[aria-label='Play'],
+.ed-app .vr-transport__left button[aria-label='Pause'] { color: #fff; }
+
+/* ruler: seconds labels with dotted minor ticks */
+.ed-app .tl-ruler i { bottom: 13px; width: 2px; height: 2px; margin-left: -1px; border-radius: 50%; background: #55575a; }
+.ed-app .tl-ruler i.is-major { bottom: 0; width: 1px; height: 5px; margin-left: 0; border-radius: 0; background: rgba(255, 255, 255, 0.18); }
+.ed-app .tl-ruler i span { top: -24px; font: 500 10.5px Inter, system-ui, sans-serif; letter-spacing: 0.02em; color: #8a8c8f; }
+
+/* playhead: white line, white knob */
+.ed-app .tl-ph-line { width: 1px; background: #fff; }
+.ed-app .tl-ph-handle::before { background: #fff; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35); }
+
+/* video clips: thumbnail sequence in a white frame; selected = lime frame with chevron trim handles */
+.ed-app .tl-clip--video,
+.ed-app .tl-clip--image { border: 2px solid #f4f4f5; border-radius: 7px; overflow: hidden; }
+.ed-app .tl-clip--video.is-selected,
+.ed-app .tl-clip--image.is-selected { border-color: #dbff02; box-shadow: 0 0 0 1px rgba(219, 255, 2, 0.35); }
+.ed-app .tl-clip.is-selected .tl-handle { width: 11px; background: #dbff02; opacity: 1; }
+.ed-app .tl-clip.is-selected .tl-handle::after {
+  content: ''; position: absolute; top: 50%; left: 50%; width: 5px; height: 5px; margin: -3px 0 0 -2px;
+  border: solid #0e0f0a; border-width: 0 0 1.6px 1.6px; transform: rotate(45deg);
+}
+.ed-app .tl-clip.is-selected .tl-handle--r::after { margin-left: -4px; transform: rotate(-135deg); }
+
+/* text clips: hatched bar with the name + duration underneath */
+.ed-app .tl-row:not(.tl-row--ruler) .tl-clip--text { top: 4px; bottom: 4px; border: 0; border-radius: 7px; overflow: hidden; background: transparent !important; box-shadow: none; }
+.ed-app .tl-clip--text::before {
+  content: ''; position: absolute; inset: 0 0 18px; border-radius: 7px;
+  background: repeating-linear-gradient(135deg, #2c2e31 0 5px, #222426 5px 10px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.ed-app .tl-clip--text .tl-clip__label {
+  position: absolute; left: 0; right: 44px; bottom: 0; top: auto; height: 16px; padding: 0 0 0 22px; display: block;
+  font-size: 10px; font-weight: 500; line-height: 16px; color: #8a8c8f; background: none; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.ed-app .tl-clip--text .tlr-tile { position: absolute; left: 6px; bottom: 2px; top: auto; width: 12px; height: 12px; padding: 0; background: none; color: #8a8c8f; }
+.ed-app .tl-clip--text .tlr-tile svg { width: 12px; height: 12px; }
+.ed-app .tl-clip--text .tl-clip__dur { position: absolute; right: 6px; bottom: 0; top: auto; height: 16px; line-height: 16px; padding: 0; font-size: 10px; color: #8a8c8f; background: none; }
+.ed-app .tl-clip--text .tl-clip__sheen { display: none; }
+.ed-app .tl-clip--text.is-selected::before { border-color: #dbff02; }
+.ed-app .tl-clip--text.is-selected .tl-clip__label { color: #f4f4f5; }
+
+/* audio clips: white waveform on a dark bar, name + duration underneath */
+.ed-app .tl-row:not(.tl-row--ruler) .tl-clip--audio { top: 4px; bottom: 4px; border: 0; border-radius: 7px; overflow: hidden; background: #1f2123 !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
+.ed-app .tl-clip--audio .tl-clip__wave { top: 4px; bottom: 20px; left: 2px; right: 2px; height: auto; background: #e6e6e7; opacity: 0.92; }
+.ed-app .tl-clip--audio .tl-clip__label {
+  position: absolute; left: 0; right: 44px; bottom: 0; top: auto; height: 17px; padding: 0 0 0 6px; display: flex; align-items: center; gap: 5px;
+  font-size: 10px; font-weight: 500; color: #8a8c8f; background: none; overflow: hidden; white-space: nowrap;
+}
+.ed-app .tl-clip--audio .tlr-atile { width: 12px; height: 12px; flex: none; background: none; color: #8a8c8f; }
+.ed-app .tl-clip--audio .tl-clip__dur { position: absolute; right: 6px; bottom: 0; top: auto; height: 17px; line-height: 17px; padding: 0; font-size: 10px; color: #8a8c8f; background: none; }
+.ed-app .tl-clip--audio .tl-clip__sheen { display: none; }
+.ed-app .tl-clip--audio.is-selected { box-shadow: inset 0 0 0 2px #dbff02; }
+.ed-app .tl-clip--audio.is-muted .tl-clip__wave { opacity: 0.3; }
+
+/* track header column divider, as in the reference */
+.ed-app .tl-head.tlr-head { border-right: 1px solid rgba(255, 255, 255, 0.06); }
+.ed-app .tl-ruler i.is-major:first-of-type span { transform: none; margin-left: 4px; }
