@@ -15,12 +15,12 @@ export const webOrigin = () => (isDesktop() ? WEB_ORIGIN : location.origin);
 /** Base URL of the account / billing API. The desktop app always talks to the live website's API. */
 export const apiBase = (configured) => (isDesktop() ? `${WEB_ORIGIN}/api` : configured);
 
-/** fetch for API calls — on desktop through the native HTTP client (scoped to flareedit.com/api). */
-export async function apiFetch(url, init) {
-  if (!isDesktop()) return fetch(url, init);
-  const { fetch: nativeFetch } = await import('@tauri-apps/plugin-http');
-  return nativeFetch(url, init);
-}
+/**
+ * fetch for API calls. The desktop app uses the WebView2 (Chromium) network stack too — the same TLS,
+ * proxy and certificate handling as the browser (works behind corporate HTTPS inspection) — and the
+ * API allows the app's origin via CORS (api/_lib/http.js).
+ */
+export const apiFetch = (url, init) => fetch(url, init);
 
 /** Open a URL in the user's default browser (desktop) or a new tab (web). */
 export async function openExternal(url) {

@@ -3,7 +3,7 @@
  * Creates a Razorpay order for the signed-in user. The amount comes from public.plans (₹3 for
  * PLUS / PRO / ULTRA) — anything the browser sends about price is ignored.
  */
-import { handle, json, readJson, HttpError } from '../_lib/http.js';
+import { preflight, handle, json, readJson, HttpError } from '../_lib/http.js';
 import { requireUser, getPlan, getProfile, effectiveTier, db } from '../_lib/supabase.js';
 import { rzp, keyId } from '../_lib/razorpay.js';
 
@@ -45,3 +45,6 @@ export const POST = handle(async (request) => {
     prefill: { name: profile?.full_name || '', email: user.email || '' },
   });
 });
+
+// CORS preflight from the FLARE EDIT Windows app.
+export const OPTIONS = preflight;

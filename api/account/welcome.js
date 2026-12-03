@@ -2,7 +2,7 @@
  * POST /api/account/welcome — sends the official welcome email once per account, after the email
  * address is verified (called by the account page on the first verified sign-in).
  */
-import { handle, json } from '../_lib/http.js';
+import { preflight, handle, json } from '../_lib/http.js';
 import { requireUser, getProfile, db, notify } from '../_lib/supabase.js';
 import { sendEmail } from '../_lib/email.js';
 import * as T from '../_lib/templates.js';
@@ -25,3 +25,6 @@ export const POST = handle(async (request) => {
   const r = await sendEmail({ to: profile.email || user.email, userId: user.id, kind: 'welcome', template: T.welcome({ name: profile.full_name }) });
   return json({ ok: true, email: r.status });
 });
+
+// CORS preflight from the FLARE EDIT Windows app.
+export const OPTIONS = preflight;

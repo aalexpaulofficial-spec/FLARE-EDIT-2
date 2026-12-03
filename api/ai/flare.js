@@ -19,7 +19,7 @@
  *   submit  { model, mode, prompt, settings, videoUrl?, refUrls? } → { job }
  *   status  { job }                         → { status: queued|running|done|failed, … }
  */
-import { handle, json, readJson, HttpError } from '../_lib/http.js';
+import { preflight, handle, json, readJson, HttpError } from '../_lib/http.js';
 import { requireUser, getProfile, effectiveTier } from '../_lib/supabase.js';
 
 const QUEUE = 'https://queue.fal.run/';
@@ -186,3 +186,6 @@ export const POST = handle(async (request) => {
 
   throw new HttpError(400, 'Unknown action.');
 });
+
+// CORS preflight from the FLARE EDIT Windows app.
+export const OPTIONS = preflight;

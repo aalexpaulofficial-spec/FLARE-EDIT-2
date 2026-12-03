@@ -24,12 +24,14 @@ There is no second editor: every UI, tool and plan change is made once in `lionz
   sign-in opens the default browser and returns through `flareedit://auth-callback`.
 - **Payments:** Razorpay checkout opens in the default browser on flareedit.com; the app picks the
   new plan up automatically. External links open in the browser too.
-- **API:** account/billing calls go to `https://flareedit.com/api/*` through the native HTTP client
-  (the only host the app's HTTP permission allows).
+- **API:** account/billing calls go to `https://flareedit.com/api/*` with the WebView's own fetch
+  (Chromium network stack — works behind corporate HTTPS inspection); the API allows the app's
+  origin (`http://tauri.localhost`) via CORS in `api/_lib/http.js`.
 - **Updates:** `tauri-plugin-updater` reads `https://flareedit.com/desktop/latest.json`, verifies the
   installer's minisign signature against the public key compiled into the app, and offers
   **Update now / Update later**. Projects, sign-in and settings live in the WebView2 profile
-  (`%LOCALAPPDATA%\com.flamesone.flareedit`), which updates don't touch.
+  (`%LOCALAPPDATA%\com.flamesone.flareedit`), which updates don't touch. The updater uses Windows'
+  TLS and certificate store (`native-tls`), so it also works behind HTTPS-inspecting firewalls.
 
 ## One-time setup
 
@@ -50,7 +52,7 @@ npm run build
 ```
 
 Output: `src-tauri/target/release/bundle/nsis/FLARE EDIT_<version>_x64-setup.exe` (+ `.sig`).
-The NSIS wizard lets the user pick per-user or all-users and the install folder, and creates
+The NSIS wizard installs per-user (no admin prompt), lets the user pick the install folder, and creates
 Start Menu and desktop shortcuts; WebView2 is installed automatically if missing.
 
 ## Releasing

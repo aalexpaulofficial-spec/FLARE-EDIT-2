@@ -5,7 +5,7 @@
  * Sign Up stop before creating a duplicate. Looks up Supabase Auth itself (the source of truth), so an
  * account whose profile row was deleted still counts as existing, and a deleted Auth user does not.
  */
-import { handle, json, readJson, HttpError } from '../_lib/http.js';
+import { preflight, handle, json, readJson, HttpError } from '../_lib/http.js';
 import { findAuthUserByEmail } from '../_lib/supabase.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -24,3 +24,6 @@ export const POST = handle(async (request) => {
     confirmed: !!(user.email_confirmed_at || user.confirmed_at),
   });
 });
+
+// CORS preflight from the FLARE EDIT Windows app.
+export const OPTIONS = preflight;

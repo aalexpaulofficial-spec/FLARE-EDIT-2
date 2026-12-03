@@ -6,7 +6,7 @@
 //! - single instance: launching again (or opening a `flareedit://` link) focuses the open window;
 //! - deep links: `flareedit://auth-callback?code=…` completes Google sign-in started in the browser;
 //! - opener: payments and external links open in the user's default browser;
-//! - http: account/billing API calls to https://flareedit.com/api only (see capabilities);
+//! - account/billing API calls use the WebView's own fetch (same network stack as the browser);
 //! - updater + process: signed (minisign) updates with Update Now / Update Later in the UI.
 
 use tauri::Manager;
@@ -24,7 +24,6 @@ pub fn run() {
         }))
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_opener::init())
-        .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .setup(|app| {

@@ -10,10 +10,6 @@
       "identifier": "opener:allow-open-url",
       "allow": [{ "url": "https://*" }, { "url": "mailto:*" }]
     },
-    {
-      "identifier": "http:default",
-      "allow": [{ "url": "https://flareedit.com/api/*" }]
-    },
     "updater:default",
     "process:allow-restart",
     "deep-link:default"

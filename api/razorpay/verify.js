@@ -3,7 +3,7 @@
  * Called by the browser after Razorpay Checkout succeeds. Verifies the HMAC signature, confirms the
  * payment with Razorpay's API, then activates the plan (see _lib/billing.js).
  */
-import { handle, json, readJson, HttpError } from '../_lib/http.js';
+import { preflight, handle, json, readJson, HttpError } from '../_lib/http.js';
 import { requireUser, one } from '../_lib/supabase.js';
 import { validPaymentSignature } from '../_lib/razorpay.js';
 import { finalizePayment } from '../_lib/billing.js';
@@ -25,3 +25,6 @@ export const POST = handle(async (request) => {
     throw new HttpError(402, 'We could not confirm this payment yet. If money was debited, your plan activates automatically within a few minutes.');
   }
 });
+
+// CORS preflight from the FLARE EDIT Windows app.
+export const OPTIONS = preflight;

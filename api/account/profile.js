@@ -8,7 +8,7 @@
  *   (subscriptions belong to the Auth user, so they survive a deleted profile row);
  * - the one-time welcome email is not sent again.
  */
-import { handle, json, HttpError } from '../_lib/http.js';
+import { preflight, handle, json, HttpError } from '../_lib/http.js';
 import { requireUser, getProfile, db, one } from '../_lib/supabase.js';
 
 export const POST = handle(async (request) => {
@@ -50,3 +50,6 @@ export const POST = handle(async (request) => {
   if (!profile) throw new Error('Profile restore did not persist');
   return json({ ok: true, restored: true, plan: profile.plan_id, keptPaidPlan: !!sub });
 });
+
+// CORS preflight from the FLARE EDIT Windows app.
+export const OPTIONS = preflight;

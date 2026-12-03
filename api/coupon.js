@@ -5,7 +5,7 @@
  * comma-separated, to override without a code change).
  */
 import crypto from 'node:crypto';
-import { handle, json, readJson, HttpError } from './_lib/http.js';
+import { preflight, handle, json, readJson, HttpError } from './_lib/http.js';
 import { requireUser, getPlan, getProfile, effectiveTier, rpc, db, notify } from './_lib/supabase.js';
 import { sendEmail } from './_lib/email.js';
 import * as T from './_lib/templates.js';
@@ -41,3 +41,6 @@ export const POST = handle(async (request) => {
   });
   return json({ ok: true, plan: plan.id, expiresAt: act.expires_at });
 });
+
+// CORS preflight from the FLARE EDIT Windows app.
+export const OPTIONS = preflight;
