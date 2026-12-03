@@ -4,10 +4,9 @@
  * opens blank. Everything is ordinary project media — users can remove it, replace it
  * or import their own files exactly as usual.
  */
-import { getProject, getUI, setUI, update } from './store.js';
+import { getProject, setUI, update } from './store.js';
 import { importFiles } from './engine/media.js';
-import { addMedia, setClip, tier } from './actions.js';
-import { generateScene } from './ai/scene.js';
+import { addMedia, setClip } from './actions.js';
 
 const BASE = '/editor-samples/';
 const VIDEOS = ['ride-02.mp4', 'ride-03.mp4', 'ride-01.mp4'];
@@ -18,10 +17,6 @@ const NAMES = {
   'ride-02.mp4': 'Pack start.mp4',
   'ride-03.mp4': 'Berm turn.mp4',
 };
-const SAMPLE_SCENES = [
-  'Fast motocross energy — warm sunset sky with glowing dust particles, 6s',
-  'Slow aurora over snowy mountains at night for the outro, 8s',
-];
 
 let started = false;
 let sampleState = null;
@@ -71,11 +66,6 @@ export async function loadSampleProject() {
     }
     setUI({ selectedId: null, multiSel: [] });
     sampleState = getProject();
-    setUI({ busy: { label: 'Loading the sample project…', progress: 0.85 } });
-    // Two ready-made AI scenes so AI Tools shows real results (generated on this device).
-    if (tier() >= 4 && !(getUI().aiResults || []).length) {
-      for (const prompt of SAMPLE_SCENES) await generateScene(prompt);
-    }
   } catch (e) {
     console.warn('Sample project unavailable', e);
   } finally {

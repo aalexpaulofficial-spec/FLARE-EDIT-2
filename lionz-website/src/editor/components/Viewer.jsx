@@ -11,7 +11,6 @@ import { importFiles, importStock } from '../engine/media.js';
 import { snapshotFrame } from '../engine/exporter.js';
 import { ASPECTS } from '../store.js';
 import { DRAG_TYPE } from './Panels.jsx';
-import { addSceneToTimeline, aiResultById } from '../ai/scene.js';
 
 /* ------------------------------------------------------------------ */
 /* Fullscreen                                                          */
@@ -561,8 +560,6 @@ export default function Viewer() {
     } else if (d.type === 'background') {
       const b = BACKGROUNDS.find((x) => x.id === d.id);
       addGenerated({ ...b.gen }, { name: b.name });
-    } else if (d.type === 'aiscene') {
-      addSceneToTimeline(aiResultById(d.id));
     } else if (d.type === 'effect') {
       const { x, y } = toCanvas(e);
       const target = engine.hitTest(x, y);

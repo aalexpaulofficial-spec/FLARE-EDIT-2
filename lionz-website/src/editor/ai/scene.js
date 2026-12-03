@@ -1,82 +1,10 @@
 /*
- * AI Tools — prompt-driven scene generation and prompt-driven colour grading.
- *
- * Generation runs the on-device procedural generator (engine/generators.js): the
- * prompt is interpreted into a scene recipe (style · palette · motion · length) and
- * the preview frames are rendered for real, one per animation frame, so the progress
- * the UI shows is the actual rendering work.
+ * AI Tools — prompt-driven colour grading: plain-language looks ("warm", "pastel",
+ * "teal and orange"…) are mapped onto the clip's real colour controls and LUTs.
  */
-import { interpretPrompt, LUTS } from '../library.js';
-import { drawGenerated } from '../engine/generators.js';
-import { getProject, getUI, setUI, uid } from '../store.js';
-import { addGenerated, setClip } from '../actions.js';
-
-const FRAMES = 8;
-const TW = 320;
-const TH = 180;
-const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
-
-/**
- * Generate a scene from a prompt.
- * @param {string} prompt
- * @param {{duration?: number, style?: string, palette?: string}} settings  'auto' / empty = from the prompt
- * @param {(s: {step: number, pct: number, recipe?: object}) => void} onProgress
- */
-export async function generateScene(prompt, settings = {}, onProgress = () => {}) {
-  const text = prompt.trim();
-  if (!text) throw new Error('Describe the scene you want first.');
-  onProgress({ step: 0, pct: 0.04 });
-  await nextFrame();
-  const g = interpretPrompt(text);
-  const recipe = {
-    style: settings.style && settings.style !== 'auto' ? settings.style : g.style,
-    palette: settings.palette && settings.palette !== 'auto' ? settings.palette : g.palette,
-    speed: g.speed,
-    duration: Number(settings.duration) > 0 ? Number(settings.duration) : g.duration,
-  };
-  onProgress({ step: 1, pct: 0.12, recipe });
-  await nextFrame();
-  const gen = { palette: recipe.palette, style: recipe.style, speed: recipe.speed, prompt: text };
-  onProgress({ step: 2, pct: 0.18, recipe });
-
-  const c = document.createElement('canvas');
-  c.width = TW;
-  c.height = TH;
-  const ctx = c.getContext('2d');
-  const frames = [];
-  for (let i = 0; i < FRAMES; i++) {
-    await nextFrame();
-    ctx.clearRect(0, 0, TW, TH);
-    drawGenerated(ctx, TW, TH, gen, (i / (FRAMES - 1)) * recipe.duration);
-    frames.push(c.toDataURL('image/jpeg', 0.82));
-    onProgress({ step: 2, pct: 0.18 + 0.78 * ((i + 1) / FRAMES), recipe, frame: i + 1, frames: FRAMES });
-  }
-  const result = {
-    id: uid('ai'),
-    prompt: text,
-    gen,
-    duration: recipe.duration,
-    recipe,
-    thumb: frames[Math.floor(FRAMES / 3)],
-    frames,
-    createdAt: Date.now(),
-  };
-  setUI({ aiResults: [result, ...(getUI().aiResults || [])] });
-  onProgress({ step: 3, pct: 1, recipe });
-  return result;
-}
-
-export const aiResultById = (id) => (getUI().aiResults || []).find((r) => r.id === id);
-
-/** Put a generated scene on the timeline (at the playhead unless a track/start is given). */
-export function addSceneToTimeline(result, opts = {}) {
-  if (!result) return null;
-  return addGenerated({ ...result.gen }, { name: `✦ ${result.prompt.slice(0, 28)}`, duration: result.duration, ...opts });
-}
-
-export function removeScene(id) {
-  setUI({ aiResults: (getUI().aiResults || []).filter((r) => r.id !== id) });
-}
+import { LUTS } from '../library.js';
+import { getProject } from '../store.js';
+import { setClip } from '../actions.js';
 
 /* ------------------------------------------------------------------ */
 /* Prompt → colour grade                                               */

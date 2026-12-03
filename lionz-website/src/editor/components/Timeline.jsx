@@ -17,7 +17,6 @@ import { canUse } from '../features.js';
 import { splitById, polyLabel } from '../splits.js';
 import { DRAG_TYPE, dragState } from './Panels.jsx';
 import { gradient } from '../../lib/color.js';
-import { addSceneToTimeline, aiResultById } from '../ai/scene.js';
 
 /** Playhead timecode in the timeline's top-left corner (reference layout). */
 function CornerTime() {
@@ -65,10 +64,6 @@ function dragInfo(payload) {
   }
   if (payload.type === 'title') return { kind: 'text', dur: 4, label: TITLE_TEMPLATES.find((t) => t.id === payload.id)?.name };
   if (payload.type === 'background') return { kind: 'generated', dur: 5, label: BACKGROUNDS.find((b) => b.id === payload.id)?.name };
-  if (payload.type === 'aiscene') {
-    const r = aiResultById(payload.id);
-    return r ? { kind: 'generated', dur: r.duration, label: r.prompt } : null;
-  }
   if (payload.type === 'transition') return { kind: 'transition', dur: payload.duration || 0.8, label: transitionById(payload.id)?.name };
   if (payload.type === 'effect') return { kind: 'effect', label: effectById(payload.id)?.name };
   if (payload.type === 'split') return { kind: 'split', dur: 5, label: splitById(payload.id)?.name || 'Split screen' };
@@ -1209,8 +1204,6 @@ export default function Timeline() {
     } else if (d.type === 'background') {
       const b = BACKGROUNDS.find((x) => x.id === d.id);
       addGenerated({ ...b.gen }, { name: b.name, trackId: track.kind === 'video' ? track.id : undefined, start });
-    } else if (d.type === 'aiscene') {
-      addSceneToTimeline(aiResultById(d.id), { trackId: track.kind === 'video' ? track.id : undefined, start });
     }
   };
 
