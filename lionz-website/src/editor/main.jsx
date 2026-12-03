@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { getSession, getAccount, signInUrl, authConfigured } from '../lib/account.js';
+import { verifiedSession, watchAuth, getAccount, signInUrl, authConfigured } from '../lib/account.js';
 import { setAccess } from '../lib/access.js';
 import '../styles/global.css';
 import './editor.css';
@@ -43,14 +43,29 @@ async function boot() {
     root.render(<Gate title="Accounts are being set up" text="Sign-in isn’t configured on this deployment yet. Please check back shortly." />);
     return;
   }
-  const session = await getSession();
+  // Supabase Auth decides: a stored session only counts once getUser() confirms the account exists.
+  const session = await verifiedSession();
   if (!session) {
     location.replace(signInUrl());
     return;
   }
   try {
     const account = await getAccount();
-    if (!account) throw new Error('Your profile is still being created — refresh in a moment.');
+    if (!account) {
+      // Auth account exists but its profile row is missing → restore it from the dashboard.
+      root.render(
+        <Gate
+          title="Restore your profile"
+          text={`You're signed in as ${session.user.email}, but this account's FLARE EDIT profile is missing. Restore it from your dashboard to keep editing.`}
+          action={
+            <button className="fe-gate__btn" onClick={() => location.assign('/account.html?view=dashboard')}>
+              Restore my profile
+            </button>
+          }
+        />,
+      );
+      return;
+    }
     setAccess(account);
   } catch (e) {
     root.render(
@@ -72,6 +87,33 @@ async function boot() {
       <EditorApp />
     </StrictMode>,
   );
+  watchSignOut(session.user.id);
+}
+
+/**
+ * While editing: if the session ends (signed out in another tab, expired, account deleted), cover the
+ * editor at once with a sign-in prompt. The editor stays mounted underneath, so nothing is torn down.
+ */
+function watchSignOut(userId) {
+  let shown = false;
+  watchAuth((s) => {
+    if (shown || (s && s.user.id === userId)) return;
+    shown = true;
+    const host = document.createElement('div');
+    host.className = 'fe-gate-over';
+    document.body.appendChild(host);
+    createRoot(host).render(
+      <Gate
+        title="You’ve been signed out"
+        text={s ? 'A different account signed in on this browser. Sign in again to keep editing.' : 'Your session ended or this account is no longer available. Sign in again to keep editing.'}
+        action={
+          <button className="fe-gate__btn" onClick={() => location.assign(signInUrl())}>
+            Sign in
+          </button>
+        }
+      />,
+    );
+  });
 }
 
 boot();

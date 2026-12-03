@@ -36,6 +36,25 @@ export async function requireUser(request) {
   return user;
 }
 
+/**
+ * The Supabase Auth user with this email (admin API), or null. Auth — not the profiles table — is the
+ * source of truth for whether an account exists: a profile row can be missing while the user exists.
+ */
+export async function findAuthUserByEmail(email) {
+  const want = String(email || '').trim().toLowerCase();
+  if (!want) return null;
+  const PER = 1000;
+  for (let page = 1; page <= 50; page++) {
+    const r = await fetch(`${base()}/auth/v1/admin/users?page=${page}&per_page=${PER}`, { headers: { apikey: key(), Authorization: `Bearer ${key()}` } });
+    if (!r.ok) throw new Error(`Supabase admin users lookup failed (${r.status})`);
+    const users = (await r.json())?.users || [];
+    const hit = users.find((u) => String(u.email || '').toLowerCase() === want);
+    if (hit) return hit;
+    if (users.length < PER) return null;
+  }
+  return null;
+}
+
 export async function getProfile(userId) {
   return one(`profiles?id=eq.${encodeURIComponent(userId)}&select=*`);
 }

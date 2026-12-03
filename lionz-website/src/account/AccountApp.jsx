@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PlanArt from '../components/PlanArt.jsx';
 import { supabase, authConfigured } from '../lib/supabase.js';
-import { getAccount, checkoutPlan, redeemCouponCode, sendWelcome, PLAN_NAME, PLAN_TIER } from '../lib/account.js';
+import { getAccount, checkoutPlan, redeemCouponCode, sendWelcome, restoreProfile, accountExists, watchAuth, PLAN_NAME, PLAN_TIER } from '../lib/account.js';
 import { PLAN_INR, PLAN_DAYS, fmtINR } from '../data/pricing.js';
 import { VERSIONS } from '../data/versions.js';
 import { EditorMock } from '../components/landing/Mock.jsx';
@@ -172,8 +172,8 @@ function GoogleButton({ label = 'Continue with Google' }) {
 /* ------------------------------------------------------------------ */
 /* Auth views                                                          */
 /* ------------------------------------------------------------------ */
-function SignIn({ go }) {
-  const [email, setEmail] = useState('');
+function SignIn({ go, prefill = '' }) {
+  const [email, setEmail] = useState(prefill);
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState({});
   const [msg, setMsg] = useState(null);
@@ -193,12 +193,25 @@ function SignIn({ go }) {
     if (Object.keys(er).length) return;
     setBusy(true);
     setMsg(null);
-    const { error } = await supabase().auth.signInWithPassword({ email: email.trim(), password });
-    setBusy(false);
+    const addr = email.trim().toLowerCase();
+    const { error } = await supabase().auth.signInWithPassword({ email: addr, password });
     if (error) {
       const unconfirmed = /email not confirmed/i.test(error.message);
+      if (!unconfirmed && /invalid login credentials/i.test(error.message)) {
+        // Supabase gives the same error for "no such user" and "wrong password" — ask Auth which it is.
+        const who = await accountExists(addr);
+        setBusy(false);
+        if (who && !who.exists)
+          return setMsg({ kind: 'error', text: 'No FLARE EDIT account uses this email. Create one to get started.', action: { label: 'Create an account', run: () => go('signup', addr) } });
+        if (who?.google && !who.password)
+          return setMsg({ kind: 'error', text: 'This account signs in with Google. Use “Continue with Google” above.' });
+        return setMsg({ kind: 'error', text: 'Incorrect password. Try again or reset it.', action: { label: 'Reset password', run: () => go('forgot') } });
+      }
+      setBusy(false);
       setMsg({ kind: 'error', text: friendly(error), action: unconfirmed ? { label: 'Resend link', run: resend } : null });
+      return;
     }
+    setBusy(false);
   };
 
   return (
@@ -241,8 +254,8 @@ function SignIn({ go }) {
   );
 }
 
-function SignUp({ go, setPendingEmail }) {
-  const [f, setF] = useState({ name: '', email: '', password: '', confirm: '' });
+function SignUp({ go, setPendingEmail, prefill = '' }) {
+  const [f, setF] = useState({ name: '', email: prefill, password: '', confirm: '' });
   const [agree, setAgree] = useState(false);
   const [errors, setErrors] = useState({});
   const [msg, setMsg] = useState(null);
@@ -267,6 +280,16 @@ function SignUp({ go, setPendingEmail }) {
     setBusy(true);
     setMsg(null);
     const email = f.email.trim().toLowerCase();
+    // One account per email: check Supabase Auth first (covers Google accounts and accounts whose profile row is missing).
+    const who = await accountExists(email);
+    if (who?.exists) {
+      setBusy(false);
+      return setMsg({
+        kind: 'error',
+        text: who.google && !who.password ? 'This email already has a FLARE EDIT account that signs in with Google. Use “Sign up with Google” above.' : 'An account with this email already exists. Sign in instead.',
+        action: who.google && !who.password ? null : { label: 'Sign in', run: () => go('signin', email) },
+      });
+    }
     const { data, error } = await supabase().auth.signUp({
       email,
       password: f.password,
@@ -645,6 +668,51 @@ const TABS = [
   ['settings', 'Settings'],
 ];
 
+/**
+ * The Supabase Auth account exists but its profiles row is gone (e.g. deleted in the dashboard).
+ * Rebuild it on the server — keeping any paid plan that is still running — instead of treating the
+ * person as a brand-new user or showing a stale cached profile.
+ */
+function RestoreProfile({ session, onRestored, onSignOut }) {
+  const meta = session.user.user_metadata || {};
+  const [name, setName] = useState(meta.full_name || meta.name || '');
+  const [err, setErr] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const submit = async (e) => {
+    e.preventDefault();
+    const v = name.trim().replace(/\s+/g, ' ');
+    if (v.length < 2 || v.length > 80) return setErr('Enter your full name (2–80 characters).');
+    setBusy(true);
+    setErr(null);
+    try {
+      await restoreProfile(v);
+      const a = await onRestored();
+      if (!a) throw new Error('Your profile could not be restored. Please try again.');
+    } catch (x) {
+      setErr(friendly(x));
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="acc-dash acc-dash--loading">
+      <form className="acc-card acc-card--msg acc-restore" onSubmit={submit} noValidate>
+        <h1>Restore your profile</h1>
+        <p>
+          You’re signed in as <b>{session.user.email}</b>, but this account’s FLARE EDIT profile is missing. Confirm your name to rebuild it — a paid plan that is still active on this account is kept.
+        </p>
+        <Field label="Full name" value={name} onChange={setName} error={err} autoComplete="name" placeholder="Your full name" maxLength={80} autoFocus />
+        <button className="acc-submit" disabled={busy}>
+          {busy ? 'Restoring…' : 'Restore my profile'}
+          <Svg d={I.arrow} />
+        </button>
+        <button type="button" className="acc-link" onClick={onSignOut}>
+          Sign out
+        </button>
+      </form>
+    </div>
+  );
+}
+
 function StatusPill({ status }) {
   const label = { paid: 'Paid', failed: 'Failed', created: 'Pending', refunded: 'Refunded' }[status] || status;
   return <span className={`acc-status acc-status--${status}`}>{label}</span>;
@@ -656,6 +724,7 @@ export function Dashboard({ session, demo }) {
   const [notes, setNotes] = useState([]);
   const [reads, setReads] = useState(() => new Set());
   const [loadErr, setLoadErr] = useState(null);
+  const [missing, setMissing] = useState(false); // Auth account exists but its profiles row doesn't
   const [busy, setBusy] = useState(null); // plan id | 'coupon' | 'name' | 'pw'
   const [flash, setFlash] = useState(null);
   const [name, setName] = useState('');
@@ -682,7 +751,14 @@ export function Dashboard({ session, demo }) {
         sb.from('notifications').select('id,user_id,kind,title,body,link,created_at').order('created_at', { ascending: false }).limit(30),
         sb.from('notification_reads').select('notification_id'),
       ]);
-      if (!a) throw new Error('Your profile is still being created. Refresh in a moment.');
+      if (!a) {
+        // Never fall back to an old/cached profile: show the restore flow for this Auth account.
+        setAcc(null);
+        setMissing(true);
+        setLoadErr(null);
+        return null;
+      }
+      setMissing(false);
       setAcc(a);
       setName(a.full_name || '');
       setPayments(p.data || []);
@@ -784,7 +860,9 @@ export function Dashboard({ session, demo }) {
   };
 
   const signOut = async () => {
-    await sb.auth.signOut();
+    // If the account was already deleted the server call fails — still clear this browser's session.
+    const { error } = await sb.auth.signOut().catch((e) => ({ error: e }));
+    if (error) await sb.auth.signOut({ scope: 'local' }).catch(() => {});
     location.href = '/';
   };
 
@@ -827,6 +905,8 @@ export function Dashboard({ session, demo }) {
       document.removeEventListener('keydown', esc);
     };
   }, [bell]);
+
+  if (!acc && missing) return <RestoreProfile session={session} onRestored={load} onSignOut={signOut} />;
 
   if (!acc)
     return (
@@ -1307,9 +1387,11 @@ export default function AccountApp() {
   });
   const [session, setSession] = useState(undefined); // undefined = still loading
   const [pendingEmail, setPendingEmail] = useState('');
+  const [prefill, setPrefill] = useState(''); // email carried between Sign In ⇄ Sign Up
   const recovering = useRef(false);
 
-  const go = useCallback((v) => {
+  const go = useCallback((v, email) => {
+    if (typeof email === 'string') setPrefill(email);
     setView(v);
     const u = new URL(location.href);
     u.searchParams.set('view', v);
@@ -1318,18 +1400,17 @@ export default function AccountApp() {
     window.scrollTo(0, 0);
   }, []);
 
+  // Supabase Auth is the source of truth: the stored session counts only once getUser() confirms the
+  // user still exists, and it's re-checked on every auth event, on tab focus and every minute.
   useEffect(() => {
     if (!authConfigured()) return setSession(null);
-    const sb = supabase();
-    sb.auth.getSession().then(({ data }) => setSession(data.session || null));
-    const { data: sub } = sb.auth.onAuthStateChange((event, s) => {
+    return watchAuth((s, event) => {
       if (event === 'PASSWORD_RECOVERY') {
         recovering.current = true;
         go('reset');
       }
       setSession(s || null);
     });
-    return () => sub.subscription.unsubscribe();
   }, [go]);
 
   // Signed in on an auth page → continue to ?next= or the dashboard. Signed out on the dashboard → sign in.
@@ -1372,13 +1453,13 @@ export default function AccountApp() {
       </div>
     );
 
-  if (view === 'dashboard' && session) return <Dashboard session={session} />;
+  if (view === 'dashboard' && session) return <Dashboard key={session.user.id} session={session} />;
 
   return (
     <AuthShell>
       {urlError && <Notice msg={{ kind: 'error', text: urlError.replace(/\+/g, ' ') }} />}
       {view === 'signup' ? (
-        <SignUp go={go} setPendingEmail={setPendingEmail} />
+        <SignUp key={`up-${prefill}`} go={go} setPendingEmail={setPendingEmail} prefill={prefill} />
       ) : view === 'verify' ? (
         <Verify go={go} email={pendingEmail} />
       ) : view === 'forgot' ? (
@@ -1386,7 +1467,7 @@ export default function AccountApp() {
       ) : view === 'reset' ? (
         <Reset go={go} session={session} />
       ) : (
-        <SignIn go={go} />
+        <SignIn key={`in-${prefill}`} go={go} prefill={prefill} />
       )}
     </AuthShell>
   );

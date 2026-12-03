@@ -4,19 +4,24 @@ import { scrollToId } from '../lib/scroll.js';
 import { useToast } from './Toast.jsx';
 import './Nav.css';
 
-/** true / false once the session is known (Supabase is loaded lazily so the landing page stays light). */
+/**
+ * true only while Supabase Auth confirms a live session (verified with getUser, re-checked on focus,
+ * auth events and every minute) — never from browser storage alone. Supabase loads lazily so the
+ * landing page stays light; until it answers, Sign In / Sign Up show.
+ */
 function useSignedIn() {
   const [signedIn, setSignedIn] = useState(false);
   useEffect(() => {
     let unsub = () => {};
-    import('../lib/supabase.js').then(({ supabase, authConfigured }) => {
-      if (!authConfigured()) return;
-      const sb = supabase();
-      sb.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
-      const { data } = sb.auth.onAuthStateChange((_e, s) => setSignedIn(!!s));
-      unsub = () => data.subscription.unsubscribe();
+    let dead = false;
+    import('../lib/supabase.js').then(({ watchAuth }) => {
+      if (dead) return;
+      unsub = watchAuth((s) => setSignedIn(!!s));
     });
-    return () => unsub();
+    return () => {
+      dead = true;
+      unsub();
+    };
   }, []);
   return signedIn;
 }

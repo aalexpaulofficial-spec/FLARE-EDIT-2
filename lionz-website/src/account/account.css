@@ -502,3 +502,9 @@ body {
   .acc-slide { transition: opacity 0.6s ease; transform: none !important; }
   .acc-slides__dots span.is-on::after { animation: none; transform: none; }
 }
+
+/* Restore-profile card (Auth account exists, profile row missing) */
+.acc-restore { max-width: 440px; }
+.acc-restore p b { color: #fff; font-weight: 600; word-break: break-all; }
+.acc-restore .acc-field { text-align: left; }
+.acc-restore .acc-link { justify-self: center; }

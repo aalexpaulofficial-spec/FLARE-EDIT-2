@@ -2,13 +2,13 @@
  * Account helpers shared by the landing page, the account pages and the editor:
  * session, the user's effective plan (from Supabase), authenticated API calls and Razorpay checkout.
  */
-import { supabase, authConfigured } from './supabase.js';
+import { supabase, authConfigured, verifiedSession, watchAuth } from './supabase.js';
 
 const API = (import.meta.env.VITE_BILLING_API || '/api').replace(/\/$/, '');
 export const PLAN_TIER = { lionz: 1, plus: 2, pro: 3, ultra: 4 };
 export const PLAN_NAME = { lionz: 'FLARE EDIT', plus: 'FLARE EDIT PLUS', pro: 'FLARE EDIT PRO', ultra: 'FLARE EDIT ULTRA' };
 
-export { authConfigured };
+export { authConfigured, verifiedSession, watchAuth };
 
 export async function getSession() {
   if (!authConfigured()) return null;
@@ -40,6 +40,23 @@ export async function api(path, body) {
   const json = (r.headers.get('content-type') || '').includes('json') ? await r.json() : null;
   if (!r.ok || !json) throw new Error(json?.error || 'The server is not reachable right now. Please try again.');
   return json;
+}
+
+/** Rebuild the signed-in user's missing profile row (keeps a still-running paid plan). */
+export const restoreProfile = (name) => api('/account/profile', name ? { name } : {});
+
+/**
+ * Does a Supabase Auth account use this email? → { exists, google, password, confirmed },
+ * or null when the check can't run (then callers fall back to Supabase's own messages).
+ */
+export async function accountExists(email) {
+  try {
+    const r = await fetch(`${API}/account/exists`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
+    if (!r.ok) return null;
+    return await r.json();
+  } catch {
+    return null;
+  }
 }
 
 /** Send the one-time welcome email (server checks it's verified and not sent before). */

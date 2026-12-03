@@ -140,16 +140,18 @@ export default function EditorApp() {
     window.addEventListener('beforeunload', warn);
     // Re-check the account when the tab regains focus (and every minute): signed out → sign in again;
     // a plan that expired or was bought in another tab is reflected without a reload.
+    let warnedMissing = false;
     const recheck = () =>
       !(import.meta.env.DEV && window.__FE_PREVIEW) &&
-      Promise.all([import('./billing.js'), import('../lib/account.js')]).then(async ([{ refreshAccess }, { getSession, signInUrl }]) => {
-        if (!(await getSession())) {
-          location.replace(signInUrl());
-          return;
-        }
+      Promise.all([import('./billing.js'), import('../lib/account.js')]).then(async ([{ refreshAccess }, { verifiedSession }]) => {
+        // Verified with Supabase Auth; when the session is gone, main.jsx covers the editor with a sign-in prompt.
+        if (!(await verifiedSession())) return;
         const before = getUI().owned || 0;
-        const acc = await refreshAccess().catch(() => null);
-        if (acc && acc.tier < before) toast('Your plan has ended', `You’re on ${acc.plan_name} now. Renew for ₹3 from Plans or your dashboard.`, 'error');
+        const acc = await refreshAccess().catch(() => undefined);
+        if (acc === null) {
+          if (!warnedMissing) toast('Your profile is missing', 'Restore it from your dashboard to keep your plan and settings.', 'error');
+          warnedMissing = true;
+        } else if (acc && acc.tier < before) toast('Your plan has ended', `You’re on ${acc.plan_name} now. Renew for ₹3 from Plans or your dashboard.`, 'error');
       });
     recheck();
     window.addEventListener('focus', recheck);

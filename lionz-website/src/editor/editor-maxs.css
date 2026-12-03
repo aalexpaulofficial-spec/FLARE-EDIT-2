@@ -1180,3 +1180,7 @@
 .ed-app .tlr-toolmenu--all > button[role='menuitemcheckbox'] { grid-column: 1 / -1; }
 .ed-app .tlr-toolmenu__item:disabled { opacity: .4; cursor: not-allowed; }
 .ed-app .tlr-toolmenu__item kbd { white-space: nowrap; }
+
+/* Signed-out cover over a running editor (session ended / account deleted) */
+.fe-gate-over { position: fixed; inset: 0; z-index: 10000; }
+.fe-gate-over .fe-gate { background: rgba(20, 21, 22, 0.94); backdrop-filter: blur(6px); }
