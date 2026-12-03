@@ -7,7 +7,7 @@ import { TimelineMock, Histogram } from './Mock.jsx';
  * Photos: Unsplash License — see public/landing/CREDITS.txt.
  */
 const PLAYER = '/landing/player-frame.jpg';
-const PORTRAIT = '/landing/creator-portrait.jpg';
+const PORTRAIT = '/landing/filmmaker.jpg';
 const STRIP = '/landing/filmstrip.jpg';
 
 function EffectsVisual() {
@@ -60,7 +60,7 @@ function TransitionsVisual() {
 function SplitVisual() {
   const tiles = [
     [PLAYER, '50% 35%', 'none'],
-    [PORTRAIT, '50% 25%', 'none'],
+    [PORTRAIT, '48% 50%', 'none'],
     [STRIP, '50% 40%', 'none'],
     [PLAYER, '30% 60%', 'grayscale(1) contrast(1.1)'],
   ];

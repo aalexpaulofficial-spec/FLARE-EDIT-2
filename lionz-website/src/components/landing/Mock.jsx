@@ -5,7 +5,7 @@
  */
 import './mock.css';
 
-const PORTRAIT = '/landing/creator-portrait.jpg';
+const PORTRAIT = '/landing/filmmaker.jpg';
 const PLAYER = '/landing/player-frame.jpg';
 const STRIP = '/landing/filmstrip.jpg';
 

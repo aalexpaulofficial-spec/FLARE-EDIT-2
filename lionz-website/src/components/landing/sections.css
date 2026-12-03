@@ -105,7 +105,7 @@
 .fx-color__hist small { font-size: 9.5px; color: rgba(255, 255, 255, 0.7); }
 .fx-color .mk-row small { font-size: 10px; }
 
-.fx-ai { position: relative; height: 100%; border-radius: 12px; overflow: hidden; background-size: cover; background-position: 50% 22%; }
+.fx-ai { position: relative; height: 100%; border-radius: 12px; overflow: hidden; background-size: cover; background-position: 46% 50%; }
 .fx-ai__box { position: absolute; left: 33%; top: 40%; width: 34%; height: 46%; border: 1.5px dashed rgba(255, 255, 255, 0.9); border-radius: 10px; animation: fx-scan 3.2s ease-in-out infinite; }
 .fx-ai__box em { position: absolute; top: -10px; left: 8px; padding: 2px 7px; border-radius: 5px; font-style: normal; font-size: 9.5px; font-weight: 600; background: var(--teal); color: #062a26; }
 @keyframes fx-scan { 50% { box-shadow: 0 0 0 6px rgba(79, 224, 207, 0.15); } }

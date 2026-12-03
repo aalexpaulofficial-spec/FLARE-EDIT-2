@@ -548,7 +548,7 @@ function AuthPromo() {
               </span>
             </div>
             <div className="acc-mini__strip" aria-hidden="true">
-              {['/landing/player-frame.jpg', '/auth/studio-neon-set.jpg', '/landing/filmstrip.jpg', '/landing/creator-portrait.jpg'].map((s) => (
+              {['/landing/player-frame.jpg', '/auth/studio-neon-set.jpg', '/landing/filmstrip.jpg', '/landing/filmmaker.jpg'].map((s) => (
                 <i key={s} style={{ backgroundImage: `url(${s})` }} />
               ))}
             </div>
