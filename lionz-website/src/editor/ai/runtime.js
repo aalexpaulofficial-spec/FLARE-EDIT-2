@@ -316,9 +316,9 @@ export async function autoCaptions(clipId) {
   const file = mediaFiles.get(clip.mediaId);
   if (!file) return toast('Original file unavailable', 'Re-import the media to caption it.');
   try {
-    busy('Downloading Whisper speech model (first run only)…', 0);
+    busy('Downloading the speech-recognition model (first run only)…', 0);
     const pipe = await loadASR((e) => {
-      if (e.status === 'progress' && e.total) busy('Downloading Whisper speech model (first run only)…', e.loaded / e.total);
+      if (e.status === 'progress' && e.total) busy('Downloading the speech-recognition model (first run only)…', e.loaded / e.total);
     });
     busy('Listening & transcribing…');
     const maxLen = Math.min(clip.out, clip.in + 600);

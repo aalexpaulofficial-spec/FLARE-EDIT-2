@@ -10,7 +10,7 @@
 import { createChain, loadPitchWorklet, needsPitch, volumeAt, panAt } from './audiofx.js';
 import { renderProject } from '../splits.js';
 import {
-  Output, Mp4OutputFormat, WebMOutputFormat, BufferTarget, CanvasSource, AudioBufferSource,
+  Output, Mp4OutputFormat, WebMOutputFormat, BufferTarget, StreamTarget, CanvasSource, AudioBufferSource,
   getFirstEncodableVideoCodec, getFirstEncodableAudioCodec, QUALITY_HIGH,
 } from 'mediabunny';
 import { getProject, projectDuration, clipDuration, clipEnd } from '../store.js';
@@ -27,6 +27,37 @@ export const canExportOffline = () => typeof window !== 'undefined' && 'VideoEnc
  */
 export const BPP = { draft: 0.12, high: 0.23, max: 0.4 };
 export const videoBitrate = (width, height, fps, quality = 'high') => Math.round(width * height * fps * (BPP[quality] || BPP.high));
+
+/*
+ * Hardware check. A codec string at a level high enough for 4K60 is asked of this device's
+ * WebCodecs encoder with the exact size, frame rate and bitrate of the chosen export, first
+ * on the GPU ('prefer-hardware'), then on any encoder. Nothing is ever lowered to make it fit:
+ * an unsupported combination is reported to the user instead.
+ */
+const PROBE_CODEC = { avc: 'avc1.640034', hevc: 'hvc1.1.6.L156.B0', vp9: 'vp09.00.51.08', av1: 'av01.0.13M.08' };
+const probeCache = new Map();
+export async function probeEncoder(codec, width, height, fps, bitrate) {
+  const key = [codec, width, height, fps, bitrate].join('|');
+  if (probeCache.has(key)) return probeCache.get(key);
+  const run = (async () => {
+    if (typeof VideoEncoder === 'undefined' || !PROBE_CODEC[codec]) return { ok: false, hardware: false };
+    const base = { codec: PROBE_CODEC[codec], width, height, framerate: fps, bitrate };
+    for (const hardwareAcceleration of ['prefer-hardware', 'no-preference']) {
+      try {
+        const r = await VideoEncoder.isConfigSupported({ ...base, hardwareAcceleration });
+        if (r.supported) return { ok: true, hardware: hardwareAcceleration === 'prefer-hardware' };
+      } catch {
+        /* invalid for this device */
+      }
+    }
+    return { ok: false, hardware: false };
+  })();
+  probeCache.set(key, run);
+  return run;
+}
+
+/** Rough device memory budget (bytes) for an export held in memory before download. */
+export const memoryBudget = () => Math.max(1, Math.min(8, navigator.deviceMemory || 4)) * 1e9 * 0.3;
 
 /** Pick codecs the browser can actually encode for this container. */
 export const VIDEO_CODECS = {
@@ -45,11 +76,13 @@ export async function pickCodecs(container, width, height, prefer, channels = 2,
 }
 
 /** Video codecs this browser can actually encode for a container at this size. */
-export async function encodableVideoCodecs(container, width, height, bitrate) {
+export async function encodableVideoCodecs(container, width, height, bitrate, fps = 30) {
   const out = [];
   for (const c of VIDEO_CODECS[container === 'mp4' ? 'mp4' : 'webm']) {
     try {
-      if (await getFirstEncodableVideoCodec([c], { width, height, ...(bitrate ? { bitrate } : {}) })) out.push(c);
+      if (!(await getFirstEncodableVideoCodec([c], { width, height, ...(bitrate ? { bitrate } : {}) }))) continue;
+      const hw = await probeEncoder(c, width, height, fps, bitrate);
+      if (hw.ok) out.push({ codec: c, hardware: hw.hardware });
     } catch {
       /* not supported */
     }
@@ -158,29 +191,30 @@ export async function mixAudio(duration, sampleRate = 48000) {
 /**
  * @returns {Promise<{blob: Blob, ext: string, codecs: object, frames: number, duration: number}>}
  */
-export async function exportProject({ width, height, fps = 30, container = 'mp4', quality = 'high', videoCodec, channels = 2 }, onProgress, signal = {}) {
+export async function exportProject({ width, height, fps = 30, container = 'mp4', quality = 'high', videoCodec, channels = 2, writable = null }, onProgress, signal = {}) {
   const duration = projectDuration(getProject());
   if (duration <= 0) throw new Error('The timeline is empty.');
   const frames = Math.max(1, Math.round(duration * fps));
 
   const bitrate = videoBitrate(width, height, fps, quality);
-  let codecs = await pickCodecs(container, width, height, videoCodec, channels, bitrate);
-  if (!codecs.video) {
-    container = container === 'mp4' ? 'webm' : 'mp4';
-    codecs = await pickCodecs(container, width, height, videoCodec, channels, bitrate);
+  // Never switch container, size, frame rate or bitrate behind the user's back.
+  const codecs = await pickCodecs(container, width, height, videoCodec, channels, bitrate);
+  const hw = codecs.video ? await probeEncoder(codecs.video, width, height, fps, bitrate) : { ok: false };
+  if (!codecs.video || !hw.ok) {
+    throw new Error(`This device's video encoder can't produce ${width}×${height} at ${fps} fps (${container.toUpperCase()}). Choose a lower resolution or frame rate, or another format.`);
   }
-  if (!codecs.video) throw new Error('This browser cannot encode video. Use a recent Chrome or Edge.');
 
-  const target = new BufferTarget();
+  // Large exports stream straight into the chosen file instead of being held in memory.
+  const target = writable ? new StreamTarget(writable, { chunked: true }) : new BufferTarget();
   const output = new Output({
-    format: container === 'mp4' ? new Mp4OutputFormat({ fastStart: 'in-memory' }) : new WebMOutputFormat(),
+    format: container === 'mp4' ? new Mp4OutputFormat({ fastStart: writable ? false : 'in-memory' }) : new WebMOutputFormat(),
     target,
   });
 
   let audioUsed = false;
   await engine.beginOffline(width, height);
   try {
-    const videoSource = new CanvasSource(engine.canvas, { codec: codecs.video, bitrate, keyFrameInterval: 2, latencyMode: 'quality' });
+    const videoSource = new CanvasSource(engine.canvas, { codec: codecs.video, bitrate, keyFrameInterval: 2, latencyMode: 'quality', hardwareAcceleration: hw.hardware ? 'prefer-hardware' : 'no-preference' });
     output.addVideoTrack(videoSource, { frameRate: fps });
 
     onProgress?.(0, 'Mixing audio…');
@@ -214,7 +248,8 @@ export async function exportProject({ width, height, fps = 30, container = 'mp4'
 
   const ext = container === 'mp4' ? 'mp4' : 'webm';
   return {
-    blob: new Blob([target.buffer], { type: ext === 'mp4' ? 'video/mp4' : 'video/webm' }),
+    blob: writable ? null : new Blob([target.buffer], { type: ext === 'mp4' ? 'video/mp4' : 'video/webm' }),
+    hardware: hw.hardware,
     ext,
     codecs: { ...codecs, container, hasAudio: !!audioUsed },
     width,

@@ -3,7 +3,7 @@ import { useProject, useUI, setUI, getProject, toast } from '../store.js';
 import { tier, setVersion, selectedClip, addMedia } from '../actions.js';
 import { autoCaptions, setBackground, smartReframe, sceneDetect, autoEnhance } from '../ai/runtime.js';
 import { gradeFromPrompt } from '../ai/scene.js';
-import { MODEL_INFO, flareConfig, runFlare, removeResult } from '../ai/flare.js';
+import { MODEL_INFO, FLARE_LIVE, flareConfig, runFlare, removeResult } from '../ai/flare.js';
 import { mediaFiles } from '../engine/media.js';
 import { timeStore } from '../timeStore.js';
 import { DRAG_TYPE, dragState } from './Panels.jsx';
@@ -39,21 +39,45 @@ const Check = () => (
   </svg>
 );
 
-/** Model identity block: name, task and the disclosed base model. */
+/** Model identity block: FLARE model name, task and live status. */
 function ModelCard({ id, cfg }) {
   const m = MODEL_INFO[id];
   const state = cfg?.state || 'checking';
   return (
     <div className="aix-model">
       <div className="aix-model__top">
-        <span className="aix-model__task">{m.task}</span>
+        <span className="aix-model__task">{m.short}</span>
         <span className={`aix-model__state is-${state}`}>{state === 'ready' ? 'Online' : state === 'checking' ? 'Checking…' : 'Offline'}</span>
       </div>
       <strong className="aix-model__name">{m.name}</strong>
-      <small className="aix-model__base">
-        Base model: {m.base} · {m.licence} · not fine-tuned yet
-      </small>
+      <small className="aix-model__base">{m.task}</small>
       {cfg && cfg.state !== 'ready' && <p className="aix-model__note">{cfg.message}</p>}
+    </div>
+  );
+}
+
+/** Premium COMING SOON card shown until the model is genuinely ready and tested. */
+const PLANNED = {
+  vision: ['Text to image from a prompt', '16:9, 9:16, 1:1 and 4:5 frames', 'Results land in Project media'],
+  motion: ['Text to video from a prompt', 'Edit your own video with a prompt', 'Optional reference video for look and subject'],
+};
+function ComingSoon({ id }) {
+  const m = MODEL_INFO[id];
+  return (
+    <div className="aix-soon" role="status">
+      <span className="aix-soon__glow" aria-hidden="true" />
+      <div className="aix-soon__top">
+        <span className="aix-soon__kind">{m.short}</span>
+        <span className="aix-soon__badge">Coming soon</span>
+      </div>
+      <strong className="aix-soon__name">{m.name}</strong>
+      <p className="aix-soon__task">{m.task}</p>
+      <ul className="aix-soon__list">
+        {PLANNED[id].map((x) => (
+          <li key={x}>{x}</li>
+        ))}
+      </ul>
+      <p className="aix-soon__note">In development and testing. Generation switches on here only once {m.name} is ready — nothing is generated or simulated before then.</p>
     </div>
   );
 }
@@ -240,7 +264,7 @@ export default function AIPanel() {
 
   useEffect(() => setGradeMsg(''), [selectedId]);
   useEffect(() => {
-    if (locked) return;
+    if (locked || !(FLARE_LIVE.vision || FLARE_LIVE.motion)) return;
     let live = true;
     flareConfig().then((c) => live && setCfg(c));
     return () => void (live = false);
@@ -295,7 +319,9 @@ export default function AIPanel() {
   const editNeedsSource = vidOpts.mode === 'edit' && !srcFile && !mediaFiles.get(srcId);
 
   const tabBody = {
-    image: (
+    image: !FLARE_LIVE.vision ? (
+      <ComingSoon id="vision" />
+    ) : (
       <div className="aix-box">
         <ModelCard id="vision" cfg={cfg} />
         <textarea className="aix-prompt" value={imgPrompt} onChange={(e) => setImgPrompt(e.target.value)} rows={5} placeholder="Describe the image — subject, setting, lighting, lens and mood. e.g. Motocross rider mid-air over a dirt jump at golden hour, dust backlit by the sun, 85mm telephoto, shallow depth of field." aria-label="Image prompt" />
@@ -318,7 +344,9 @@ export default function AIPanel() {
         </button>
       </div>
     ),
-    video: (
+    video: !FLARE_LIVE.motion ? (
+      <ComingSoon id="motion" />
+    ) : (
       <div className="aix-box">
         <ModelCard id="motion" cfg={cfg} />
         <div className="aix-seg aix-seg--mode">
@@ -379,10 +407,10 @@ export default function AIPanel() {
           {clip && (clip.kind === 'video' || clip.kind === 'audio') ? (
             <>
               <b>{(clip.name || clip.kind).replace(/\.[a-z0-9]{2,4}$/i, '')}</b>
-              <span>Whisper listens to this clip on your device and places timed captions on the timeline.</span>
+              <span>On-device speech recognition listens to this clip and places timed captions on the timeline.</span>
             </>
           ) : (
-            <span>Select a video or audio clip with speech. Whisper transcribes it on your device and adds timed caption clips you can edit.</span>
+            <span>Select a video or audio clip with speech. It is transcribed on your device and added as timed caption clips you can edit.</span>
           )}
         </div>
         <button className="aix-go" disabled={disabled || locked} onClick={() => autoCaptions(clip?.id)}>
@@ -466,8 +494,8 @@ export default function AIPanel() {
       )}
       {busy && !job && <Progress title={busy.label.replace(/…$/, '')} pct={busy.progress} sub="Running on your device — keep this tab open." />}
 
-      {tab === 'image' && !locked && <Results list={results} model="vision" />}
-      {tab === 'video' && !locked && <Results list={results} model="motion" />}
+      {tab === 'image' && !locked && FLARE_LIVE.vision && <Results list={results} model="vision" />}
+      {tab === 'video' && !locked && FLARE_LIVE.motion && <Results list={results} model="motion" />}
 
       {!locked && (
         <div className="aix-tools">

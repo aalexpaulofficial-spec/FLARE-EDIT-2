@@ -9,9 +9,14 @@ import { getUI, setUI, uid } from '../store.js';
 import { importFiles } from '../engine/media.js';
 
 export const MODEL_INFO = {
-  vision: { name: 'FLARE VISION 1.0', base: 'FLUX.1 [schnell]', licence: 'Apache-2.0', task: 'Image generation' },
-  motion: { name: 'FLARE MOTION 1.0', base: 'Wan 2.1 (T2V 14B · VACE)', licence: 'Apache-2.0', task: 'Video generation & editing' },
+  vision: { name: 'FLARE VISION 1.0', short: 'Image AI', task: 'Image generation' },
+  motion: { name: 'FLARE MOTION 1.0', short: 'Video AI', task: 'Video generation & prompt editing' },
 };
+/**
+ * Generation is shown as COMING SOON until each model is genuinely ready and tested.
+ * Flip a flag to true only after that — the full generate / edit workflow is already wired.
+ */
+export const FLARE_LIVE = { vision: false, motion: false };
 
 const call = async (body) => (await import('../../lib/account.js')).api('/ai/flare', body);
 

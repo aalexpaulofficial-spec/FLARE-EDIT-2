@@ -20,7 +20,13 @@ function useShortcuts() {
   useEffect(() => {
     const onKey = (e) => {
       const tag = e.target.tagName;
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag) || e.target.isContentEditable) return;
+      // Only real text entry blocks shortcuts. Sliders (scrubber, zoom, volume), checkboxes and
+      // colour pickers keep focus after a click — Space must still play / pause from there.
+      const NON_TEXT = ['range', 'checkbox', 'radio', 'button', 'color', 'submit', 'reset', 'file'];
+      const typing = tag === 'TEXTAREA' || tag === 'SELECT' || e.target.isContentEditable || (tag === 'INPUT' && !NON_TEXT.includes(e.target.type));
+      if (typing) return;
+      if (tag === 'INPUT' && e.key !== ' ') return; // other keys keep their native slider / checkbox behaviour
+      if (tag === 'INPUT') e.target.blur();
       if (!getUI().owned) return; // locked until a plan is bought or redeemed
       const mod = e.ctrlKey || e.metaKey;
       const k = e.key.toLowerCase();

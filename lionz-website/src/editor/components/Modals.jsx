@@ -3,7 +3,7 @@ import { useUI, setUI, useProject, projectDuration, ASPECTS, update, dismissToas
 import { editionById, FEATURE_TIER } from '../features.js';
 import { setVersion, tier, requireFeature } from '../actions.js';
 import { engine, exportFormats } from '../engine/engine.js';
-import { exportProject, canExportOffline, encodableVideoCodecs, CODEC_LABEL, videoBitrate } from '../engine/exporter.js';
+import { exportProject, canExportOffline, encodableVideoCodecs, CODEC_LABEL, videoBitrate, memoryBudget } from '../engine/exporter.js';
 import { formatTC, FPS_OPTIONS } from '../timeStore.js';
 import { gradient } from '../../lib/color.js';
 import { FxPreviewModal, TitlePreviewModal, SplitPreviewModal } from './FxLibrary.jsx';
@@ -93,8 +93,9 @@ function ExportModal() {
   const [fps, setFps] = useState(() => ((p.fps || 30) >= 50 ? 60 : 30));
   const job = useRef(null);
   const [fmt, setFmt] = useState(offline ? 'mp4' : recFormats[0]?.id);
-  // Every export is rendered in Full HD: the short side is always 1080 px (16:9 → 1920×1080).
-  const res = '1080';
+  // Resolution = the short side of the frame (16:9 → 1280×720, 1920×1080, 2560×1440, 3840×2160).
+  const [res, setRes] = useState(() => (RES.some((x) => x.id === p.resolution) ? p.resolution : '1080'));
+  const [hwState, setHwState] = useState('checking'); // checking · ok · unsupported
   const [quality, setQuality] = useState('high');
   const [codec, setCodec] = useState('');
   const [codecs, setCodecs] = useState([]);
@@ -120,7 +121,7 @@ function ExportModal() {
     setUI({ modal: null });
   };
   const [aw, ah] = ASPECTS[p.aspect];
-  const k = 1080 / Math.min(aw, ah);
+  const k = Number(res) / Math.min(aw, ah);
   const W = Math.round((aw * k) / 2) * 2;
   const H = Math.round((ah * k) / 2) * 2;
   const recF = recFormats.find((x) => x.id === fmt);
@@ -134,10 +135,12 @@ function ExportModal() {
   useEffect(() => {
     if (!offline) return undefined;
     let live = true;
-    encodableVideoCodecs(fmt, W, H, videoBitrate(W, H, fps, quality)).then((list) => {
+    setHwState('checking');
+    encodableVideoCodecs(fmt, W, H, videoBitrate(W, H, fps, quality), fps).then((list) => {
       if (!live) return;
       setCodecs(list);
-      setCodec((c) => (list.includes(c) ? c : list[0] || ''));
+      setCodec((c) => (list.some((x) => x.codec === c) ? c : list[0]?.codec || ''));
+      setHwState(list.length ? 'ok' : 'unsupported');
     });
     return () => {
       live = false;
@@ -157,8 +160,23 @@ function ExportModal() {
     }
   };
 
+  const canPick = typeof window.showSaveFilePicker === 'function';
+  const tooBig = offline && estBytes > memoryBudget();
   const start = async () => {
     if (!offline && !recF) return;
+    let handle = saveHandle;
+    if (tooBig && !handle) {
+      if (!canPick) return;
+      try {
+        handle = await window.showSaveFilePicker({
+          suggestedName: `${name}.${ext}`,
+          types: [{ description: `${ext.toUpperCase()} video`, accept: { [ext === 'mp4' ? 'video/mp4' : 'video/webm']: [`.${ext}`] } }],
+        });
+        setSaveHandle(handle);
+      } catch {
+        return;
+      }
+    }
     setState({ phase: 'rendering', progress: 0, label: 'Preparing…' });
     const onProgress = (pr, label) => setState((s) => ({ ...s, progress: pr, label: label || s.label }));
     try {
@@ -167,21 +185,25 @@ function ExportModal() {
       let info = null;
       if (offline) {
         job.current = { cancelled: false };
-        const out = await exportProject({ width: W, height: H, fps, container: fmt, quality, videoCodec: codec || undefined, channels }, onProgress, job.current);
-        blob = out.blob;
+        const stream = handle && handle.name.toLowerCase().endsWith(`.${fmt}`) ? await handle.createWritable() : null;
+        const out = await exportProject({ width: W, height: H, fps, container: fmt, quality, videoCodec: codec || undefined, channels, writable: stream }, onProgress, job.current);
+        blob = out.blob || (await handle.getFile());
+        if (!out.blob) info = { ...out, streamed: handle.name };
         outExt = out.ext;
-        info = out;
+        info ||= out;
       } else {
         const bitrate = videoBitrate(W, H, 30, quality);
         blob = await engine.exportVideo({ width: W, height: H, fps: 30, mimeType: recF.mime, bitrate }, onProgress);
       }
       const url = URL.createObjectURL(blob);
       let savedTo = null;
-      if (saveHandle && saveHandle.name.toLowerCase().endsWith(`.${outExt}`)) {
-        const w = await saveHandle.createWritable();
+      if (info?.streamed) {
+        savedTo = info.streamed;
+      } else if (handle && handle.name.toLowerCase().endsWith(`.${outExt}`)) {
+        const w = await handle.createWritable();
         await w.write(blob);
         await w.close();
-        savedTo = saveHandle.name;
+        savedTo = handle.name;
       } else if (!share) {
         const a = document.createElement('a');
         a.href = url;
@@ -245,7 +267,7 @@ function ExportModal() {
             <h2 className="xp-done__title">Export success</h2>
             <p className="xp-done__sub">
               {state.savedTo ? `Saved as ${state.savedTo}` : `${fileName} downloaded`} · {fmtSize(state.size)} · {W}×{H}
-              {state.info ? ` · ${fmtDur(state.info.duration)}` : ''}
+              {state.info ? ` · ${state.info.fps} fps · ${fmtDur(state.info.duration)}` : ''}
               {c ? ` · ${CODEC_LABEL[c.video] || c.video}${c.hasAudio ? ` + ${CODEC_LABEL[c.audio] || c.audio}` : ' · no audio'}` : ''}
             </p>
             <div className="xp-done__actions">
@@ -324,10 +346,21 @@ function ExportModal() {
               </button>
               {openV && (
                 <>
-                  <XpSelect label="Resolution" value={res} onChange={() => {}}>
-                    <option value="1080">
-                      1080P · {W}×{H}
-                    </option>
+                  <XpSelect
+                    label="Resolution"
+                    value={res}
+                    onChange={(v) => {
+                      const pick = RES.find((x) => x.id === v);
+                      if (pick.tier > T && !requireFeature('export4k', `${pick.label} export`)) return;
+                      setRes(pick.id);
+                    }}
+                  >
+                    {RES.map((x) => (
+                      <option key={x.id} value={x.id}>
+                        {RES_SHORT[x.id]}
+                        {x.tier > T ? ' — PRO' : ''}
+                      </option>
+                    ))}
                   </XpSelect>
                   <XpSelect label="Bit rate" value={quality} onChange={setQuality}>
                     {BITRATES.map((b) => (
@@ -340,13 +373,13 @@ function ExportModal() {
                     {!offline ? (
                       <option value="rec">{recF?.label || 'Browser default'}</option>
                     ) : codecs.length ? (
-                      codecs.map((c) => (
+                      codecs.map(({ codec: c, hardware }) => (
                         <option key={c} value={c}>
-                          {CODEC_LABEL[c]}
+                          {CODEC_LABEL[c]} · {hardware ? 'GPU' : 'CPU'}
                         </option>
                       ))
                     ) : (
-                      <option value="">Checking…</option>
+                      <option value="">{hwState === 'checking' ? 'Checking this device…' : 'Not supported'}</option>
                     )}
                   </XpSelect>
                   <XpSelect label="Format" value={fmt} onChange={setFmt}>
@@ -382,6 +415,23 @@ function ExportModal() {
                 </XpSelect>
               )}
               {!offline && !recFormats.length && <p className="xp-err">This browser can’t record video. Use Chrome, Edge or Firefox.</p>}
+              {offline && hwState === 'unsupported' && (
+                <p className="xp-err">
+                  This computer’s video encoder can’t export {RES_SHORT[res]} ({W}×{H}) at {fps} fps as {fmt.toUpperCase()}. Choose a lower resolution or frame rate, or another format — FLARE EDIT never lowers your settings on its own.
+                </p>
+              )}
+              {offline && hwState === 'ok' && (
+                <p className="xp-note">
+                  Encoder: {codecs.find((x) => x.codec === codec)?.hardware ? 'GPU (hardware accelerated)' : 'CPU (software)'} · {navigator.hardwareConcurrency || '?'} CPU threads · {(videoBitrate(W, H, fps, quality) / 1e6).toFixed(1)} Mb/s video
+                </p>
+              )}
+              {tooBig && (
+                <p className="xp-note">
+                  {canPick
+                    ? `This export is about ${fmtSize(estBytes)} — more than this browser can safely hold in memory. It will be written straight to a file: you’ll be asked where to save it${saveHandle ? ` (now: ${saveHandle.name})` : ''}.`
+                    : `This export is about ${fmtSize(estBytes)} — more than this browser can safely hold in memory. Use Chrome or Edge (which can write straight to disk), or choose a lower resolution or frame rate.`}
+                </p>
+              )}
               {shareMsg && <p className="xp-note">{shareMsg}</p>}
             </div>
           )}
@@ -408,7 +458,7 @@ function ExportModal() {
                 </svg>
                 Duration: {fmtDur(dur)} | Size: about {fmtSize(estBytes)}
               </span>
-              <button className="xp-btn xp-btn--lime" onClick={start} disabled={dur <= 0 || (!offline && !recF) || (offline && !codecs.length)}>
+              <button className="xp-btn xp-btn--lime" onClick={start} disabled={dur <= 0 || (!offline && !recF) || (offline && !codecs.length) || (tooBig && !canPick)}>
                 <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                   <path d="M5 7V5a3 3 0 0 1 6 0v2h.5A1.5 1.5 0 0 1 13 8.5v4A1.5 1.5 0 0 1 11.5 14h-7A1.5 1.5 0 0 1 3 12.5v-4A1.5 1.5 0 0 1 4.5 7zm1.5 0h3V5a1.5 1.5 0 0 0-3 0z" />
                 </svg>

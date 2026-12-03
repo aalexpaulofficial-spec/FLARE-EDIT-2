@@ -10,13 +10,18 @@ import './editor-maxs.css';
 
 const root = createRoot(document.getElementById('root'));
 
-function Gate({ title, text, action }) {
+function Gate({ title, text, action, loading }) {
   return (
-    <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24, textAlign: 'center', color: '#fff' }}>
-      <div style={{ maxWidth: 420, display: 'grid', gap: 14, justifyItems: 'center' }}>
-        <b style={{ fontFamily: 'Sora, Inter, sans-serif', letterSpacing: '.16em', fontSize: 14 }}>FLAMESONE</b>
-        <h1 style={{ margin: 0, fontFamily: 'Sora, Inter, sans-serif', fontSize: 24 }}>{title}</h1>
-        <p style={{ margin: 0, color: 'rgba(255,255,255,.6)', lineHeight: 1.6 }}>{text}</p>
+    <div className="fe-gate" role={loading ? 'status' : undefined} aria-live="polite">
+      <div className="fe-gate__box">
+        <span className="fe-gate__mark" aria-hidden="true">F</span>
+        <h1>{title}</h1>
+        {text && <p>{text}</p>}
+        {loading && (
+          <span className="fe-gate__bar" aria-hidden="true">
+            <i />
+          </span>
+        )}
         {action}
       </div>
     </div>
@@ -25,6 +30,7 @@ function Gate({ title, text, action }) {
 
 /** FLARE EDIT requires an account: no session → sign in (and come back here); then load the plan. */
 async function boot() {
+  root.render(<Gate title="FLARE EDIT" text="Opening your editor…" loading />);
   // Local design preview without signing in (dev server only — removed from production builds).
   if (import.meta.env.DEV && new URLSearchParams(location.search).has('preview')) {
     window.__FE_PREVIEW = true;
@@ -52,7 +58,7 @@ async function boot() {
         title="We couldn’t load your plan"
         text={e.message}
         action={
-          <button className="btn btn--light btn--sm" onClick={() => location.reload()}>
+          <button className="fe-gate__btn" onClick={() => location.reload()}>
             Try again
           </button>
         }
