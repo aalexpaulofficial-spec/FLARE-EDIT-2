@@ -443,7 +443,14 @@ function Reset({ go, session }) {
 
 /* Promo bento for the auth pages (photos: Unsplash License — see public/auth & public/landing CREDITS.txt). */
 const CURSOR = 'M2 1.5 13 6.6 7.8 8 5.9 13.4Z';
-const LOOKS = ['none', 'grayscale(1) contrast(1.15)', 'saturate(1.5)', 'sepia(0.5) saturate(1.2)'];
+// Portraits graded with different looks (Unsplash License — public/auth/CREDITS.txt).
+const AVATARS = [
+  { src: '/auth/avatar-1.jpg', f: 'none', look: 'Natural' },
+  { src: '/auth/avatar-2.jpg', f: 'sepia(0.35) saturate(1.3) hue-rotate(-10deg)', look: 'Warm Film' },
+  { src: '/auth/avatar-3.jpg', f: 'saturate(1.35) contrast(1.08)', look: 'Vivid' },
+  { src: '/auth/avatar-4.jpg', f: 'grayscale(1) contrast(1.2)', look: 'Noir' },
+  { src: '/auth/avatar-5.jpg', f: 'saturate(1.2) hue-rotate(8deg) contrast(1.05)', look: 'Cinematic Teal' },
+];
 
 function Cursor({ className, label }) {
   return (
@@ -495,18 +502,27 @@ function AuthPromo() {
         <Cursor className="acc-cursor--c" label="FLARE AI" />
       </section>
 
-      <section className="acc-tile acc-tile--looks" style={{ backgroundImage: 'url(/auth/film-crew-soundstage.jpg)' }}>
+      <section className="acc-tile acc-tile--looks">
+        <span className="acc-looks__bg" style={{ backgroundImage: 'url(/auth/studio-neon-set.jpg)' }} aria-hidden="true" />
         <h3>
           Create Faster
           <br />
           <span>Than Ever</span>
         </h3>
         <p>Pro looks, LUTs, titles and transitions — applied in a single click.</p>
-        <div className="acc-looks">
-          {LOOKS.map((f) => (
-            <span key={f} style={{ backgroundImage: 'url(/landing/creator-portrait.jpg)', filter: f }} />
+        <div className="acc-looks" aria-label="Look presets">
+          {AVATARS.map((a) => (
+            <span key={a.src} style={{ backgroundImage: `url(${a.src})`, filter: a.f }} data-look={a.look} />
           ))}
           <em>+12</em>
+        </div>
+        <div className="acc-applied" aria-hidden="true">
+          <i className="acc-applied__dot" />
+          <span>
+            <b>Look applied</b>
+            <small>Cinematic Teal · 80%</small>
+          </span>
+          <span className="acc-applied__check">✓</span>
         </div>
       </section>
 
@@ -517,6 +533,11 @@ function AuthPromo() {
           <span>In One Studio</span>
         </h3>
         <p>Plan, edit and export every project from one place.</p>
+        <div className="acc-chips" aria-hidden="true">
+          <span>4K export</span>
+          <span>Auto captions</span>
+          <span>LUTs</span>
+        </div>
         <div className="acc-minis">
           <div className="acc-mini">
             <div className="acc-mini__head">
@@ -526,16 +547,23 @@ function AuthPromo() {
                 <small>4K export</small>
               </span>
             </div>
-            <p>Colour grade, captions and music — ready to share.</p>
+            <div className="acc-mini__strip" aria-hidden="true">
+              {['/landing/player-frame.jpg', '/auth/studio-neon-set.jpg', '/landing/filmstrip.jpg', '/landing/creator-portrait.jpg'].map((s) => (
+                <i key={s} style={{ backgroundImage: `url(${s})` }} />
+              ))}
+            </div>
             <div className="acc-mini__bar">
               <span>Exporting</span>
               <span>75%</span>
             </div>
-            <i className="acc-mini__progress" />
+            <i className="acc-mini__progress">
+              <b />
+            </i>
             <div className="acc-mini__foot">
               <span className="acc-mini__thumbs">
-                <i style={{ backgroundImage: 'url(/landing/player-frame.jpg)' }} />
-                <i style={{ backgroundImage: 'url(/landing/filmstrip.jpg)' }} />
+                {AVATARS.slice(0, 3).map((a) => (
+                  <i key={a.src} style={{ backgroundImage: `url(${a.src})` }} />
+                ))}
               </span>
               <small>5 clips</small>
             </div>
@@ -551,11 +579,13 @@ function AuthPromo() {
             <ul>
               <li className="is-done">Trim the clips</li>
               <li className="is-done">Grade the colour</li>
-              <li>Add captions with AI</li>
+              <li className="is-next">Add captions with AI</li>
             </ul>
             <div className="acc-mini__foot">
               <span className="acc-mini__thumbs">
-                <i style={{ backgroundImage: 'url(/landing/creator-portrait.jpg)' }} />
+                {AVATARS.slice(3).map((a) => (
+                  <i key={a.src} style={{ backgroundImage: `url(${a.src})` }} />
+                ))}
               </span>
               <small>3 tasks</small>
             </div>
