@@ -2,12 +2,12 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "FLARE EDIT",
   "mainBinaryName": "FLARE EDIT",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "identifier": "com.flamesone.flareedit",
   "build": {
     "frontendDist": "../../lionz-website/dist",
     "devUrl": "http://localhost:5173",
-    "beforeBuildCommand": "npm --prefix ../lionz-website run build"
+    "beforeBuildCommand": "npm --prefix ../lionz-website run build && node scripts/strip-dist.mjs"
   },
   "app": {
     "windows": [
