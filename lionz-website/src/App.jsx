@@ -1,6 +1,6 @@
 import Nav from './components/Nav.jsx';
-import Versions from './components/versions/Versions.jsx';
-import CreativeTools from './components/tools/CreativeTools.jsx';
+import Pricing from './components/landing/Pricing.jsx';
+import Features from './components/landing/Features.jsx';
 import { LandingHero, Purpose, Showcase, EditSmarter, Footer } from './components/landing/Landing.jsx';
 import { ToastProvider } from './components/Toast.jsx';
 
@@ -13,8 +13,8 @@ export default function App() {
         <LandingHero />
         <Purpose />
         <Showcase />
-        <Versions />
-        <CreativeTools showCta={false} />
+        <Pricing />
+        <Features />
         <EditSmarter />
       </main>
       <Footer />

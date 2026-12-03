@@ -5,7 +5,7 @@ import { useToast } from '../Toast.jsx';
 import { scrollToId } from '../../lib/scroll.js';
 import { EditorMock, AdjustPanel, TimelineMock } from './Mock.jsx';
 import './landing.css';
-import './landing-theme.css';
+import './sections.css';
 
 function useEnterEditor() {
   const toast = useToast();
