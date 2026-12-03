@@ -1152,3 +1152,11 @@
 .ed-app .inspector .tr-dur input::-webkit-inner-spin-button,
 .ed-app .inspector .tr-dur input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .ed-app .inspector .tr-dur input { appearance: textfield; }
+
+/* Playhead: draw the line through the ruler too (the ruler is opaque so it stays above the tracks) */
+.ed-app .tl-ruler .tl-ph-handle { overflow: visible; }
+.ed-app .tl-ruler .tl-ph-handle::after {
+  content: ''; position: absolute; left: -1px; top: 12px; bottom: 0; width: 2px; height: auto;
+  background: #fff; border: 0; border-radius: 0; transform: none; pointer-events: none;
+}
+.ed-app .tl-ruler .tl-ph-handle::before { z-index: 1; }
