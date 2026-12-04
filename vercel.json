@@ -1,6 +1,21 @@
 {
-  "buildCommand": "cd lionz-website && npm install && npm run build",
-  "outputDirectory": "lionz-website/dist",
+  "buildCommand": "cd flare-edit-website && npm install && npm run build",
+  "outputDirectory": "flare-edit-website/dist",
   "installCommand": "echo skip",
-  "crons": [{ "path": "/api/cron/subscriptions", "schedule": "30 3 * * *" }]
+  "crons": [
+    {
+      "path": "/api/cron/subscriptions",
+      "schedule": "30 3 * * *"
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/legal",
+      "destination": "/legal.html"
+    },
+    {
+      "source": "/legal/:doc",
+      "destination": "/legal.html"
+    }
+  ]
 }

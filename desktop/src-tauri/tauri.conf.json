@@ -2,12 +2,12 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "FLARE EDIT",
   "mainBinaryName": "FLARE EDIT",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "identifier": "com.flamesone.flareedit",
   "build": {
-    "frontendDist": "../../lionz-website/dist",
+    "frontendDist": "../../flare-edit-website/dist",
     "devUrl": "http://localhost:5173",
-    "beforeBuildCommand": "npm --prefix ../lionz-website run build && node scripts/strip-dist.mjs"
+    "beforeBuildCommand": "node scripts/eula.mjs && npm --prefix ../flare-edit-website run build && node scripts/strip-dist.mjs"
   },
   "app": {
     "windows": [
@@ -64,7 +64,8 @@
           "%1"
         ]
       }
-    }
+    },
+    "licenseFile": "windows/EULA.rtf"
   },
   "plugins": {
     "updater": {

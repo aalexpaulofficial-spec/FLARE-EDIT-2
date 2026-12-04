@@ -1,0 +1,164 @@
+import { useState } from 'react';
+import { LegalLink } from '../../legal/LegalLink.jsx';
+import { useUI } from '../store.js';
+import { setVersion } from '../actions.js';
+import { EDITIONS } from '../features.js';
+import { PLANS, planById, fmtINR, planName, redeemCoupon, checkout, PLAN_DAYS } from '../billing.js';
+import { VERSIONS } from '../../data/versions.js';
+
+const DESC = Object.fromEntries(VERSIONS.map((v) => [v.id, v.desc]));
+
+const TAGLINE = Object.fromEntries(EDITIONS.map((e) => [e.id, e.tagline]));
+const V = Object.fromEntries(EDITIONS.map((e) => [e.id, e.v]));
+
+const Check = () => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3.5 8.4 6.6 11.4 12.5 5" />
+  </svg>
+);
+
+/**
+ * Plan picker + checkout: Free + three ₹3 plans, access code, and Razorpay payment.
+ * Owned plans show “Owned” (and switch the editor to them); higher plans can be bought, the current paid plan renewed.
+ */
+export function PricingPanel({ initial, title, sub }) {
+  const owned = useUI((u) => u.owned) || 0;
+  const version = useUI((u) => u.version);
+  const firstOpen = PLANS.find((p) => p.tier > owned)?.id || 'ultra';
+  const [sel, setSel] = useState(planById(initial)?.tier >= owned && planById(initial)?.inr ? initial : firstOpen);
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(null); // 'coupon' | 'pay'
+  const [msg, setMsg] = useState(null); // { kind, text }
+  const plan = planById(sel);
+  const renew = plan && plan.inr > 0 && plan.tier === owned;
+  const canBuy = plan && plan.inr > 0 && plan.tier >= owned;
+
+  const run = async (what, fn) => {
+    setBusy(what);
+    setMsg(null);
+    try {
+      await fn();
+    } catch (e) {
+      setMsg({ kind: 'error', text: e.message || 'Something went wrong.' });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <div className="prc">
+      <header className="prc__head">
+        <span className="prc__badge">FLARE EDIT by FLAMESONE</span>
+        <h2>{title || 'Choose your FLARE EDIT plan'}</h2>
+        <p>{sub || `FLARE EDIT is free. PLUS, PRO and ULTRA are ₹3 each for ${PLAN_DAYS} days. Higher plans include everything below them.`}</p>
+      </header>
+
+      <div className="prc__grid" role="radiogroup" aria-label="Plans">
+        {PLANS.map((p) => {
+          const own = p.tier <= owned;
+          const on = sel === p.id;
+          return (
+            <button
+              key={p.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              className={`prc-card prc-card--${p.id} ${on ? "is-sel" : ""} ${own ? "is-owned" : ""} ${p.id === "ultra" ? "is-top" : ""}`}
+              onClick={() => {
+                setSel(p.id);
+                setMsg(null);
+              }}
+            >
+              <span className="prc-card__top">
+                <span className="prc-card__v">{V[p.id]}</span>
+                {own ? (
+                  <span className={`prc-card__state ${version === p.id ? 'is-current' : 'is-own'}`}>{version === p.id ? 'Current plan' : 'Owned'}</span>
+                ) : (
+                  <span className="prc-card__state is-up">{p.id === 'ultra' ? 'Best value' : 'Upgrade'}</span>
+                )}
+              </span>
+              <b className="prc-card__name">{planName(p)}</b>
+              <span className="prc-card__tag">{DESC[p.id] || TAGLINE[p.id]}</span>
+              <span className="prc-card__price">
+                <strong>{fmtINR(p.inr)}</strong>
+                <em>{p.inr ? `${PLAN_DAYS} days` : 'Forever'}</em>
+              </span>
+              <ul>
+                {p.perks.map((x) => (
+                  <li key={x}>
+                    <Check />
+                    {x}
+                  </li>
+                ))}
+              </ul>
+              <span className={`prc-card__cta ${own ? 'is-own' : ''}`}>{own ? (version === p.id ? 'In use' : 'Switch to this plan') : on ? 'Selected' : 'Select'}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <footer className="prc__foot">
+        {canBuy ? (
+          <>
+            <form
+              className="prc-coupon"
+              onSubmit={(e) => {
+                e.preventDefault();
+                run('coupon', () => redeemCoupon(code, sel));
+              }}
+            >
+              <label htmlFor="prc-code">Coupon code</label>
+              <div>
+                <input id="prc-code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Enter code" autoComplete="off" spellCheck={false} />
+                <button type="submit" disabled={busy === 'coupon' || !code.trim()}>
+                  {busy === 'coupon' ? 'Checking…' : 'Apply'}
+                </button>
+              </div>
+            </form>
+            <div className="prc-pay">
+              <button type="button" className="prc-pay__btn" disabled={!!busy} onClick={() => run('pay', () => checkout(sel))}>
+                {busy === 'pay' ? 'Opening checkout…' : `${renew ? 'Renew' : 'Pay'} ${fmtINR(plan.inr)} · ${PLAN_DAYS} days`}
+              </button>
+              <span className="prc-pay__note">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="3.5" y="7" width="9" height="6.5" rx="1.5" />
+                  <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
+                </svg>
+                Secure checkout by Razorpay · UPI, cards, net banking
+              </span>
+              <span className="prc-pay__legal">
+                One-time payment for {PLAN_DAYS} days — no auto-renewal. By paying you agree to the <LegalLink slug="terms">Terms</LegalLink>,{' '}
+                <LegalLink slug="billing">Billing Policy</LegalLink> and <LegalLink slug="refunds">Refund Policy</LegalLink>.
+              </span>
+            </div>
+          </>
+        ) : (
+          <div className="prc-owned">
+            <span>
+              <Check /> {plan.inr ? `You own ${planName(plan)}.` : `${planName(plan)} is free and included with your account.`}
+            </span>
+            {version !== plan.id && (
+              <button type="button" className="prc-pay__btn" onClick={() => setVersion(plan.id)}>
+                Use {planName(plan)}
+              </button>
+            )}
+          </div>
+        )}
+        {msg && <p className={`prc-msg prc-msg--${msg.kind}`}>{msg.text}</p>}
+      </footer>
+    </div>
+  );
+}
+
+/** Full-screen lock — only shown if the account has no plan at all (every account gets Free at sign-up). */
+export function PlanGate() {
+  const owned = useUI((u) => u.owned) || 0;
+  if (owned > 0) return null;
+  return (
+    <div className="prc-gate" role="dialog" aria-modal="true" aria-label="Choose your FLARE EDIT plan">
+      <div className="prc-gate__card">
+        <PricingPanel initial="ultra" sub="Pick a plan to start editing. FLARE EDIT is free; PLUS, PRO and ULTRA are ₹3 each. FLARE AI tools are included with V4 — ULTRA." />
+      </div>
+    </div>
+  );
+}

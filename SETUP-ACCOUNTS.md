@@ -1,7 +1,7 @@
 # FLARE EDIT — accounts, payments & emails: setup
 
 Everything in code is done. The steps below are the **manual settings** in Supabase, Google and Razorpay.
-No secret values are written in this file; they are already stored in Vercel and in `lionz-website/.env.local` (git-ignored).
+No secret values are written in this file; they are already stored in Vercel and in `flare-edit-website/.env.local` (git-ignored).
 
 ---
 
@@ -99,7 +99,7 @@ These show in every user's dashboard and as a toast in the editor. With `"email"
 
 ```bash
 curl -X POST https://flareedit.com/api/admin/announce \
-  -H "Authorization: Bearer <ADMIN_API_TOKEN from lionz-website/.env.local>" \
+  -H "Authorization: Bearer <ADMIN_API_TOKEN from flare-edit-website/.env.local>" \
   -H "Content-Type: application/json" \
   -d '{"title":"New: Smart reframe","body":"ULTRA now reframes clips to 9:16.","link":"/editor.html","kind":"feature","email":true}'
 ```
@@ -119,7 +119,7 @@ curl -X POST https://flareedit.com/api/admin/announce \
 ## Local development
 
 ```bash
-cd lionz-website
+cd flare-edit-website
 npm install
 npm run dev
 ```

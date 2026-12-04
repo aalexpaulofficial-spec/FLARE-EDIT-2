@@ -4,8 +4,8 @@
 //   node scripts/release.mjs "What's new in this version" [--allow-unsigned]
 //
 // Copies src-tauri/target/release/bundle/nsis/FLARE EDIT_<v>_x64-setup.exe(.sig) to
-// lionz-website/public/desktop/, writes latest.json for tauri-plugin-updater, and updates
-// lionz-website/src/data/desktop.js so the website shows the download button.
+// flare-edit-website/public/desktop/, writes latest.json for tauri-plugin-updater, and updates
+// flare-edit-website/src/data/desktop.js so the website shows the download button.
 // Run it only after installing and testing that exact installer.
 import { readFileSync, writeFileSync, copyFileSync, statSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import { resolve, dirname, basename } from 'node:path';
@@ -38,7 +38,7 @@ for (const f of [built, exe]) {
 }
 if (allowUnsigned) console.warn('⚠  Publishing WITHOUT a valid publisher signature — Windows will show "Unknown publisher".');
 
-const site = resolve(here, '../../lionz-website');
+const site = resolve(here, '../../flare-edit-website');
 const name = `FLARE-EDIT_${v}_x64-setup.exe`;
 // Only the current installer is deployed (older ones stay in git history).
 for (const f of readdirSync(resolve(site, 'public/desktop'))) {
@@ -63,4 +63,4 @@ const src = readFileSync(data, 'utf8')
   .replace(/version: [^,]+,/, `version: '${v}',`)
   .replace(/size: [^,]+,/, `size: '${mb} MB',`);
 writeFileSync(data, src);
-console.log(`Published ${name} (${mb} MB) + latest.json. Commit lionz-website and deploy.`);
+console.log(`Published ${name} (${mb} MB) + latest.json. Commit flare-edit-website and deploy.`);

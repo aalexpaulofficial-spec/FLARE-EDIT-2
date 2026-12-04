@@ -1,4 +1,4 @@
-//! FLARE EDIT for Windows — a thin native shell around the shared web frontend (lionz-website).
+//! FLARE EDIT for Windows — a thin native shell around the shared web frontend (flare-edit-website).
 //!
 //! Everything the user sees (splash, editor, account pages) is the same React build as
 //! flareedit.com, bundled inside the app and served from the local `tauri.localhost` origin —
@@ -38,7 +38,10 @@ pub fn run() {
                 use tauri_plugin_deep_link::DeepLinkExt;
                 let _ = app.deep_link().register_all();
             }
-            let _ = app;
+            // Title bar shows the installed version — compiled in, so it's right online and offline.
+            if let Some(w) = app.get_webview_window("main") {
+                let _ = w.set_title(&format!("FLARE EDIT v{}", app.package_info().version));
+            }
             Ok(())
         })
         .run(tauri::generate_context!())

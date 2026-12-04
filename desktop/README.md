@@ -1,27 +1,27 @@
 # FLARE EDIT for Windows
 
 One product, one codebase. The Windows app is a small [Tauri 2](https://tauri.app) shell
-(`desktop/src-tauri`) around the **same frontend build** as flareedit.com (`lionz-website`).
-There is no second editor: every UI, tool and plan change is made once in `lionz-website`.
+(`desktop/src-tauri`) around the **same frontend build** as flareedit.com (`flare-edit-website`).
+There is no second editor: every UI, tool and plan change is made once in `flare-edit-website`.
 
 | Piece | Where |
 |---|---|
-| Editor, account pages, design system | `lionz-website/src` (shared) |
-| Web ⇄ desktop differences | `lionz-website/src/lib/platform.js` |
-| Startup splash (desktop only) | `lionz-website/editor.html` (`#fe-splash-tpl`), `src/desktop/splash.js`, `public/desktop/splash-1.webp`, `splash-2.webp` |
-| Sign-in callback (loopback) | `desktop/src-tauri/src/auth.rs`, `lionz-website/src/lib/platform.js` |
+| Editor, account pages, design system | `flare-edit-website/src` (shared) |
+| Web ⇄ desktop differences | `flare-edit-website/src/lib/platform.js` |
+| Startup splash (desktop only) | `flare-edit-website/editor.html` (`#fe-splash-tpl`), `src/desktop/splash.js`, `public/desktop/splash-1.webp`, `splash-2.webp` |
+| Sign-in callback (loopback) | `desktop/src-tauri/src/auth.rs`, `flare-edit-website/src/lib/platform.js` |
 | Code signing | `desktop/scripts/sign.mjs`, `signature.mjs`, `desktop/signing.json` |
 | Installer tweaks (no desktop shortcut) | `desktop/src-tauri/windows/hooks.nsh` |
-| Update prompt | `lionz-website/src/desktop/updates.js` |
+| Update prompt | `flare-edit-website/src/desktop/updates.js` |
 | Native shell, installer, permissions | `desktop/src-tauri` |
 
 ## What the app does
 
 - **Startup (every launch):** Splash 1 for 8 s → soft crossfade with a light sweep → Splash 2 for 8 s →
-  the editor (signed in) or the sign-in screen. Each image keeps a continuously moving loader (one
-  spinner that never restarts, a light running along the image's own progress bar). The images are
-  shown exactly as supplied. The editor boots **underneath** the splash (session check, plan, editor
-  render); if that takes longer than 16 s, Splash 2 keeps animating until it's ready.
+  the editor (signed in) or the sign-in screen. The images are shown exactly as supplied, with one small
+  circular loader at the bottom centre that keeps spinning across both screens. The editor boots
+  **underneath** the splash (session check, plan, editor render); if that takes longer than 16 s,
+  Splash 2 stays up, loader spinning, until it's ready.
 - **Offline-capable UI:** the frontend is bundled in the app (served from `tauri.localhost`); no
   remote page is loaded into the window. Editing, local files and rendering run in WebView2
   (Chromium), with its hardware video decode/encode (WebCodecs) and GPU compositing.
@@ -63,6 +63,21 @@ a Start Menu entry (FLAMESONE → FLARE EDIT) — **no desktop shortcut**, also 
 installed automatically if missing. Every binary goes through `scripts/sign.mjs` (app exe, NSIS
 plugins, uninstaller, installer).
 
+## Legal documents
+
+One source, `flare-edit-website/src/legal/docs.js`, feeds:
+- the website pages `/legal/<privacy|terms|eula|cookies|refunds|billing|acceptable-use|copyright>`
+  (footer, sign-in/sign-up, pricing, checkout and dashboard link to them);
+- the installer's licence page: `scripts/eula.mjs` writes `src-tauri/windows/EULA.rtf` before each
+  build. The page has an unticked **"I accept the License Agreement."** checkbox; Next stays disabled
+  until it's ticked (NSIS `MUI_LICENSEPAGE_CHECKBOX`, see `windows/hooks.nsh`). Updates run passive and
+  skip it;
+- the app's first-launch notice (`flare-edit-website/src/desktop/consent.js`), which records the accepted
+  `LEGAL_VERSION` and time in `localStorage["flare.legal"]` and asks again only when it changes.
+
+Text in `[[…]]` is shown as "To confirm" until FLAMESONE fills it in. Have a lawyer review the
+documents; bump `LEGAL_VERSION` for substantive changes.
+
 ## Code signing (removes "Unknown publisher")
 
 Windows shows the publisher from an **Authenticode signature by a publicly trusted CA** — nothing else
@@ -102,6 +117,6 @@ installer is downloaded. EV certificates no longer skip this.
 1. Bump `version` in `src-tauri/tauri.conf.json` (and `Cargo.toml`).
 2. Build (above), then **install and test that installer** (fresh install and an update over the
    previous version).
-3. `node scripts/release.mjs "What's new"` — checks the Authenticode signature, copies the installer to `lionz-website/public/desktop/`,
+3. `node scripts/release.mjs "What's new"` — checks the Authenticode signature, copies the installer to `flare-edit-website/public/desktop/`,
    writes `latest.json` and turns on the website's **Download for Windows** button.
 4. Commit and deploy the website. Installed apps see the update on their next launch.

@@ -2,7 +2,7 @@
   "name": "flare-edit-desktop",
   "private": true,
   "version": "1.0.0",
-  "description": "FLARE EDIT for Windows — Tauri shell around the shared lionz-website frontend",
+  "description": "FLARE EDIT for Windows — Tauri shell around the shared flare-edit-website frontend",
   "scripts": {
     "tauri": "tauri",
     "dev": "tauri dev",

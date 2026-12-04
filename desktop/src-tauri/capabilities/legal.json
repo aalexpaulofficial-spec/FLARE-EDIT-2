@@ -1,0 +1,24 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "legal",
+  "description": "Legal-document windows: bundled pages only; may close themselves and open email / web links in the browser.",
+  "windows": [
+    "legal-*"
+  ],
+  "permissions": [
+    "core:default",
+    "core:window:allow-close",
+    "opener:default",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        {
+          "url": "https://*"
+        },
+        {
+          "url": "mailto:*"
+        }
+      ]
+    }
+  ]
+}

@@ -93,7 +93,8 @@ fn handle(mut s: TcpStream) -> Option<String> {
     let query = target.split_once('?').map(|(_, q)| q).unwrap_or("");
     let has = |k: &str| query.split('&').any(|kv| kv.split('=').next() == Some(k));
     if has("code") {
-        respond(&mut s, "200 OK", "You’re signed in", "FLARE EDIT is opening your editor. You can close this tab and return to the app.");
+        // The app still has to redeem the code, so don't promise success here — it reports the outcome.
+        respond(&mut s, "200 OK", "Back to FLARE EDIT", "FLARE EDIT is finishing your sign-in. You can close this tab and return to the app.");
         Some(target.to_string())
     } else if has("error") || has("error_description") {
         let cancelled = query.contains("access_denied");
@@ -108,10 +109,11 @@ fn handle(mut s: TcpStream) -> Option<String> {
 }
 
 fn respond(s: &mut TcpStream, status: &str, title: &str, text: &str) {
+    let logo = include_str!("logo.b64").trim();
     let body = format!(
         r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>{title} — FLARE EDIT</title>
-<style>html,body{{margin:0;height:100%;background:#07040d;color:#f4f1fb;font:16px/1.5 system-ui,Segoe UI,sans-serif}}main{{min-height:100%;display:grid;place-items:center;text-align:center;padding:24px}}b{{display:inline-grid;place-items:center;width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#8b3dff,#ff8a3d);font:800 28px system-ui;margin-bottom:18px}}h1{{margin:0 0 8px;font-size:26px}}p{{margin:0;color:#b9b2c9;max-width:420px}}</style></head>
-<body><main><div><b>F</b><h1>{title}</h1><p>{text}</p></div></main>
+<style>html,body{{margin:0;height:100%;background:#07040d;color:#f4f1fb;font:16px/1.5 system-ui,Segoe UI,sans-serif}}main{{min-height:100%;display:grid;place-items:center;text-align:center;padding:24px}}img{{display:inline-block;width:56px;height:56px;border-radius:14px;margin-bottom:18px}}h1{{margin:0 0 8px;font-size:26px}}p{{margin:0;color:#b9b2c9;max-width:420px}}</style></head>
+<body><main><div><img src="data:image/png;base64,{logo}" alt="FLARE EDIT"><h1>{title}</h1><p>{text}</p></div></main>
 <script>if(location.hash.length>1&&!location.search)location.replace('/auth-callback?'+location.hash.slice(1));</script></body></html>"#
     );
     let _ = write!(

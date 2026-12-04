@@ -6,6 +6,15 @@
 ; A FLARE EDIT shortcut that was already on the desktop before this install (the user's own) is left
 ; alone, and no other file on the desktop is touched.
 
+; Licence page (bundle.licenseFile = windows/EULA.rtf, generated from the website's EULA): an
+; unticked "I accept the License Agreement." checkbox must be ticked before Next is enabled; Cancel
+; quits. These defines are read by MUI_PAGE_LICENSE, which Tauri's template inserts after this file.
+; The page is skipped for passive/silent runs (updates), so unchanged terms aren't asked again.
+!define MUI_LICENSEPAGE_CHECKBOX
+!define MUI_LICENSEPAGE_CHECKBOX_TEXT "I accept the License Agreement."
+!define MUI_LICENSEPAGE_TEXT_TOP "Scroll to read the agreement. Full EULA: https://flareedit.com/legal/eula"
+!define MUI_LICENSEPAGE_TEXT_BOTTOM "You must accept the License Agreement to install FLARE EDIT. Click Cancel if you do not accept."
+
 Var FeDesktopLnkBefore
 
 ; Remove the finish page's "Create desktop shortcut" checkbox.
