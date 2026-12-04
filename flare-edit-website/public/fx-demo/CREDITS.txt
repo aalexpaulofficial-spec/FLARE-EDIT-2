@@ -36,3 +36,39 @@ avatar-5.jpg — Photo by Moon Bouy — https://unsplash.com/photos/a-young-man-
   moto-10.jpg  Erik Mclean           https://unsplash.com/photos/JTvW7aAo7sE
   moto-11.jpg  viklundvisuals        https://unsplash.com/photos/DRZSodn4PO4
 
+
+
+== Downloaded from Unsplash on 2026-12-04 (Unsplash License, free for commercial use)
+pet-dog-beach.jpg  Oscar Sutton  https://unsplash.com/photos/yihlaRCCvd4
+pet-dog-jump.jpg  Ron Fung  https://unsplash.com/photos/VQJXJ4IaU_o
+pet-cat.jpg  Zoë Gayah Jonker  https://unsplash.com/photos/G7kUPmzi80E
+pet-cat-eyes.jpg  Wietse Jongsma  https://unsplash.com/photos/-zHNifD7GZA
+holi-crowd.jpg  John Thomas  https://unsplash.com/photos/LtE6W_JVTGc
+holi-colours.jpg  Dibakar Roy  https://unsplash.com/photos/QROlcp4oPiU
+diwali-lamps.jpg  Udayaditya Barua  https://unsplash.com/photos/xisPXJqwQkA
+diwali-circle.jpg  Suchandra Roy Chowdhury  https://unsplash.com/photos/cM8X2DDvnGE
+stadium-night.jpg  Eduard Delputte  https://unsplash.com/photos/65yjpk2HSlA
+football-grass.jpg  Connor Coyne  https://unsplash.com/photos/OgqWLzWRSaI
+xmas-tree.jpg  Morgane Le Breton  https://unsplash.com/photos/Ym4my-Xj8EY
+xmas-bokeh.jpg  Jim Luo  https://unsplash.com/photos/WCJ3IzfU3w0
+wedding-hill.jpg  Foto Pettine  https://unsplash.com/photos/IfjHaIoAoqE
+wedding-vineyard.jpg  Jose Nicdao  https://unsplash.com/photos/I56x7QeaZs8
+neon-crossing.jpg  Andre Benz  https://unsplash.com/photos/lQTf_EUo6Fk
+neon-moto.jpg  Hiep Duong  https://unsplash.com/photos/Z0aBm6359Oo
+concert-blue.jpg  Marcel Strauß  https://unsplash.com/photos/ubwn8GI9-2o
+concert-stage.jpg  Yvette de Wit  https://unsplash.com/photos/NYrVisodQ2M
+autumn-maple.jpg  Daniil Silantev  https://unsplash.com/photos/4XYoPai3Mv0
+blossom-lake.jpg  Mark Tegethoff  https://unsplash.com/photos/NMLv5HQZnK4
+blossom-branch.jpg  Kiriakos Verros  https://unsplash.com/photos/YljyOLIE_N0
+fireworks-night.jpg  Hưng Phạm  https://unsplash.com/photos/9xPjoOnzsfA
+fireworks-gold.jpg  DESIGNECOLOGIST  https://unsplash.com/photos/5mj5jLhYWpY
+snow-cabin.jpg  Ian Keefe  https://unsplash.com/photos/OgcJIKRnRC8
+snow-road.jpg  Da-shika  https://unsplash.com/photos/VyinI8Apc-0
+skate-air.jpg  Ilya Yarmosh  https://unsplash.com/photos/fQELbkwlyLM
+news-studio.jpg  mustafa alabri  https://unsplash.com/photos/JxzV1k-sfCU
+vlogger.jpg  Detail .co  https://unsplash.com/photos/5MRJkV_la-w
+surf-city.jpg  Queensland, Australia  https://unsplash.com/photos/9P5xjNzkoGU
+desert-road.jpg  Diego Jimenez  https://unsplash.com/photos/A-NVHPka9Rk
+dancer-studio.jpg  Karsten Winegeart  https://unsplash.com/photos/SQ5SFrjoXy4
+
+Removed 2026-12-04 under the content standard (fully clothed, family-friendly only): dancer-stage.jpg, people-flower.jpg.

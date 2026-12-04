@@ -57,7 +57,7 @@ export const VERSIONS = [
   },
 ];
 
-/** Display price for a version, e.g. { amount: '₹3', per: '30 days', free: false } or { amount: 'Free', per: 'forever', free: true }. */
+/** Display price for a version, e.g. { amount: '₹249', per: '30 days', free: false } or { amount: 'Free', per: 'forever', free: true }. */
 export const priceLabel = (v) => {
   const { inr } = priceOf(v.id);
   return { amount: fmtINR(inr), per: inr ? `${PLAN_DAYS} days` : 'forever', free: !inr };

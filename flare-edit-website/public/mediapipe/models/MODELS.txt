@@ -1,0 +1,7 @@
+On-device AI models used by FLARE EDIT (all run locally in the browser via MediaPipe Tasks).
+Source: Google MediaPipe model zoo (storage.googleapis.com/mediapipe-models). License: Apache License 2.0.
+
+selfie_segmenter.tflite            Background removal, AI Portrait Cutout (Portrait · Fast)
+selfie_multiclass_256x256.tflite   AI Portrait Cutout (Full Body · HD)
+efficientdet_lite0.tflite          Smart Reframe subject tracking
+blaze_face_short_range.tflite      AI Face Mosaic, Relight (face detection and tracking)

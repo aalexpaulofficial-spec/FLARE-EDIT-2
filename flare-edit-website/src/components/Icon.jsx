@@ -10,6 +10,7 @@ const PATHS = {
   aiChip: 'M4 4h8v8H4zM8 1v3M8 12v3M1 8h3M12 8h3M6.3 10l1.7-4 1.7 4M6.8 8.8h2.4',
   timeline: 'M2 4h12M2 8h8M2 12h10',
   wand: 'M3 13L11 5M10 1.8v2.2M14.2 6H12M13 3l-1.4 1.4',
+  filters: 'M6 10a3.6 3.6 0 1 0 0-7.2A3.6 3.6 0 0 0 6 10zM10 10a3.6 3.6 0 1 0 0-7.2A3.6 3.6 0 0 0 10 10zM8 13.6a3.6 3.6 0 1 0 0-7.2 3.6 3.6 0 0 0 0 7.2z',
   transition: 'M2 3h7v7H2zM7 6h7v7H7z',
   split: 'M2 2h12v12H2zM8 2v12M2 8h12',
   audio: 'M2 9V7M5 12V4M8 14V2M11 11V5M14 9V7',

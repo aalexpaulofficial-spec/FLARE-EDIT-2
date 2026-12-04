@@ -15,7 +15,8 @@ export default function SidePanel() {
   const count = useProject((p) => p.media.length);
   // Media open on the left → this column shows the clip Properties (no second media list).
   const mediaLeft = panel === 'media';
-  const propsHere = panel !== 'ai' && !mediaLeft;
+  // Properties or AI Tools on the left → this column is Project media.
+  const propsHere = panel !== 'ai' && panel !== 'props' && !mediaLeft;
   const view = mediaLeft ? 'props' : propsHere ? side : 'media';
   const first = useRef(true);
   // Selections made from inside this column (e.g. "Add to timeline") keep the media in view.
@@ -24,7 +25,7 @@ export default function SidePanel() {
     const down = (e) => {
       fromSide.current = !!e.target.closest?.('.side');
       // Clicking a clip (timeline or player) brings up its properties, even if already selected.
-      if (e.target.closest?.('.tl-clip, .viewer__stage')) setTimeout(() => getUI().selectedId && getUI().panel !== 'ai' && setUI({ side: 'props' }), 0);
+      if (e.target.closest?.('.tl-clip, .viewer__stage')) setTimeout(() => getUI().selectedId && getUI().panel !== 'ai' && getUI().panel !== 'props' && setUI({ side: 'props' }), 0);
     };
     window.addEventListener('pointerdown', down, true);
     return () => window.removeEventListener('pointerdown', down, true);

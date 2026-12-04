@@ -13,7 +13,7 @@ import './sections.css';
 function useEnterEditor() {
   const toast = useToast();
   return () => {
-    toast('Opening FLARE EDIT…', 'Start free — PLUS, PRO and ULTRA are ₹3 each.');
+    toast('Opening FLARE EDIT…', 'Start free — PLUS ₹249, PRO ₹499 and ULTRA ₹999 a month.');
     window.location.href = '/account.html?view=dashboard'; // sign in if needed, then ENTER STUDIO
   };
 }
@@ -186,7 +186,7 @@ export function Showcase() {
           <div className="lp-quote__body">
             <h3>Our promise</h3>
             <p>
-              FLARE EDIT exists so every creator can make videos that look and feel professional — without expensive software, powerful hardware or years of practice. Start free, and upgrade to PLUS, PRO or ULTRA for just ₹3.
+              FLARE EDIT exists so every creator can make videos that look and feel professional — without expensive software, powerful hardware or years of practice. Start free, and upgrade to PLUS, PRO or ULTRA from ₹249 a month.
             </p>
             <span className="lp-quote__by">The FLAMESONE team · Makers of FLARE EDIT</span>
           </div>

@@ -154,7 +154,7 @@ export default function EditorApp() {
         if (acc === null) {
           if (!warnedMissing) toast('Your profile is missing', 'Restore it from your dashboard to keep your plan and settings.', 'error');
           warnedMissing = true;
-        } else if (acc && acc.tier < before) toast('Your plan has ended', `You’re on ${acc.plan_name} now. Renew for ₹3 from Plans or your dashboard.`, 'error');
+        } else if (acc && acc.tier < before) toast('Your plan has ended', `You’re on ${acc.plan_name} now. Renew from Plans or your dashboard.`, 'error');
       });
     recheck();
     window.addEventListener('focus', recheck);

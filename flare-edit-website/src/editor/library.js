@@ -44,7 +44,7 @@ export const EFFECTS = [
   { id: 'fire-particles-overlay-04', name: 'Fire Particles Overlay 04', tier: 1, cat: 'Templates', swatch: ['#2a0a04', '#ff6a1f'], compose: 'fireparticles', demo: '/stock/people-street.jpg', thumbT: 2 },
   { id: 'starlight', name: 'Starlight', tier: 1, cat: 'Templates', swatch: ['#0c1424', '#cfe6ff'], compose: 'starlight', demo: '/stock/lake-shore.jpg', thumbT: 1.9 },
   { id: 'pet-dream-spark', name: 'Pet Dream Spark', tier: 1, cat: 'Templates', swatch: ['#123a66', '#cfe6ff'], compose: 'petdream', demo: '/stock/people-skate.jpg', thumbT: 1.3 },
-  { id: 'cover-flip', name: 'Cover Flip', tier: 1, cat: 'Templates', swatch: ['#8a6cf2', '#ffb3d9'], compose: 'coverflip', demo: '/stock/people-flower.jpg', thumbT: 0.3 },
+  { id: 'cover-flip', name: 'Cover Flip', tier: 1, cat: 'Templates', swatch: ['#8a6cf2', '#ffb3d9'], compose: 'coverflip', demo: '/stock/people-friends.jpg', thumbT: 0.3 },
   // Filmora-style library (reference order) — composed by engine/fxpack2.js
   { id: 'dynamic-flip-2', name: 'Dynamic Flip 2', tier: 1, cat: 'Templates', lib: true, order: 0, swatch: ['#2a2d35', '#8668e9'], compose: 'dynamic-flip-2', demo: '/stock/people-fashion.jpg', thumbT: 1.6 },
   { id: 'spiral-staircase-2', name: 'Spiral Staircase 2', tier: 1, cat: 'Templates', lib: true, order: 1, swatch: ['#2a2d35', '#8668e9'], compose: 'spiral-staircase-2', demo: '/stock/people-street.jpg', thumbT: 1.2 },

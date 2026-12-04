@@ -1,3 +1,4 @@
+import { CHROMA_DEFAULT } from './engine/srcfx.js';
 import {
   getProject, getUI, update, setUI, toast, undo, makeClip, uid, clipEnd, clipDuration, freeSlot, overlaps, trackAccepts, VISUAL_KINDS, renumberTracks,
 } from './store.js';
@@ -6,6 +7,7 @@ import { engine } from './engine/engine.js';
 import { FEATURE_TIER, FEATURE_LABEL, MAX_VIDEO_TRACKS, editionById, editionByTier, canUse } from './features.js';
 import { effectById, transitionById, TITLE_TEMPLATES, SPLIT_LAYOUTS, MASK_DEFAULTS, getMasks } from './library.js';
 import { splitById, polyBox, emptySlot } from './splits.js';
+import { filterById } from './engine/filters.js';
 
 /* ------------------------------------------------------------------ */
 /* Edition gating                                                     */
@@ -623,7 +625,13 @@ export function toggleKeyframe(clipId, prop) {
     const hit = arr.findIndex((f) => Math.abs(f.t - local) < 0.05);
     if (hit >= 0) arr.splice(hit, 1);
     else {
-      const v = prop.startsWith('color.') ? (x.color?.[prop.slice(6)] ?? 0) : prop.startsWith('audio.') ? (x[prop.slice(6)] ?? (prop === 'audio.volume' ? 1 : 0)) : x.transform[prop];
+      const v = prop.startsWith('color.')
+        ? (x.color?.[prop.slice(6)] ?? 0)
+        : prop.startsWith('audio.')
+          ? (x[prop.slice(6)] ?? (prop === 'audio.volume' ? 1 : 0))
+          : prop.startsWith('chroma.')
+            ? (x.chroma?.[prop.slice(7)] ?? CHROMA_DEFAULT[prop.slice(7)] ?? 0)
+            : x.transform[prop];
       arr.push({ t: local, v });
       arr.sort((a, b) => a.t - b.t);
     }
@@ -648,6 +656,39 @@ export function setAudioValue(clipId, key, value, opts) {
     },
     opts,
   );
+}
+
+/** Write a Chroma Key value; updates the keyframe at the playhead when that value is animated. */
+export function setChromaValue(clipId, key, value, opts) {
+  setClip(
+    clipId,
+    (x) => {
+      const arr = x.keyframes?.[`chroma.${key}`];
+      if (arr?.length) {
+        const local = timeStore.get().t - x.start;
+        const hit = arr.find((f) => Math.abs(f.t - local) < 0.05);
+        if (hit) hit.v = value;
+        else {
+          arr.push({ t: +local.toFixed(3), v: value });
+          arr.sort((a, b) => a.t - b.t);
+        }
+      } else x.chroma = { ...(x.chroma || {}), [key]: value };
+    },
+    opts,
+  );
+}
+
+/** Merge settings into one of a clip's AI tools (lens, erase, relight, mosaic, chroma, portrait). */
+export function setAiTool(clipId, group, patch, opts) {
+  setClip(clipId, (x) => void (x[group] = { ...(x[group] || {}), ...(typeof patch === 'function' ? patch(x[group] || {}) : patch) }), opts);
+}
+
+/** Reset one AI tool on a clip (and its keyframes). */
+export function resetAiTool(clipId, group) {
+  setClip(clipId, (x) => {
+    x[group] = null;
+    for (const k of Object.keys(x.keyframes || {})) if (k.startsWith(`${group}.`)) delete x.keyframes[k];
+  });
 }
 
 /** Write a colour value (−1…1); updates the keyframe at the playhead when that value is animated. */
@@ -998,4 +1039,168 @@ function pasteGroup(at) {
   setUI({ multiSel: made, selectedId: null });
   toast(`Pasted ${made.length} clips`, `At ${formatT(at)} on the timeline.`);
   return made[0];
+}
+
+/* ------------------------------------------------------------------ */
+/* Filters (Filters panel): one colour look per clip                  */
+/* ------------------------------------------------------------------ */
+const FILTERABLE = new Set(['video', 'image', 'generated', 'color']);
+
+/** Apply a filter look to a clip (replaces its current filter, keeps the intensity). */
+export function applyFilter(clipId, filterId, { quiet = false } = {}) {
+  const def = filterById(filterId);
+  if (!def) return false;
+  const c = getProject().clips.find((x) => x.id === clipId);
+  if (!c) {
+    toast('Select a clip first', 'Click a video or image clip on the timeline, then choose a filter.');
+    return false;
+  }
+  if (!FILTERABLE.has(c.kind)) {
+    toast('Filters apply to video and image clips', 'Select a clip in a video track, or drop the filter onto one.');
+    return false;
+  }
+  setClip(clipId, (x) => {
+    x.filter = { id: def.id, amount: x.filter?.amount ?? 1 };
+    if (x.off?.filter) x.off = { ...x.off, filter: false };
+  });
+  if (!quiet) toast(`Filter “${def.name}” applied`, `On ${c.name || 'the clip'} — adjust its intensity in the Filters panel or the Inspector.`);
+  return true;
+}
+
+/** Same filter on every video / image clip in the project. */
+export function applyFilterToAll(filterId) {
+  const def = filterById(filterId);
+  if (!def) return;
+  let n = 0;
+  update((p) => {
+    for (const c of p.clips) {
+      if (!FILTERABLE.has(c.kind)) continue;
+      c.filter = { id: def.id, amount: c.filter?.amount ?? 1 };
+      n++;
+    }
+    return n > 0;
+  });
+  toast(n ? `Filter “${def.name}” applied to ${n} clip${n === 1 ? '' : 's'}` : 'No video or image clips yet', n ? 'Undo (Ctrl+Z) puts the previous looks back.' : 'Add media to the timeline first.');
+}
+
+export function setFilterAmount(clipId, amount, opts) {
+  setClip(clipId, (x) => {
+    if (!x.filter) return false;
+    x.filter.amount = Math.max(0, Math.min(1, amount));
+  }, opts);
+}
+
+export function removeFilter(clipId) {
+  setClip(clipId, (x) => {
+    if (!x.filter) return false;
+    x.filter = null;
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Keyframes (timeline right-click menu)                              */
+/* ------------------------------------------------------------------ */
+const KF_EPS = 0.05;
+let kfClipboard = null; // { values: { prop: { v, ease } } }
+
+/** Keyframe times on a clip, merged across every animated property. */
+export function keyframeTimes(clip) {
+  const ts = [];
+  for (const arr of Object.values(clip?.keyframes || {})) for (const f of arr || []) if (!ts.some((x) => Math.abs(x - f.t) < KF_EPS)) ts.push(f.t);
+  return ts.sort((a, b) => a - b);
+}
+
+export function selectAllKeyframes(clipId) {
+  const c = getProject().clips.find((x) => x.id === clipId);
+  const n = keyframeTimes(c).length;
+  select(clipId);
+  setUI({ kfSel: { clipId, all: true } });
+  toast(`${n} keyframe${n === 1 ? '' : 's'} selected`, 'Right-click any of them to delete them or change their curve together.');
+}
+
+/** Delete the keyframe at time t (every property keyed there), or all of them when the clip's keyframes are all selected. */
+export function deleteKeyframeAt(clipId, t) {
+  setClip(clipId, (x) => {
+    let n = 0;
+    for (const [k, arr] of Object.entries(x.keyframes || {})) {
+      const keep = (arr || []).filter((f) => Math.abs(f.t - t) >= KF_EPS);
+      n += (arr || []).length - keep.length;
+      if (keep.length) x.keyframes[k] = keep;
+      else delete x.keyframes[k];
+    }
+    return n > 0;
+  });
+  setUI({ kfSel: null });
+}
+
+export function deleteAllKeyframes(clipId) {
+  const c = getProject().clips.find((x) => x.id === clipId);
+  const n = keyframeTimes(c).length;
+  if (!n) return;
+  setClip(clipId, (x) => {
+    // Each property keeps its first keyframe's value as its fixed value.
+    for (const [k, arr] of Object.entries(x.keyframes || {})) {
+      if (!arr?.length) continue;
+      const v = arr[0].v;
+      if (k.startsWith('color.')) x.color[k.slice(6)] = v;
+      else if (k.startsWith('audio.')) x[k.slice(6)] = v;
+      else if (k.startsWith('chroma.')) x.chroma = { ...(x.chroma || {}), [k.slice(7)]: v };
+      else if (k in (x.transform || {})) x.transform[k] = v;
+    }
+    x.keyframes = {};
+  });
+  setUI({ kfSel: null });
+  toast(`${n} keyframe${n === 1 ? '' : 's'} deleted`, 'Undo (Ctrl+Z) brings them back.');
+}
+
+export function copyKeyframeAt(clipId, t) {
+  const c = getProject().clips.find((x) => x.id === clipId);
+  const values = {};
+  for (const [k, arr] of Object.entries(c?.keyframes || {})) {
+    const f = (arr || []).find((x) => Math.abs(x.t - t) < KF_EPS);
+    if (f) values[k] = { v: f.v, ease: f.ease };
+  }
+  if (!Object.keys(values).length) return;
+  kfClipboard = { values };
+  toast('Keyframe copied', `${Object.keys(values).length} propert${Object.keys(values).length === 1 ? 'y' : 'ies'} — move the playhead and choose Paste Keyframe (Ctrl+V on a keyframe menu).`);
+}
+export const hasKeyframeClipboard = () => !!kfClipboard;
+
+/** Paste the copied keyframe at the playhead on this clip (replaces keyframes already there). */
+export function pasteKeyframe(clipId) {
+  if (!kfClipboard) return;
+  const c = getProject().clips.find((x) => x.id === clipId);
+  if (!c) return;
+  const t = +(timeStore.get().t - c.start).toFixed(3);
+  if (t < 0 || t > clipDuration(c)) return toast('Move the playhead over the clip', 'The keyframe is pasted at the playhead.');
+  setClip(clipId, (x) => {
+    for (const [k, { v, ease }] of Object.entries(kfClipboard.values)) {
+      const arr = (x.keyframes[k] ||= []).filter((f) => Math.abs(f.t - t) >= KF_EPS);
+      arr.push(ease ? { t, v, ease } : { t, v });
+      arr.sort((a, b) => a.t - b.t);
+      x.keyframes[k] = arr;
+    }
+  });
+  toast('Keyframe pasted', `At ${formatT(c.start + t)} on ${c.name || 'the clip'}.`);
+}
+
+/** Curve for the keyframe at t (or every keyframe when t is null): linear · curve · smooth · hold · in · out. */
+export function setKeyframeCurve(clipId, t, ease) {
+  setClip(clipId, (x) => {
+    for (const arr of Object.values(x.keyframes || {}))
+      for (const f of arr || []) {
+        if (t != null && Math.abs(f.t - t) >= KF_EPS) continue;
+        if (ease === 'linear') delete f.ease;
+        else f.ease = ease;
+      }
+  });
+}
+
+/** Curve of the keyframe at t ('linear' when not set / mixed). */
+export function keyframeCurveAt(clip, t) {
+  for (const arr of Object.values(clip?.keyframes || {})) {
+    const f = (arr || []).find((x) => Math.abs(x.t - t) < KF_EPS);
+    if (f) return f.ease || 'linear';
+  }
+  return 'linear';
 }

@@ -18,7 +18,7 @@ const Check = () => (
 );
 
 /**
- * Plan picker + checkout: Free + three ₹3 plans, access code, and Razorpay payment.
+ * Plan picker + checkout: Free + PLUS / PRO / ULTRA (30-day plans), access code, and Razorpay payment.
  * Owned plans show “Owned” (and switch the editor to them); higher plans can be bought, the current paid plan renewed.
  */
 export function PricingPanel({ initial, title, sub }) {
@@ -50,7 +50,7 @@ export function PricingPanel({ initial, title, sub }) {
       <header className="prc__head">
         <span className="prc__badge">FLARE EDIT by FLAMESONE</span>
         <h2>{title || 'Choose your FLARE EDIT plan'}</h2>
-        <p>{sub || `FLARE EDIT is free. PLUS, PRO and ULTRA are ₹3 each for ${PLAN_DAYS} days. Higher plans include everything below them.`}</p>
+        <p>{sub || `FLARE EDIT is free. PLUS is ₹249, PRO ₹499 and ULTRA ₹999 for ${PLAN_DAYS} days. Higher plans include everything below them.`}</p>
       </header>
 
       <div className="prc__grid" role="radiogroup" aria-label="Plans">
@@ -157,7 +157,7 @@ export function PlanGate() {
   return (
     <div className="prc-gate" role="dialog" aria-modal="true" aria-label="Choose your FLARE EDIT plan">
       <div className="prc-gate__card">
-        <PricingPanel initial="ultra" sub="Pick a plan to start editing. FLARE EDIT is free; PLUS, PRO and ULTRA are ₹3 each. FLARE AI tools are included with V4 — ULTRA." />
+        <PricingPanel initial="ultra" sub="Pick a plan to start editing. FLARE EDIT is free; PLUS is ₹249, PRO ₹499 and ULTRA ₹999 a month. FLARE AI tools are included with V4 — ULTRA." />
       </div>
     </div>
   );

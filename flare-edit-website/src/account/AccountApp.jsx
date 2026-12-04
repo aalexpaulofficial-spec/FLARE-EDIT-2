@@ -367,7 +367,7 @@ function SignUp({ go, setPendingEmail, prefill = '' }) {
     <form className="acc-form" onSubmit={submit} noValidate>
       <header className="acc-form__head">
         <h1>Create Your Account</h1>
-        <p>Enter your details to start editing — free forever, upgrades just ₹3.</p>
+        <p>Enter your details to start editing — free forever, upgrades from ₹249 a month.</p>
       </header>
       <GoogleButton label="Sign up with Google" />
       <div className="acc-or">
@@ -1198,7 +1198,7 @@ export function Dashboard({ session, demo }) {
       <section className="ad-card" aria-labelledby="ad-up-h">
         <div className="ad-cardhead">
           <h2 id="ad-up-h">{upgrades.length ? 'Upgrade options' : 'Plans'}</h2>
-          <p>₹3 for {PLAN_DAYS} days · renewing adds {PLAN_DAYS} days to the time you have left.</p>
+          <p>Each plan runs {PLAN_DAYS} days · renewing adds {PLAN_DAYS} days to the time you have left.</p>
         </div>
         <ul className="ad-plans">
           {PLANS.map((p) => {
@@ -1432,7 +1432,7 @@ export function Dashboard({ session, demo }) {
           </h1>
         </header>
         {!verified && <Notice msg={{ kind: 'warn', text: 'Verify your email address to purchase plans. Check your inbox for the link.' }} />}
-        {acc.expired && <Notice msg={{ kind: 'warn', text: `Your ${PLAN_NAME[acc.paid_plan_id]} plan expired on ${fmtDate(acc.plan_expires_at)}. You’re on the Free plan — renew for ₹3 to get every feature back.` }} />}
+        {acc.expired && <Notice msg={{ kind: 'warn', text: `Your ${PLAN_NAME[acc.paid_plan_id]} plan expired on ${fmtDate(acc.plan_expires_at)}. You’re on the Free plan — renew to get every feature back.` }} />}
         <Notice msg={flash} />
         <div className="ad-page" key={tab}>
           {tab === 'overview' ? overview : tab === 'subscription' ? subscription : tab === 'payments' ? paymentsPage : settings}

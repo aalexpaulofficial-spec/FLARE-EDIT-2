@@ -41,12 +41,12 @@ import {
   STOCK_COLORS,
 } from "../library.js";
 import { MAIN_TOOLS, MORE_TOOLS } from "./ToolRail.jsx";
-import { FLARE_TRANSITION_CATS, FLARE_EFFECT_CATS, FLARE_TITLE_CATS } from "../flarelib.js";
-
-/** FLARE EDIT Originals: one library section per category, in catalogue order. */
-const originals = (list, cats) => cats.map((c) => [c, list.filter((x) => x.group === c).map((x) => x.id)]);
+import { TRANSITION_REF_GROUPS, EFFECT_REF_GROUPS, TITLE_REF_GROUPS, applyCategoryPhotos } from "../refcats.js";
 import { TierBadge, LockedBadge, Slider, Empty, PanelResizer } from "./ui.jsx";
 import AIPanel from "./AIPanel.jsx";
+import PropertiesPanel from "./PropertiesPanel.jsx";
+import FiltersPanel from "./FiltersPanel.jsx";
+import { buildChips, useLibVersion } from "./libcats.js";
 import { FxCard, SplitCard } from "./FxLibrary.jsx";
 import { SPLIT_TEMPLATES } from "../splits.js";
 import { gradient } from "../../lib/color.js";
@@ -75,6 +75,9 @@ function PanelHead({ title, children }) {
   );
 }
 
+
+// Themed licensed preview photos for each library category (see refcats.js).
+applyCategoryPhotos({ TRANSITIONS, EFFECTS, TITLE_TEMPLATES });
 /* ------------------------------------------------------------------ */
 /* Media — reference layout: "Video" cards + "Music" rows              */
 /* ------------------------------------------------------------------ */
@@ -417,19 +420,79 @@ function StockPanel() {
 }
 
 /* ------------------------------------------------------------------ */
+/* Library sections — reference categories + search                   */
+/* ------------------------------------------------------------------ */
+function LibrarySections({ groups, all, kind, renderCard, lead = [], extra = [], gridClass = "fxc-grid" }) {
+  useLibVersion();
+  const [q, setQ] = useState("");
+  const [chip, setChip] = useState("All");
+  const byId = new Map(all.map((x) => [x.id, x]));
+  const needle = q.trim().toLowerCase();
+  const chips = buildChips(kind, groups, all, extra);
+  const cur = chips.find(([c]) => c === chip) || chips[0];
+  const raw =
+    cur[1] === null
+      ? [["", lead], ...groups.map(([head, ids]) => [head, ids])]
+      : cur[1] === "group"
+        ? groups.filter(([h]) => h === cur[0])
+        : [[cur[0], cur[1]]];
+  const sections = raw
+    .map(([head, list]) => [head, list.map((x) => (typeof x === "string" ? byId.get(x) : x)).filter(Boolean)])
+    .map(([head, list]) => [head, needle ? list.filter((x) => x.name.toLowerCase().includes(needle) || head.toLowerCase().includes(needle)) : list])
+    .filter(([, list]) => list.length);
+  return (
+    <>
+      <input
+        className="panel__search"
+        type="search"
+        placeholder={`Search ${kind}`}
+        aria-label={`Search ${kind}`}
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        onKeyDown={(e) => e.stopPropagation()}
+      />
+      <LibChips chips={chips} chip={cur[0]} setChip={setChip} />
+      {!sections.length && (
+        <p className="panel__hint">
+          {chip === "Favorites" && !needle ? `No favourite ${kind} yet — tap the star on any card to add it here.` : `No ${kind} match${needle ? ` “${q}”` : ""}${chip !== "All" ? ` in ${chip}` : ""}.`}
+        </p>
+      )}
+      {sections.map(([head, list]) => (
+        <div key={head || "lead"}>
+          {head && (
+            <h3 className="panel__sub">
+              {head} <span className="panel__count">{list.length}</span>
+            </h3>
+          )}
+          <div className={gridClass}>{list.map((x, i) => renderCard(x, i))}</div>
+        </div>
+      ))}
+    </>
+  );
+}
+
+/** Rounded category chips (All selected by default). */
+function LibChips({ chips, chip, setChip }) {
+  return (
+    <div className="lib-chips" role="tablist" aria-label="Categories">
+      {chips.map(([c, ids]) => (
+        <button key={c} type="button" role="tab" aria-selected={chip === c} className={`lib-chip ${chip === c ? "is-on" : ""}`} onClick={() => setChip(c)}>
+          {c === "Favorites" && (
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z" />
+            </svg>
+          )}
+          {c}
+          {Array.isArray(ids) && c === "Favorites" && ids.length > 0 && <em>{ids.length}</em>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* Titles                                                             */
 /* ------------------------------------------------------------------ */
-/** Titles, organised by category (Default Title first). Each template appears exactly once. */
-const TITLE_GROUPS = [
-  ["", ["default"]],
-  ["YouTube Lower Thirds", ["social-media-lower-third-01"]],
-  ["Facebook Lower Thirds", ["social-media-lower-third-05"]],
-  ["WhatsApp Lower Thirds", ["social-media-lower-third-03"]],
-  ["Instagram & Social", ["social-media-lower-third-04", "social-media-lower-third-12", "social-media-title-01"]],
-  ["Subscribe & Outro", ["creator-youtube-title-01", "subscribe-title-09", "subscribe-title-05", "outro-youtube-title-06", "outro-youtube-title-01", "social-end-title-14"]],
-  ["Gaming, News & More", ["gaming-lower-third-1", "road-trip-lowerthird-3", "news-style-lower-third-03", "typewriter-title-04"]],
-  ...originals(TITLE_TEMPLATES, FLARE_TITLE_CATS),
-];
 
 function TitlesPanel() {
   const t = useUI((u) => u.version) && tier();
@@ -440,23 +503,15 @@ function TitlesPanel() {
         Drag a title onto the timeline — it lands on the video layer where you
         drop it, or on a new layer created above. Click to add at the playhead.
       </p>
-      {TITLE_GROUPS.map(([head, ids]) => [head, ids.map((id) => TITLE_TEMPLATES.find((tp) => tp.id === id)).filter(Boolean)]).map(([head, list]) => (
-        <div key={head || "lib"}>
-          {head && <h3 className="panel__sub">{head}</h3>}
-          <div className="fxc-grid">
-            {list.map((tp) => (
-              <FxCard
-                key={tp.id}
-                kind="title"
-                item={tp}
-                onApply={() => addTitle(tp.id)}
-                dragPayload={{ type: "title", id: tp.id }}
-                onDragStart={setDrag}
-              />
-            ))}
-          </div>
-        </div>
-      ))}
+      <LibrarySections
+        kind="titles"
+        groups={TITLE_REF_GROUPS}
+        all={TITLE_TEMPLATES}
+        lead={TITLE_TEMPLATES.filter((tp) => tp.id === "default")}
+        renderCard={(tp) => (
+          <FxCard key={tp.id} kind="title" item={tp} onApply={() => addTitle(tp.id)} dragPayload={{ type: "title", id: tp.id }} onDragStart={setDrag} />
+        )}
+      />
     </div>
   );
 }
@@ -468,49 +523,19 @@ function TitlesPanel() {
 /* ------------------------------------------------------------------ */
 /* Effects                                                            */
 /* ------------------------------------------------------------------ */
-/**
- * Library categories (like Titles). Every item appears exactly once; anything not listed in a
- * category lands in "Other" so nothing can silently disappear from the panel.
- */
-function groupItems(groups, all) {
-  const byId = new Map(all.map((x) => [x.id, x]));
-  const used = new Set();
-  const out = groups.map(([head, ids]) => [
-    head,
-    ids
-      .filter((id) => byId.has(id) && !used.has(id))
-      .map((id) => {
-        used.add(id);
-        return byId.get(id);
-      }),
-  ]);
-  const rest = all.filter((x) => !used.has(x.id));
-  if (rest.length) out.push(["Other", rest]);
-  return out.filter(([, list]) => list.length);
-}
 
-const TRANSITION_GROUPS = [
-  ["Basic", ["fade", "dissolve", "fadedissolve"]],
-  ["Seasonal & Sparkle", ["christmas-02", "santa-sparkle-01", "merry-christmas-06", "sequin-particles-01", "santa-sparkle-02", "santa-sparkle-05", "sparkle-07"]],
-  ["Sound FX", ["photo-freeze-sfx", "glitch-blocks-sfx", "flash-zoom-out-sfx", "lightning"]],
-  ["Motion & Blur", ["train-right", "fast-motion-blur-right", "glitch-blur", "seamless"]],
-  ["YouTube & Commercial", ["youtube-01", "youtube-02", "dynamic-commercial-1", "dynamic-commercial-2", "dynamic-commercial-3", "dynamic-commercial-4", "dynamic-commercial-5"]],
-  ["Ink & Brush", ["moonlight-04", "moonlight-05", "romantic-03", "ink-brush", "travel-memories-2", "glowink"]],
-  ["Light & Zoom", ["filmburn", "cinematic-02", "flashback-zoom", "lightning-zoom", "glowswitch", "revelation", "tropical"]],
-  ["Creative & 3D", ["grid-01", "tear-paper-recovery", "depth-slice", "photo-switch-left", "strobe-split-03", "multilayer-prism-1", "row-split", "slide3d", "carousel-close", "carousel-right"]],
-  ...originals(TRANSITIONS, FLARE_TRANSITION_CATS),
-];
 
-const EFFECT_GROUPS = [
-  ["3D Display", ["dynamic-flip-1", "dynamic-flip-2", "rotating-prism", "circular-display-1", "circular-display-2", "circular-display-3", "double-rotation", "spiral-staircase-1", "spiral-staircase-2", "spiral-upward", "cover-flip"]],
-  ["Screen Projection", ["screen-projection-1", "screen-projection-2", "screen-projection-3"]],
-  ["Slideshow & Film", ["lineup-draw", "album-sliding", "simple-sliding", "3d-slideshow-6", "3d-slideshow-9", "4-film-slide-1", "film-slide-4", "gallery-view", "film-rolling", "3d-film-rolling", "film-slides-2", "rolling-screen-open"]],
-  ["Grid Layouts", ["9-grid-slide", "9-grid-flip"]],
-  ["Frames & Overlays", ["ig-popup", "retro-phoframe-1", "retro-fade-overlay-02", "colorful-overlay-07", "cinema-21-9", "shiny-gold-overlay-08", "tight-focus"]],
-  ["Particles & Light", ["lightning-strikes-01", "star-particles-overlay-04", "spark-orbit", "fire-particles-overlay-04", "starlight", "pet-dream-spark"]],
-  ["Sound FX", ["arc-whoosh-sfx"]],
-  ...originals(EFFECTS, FLARE_EFFECT_CATS),
-];
+
+// Effects-only chips, picked by what each effect does (name keywords).
+const EFFECT_EXTRA = (() => {
+  const ids = new Set(EFFECT_REF_GROUPS.flatMap(([, x]) => x));
+  const pick = (re) => EFFECTS.filter((e) => ids.has(e.id) && re.test(e.name)).map((e) => e.id);
+  return [
+    ["Cinematic", pick(/cinema|film|movie|letterbox|vhs|grain|lens|bokeh|halation|anamorph|noir|retro|vintage|super ?8|scope|flare|teal/i)],
+    ["Portrait", pick(/portrait|face|skin|beauty|soft|dream|glow|haze|bloom|blur|focus|tilt|vignette|spotlight/i)],
+    ["Creative", pick(/glitch|kaleido|duotone|neon|comic|pixel|mirror|prism|art|sketch|cartoon|pop|halftone|mosaic|rgb|psyche|rainbow|split|color/i)],
+  ];
+})();
 
 function EffectsPanel() {
   const sel = useUI((u) => u.selectedId);
@@ -522,24 +547,15 @@ function EffectsPanel() {
           ? "Click an effect to apply it to the selected clip, or drag it onto any clip."
           : "Select a clip on the timeline, or drag an effect onto a clip."}
       </p>
-      {groupItems(EFFECT_GROUPS, EFFECTS.filter((e) => e.cat === "Templates" && !e.hidden)).map(([head, list]) => (
-        <div key={head || "lib"}>
-          {head && <h3 className="panel__sub">{head}</h3>}
-          <div className="fxc-grid">
-            {list.map((e, i) => (
-              <FxCard
-                key={e.id}
-                kind="effect"
-                item={e}
-                index={i}
-                onApply={() => applyEffect(sel, e.id)}
-                dragPayload={{ type: "effect", id: e.id }}
-                onDragStart={setDrag}
-              />
-            ))}
-          </div>
-        </div>
-      ))}
+      <LibrarySections
+        kind="effects"
+        groups={EFFECT_REF_GROUPS}
+        all={EFFECTS}
+        extra={EFFECT_EXTRA}
+        renderCard={(e, i) => (
+          <FxCard key={e.id} kind="effect" item={e} index={i} onApply={() => applyEffect(sel, e.id)} dragPayload={{ type: "effect", id: e.id }} onDragStart={setDrag} />
+        )}
+      />
     </div>
   );
 }
@@ -554,24 +570,22 @@ function TransitionsPanel() {
   return (
     <div className="panel">
       <PanelHead title="Transitions" />
-      {groupItems(TRANSITION_GROUPS, TRANSITIONS.filter((tr) => tr.fx && !tr.hidden)).map(([head, list]) => (
-        <div key={head || "lib"}>
-          {head && <h3 className="panel__sub">{head}</h3>}
-          <div className="fxc-grid">
-            {list.map((tr, i) => (
-              <FxCard
-                key={tr.id}
-                kind="transition"
-                item={tr}
-                index={i}
-                onApply={() => applyTransition(sel, tr.id, edge, tr.dur && dur === 0.8 ? tr.dur : dur)}
-                dragPayload={{ type: "transition", id: tr.id, duration: tr.dur && dur === 0.8 ? tr.dur : dur }}
-                onDragStart={setDrag}
-              />
-            ))}
-          </div>
-        </div>
-      ))}
+      <LibrarySections
+        kind="transitions"
+        groups={TRANSITION_REF_GROUPS}
+        all={TRANSITIONS}
+        renderCard={(tr, i) => (
+          <FxCard
+            key={tr.id}
+            kind="transition"
+            item={tr}
+            index={i}
+            onApply={() => applyTransition(sel, tr.id, edge, tr.dur && dur === 0.8 ? tr.dur : dur)}
+            dragPayload={{ type: "transition", id: tr.id, duration: tr.dur && dur === 0.8 ? tr.dur : dur }}
+            onDragStart={setDrag}
+          />
+        )}
+      />
     </div>
   );
 }
@@ -820,29 +834,31 @@ const TEMPLATE_GROUPS = [
   ["Other", (n) => n < 2],
 ];
 
+const isRectSlot = (pts) => pts.length === 4 && pts.every(([x, y]) => pts.filter(([a]) => Math.abs(a - x) < 1e-3).length === 2 && pts.filter(([, b]) => Math.abs(b - y) < 1e-3).length === 2);
+const SPLIT_GROUPS = TEMPLATE_GROUPS.map(([head, test]) => [head.replace("Split Screen · ", ""), SPLIT_TEMPLATES.filter((tpl) => test(tpl.slots.length)).map((t) => t.id)]).filter(([, ids]) => ids.length);
+const SPLIT_EXTRA = [
+  ["Grid", SPLIT_TEMPLATES.filter((t) => t.slots.length > 1 && t.slots.every(isRectSlot)).map((t) => t.id)],
+  ["Diagonal & Shapes", SPLIT_TEMPLATES.filter((t) => t.slots.some((sl) => !isRectSlot(sl))).map((t) => t.id)],
+];
+
 function TemplatesPanel() {
   return (
     <div className="panel">
       <PanelHead title="Split Screen" />
-      {TEMPLATE_GROUPS.map(([head, test]) => [head, SPLIT_TEMPLATES.filter((tpl) => test(tpl.slots.length))])
-        .filter(([, list]) => list.length)
-        .map(([head, list]) => (
-          <div key={head}>
-            <h3 className="panel__sub">{head}</h3>
-            <div className="fxc-grid spc-grid">
-              {list.map((tpl) => (
-                <SplitCard
-                  key={tpl.id}
-                  tpl={tpl}
-                  onApply={() => addSplitClip(tpl.id)}
-                  onDragStart={setDrag}
-                />
-              ))}
-            </div>
-          </div>
-        ))}
+      <LibrarySections
+        kind="split screens"
+        groups={SPLIT_GROUPS}
+        all={SPLIT_TEMPLATES}
+        extra={SPLIT_EXTRA}
+        gridClass="fxc-grid spc-grid"
+        renderCard={(tpl) => <SplitCard key={tpl.id} tpl={tpl} onApply={() => addSplitClip(tpl.id)} onDragStart={setDrag} />}
+      />
     </div>
   );
+}
+
+function FiltersPanelHost() {
+  return <FiltersPanel onDragStart={setDrag} />;
 }
 
 export default function ToolPanel() {
@@ -853,9 +869,11 @@ export default function ToolPanel() {
       stock: StockPanel,
       titles: TitlesPanel,
       effects: EffectsPanel,
+      filters: FiltersPanelHost,
       transitions: TransitionsPanel,
       templates: TemplatesPanel,
       ai: AIPanel,
+      props: PropertiesPanel,
       tools: ToolsPanel,
     }[panel] || MediaPanel;
   return (

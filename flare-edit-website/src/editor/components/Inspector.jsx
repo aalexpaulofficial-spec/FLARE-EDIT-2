@@ -29,6 +29,10 @@ import { setMaskValue, resetMaskProp, resetMask, addMask, deleteMask, selectMask
 import { canUse, editionById } from '../features.js';
 import { Section, Slider, Toggle, Seg, LockedBadge, Empty, PanelResizer } from './ui.jsx';
 import { gradient } from '../../lib/color.js';
+import { filterById } from '../engine/filters.js';
+import TitleFxPicker from './TitleFx.jsx';
+import ColorModes from './ColorModes.jsx';
+import AiTools from './AiTools.jsx';
 
 /** Show a just-changed transition in the preview: park the playhead inside it (only while paused). */
 function showTransition(clip, k, duration) {
@@ -338,6 +342,7 @@ export default function Inspector() {
             <TransformSection clip={clip} t={t} />
             <CompositeSection clip={clip} t={t} blends={BLENDS} blendLocked={lockedAt('blendModes')} />
             {clip.kind !== 'text' && <CropSection clip={clip} />}
+            <AiTools clip={clip} t={t} />
           </>
         )}
         {tab === 'video' && clip.kind === 'split' && <SplitInspector clip={clip} />}
@@ -494,6 +499,11 @@ export default function Inspector() {
             </label>
           </Section>
         )}
+        {clip.kind === 'text' && clip.text && (
+          <Section title="Title Effects">
+            <TitleFxPicker text={clip.text} onSet={(k, v, isLive) => set((c) => void (c.text[k] = v), isLive ? live : undefined)} />
+          </Section>
+        )}
 
           </>
         )}
@@ -532,7 +542,7 @@ export default function Inspector() {
         )}
         {tab === 'audio' && hasAudio && <AudioInspector clip={clip} t={t} locked={lockedAt('proAudio')} />}
 
-        {tab === 'color' && (visual && clip.kind !== 'text' ? <ColorInspector clip={clip} /> : <TabEmpty>Colour grading applies to video, image and background clips.</TabEmpty>)}
+        {tab === 'color' && (visual && clip.kind !== 'text' ? <ColorModes clip={clip} /> : <TabEmpty>Colour grading applies to video, image and background clips.</TabEmpty>)}
 
         {tab === 'video' && (
           <>
@@ -554,6 +564,23 @@ export default function Inspector() {
                 </div>
               );
             })}
+          </Section>
+        )}
+
+        {visual && clip.kind !== 'text' && (
+          <Section title="FILTER" right={<button className="link-btn" onClick={() => setUI({ panel: 'filters' })}>{clip.filter ? 'Change' : '+ Add'}</button>}>
+            {!clip.filter || !filterById(clip.filter.id) ? (
+              <p className="insp-hint">No filter yet — open Filters and click one.</p>
+            ) : (
+              <div className="fx-row">
+                <div className="fx-row__body">
+                  <Slider label={filterById(clip.filter.id).name} value={clip.filter.amount ?? 1} min={0} max={1} step={0.01} format={(v) => `${Math.round(v * 100)}%`} onChange={(v) => set((c) => void (c.filter.amount = v), live)} />
+                </div>
+                <button className="fx-row__x" onClick={() => set((c) => void (c.filter = null))} title="Remove filter">
+                  ×
+                </button>
+              </div>
+            )}
           </Section>
         )}
 

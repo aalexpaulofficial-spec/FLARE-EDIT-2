@@ -19,10 +19,13 @@
   overflow: hidden;
   border-radius: 12px;
   font-family: Inter, system-ui, sans-serif;
-  color: #fff;
-  background: #17191a;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 22px 54px -14px rgba(0, 0, 0, 0.85);
+  color: #f6f6f6;
+  background: linear-gradient(180deg, #242424 0%, #1a1a1a 100%);
+  border: 1px solid #353535;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.35),
+    0 24px 60px -18px rgba(0, 0, 0, 0.9),
+    0 10px 40px -20px #ff7a1a;
   animation: toast-in 0.35s var(--ease-out) both;
 }
 /* time-left bar, same as the editor notifications */
@@ -33,7 +36,8 @@
   bottom: 0;
   height: 2px;
   width: 100%;
-  background: #dbff02;
+  background: linear-gradient(90deg, #ff7a1a, rgba(255, 122, 26, 0.4));
+  opacity: 0.85;
   transform-origin: left;
   animation: toast-timer 3.6s linear both;
 }
@@ -44,8 +48,8 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  border: 2px solid rgba(219, 255, 2, 0.22);
-  border-top-color: #dbff02;
+  border: 2px solid rgba(255, 122, 26, 0.22);
+  border-top-color: #ff7a1a;
   animation: toast-spin 0.8s linear infinite;
 }
 @keyframes toast-spin { to { transform: rotate(360deg); } }
@@ -54,14 +58,14 @@
   display: block;
   font-size: 14.5px;
   font-weight: 600;
-  color: #fff;
+  color: #f6f6f6;
 }
 
 .toast span:not(.toast__dot) {
   display: block;
   margin-top: 2px;
   font-size: 13px;
-  color: #a1a3a5;
+  color: #aaaaaa;
 }
 
 @keyframes toast-in {

@@ -1,13 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Icon from '../../components/Icon.jsx';
 import {
   useProject, useUI, getProject, getUI, update, setUI, checkpoint, clipDuration, clipEnd, trackAccepts, freeSlot, overlaps, projectDuration, toast, undo, redo,
 } from '../store.js';
 import { useTime, formatTC, formatShort, timeStore, FPS } from '../timeStore.js';
 import { engine } from '../engine/engine.js';
+import { loadImg } from './FxLibrary.jsx';
+import { renderTransition } from '../engine/fxpack.js';
 import {
-  select, addMedia, addTitle, addGenerated, applyEffect, applyTransition, addSplitClip, addMask, insertTrack, renameTrack, deleteTrack, splitAtPlayhead, splitAt, deleteClip, duplicateClip, detachAudio, copyClip, pasteClip, hasClipboard, deleteSelection, addTrack, setTrack, requireFeature, tier, setClip,
-  clampTitles, canHostTitle, videoLayerFor, addEffectLayer,
+  select, addMedia, addTitle, addGenerated, applyEffect, applyFilter, applyTransition, addSplitClip, addMask, insertTrack, renameTrack, deleteTrack, splitAtPlayhead, splitAt, deleteClip, duplicateClip, detachAudio, copyClip, pasteClip, hasClipboard, deleteSelection, addTrack, setTrack, requireFeature, tier, setClip,
+  clampTitles, canHostTitle, videoLayerFor, addEffectLayer, seek,
+  keyframeTimes, keyframeCurveAt, selectAllKeyframes, deleteKeyframeAt, deleteAllKeyframes, copyKeyframeAt, pasteKeyframe, hasKeyframeClipboard, setKeyframeCurve,
 } from '../actions.js';
 import { VISUAL_KINDS } from '../store.js';
 import { BACKGROUNDS, GEN_PALETTES, TITLE_TEMPLATES, effectById, transitionById, getMasks } from '../library.js';
@@ -16,6 +20,8 @@ import { vfxCards, loadVfxCards } from '../engine/vfx/index.js';
 import { canUse } from '../features.js';
 import { splitById, polyLabel } from '../splits.js';
 import { DRAG_TYPE, dragState } from './Panels.jsx';
+import RenderButton from './RenderButton.jsx';
+import { SEG } from '../engine/rendercache.js';
 import { gradient } from '../../lib/color.js';
 
 /** Playhead timecode in the timeline's top-left corner (reference layout). */
@@ -49,7 +55,9 @@ function junctions(clips, trackId) {
   const list = clips.filter((c) => c.trackId === trackId && !c.parentId).sort((a, b) => a.start - b.start);
   const out = [];
   for (let i = 1; i < list.length; i++) {
-    if (Math.abs(clipEnd(list[i - 1]) - list[i].start) < 0.06) out.push({ a: list[i - 1], b: list[i], t: list[i].start });
+    // Touching clips, or B overlapping the end of A (snapping off): the transition sits on that cut / overlap.
+    const gap = list[i].start - clipEnd(list[i - 1]);
+    if (gap < 0.06 && list[i].start > list[i - 1].start + 0.1) out.push({ a: list[i - 1], b: list[i], t: list[i].start, overlap: Math.max(0, -gap) });
   }
   return out;
 }
@@ -259,18 +267,25 @@ export function renderSegments(p) {
   return out;
 }
 
-/** Thin bar along the top of the ruler: red = needs rendering, green = rendered (Render preview). */
+/**
+ * Render status along the top of the ruler, one block per render section (engine/rendercache.js):
+ * red/orange = not rendered (or changed since), striped = rendering now, green = rendered and up to date.
+ * States come from the engine (ui.renderSegs), so they only turn green after a section is really encoded.
+ */
 function RenderBar({ zoom }) {
-  // select the stable clips array, derive segments in a memo (a fresh array from a selector would loop React)
-  const clips = useProject((p) => p.clips);
-  const segs = useMemo(() => renderSegments({ clips }), [clips]);
-  const rendered = useUI((u) => u.previewRender?.state === 'ready');
-  if (!segs.length) return null;
+  const dur = useProject((p) => projectDuration(p));
+  const states = useUI((u) => u.renderSegs);
+  if (!(dur > 0)) return null;
+  const n = Math.ceil(dur / SEG - 1e-6);
+  const label = { done: 'Rendered — plays smoothly, will not be rendered again', busy: 'Rendering this section…', todo: 'Not rendered — click Render for smooth playback' };
   return (
     <div className="tl-renderbar" aria-hidden="true">
-      {segs.map(([a, b]) => (
-        <span key={`${a}-${b}`} className={rendered ? 'is-done' : ''} style={{ left: a * zoom, width: Math.max(2, (b - a) * zoom) }} title={rendered ? 'Rendered — plays smoothly' : 'Needs rendering — click Render in the preview bar for smooth playback'} />
-      ))}
+      {Array.from({ length: n }, (_, i) => {
+        const a = i * SEG;
+        const b = Math.min(dur, a + SEG);
+        const st = states?.[i] || 'todo';
+        return <span key={i} className={`is-${st}`} style={{ left: a * zoom, width: Math.max(2, (b - a) * zoom - 1) }} title={label[st]} />;
+      })}
     </div>
   );
 }
@@ -397,7 +412,8 @@ function ClipView({ clip, track, zoom, media, selected, joinedIn, titles, select
   const dur = clipDuration(clip);
   const w = Math.max(6, dur * zoom);
   const local = useTime() - clip.start;
-  const kfs = Object.entries(clip.keyframes || {}).flatMap(([k, a]) => (a || []).map((f) => ({ k, t: f.t })));
+  const kfTimes = keyframeTimes(clip);
+  const kfSel = useUI((u) => u.kfSel);
 
   // Filmora: a video clip carries its own sound as a waveform band under the filmstrip until it's detached.
   const videoWave = clip.kind === 'video' && !!media?.waveform && media.hasAudio !== false && !clip.audioDetached;
@@ -448,6 +464,7 @@ function ClipView({ clip, track, zoom, media, selected, joinedIn, titles, select
       return best;
     };
     let started = false;
+    let guide = null;
     const onMove = (ev) => {
       if (!started) {
         if (Math.abs(ev.clientX - sx) < 3 && Math.abs(ev.clientY - sy) < 3) return;
@@ -464,7 +481,13 @@ function ClipView({ clip, track, zoom, media, selected, joinedIn, titles, select
             let ns = Math.max(0, orig.start + d);
             const s1 = snap(ns);
             const s2 = snap(ns + dur) - dur;
-            ns = Math.abs(s1 - ns) <= Math.abs(s2 - ns) ? s1 : s2;
+            // Snap whichever edge is nearest to a target (an edge that found nothing doesn't count).
+            const d1 = s1 !== ns ? Math.abs(s1 - ns) : Infinity;
+            const d2 = s2 !== ns ? Math.abs(s2 - ns) : Infinity;
+            const useStart = d1 <= d2;
+            const snapped = Math.min(d1, d2) < Infinity;
+            if (snapped) ns = useStart ? s1 : s2;
+            guide = snapped ? (useStart ? ns : ns + dur) : null;
             c.start = Math.max(0, ns);
             const el = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('[data-track]');
             const target = el && p.tracks.find((t) => t.id === el.dataset.track);
@@ -476,7 +499,9 @@ function ClipView({ clip, track, zoom, media, selected, joinedIn, titles, select
             if (MEDIA_KINDS.has(c.kind)) dd = Math.max(dd, -orig.in / sp);
             dd = Math.max(dd, -orig.start);
             dd = Math.min(dd, dur - 0.1);
-            const ns = snap(orig.start + dd);
+            const raw = orig.start + dd;
+            const ns = snap(raw);
+            guide = ns !== raw ? ns : null;
             dd = ns - orig.start;
             c.start = orig.start + dd;
             c.in = orig.in + dd * sp;
@@ -490,7 +515,9 @@ function ClipView({ clip, track, zoom, media, selected, joinedIn, titles, select
             });
           } else {
             const sp = orig.speed || 1;
-            let ne = snap(clipEnd(orig) + d);
+            const rawEnd = clipEnd(orig) + d;
+            let ne = snap(rawEnd);
+            guide = ne !== rawEnd ? ne : null;
             ne = Math.max(orig.start + 0.1, ne);
             let out = orig.in + (ne - orig.start) * sp;
             if (MEDIA_KINDS.has(c.kind)) out = Math.min(out, mediaDur);
@@ -499,14 +526,22 @@ function ClipView({ clip, track, zoom, media, selected, joinedIn, titles, select
         },
         { history: false },
       );
+      // Magnetic snapping guide (accent line) at the edge we snapped to.
+      if (getUI().snapGuide !== guide) setUI({ snapGuide: guide });
     };
     const onUp = () => {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
       document.body.classList.remove('is-dragging');
+      if (getUI().snapGuide != null) setUI({ snapGuide: null });
       if (!started) return;
       const p = getProject();
       const c = p.clips.find((x) => x.id === clip.id);
+      // Snapping OFF: clips go exactly where they're dropped — gaps and overlaps are kept as dragged.
+      if (!snapOn) {
+        if (mode !== 'move' && kids.length) clampTitles(clip.id);
+        return;
+      }
       if (c && overlaps(p.clips, c.trackId, c.start, clipDuration(c), c.id)) {
         if (mode === 'move') {
           const s = freeSlot(p.clips, c.trackId, c.start, clipDuration(c), c.id);
@@ -698,10 +733,29 @@ function ClipView({ clip, track, zoom, media, selected, joinedIn, titles, select
       >
         ×
       </button>
-      {clip.transitionIn && !joinedIn && <span className="tl-tr tl-tr--in" style={{ width: Math.max(8, clip.transitionIn.duration * zoom) }} title={transitionById(clip.transitionIn.type)?.name} />}
-      {clip.transitionOut && <span className="tl-tr tl-tr--out" style={{ width: Math.max(8, clip.transitionOut.duration * zoom) }} title={transitionById(clip.transitionOut.type)?.name} />}
-      {kfs.map((f, i) => (
-        <b key={i} className={`tl-kf ${Math.abs(f.t - local) < 0.05 ? 'is-on' : ''}`} style={{ left: f.t * zoom - 4 }} />
+      {clip.transitionIn && !joinedIn && <EdgeTransition clip={clip} edge="in" zoom={zoom} media={media} />}
+      {clip.transitionOut && <EdgeTransition clip={clip} edge="out" zoom={zoom} media={media} />}
+      {kfTimes.map((t) => (
+        <b
+          key={t}
+          className={`tl-kf is-live ${Math.abs(t - local) < 0.05 ? 'is-on' : ''} ${kfSel?.clipId === clip.id && (kfSel.all || Math.abs(kfSel.t - t) < 0.05) ? 'is-sel' : ''} ${keyframeCurveAt(clip, t) !== 'linear' ? `is-${keyframeCurveAt(clip, t)}` : ''}`}
+          style={{ left: t * zoom - 5 }}
+          title={`Keyframe at ${formatShort(t)} — click to jump here, right-click for options`}
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            select(clip.id);
+            setUI({ kfSel: { clipId: clip.id, t } });
+            seek(clip.start + t);
+          }}
+          onContextMenu={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            select(clip.id);
+            const all = getUI().kfSel?.clipId === clip.id && getUI().kfSel.all;
+            setUI({ kfSel: all ? getUI().kfSel : { clipId: clip.id, t }, kfMenu: { clipId: clip.id, t, x: e.clientX, y: e.clientY } });
+          }}
+        />
       ))}
       <span className="tl-handle tl-handle--l" onPointerDown={(e) => onPointerDown(e, 'left')} />
       <span className="tl-handle tl-handle--r" onPointerDown={(e) => onPointerDown(e, 'right')} />
@@ -850,9 +904,163 @@ function EffectBar({ fx, host, zoom, selected, locked, row }) {
   );
 }
 
+/** Live preview of a transition inside its timeline chip, using the two clips' own frames (animates on hover). */
+function TransitionThumb({ def, aMedia, bMedia, w }) {
+  const ref = useRef(null);
+  const [imgs, setImgs] = useState(null);
+  const hover = useRef(false);
+  useEffect(() => {
+    let live = true;
+    const fallback = def?.demo || [];
+    Promise.all([aMedia?.thumb || fallback[0] || '/stock/people-skate.jpg', bMedia?.thumb || fallback[1] || '/stock/people-smile.jpg'].map(loadImg)).then((p) => live && setImgs(p));
+    return () => {
+      live = false;
+    };
+  }, [aMedia?.thumb, bMedia?.thumb, def]);
+  useEffect(() => {
+    const c = ref.current;
+    if (!c || !imgs || !def) return undefined;
+    const g = c.getContext('2d');
+    let raf = 0;
+    let t0 = 0;
+    const W = c.width;
+    const H = c.height;
+    const cover = (img) => {
+      const k = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+      g.drawImage(img, (W - img.naturalWidth * k) / 2, (H - img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k);
+    };
+    const draw = (p, t) => {
+      try {
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.globalAlpha = 1;
+        g.clearRect(0, 0, W, H);
+        if (renderTransition(g, def.id, frame(imgs[0], 'a'), frame(imgs[1], 'b'), p, W, H, t)) return;
+        // Built-in transitions are drawn by the player itself: show the two shots blending across the cut.
+        cover(imgs[0]);
+        g.save();
+        g.beginPath();
+        g.rect(0, 0, W * p, H);
+        g.clip();
+        cover(imgs[1]);
+        g.restore();
+        g.fillStyle = 'rgba(255,255,255,0.85)';
+        g.fillRect(Math.round(W * p) - 1, 0, 2, H);
+      } catch {
+        /* a preview failing must never break the timeline */
+      }
+    };
+    const frames = {};
+    const frame = (img, k) => {
+      if (frames[k]) return frames[k];
+      const f = document.createElement('canvas');
+      f.width = W;
+      f.height = H;
+      const fg = f.getContext('2d');
+      const kk = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+      fg.drawImage(img, (W - img.naturalWidth * kk) / 2, (H - img.naturalHeight * kk) / 2, img.naturalWidth * kk, img.naturalHeight * kk);
+      return (frames[k] = f);
+    };
+    // Still frame: the item's own preview moment, stepping back if that frame is mostly black (dip-to-black fades).
+    const still = () => {
+      for (const p of [def.thumbP ?? 0.35, 0.2, 0.1]) {
+        draw(p, 1);
+        const d = g.getImageData(0, 0, W, H).data;
+        let sum = 0;
+        for (let i = 0; i < d.length; i += 16) sum += d[i] + d[i + 1] + d[i + 2];
+        if (sum / (d.length / 16) / 3 > 28) return;
+      }
+    };
+    still();
+    const loop = (now) => {
+      if (!hover.current) return still();
+      t0 ||= now;
+      const t = (now - t0) / 1000;
+      draw(Math.min(1, (t % 1.8) / 1.2), t);
+      raf = requestAnimationFrame(loop);
+    };
+    const el = c.parentElement;
+    const on = () => {
+      hover.current = true;
+      t0 = 0;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(loop);
+    };
+    const off = () => (hover.current = false);
+    el.addEventListener('pointerenter', on);
+    el.addEventListener('pointerleave', off);
+    return () => {
+      cancelAnimationFrame(raf);
+      el.removeEventListener('pointerenter', on);
+      el.removeEventListener('pointerleave', off);
+    };
+  }, [imgs, def]);
+  if (w < 26) return null;
+  return <canvas ref={ref} className="tl-tx__thumb" width={96} height={54} aria-hidden="true" />;
+}
+
+/** Transition at the start (in) or end (out) of a single clip: preview, drag the inner edge to change its length, x to remove. */
+function EdgeTransition({ clip, edge, zoom, media }) {
+  const key = edge === 'in' ? 'transitionIn' : 'transitionOut';
+  const tr = clip[key];
+  const def = transitionById(tr.type);
+  const w = Math.max(10, tr.duration * zoom);
+  const [drag, setDrag] = useState(null);
+  const resize = (e) => {
+    if (e.button !== 0) return;
+    e.stopPropagation();
+    e.preventDefault();
+    select(clip.id);
+    checkpoint();
+    const sx = e.clientX;
+    const d0 = tr.duration;
+    const max = Math.min(5, clipDuration(clip) * (clip.transitionIn && clip.transitionOut ? 0.5 : 1));
+    const move = (ev) => {
+      const dt = (ev.clientX - sx) / zoom;
+      const d = +Math.max(0.2, Math.min(max, edge === 'in' ? d0 + dt : d0 - dt)).toFixed(3);
+      setClip(clip.id, (c) => void (c[key] = { ...c[key], duration: d }), { history: false });
+      setDrag(d);
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      document.body.classList.remove('is-dragging');
+      setDrag(null);
+    };
+    document.body.classList.add('is-dragging');
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  };
+  return (
+    <span
+      className={`tl-tr tl-tr--${edge} tl-tr--live`}
+      style={{ width: w }}
+      title={`${def?.name} - ${tr.duration.toFixed(2)}s: drag the inner edge to change its length, double-click for transitions`}
+      onPointerDown={(e) => (e.stopPropagation(), select(clip.id))}
+      onDoubleClick={(e) => (e.stopPropagation(), setUI({ panel: 'transitions' }))}
+    >
+      <TransitionThumb def={def} aMedia={edge === 'in' ? null : media} bMedia={edge === 'in' ? media : null} w={w} />
+      <span className={`tl-tr__h tl-tr__h--${edge === 'in' ? 'r' : 'l'}`} onPointerDown={resize} />
+      {drag != null && <span className="tl-tx__tip">{drag.toFixed(2)}s</span>}
+      <button
+        className="tl-junction__x"
+        title="Remove transition"
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={(e) => {
+          e.stopPropagation();
+          setClip(clip.id, (c) => void (c[key] = null));
+        }}
+      >
+        ×
+      </button>
+    </span>
+  );
+}
+
 /** Transition shown centred on the cut between two clips. */
 function JunctionChip({ j, zoom, selected }) {
   const tr = j.b.transitionIn;
+  const aMedia = useProject((p) => p.media.find((m) => m.id === j.a.mediaId));
+  const bMedia = useProject((p) => p.media.find((m) => m.id === j.b.mediaId));
   const def = transitionById(tr.type);
   const off = Math.min(0, tr.offset || 0);
   const w = Math.max(14, tr.duration * zoom);
@@ -906,13 +1114,16 @@ function JunctionChip({ j, zoom, selected }) {
       onDoubleClick={() => setUI({ panel: 'transitions' })}
     >
       <span className="tl-tx__l" onPointerDown={(e) => start(e, 'l')} />
-      <span className="tl-junction__icon" aria-hidden="true">
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M2.5 13.5 13.5 2.5" />
-          <rect x="2.5" y="2.5" width="11" height="11" rx="2" />
-          <path d="M2.5 13.5h5l6-6" fill="currentColor" fillOpacity=".35" stroke="none" />
-        </svg>
-      </span>
+      <TransitionThumb def={def} aMedia={aMedia} bMedia={bMedia} w={w} />
+      {w < 26 && (
+        <span className="tl-junction__icon" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M2.5 13.5 13.5 2.5" />
+            <rect x="2.5" y="2.5" width="11" height="11" rx="2" />
+            <path d="M2.5 13.5h5l6-6" fill="currentColor" fillOpacity=".35" stroke="none" />
+          </svg>
+        </span>
+      )}
       {w > 86 && <span className="tl-junction__name">{def?.name}</span>}
       <span className="tl-tx__r" onPointerDown={(e) => start(e, 'r')} />
       {drag && (
@@ -937,9 +1148,14 @@ function JunctionChip({ j, zoom, selected }) {
 
 /** Switch the Inspector tab and bring a section into view (by its heading text). */
 function openInspectorSection(tab, heading) {
-  setUI({ inspTab: tab });
+  // Bring the Properties tab forward too — otherwise the Inspector may be hidden behind "Project media".
+  setUI({ inspTab: tab, side: 'props', ...(getUI().panel === 'ai' ? { panel: 'props' } : {}) });
   setTimeout(() => {
-    const el = [...document.querySelectorAll('.inspector .ri-sec__head, .inspector .insp-sec__head, .inspector h3, .inspector header')].find((h) => h.textContent.trim().toLowerCase().startsWith(heading.toLowerCase()));
+    // With AI Tools open, the clip properties sit at the bottom of that panel: scroll them into view.
+    const el =
+      (heading && [...document.querySelectorAll('.inspector .ri-sec__head, .inspector .insp-sec__head, .inspector h3, .inspector header')].find((h) => h.textContent.trim().toLowerCase().startsWith(heading.toLowerCase()))) ||
+      document.querySelector('.aix-props') ||
+      document.querySelector('.inspector .ri-tabs');
     el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, 60);
 }
@@ -1012,9 +1228,10 @@ function ToolPicker({ snapping, actions }) {
   const raw = useUI((u) => u.toolMenu);
   const open = raw === 'all' ? 'all' : null; // the grid menu; pointer tools are inline buttons
   const ref = useRef(null);
+  const menuRef = useRef(null);
   useEffect(() => {
     if (!open) return undefined;
-    const out = (e) => !ref.current?.contains(e.target) && setUI({ toolMenu: false });
+    const out = (e) => !ref.current?.contains(e.target) && !menuRef.current?.contains(e.target) && setUI({ toolMenu: false });
     const esc = (e) => e.key === 'Escape' && setUI({ toolMenu: false });
     window.addEventListener('pointerdown', out, true);
     window.addEventListener('keydown', esc);
@@ -1024,6 +1241,25 @@ function ToolPicker({ snapping, actions }) {
     };
   }, [open]);
   const toggle = (m) => setUI({ toolMenu: open === m ? false : m });
+  // The toolbar strip clips anything outside it, so the menu is placed with fixed coordinates
+  // from the grid button: above it when there's room, otherwise below, always inside the window.
+  const [pos, setPos] = useState(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const place = () => {
+      const b = ref.current?.querySelector('.tlr-btn')?.getBoundingClientRect();
+      if (!b) return;
+      const W = Math.min(460, window.innerWidth - 16);
+      const left = Math.max(8, Math.min(b.left, window.innerWidth - W - 8));
+      const above = b.top - 8;
+      const below = window.innerHeight - b.bottom - 8;
+      const up = above >= below;
+      setPos({ left, width: W, maxHeight: Math.max(160, (up ? above : below) - 4), ...(up ? { bottom: window.innerHeight - b.top + 6 } : { top: b.bottom + 6 }) });
+    };
+    place();
+    window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
+  }, [open]);
   const run = (fn) => () => {
     setUI({ toolMenu: false });
     fn();
@@ -1044,8 +1280,8 @@ function ToolPicker({ snapping, actions }) {
           </TB>
         ))}
       </span>
-      {open === 'all' && (
-        <div className="tlr-toolmenu tlr-toolmenu--all" role="menu" aria-label="All timeline tools">
+      {open === 'all' && createPortal(
+        <div ref={menuRef} className="tlr-toolmenu tlr-toolmenu--all" role="menu" aria-label="All timeline tools" style={pos ? { position: 'fixed', top: pos.top ?? 'auto', bottom: pos.bottom ?? 'auto', left: pos.left, right: 'auto', width: pos.width, maxHeight: pos.maxHeight, zIndex: 400 } : { visibility: 'hidden' }}>
           <div className="tlr-toolmenu__head">Timeline tools</div>
           {actions.map((a, i) =>
             a === '-' ? (
@@ -1066,7 +1302,8 @@ function ToolPicker({ snapping, actions }) {
             <span>Magnetic snapping</span>
             <i className={`stg__switch ${snapping ? 'is-on' : ''}`} />
           </button>
-        </div>
+        </div>,
+        document.querySelector('.ed-app') || document.body,
       )}
     </span>
   );
@@ -1086,6 +1323,7 @@ export default function Timeline() {
   const p = useProject();
   const zoom = useUI((u) => u.zoom);
   const snapping = useUI((u) => u.snapping);
+  const snapGuide = useUI((u) => u.snapGuide);
   const selectedId = useUI((u) => u.selectedId);
   const multiSel = useUI((u) => u.multiSel);
   const tlHeight = useUI((u) => u.tlHeight);
@@ -1237,6 +1475,14 @@ export default function Timeline() {
       addSplitClip(d.id, { trackId: track.id, start: t });
       return;
     }
+    if (d.type === 'filter') {
+      // Filters attach to the clip they're dropped on.
+      const c = clipAt(track.id, t);
+      if (c && VISUAL_KINDS.has(c.kind) && c.kind !== 'text') {
+        if (applyFilter(c.id, d.id)) select(c.id);
+      } else toast('Drop the filter onto a clip', 'Filters colour a video or image clip — drop it right on the clip.');
+      return;
+    }
     if (d.type === 'effect') {
       // Onto a video/image clip → attaches to it. Anywhere else → becomes an effect layer on a video track.
       const c = clipAt(track.id, t);
@@ -1281,6 +1527,8 @@ export default function Timeline() {
   const [trackMenu, setTrackMenu] = useState(null);
   const clipMenu = useUI((u) => u.clipMenu);
   const closeClipMenu = useCallback(() => setUI({ clipMenu: null }), []);
+  const kfMenu = useUI((u) => u.kfMenu);
+  const closeKfMenu = useCallback(() => setUI({ kfMenu: null }), []);
   const loop = useUI((u) => !!u.loop);
   const toggleLoop = () => {
     engine.loop = !loop;
@@ -1417,6 +1665,35 @@ export default function Timeline() {
     if (tlHeight) document.querySelector('.ed-app')?.style.setProperty('--tl-h', `clamp(160px, ${tlHeight}px, max(160px, calc(100vh - 240px)))`);
   }, [tlHeight]);
 
+  // Narrow windows: the button strip scrolls sideways (mouse wheel) and fades at the edge that hides more buttons.
+  const toolsRef = useRef(null);
+  useEffect(() => {
+    const el = toolsRef.current;
+    if (!el) return undefined;
+    const mark = () => {
+      const more = el.scrollWidth - el.clientWidth > 2;
+      el.classList.toggle('has-more-right', more && el.scrollLeft < el.scrollWidth - el.clientWidth - 2);
+      el.classList.toggle('has-more-left', more && el.scrollLeft > 2);
+    };
+    const wheel = (e) => {
+      if (el.scrollWidth <= el.clientWidth) return;
+      const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (!d) return;
+      e.preventDefault();
+      el.scrollLeft += d;
+    };
+    const ro = new ResizeObserver(mark);
+    ro.observe(el);
+    el.addEventListener('scroll', mark, { passive: true });
+    el.addEventListener('wheel', wheel, { passive: false });
+    mark();
+    return () => {
+      ro.disconnect();
+      el.removeEventListener('scroll', mark);
+      el.removeEventListener('wheel', wheel);
+    };
+  }, []);
+
   // Everything the timeline can do — listed in the grid-button menu (same handlers as the toolbar buttons).
   const toolActions = [
     { label: 'Undo', key: 'Ctrl+Z', onClick: undo, icon: <><path d="m9 20-5-5 5-5" /><path d="M4 15h10.5a5.5 5.5 0 0 0 0-11H11" /></> },
@@ -1426,9 +1703,9 @@ export default function Timeline() {
     { label: 'Delete', key: 'Del', disabled: !selectedId && !multiSel?.length, onClick: () => (multiSel?.length ? deleteSelection() : deleteClip()), icon: <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6" /> },
     { label: 'Duplicate', key: 'Ctrl+D', disabled: !selectedId, onClick: () => duplicateClip(), icon: <><rect x="8" y="8" width="13" height="13" rx="2.5" /><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-8A2.5 2.5 0 0 0 3 5.5v8A2.5 2.5 0 0 0 5.5 16H8" /></> },
     { label: 'Crop', disabled: !selectedVisual, why: 'Select a video or image clip', onClick: () => (setClip(selectedId, (c) => void (c.off = { ...(c.off || {}), crop: false })), openInspectorSection('video', 'Crop')), icon: <><path d="M6 2v14a2 2 0 0 0 2 2h14" /><path d="M18 22V8a2 2 0 0 0-2-2H2" /></> },
-    { label: 'Speed', disabled: !speedable, why: 'Select a video or audio clip', onClick: () => setUI({ inspTab: 'speed' }), icon: <><path d="M10 2h4M12 14l3-3" /><circle cx="12" cy="14" r="8" /></> },
+    { label: 'Speed', disabled: !speedable, why: 'Select a video or audio clip', onClick: () => openInspectorSection('speed'), icon: <><path d="M10 2h4M12 14l3-3" /><circle cx="12" cy="14" r="8" /></> },
     { label: 'Mask', disabled: !selectedVisual, why: 'Select a video or image clip', onClick: () => (addMask(selectedId, 'rect'), openInspectorSection('video', 'MASK')), icon: <><rect x="3" y="3" width="18" height="18" rx="3" /><circle cx="12" cy="12" r="4.5" /></> },
-    { label: 'Colour', disabled: !selectedVisual, why: 'Select a video or image clip', onClick: () => setUI({ inspTab: 'color' }), icon: <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.83-.44-1.12-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z" /> },
+    { label: 'Colour', disabled: !selectedVisual, why: 'Select a video or image clip', onClick: () => openInspectorSection('color'), icon: <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.83-.44-1.12-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z" /> },
     '-',
     { label: 'Add title at playhead', onClick: () => addTitle('default'), icon: <path d="M4 7V4h16v3M9 20h6M12 4v16" /> },
     { label: 'Add marker', key: 'M', onClick: addMarker, icon: <path d="M6 21V4h12l-3 4.5L18 13H6" /> },
@@ -1444,7 +1721,7 @@ export default function Timeline() {
     <section className="timeline" data-snap={snapping ? '1' : '0'}>
       <div className="tl-resizer" onPointerDown={startResize} title="Drag to resize the timeline" />
       <div className="tl-bar tlr-bar">
-        <div className="tlr-tools">
+        <div className="tlr-tools" ref={toolsRef}>
           <ToolPicker snapping={snapping} actions={toolActions} />
           <span className="tlr-sep" />
           <TB title="Undo (Ctrl+Z)" onClick={undo}>
@@ -1475,7 +1752,7 @@ export default function Timeline() {
             <rect x="8" y="8" width="13" height="13" rx="2.5" />
             <path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-8A2.5 2.5 0 0 0 3 5.5v8A2.5 2.5 0 0 0 5.5 16H8" />
           </TB>
-          <TB title="Speed" disabled={!speedable} onClick={() => setUI({ inspTab: 'speed' })}>
+          <TB title="Speed" disabled={!speedable} onClick={() => openInspectorSection('speed')}>
             <path d="M10 2h4M12 14l3-3" />
             <circle cx="12" cy="14" r="8" />
           </TB>
@@ -1490,7 +1767,7 @@ export default function Timeline() {
             <rect x="3" y="3" width="18" height="18" rx="3" />
             <circle cx="12" cy="12" r="4.5" />
           </TB>
-          <TB title="Colour" disabled={!selectedVisual} onClick={() => setUI({ inspTab: 'color' })}>
+          <TB title="Colour" disabled={!selectedVisual} onClick={() => openInspectorSection('color')}>
             <circle cx="13.5" cy="6.5" r=".6" fill="currentColor" />
             <circle cx="17.5" cy="10.5" r=".6" fill="currentColor" />
             <circle cx="8.5" cy="7.5" r=".6" fill="currentColor" />
@@ -1510,6 +1787,24 @@ export default function Timeline() {
           <button className="tlr-addtrack" onClick={() => insertTrack('audio', 'bottom')} title="Add an audio track at the bottom">
             + Audio<span className="tlr-addtrack__word"> Track</span>
           </button>
+        </div>
+        {/* Magnetic Clip + Render: outside the scrolling tools strip so they are never clipped */}
+        <div className="tlr-tail">
+            <button
+              type="button"
+              className={`tlr-magnet ${snapping ? 'is-on' : ''}`}
+              onClick={() => setUI({ snapping: !snapping })}
+              aria-pressed={!!snapping}
+              aria-label="Magnetic Clip"
+              title={snapping ? 'Magnetic Clip: ON — clips snap to edges and the playhead (click to turn off)' : 'Magnetic Clip: OFF — clips move freely (click to turn on)'}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M6 3v8a6 6 0 0 0 12 0V3" />
+                <path d="M6 3h3.5v8a2.5 2.5 0 0 0 5 0V3H18" />
+                <path d="M6 7h3.5M14.5 7H18" />
+              </svg>
+            </button>
+            <span className="tlr-render"><RenderButton /></span>
         </div>
         <div className="tlr-zoom">
           <button onClick={() => setZoom(zoom / 1.4)} title="Zoom out (−)" aria-label="Zoom out">
@@ -1539,6 +1834,7 @@ export default function Timeline() {
       >
         <div className="tl-canvas" style={{ width: HEAD_W + width }}>
           {tool === 'blade' && bladeX != null && <div className="tl-blade-line" style={{ left: HEAD_W + bladeX * zoom }} />}
+          {snapping && snapGuide != null && <div className="tl-snap-guide" style={{ left: HEAD_W + snapGuide * zoom }} aria-hidden="true" />}
           <div className="tl-row tl-row--ruler">
             <div className="tl-corner">
               <CornerTime />
@@ -1659,6 +1955,7 @@ export default function Timeline() {
       {markerMenu && <MarkerMenu key={markerMenu.id} menu={markerMenu} onClose={closeMarkerMenu} />}
       {trackMenu && <TrackMenu menu={trackMenu} onClose={() => setTrackMenu(null)} />}
       {clipMenu && <ClipMenu key={clipMenu.id} menu={clipMenu} onClose={closeClipMenu} />}
+      {kfMenu && <KeyframeMenu key={`${kfMenu.clipId}${kfMenu.t}${kfMenu.x}`} menu={kfMenu} onClose={closeKfMenu} />}
     </section>
   );
 }
@@ -1806,6 +2103,97 @@ function ClipMenu({ menu, onClose }) {
       {canDetach && <MenuItem icon={MI.detach} label="Detach Audio" onClick={() => go(() => detachAudio(clip.id))} />}
       <div className="tkm__sep" />
       <MenuItem icon={MI.del} label="Delete Clip" kbd="Del" danger onClick={() => go(() => deleteClip(clip.id))} />
+    </div>
+  );
+}
+
+const KF_CURVES = [
+  ['linear', 'Linear', 'Constant speed between keyframes', <path d="M2.5 13.5 13.5 2.5" />],
+  ['curve', 'Curve', 'Starts and ends gently', <path d="M2.5 13.5C8 13.5 8 2.5 13.5 2.5" />],
+  ['smooth', 'Continuous Curve', 'Smooth path through every keyframe — no sudden speed changes', <path d="M2 12c2.5 0 3-6 6-6s3.5 6 6 6" />],
+  ['hold', 'Freeze', 'Holds this value until the next keyframe, then jumps', <path d="M2.5 12.5h7v-9h4" />],
+  ['in', 'Ease In', 'Starts slowly, speeds up', <path d="M2.5 13.5C10 13.5 13.5 8 13.5 2.5" />],
+  ['out', 'Ease Out', 'Starts fast, slows down', <path d="M2.5 13.5C2.5 8 6 2.5 13.5 2.5" />],
+];
+
+/** Keyframe right-click menu: Select All · Delete Current · Delete All · Copy / Paste · Keyframe Curve ▸. */
+function KeyframeMenu({ menu, onClose }) {
+  const clip = useProject((p) => p.clips.find((c) => c.id === menu.clipId));
+  const kfSel = useUI((u) => u.kfSel);
+  const ref = useRef(null);
+  const pos = useFloatingMenu(ref, menu, onClose);
+  const [sub, setSub] = useState(false);
+  const [subLeft, setSubLeft] = useState(false);
+  const [subTop, setSubTop] = useState(-7);
+  const subRef = useRef(null);
+  const subTimer = useRef(0);
+  useEffect(() => {
+    // Keep the curve submenu fully inside the window (shift it up near the bottom edge).
+    if (!sub || !subRef.current) return;
+    const r = subRef.current.getBoundingClientRect();
+    const over = r.bottom - (window.innerHeight - 8);
+    if (over > 0) setSubTop((t) => t - over);
+  }, [sub]);
+  useEffect(() => {
+    // Open the curve submenu to the left when there's no room on the right.
+    const r = ref.current?.getBoundingClientRect();
+    if (r) setSubLeft(r.right + 200 > window.innerWidth - 8);
+  }, [pos]);
+  if (!clip) return null;
+  const all = kfSel?.clipId === clip.id && kfSel.all;
+  const n = keyframeTimes(clip).length;
+  const cur = all ? null : menu.t;
+  const curve = keyframeCurveAt(clip, menu.t);
+  const go = (fn) => {
+    fn();
+    onClose();
+  };
+  const openSub = () => {
+    clearTimeout(subTimer.current);
+    setSub(true);
+  };
+  const closeSub = () => {
+    clearTimeout(subTimer.current);
+    subTimer.current = setTimeout(() => setSub(false), 220);
+  };
+  return (
+    <div ref={ref} className="tkm kfm" style={pos} role="menu" aria-label="Keyframe options" onContextMenu={(e) => e.preventDefault()}>
+      <div className="tkm__head kfm__head">
+        <span className="kfm__dia" aria-hidden="true" />
+        {all ? `All keyframes · ${n}` : `Keyframe · ${formatShort(menu.t)}`}
+      </div>
+      <MenuItem icon={<><path d="M3 3h10v10H3z" strokeDasharray="2 1.6" /><path d="m6 8 1.5 1.5L10.5 6.5" /></>} label="Select All Keyframes" kbd={String(n)} onClick={() => go(() => selectAllKeyframes(clip.id))} />
+      <div className="tkm__sep" />
+      <MenuItem icon={<><path d="M3 4.5h10M6 4.5V3h4v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" /></>} label={all ? 'Delete Selected Keyframes' : 'Delete Current Keyframe'} danger onClick={() => go(() => (all ? deleteAllKeyframes(clip.id) : deleteKeyframeAt(clip.id, menu.t)))} />
+      <MenuItem icon={<><path d="M3 4.5h10M6 4.5V3h4v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5M7 7v4M9 7v4" /></>} label="Delete All Keyframes" danger onClick={() => go(() => deleteAllKeyframes(clip.id))} />
+      <div className="tkm__sep" />
+      <MenuItem icon={MI.copy} label="Copy Current Keyframe" onClick={() => go(() => copyKeyframeAt(clip.id, menu.t))} />
+      <MenuItem icon={MI.paste} label="Paste Keyframe" disabled={!hasKeyframeClipboard()} hint={hasKeyframeClipboard() ? 'Paste at the playhead on this clip' : 'Copy a keyframe first'} onClick={() => go(() => pasteKeyframe(clip.id))} />
+      <div className="tkm__sep" />
+      <div className="kfm__subwrap" onPointerEnter={openSub} onPointerLeave={closeSub}>
+        <button type="button" role="menuitem" aria-haspopup="menu" aria-expanded={sub} className={`tkm__item kfm__subbtn ${sub ? 'is-open' : ''}`} onClick={() => setSub((v) => !v)} onKeyDown={(e) => e.key === 'ArrowRight' && setSub(true)}>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M2.5 13.5C8 13.5 8 2.5 13.5 2.5" />
+          </svg>
+          <span>Keyframe Curve</span>
+          <svg className="kfm__chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+            <path d="m6 4 4 4-4 4" />
+          </svg>
+        </button>
+        {sub && (
+          <div ref={subRef} className={`tkm kfm__sub ${subLeft ? 'is-left' : ''}`} style={{ top: subTop }} role="menu" aria-label="Keyframe curve">
+            {KF_CURVES.map(([id, label, hint, icon]) => (
+              <button key={id} type="button" role="menuitemradio" aria-checked={!all && curve === id} className={`tkm__item ${!all && curve === id ? 'is-current' : ''}`} title={hint} onClick={() => go(() => setKeyframeCurve(clip.id, cur, id))}>
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  {icon}
+                </svg>
+                <span>{label}</span>
+                {!all && curve === id && <i className="kfm__tick" aria-hidden="true" />}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

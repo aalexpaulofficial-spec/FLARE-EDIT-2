@@ -4387,16 +4387,28 @@ body.is-dragging-media .ed-app .tl-dropzone,
 .ed-app .tl-renderbar > span {
   position: absolute;
   top: 0;
-  height: 4px;
+  height: 5px;
   border-radius: 0 0 2px 2px;
-  background: #ff9e4a;
-  box-shadow: 0 0 6px rgba(255, 158, 74, 0.55);
   pointer-events: auto;
-  transition: background 0.2s, box-shadow 0.2s;
+  transition: background 0.25s, box-shadow 0.25s;
 }
+/* not rendered / changed since: red → orange */
+.ed-app .tl-renderbar > span.is-todo {
+  background: linear-gradient(90deg, #ff3b30, #ff7a1a);
+  box-shadow: 0 0 6px rgba(255, 80, 40, 0.6);
+}
+/* rendering now: moving orange stripes */
+@keyframes tl-render-busy { to { background-position: 24px 0; } }
+.ed-app .tl-renderbar > span.is-busy {
+  background: repeating-linear-gradient(-45deg, #ffb020 0 6px, #ff7a1a 6px 12px);
+  background-size: 24px 5px;
+  box-shadow: 0 0 8px rgba(255, 150, 40, 0.75);
+  animation: tl-render-busy 0.6s linear infinite;
+}
+/* rendered and up to date: lime green */
 .ed-app .tl-renderbar > span.is-done {
-  background: #3ecf8e;
-  box-shadow: 0 0 6px rgba(62, 207, 142, 0.5);
+  background: #8fe33a;
+  box-shadow: 0 0 7px rgba(143, 227, 58, 0.6);
 }
 .ed-app .tl-marker,
 .ed-app .tl-ph-handle { z-index: 4; }

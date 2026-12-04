@@ -77,7 +77,7 @@ function Toolbar() {
             {e.active && <span className="c-seg__spark">✦</span>}
           </span>
         ))}
-        <span className="c-selector__free">FREE · UPGRADES ₹3</span>
+        <span className="c-selector__free">FREE · UPGRADES FROM ₹249</span>
       </div>
 
       <div className="c-toolbar__right">

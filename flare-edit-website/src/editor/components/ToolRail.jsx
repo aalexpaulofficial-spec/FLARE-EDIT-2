@@ -11,6 +11,7 @@ export const MAIN_TOOLS = [
   { id: 'titles', label: 'Titles', icon: 'title' },
   { id: 'audio', label: 'Audio', icon: 'music' },
   { id: 'effects', label: 'Effects', icon: 'wand' },
+  { id: 'filters', label: 'Filters', icon: 'filters' },
   { id: 'transitions', label: 'Transitions', icon: 'transition' },
 ];
 export const MORE_TOOLS = [
@@ -18,6 +19,15 @@ export const MORE_TOOLS = [
 ];
 
 const I = {
+  // Clip Properties: adjustment sliders
+  props: () => (
+    <>
+      <path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1" />
+      <circle cx="15" cy="6" r="2" />
+      <circle cx="9" cy="12" r="2" />
+      <circle cx="17" cy="18" r="2" />
+    </>
+  ),
   media: () => <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />,
   gear: () => (
     <>
@@ -66,16 +76,32 @@ const I = {
       <path d="m13 9.5 2.5 2.5-2.5 2.5M10.5 12h5" />
     </>
   ),
+  // AI Tools: the letters “AI” in the FLARE EDIT gradient (soft glow in CSS)
   ai: () => (
     <>
-      <path d="M10 3.5c.45 3.6 1.9 5.05 5.5 5.5-3.6.45-5.05 1.9-5.5 5.5-.45-3.6-1.9-5.05-5.5-5.5 3.6-.45 5.05-1.9 5.5-5.5z" />
-      <path d="M17.5 13.5c.25 1.9 1.1 2.75 3 3-1.9.25-2.75 1.1-3 3-.25-1.9-1.1-2.75-3-3 1.9-.25 2.75-1.1 3-3z" />
+      <defs>
+        <linearGradient id="feAiGrad" x1="4" y1="6" x2="20" y2="18" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#ff4d3d" />
+          <stop offset="0.55" stopColor="#ff7a1a" />
+          <stop offset="1" stopColor="#ffc845" />
+        </linearGradient>
+      </defs>
+      <text x="12" y="17.6" textAnchor="middle" fontSize="15" fontWeight="900" letterSpacing="0.4" fontFamily="'Inter Tight', Inter, system-ui, sans-serif" fill="url(#feAiGrad)" stroke="none">
+        AI
+      </text>
     </>
   ),
   fx: () => (
     <>
       <rect x="2.5" y="3.5" width="19" height="17" rx="3" />
       <path d="M10.5 8H8.5a1.5 1.5 0 0 0-1.5 1.5V17M5.5 12H9.5M13 11l4.5 6M17.5 11 13 17" />
+    </>
+  ),
+  filters: () => (
+    <>
+      <circle cx="9" cy="9.5" r="5.5" />
+      <circle cx="15" cy="9.5" r="5.5" />
+      <circle cx="12" cy="15" r="5.5" />
     </>
   ),
   split: () => (
@@ -100,15 +126,17 @@ const I = {
 };
 
 
-/** Top toolbar order: AI Tools · Stock · Titles · Transitions · Effects · Split Screen · Project Folder (then Help · Settings). */
+/** Top toolbar order: AI Tools · Project Folder · Clip Settings · Stock · Titles · Transitions · Effects · Filters · Split Screen (then Help · Settings). */
 export const RAIL = [
-  { id: 'ai', label: 'AI Tools', small: true },
+  { id: 'ai', label: 'AI Tools', ai: true, title: 'AI Tools — Object Remover, Portrait Cutout, Relight, Face Mosaic and more' },
+  { id: 'media', label: 'Project Folder' },
+  { id: 'props', label: 'Clip Settings', title: 'Clip Settings — properties of the selected clip' },
   { id: 'stock', label: 'Stock' },
   { id: 'titles', label: 'Titles' },
   { id: 'transitions', label: 'Transitions', small: true },
   { id: 'effects', label: 'Effects', icon: 'fx' },
+  { id: 'filters', label: 'Filters', icon: 'filters' },
   { id: 'templates', label: 'Split Screen', icon: 'split', small: true },
-  { id: 'media', label: 'Project Folder' },
 ];
 
 const ASPECT_LIST = [
@@ -273,10 +301,10 @@ export default function ToolRail() {
   return (
     <nav className="rail rb-rail" aria-label="Tools">
       {RAIL.map((t) => {
-        // Every tool (Media included) opens in the left panel; AI Tools is the default on entry.
+        // Every tool opens in the left panel; Project Folder is the default on entry.
         const on = t.match ? t.match.includes(panel) : panel === t.id;
         return (
-          <button key={t.id} className={`rb-item ${on ? 'is-active' : ''} ${t.small ? 'rb-item--small' : ''}`} onClick={() => setUI({ panel: t.id })} aria-pressed={on} title={t.label}>
+          <button key={t.id} className={`rb-item ${on ? 'is-active' : ''} ${t.small ? 'rb-item--small' : ''} ${t.ai ? 'rb-item--ai' : ''}`} onClick={() => setUI({ panel: t.id })} aria-pressed={on} title={t.title || t.label}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               {I[t.icon || t.id](on)}
             </svg>

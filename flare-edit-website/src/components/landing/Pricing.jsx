@@ -75,7 +75,7 @@ export default function Pricing() {
             <br />
             <span className="lp-mute">every kind of creator</span>
           </h2>
-          <p className="lp-p">Start with FLARE EDIT free forever. Unlock PLUS, PRO or ULTRA for just ₹3 each — 30 days of access, every edition includes everything before it.</p>
+          <p className="lp-p">Start with FLARE EDIT free forever. Unlock PLUS ₹249, PRO ₹499 and ULTRA ₹999 a month — 30 days of access, and every edition includes everything before it.</p>
         </Reveal>
 
         <div className="lp-plans">

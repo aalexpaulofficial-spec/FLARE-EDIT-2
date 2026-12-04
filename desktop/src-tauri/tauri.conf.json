@@ -22,7 +22,8 @@
         "center": true,
         "resizable": true,
         "dragDropEnabled": false,
-        "backgroundColor": "#07040d"
+        "backgroundColor": "#07040d",
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --force_high_performance_gpu --enable-gpu-rasterization --enable-zero-copy"
       }
     ],
     "security": {

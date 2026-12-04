@@ -57,7 +57,7 @@ const initialUI = () => ({
   multiSel: [], // Ctrl+A / group selection (clip ids); selectedId is the single selection
   owned: ownedTierNow(), // effective plan tier from the user's account (1 = Free … 4 = ULTRA)
   version: startVersion(ownedTierNow()),
-  panel: 'ai', // left column tool panel (opens on AI Studio, as in the reference)
+  panel: 'media', // left column tool panel — opens on Project Folder
   side: 'media', // right column: 'media' (Project media) | 'props' (Properties)
   selectedId: null,
   zoom: 60, // px per second

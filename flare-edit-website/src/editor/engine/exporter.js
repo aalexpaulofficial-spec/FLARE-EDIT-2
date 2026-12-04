@@ -8,6 +8,7 @@
  * The file is exactly frames / fps long.
  */
 import { createChain, loadPitchWorklet, needsPitch, volumeAt, panAt } from './audiofx.js';
+import { srcHooks, needsFaces, needsMask } from './srcfx.js';
 import { renderProject } from '../splits.js';
 import {
   Output, Mp4OutputFormat, WebMOutputFormat, BufferTarget, StreamTarget, CanvasSource, AudioBufferSource,
@@ -191,10 +192,14 @@ export async function mixAudio(duration, sampleRate = 48000) {
 /**
  * @returns {Promise<{blob: Blob, ext: string, codecs: object, frames: number, duration: number}>}
  */
-export async function exportProject({ width, height, fps = 30, container = 'mp4', quality = 'high', videoCodec, channels = 2, writable = null }, onProgress, signal = {}) {
+export async function exportProject({ width, height, fps = 30, container = 'mp4', quality = 'high', videoCodec, channels = 2, writable = null, from = null, to = null, audio: withAudio = true }, onProgress, signal = {}) {
   const duration = projectDuration(getProject());
   if (duration <= 0) throw new Error('The timeline is empty.');
-  const frames = Math.max(1, Math.round(duration * fps));
+  // Optional range (Render Preview sections): frames [f0, f1) of the timeline, timestamps start at 0.
+  const ranged = from != null;
+  const f0 = ranged ? Math.max(0, Math.round(from * fps)) : 0;
+  const f1 = ranged ? Math.max(f0 + 1, Math.round(Math.min(duration, to ?? duration) * fps)) : Math.max(1, Math.round(duration * fps));
+  const frames = f1 - f0;
 
   const bitrate = videoBitrate(width, height, fps, quality);
   // Never switch container, size, frame rate or bitrate behind the user's back.
@@ -212,13 +217,19 @@ export async function exportProject({ width, height, fps = 30, container = 'mp4'
   });
 
   let audioUsed = false;
+  // AI tools (Face Mosaic, Relight, Portrait Cutout) need their models before the first frame.
+  if (getProject().clips.some((c) => needsFaces(c) || needsMask(c))) {
+    onProgress?.(0, 'Loading AI models…');
+    await import('../ai/runtime.js');
+    await srcHooks.prepare?.(getProject());
+  }
   await engine.beginOffline(width, height);
   try {
     const videoSource = new CanvasSource(engine.canvas, { codec: codecs.video, bitrate, keyFrameInterval: 2, latencyMode: 'quality', hardwareAcceleration: hw.hardware ? 'prefer-hardware' : 'no-preference' });
     output.addVideoTrack(videoSource, { frameRate: fps });
 
-    onProgress?.(0, 'Mixing audio…');
-    const mixed = codecs.audio ? await mixAudio(frames / fps) : null;
+    if (withAudio) onProgress?.(0, 'Mixing audio…');
+    const mixed = codecs.audio && withAudio && !ranged ? await mixAudio(frames / fps) : null;
     const audio = mixed && channels === 1 ? toMono(mixed) : mixed;
     let audioSource = null;
     if (audio) {
@@ -235,9 +246,9 @@ export async function exportProject({ width, height, fps = 30, container = 'mp4'
         await output.cancel();
         throw new Error('cancelled');
       }
-      const t = i / fps;
+      const t = (f0 + i) / fps;
       await engine.renderAt(t);
-      await videoSource.add(t, 1 / fps);
+      await videoSource.add(i / fps, 1 / fps);
       if (i % 3 === 0) onProgress?.((i + 1) / frames, `Rendering frame ${i + 1} of ${frames}…`);
     }
     onProgress?.(1, 'Finalizing…');

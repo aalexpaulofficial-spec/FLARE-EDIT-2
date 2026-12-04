@@ -325,9 +325,9 @@ export const DOCS = [
           {
             list: [
               'FLARE EDIT (Free) — the core editor with 720p and 1080p export. Free, no time limit.',
-              'FLARE EDIT PLUS — ₹3 for 30 days.',
-              'FLARE EDIT PRO — ₹3 for 30 days; adds 2K and 4K export.',
-              'FLARE EDIT ULTRA — ₹3 for 30 days; adds FLARE AI tools, including cloud AI generation when available.',
+              'FLARE EDIT PLUS — ₹249 for 30 days.',
+              'FLARE EDIT PRO — ₹499 for 30 days; adds 2K and 4K export.',
+              'FLARE EDIT ULTRA — ₹999 for 30 days; adds FLARE AI tools, including cloud AI generation when available.',
             ],
           },
           'Each plan includes everything in the plans below it. The pricing page always shows current features and prices. Prices are in Indian Rupees and [[confirm: inclusive / exclusive of GST]].',

@@ -426,6 +426,9 @@ function ExportModal() {
                 </XpSelect>
               )}
               {!offline && !recFormats.length && <p className="xp-err">This browser can’t record video. Use Chrome, Edge or Firefox.</p>}
+              {!offline && recFormats.length > 0 && (
+                <p className="xp-note">This browser has no WebCodecs encoder, so it records in real time at 30 fps only. For frame-accurate 60 fps exports at 720p–4K use Chrome, Edge or the FLARE EDIT desktop app.</p>
+              )}
               {offline && hwState === 'unsupported' && (
                 <p className="xp-err">
                   This computer’s video encoder can’t export {RES_SHORT[res]} ({W}×{H}) at {fps} fps as {fmt.toUpperCase()}. Choose a lower resolution or frame rate, or another format — FLARE EDIT never lowers your settings on its own.
@@ -614,6 +617,7 @@ export function Modals() {
 /** Tone from the message: errors, removals, additions/changes, or plain info. */
 function toneOf(t) {
   if (t.kind === 'error') return 'error';
+  if (t.kind === 'success') return 'success';
   const text = `${t.title} ${t.detail || ''}`;
   if (/\b(delet|remov|cleared|emptied)/i.test(t.title)) return 'remove';
   if (/\b(added|pasted|copied|detached|applied|renamed|saved|created|exported|arranged|restored|duplicated|split|ready|done)\b/i.test(text)) return 'success';

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import AiToolOverlay from './AiToolOverlay.jsx';
 import Icon from '../../components/Icon.jsx';
 import { useProject, useUI, update, setUI, getProject, getUI, checkpoint, clipEnd, toast } from '../store.js';
 import { useTime, usePlaying, formatTC } from '../timeStore.js';
-import { engine } from '../engine/engine.js';
-import { addMedia, addTitle, addGenerated, requireFeature, select, setTransform, applyEffect, addEffectLayer, setMaskValue, applyTransition, addSplitClip, fillSlot } from '../actions.js';
+import { PREVIEW_KEY, engine } from '../engine/engine.js';
+import { addMedia, addTitle, addGenerated, requireFeature, select, setTransform, applyEffect, applyFilter, addEffectLayer, setMaskValue, applyTransition, addSplitClip, fillSlot } from '../actions.js';
 import { splitById, slotAt } from '../splits.js';
 import { VISUAL_KINDS } from '../store.js';
 import { BACKGROUNDS, STOCK_PHOTOS } from '../library.js';
@@ -377,40 +378,6 @@ const PREVIEW_FPS = [
   { fps: 60, desc: 'Smooth · heavier' },
 ];
 
-/** Render Preview: render the timeline once for smooth playback (export is unaffected). */
-function RenderButton() {
-  const r = useUI((u) => u.previewRender) || { state: 'none' };
-  const empty = useProject((p) => p.clips.length === 0);
-  if (r.state === 'rendering') {
-    const pct = Math.round((r.progress || 0) * 100);
-    return (
-      <button className="vr-render is-busy" onClick={() => engine.cancelRender()} title="Click to cancel rendering" style={{ '--pct': `${pct}%` }}>
-        <span className="vr-render__spin" aria-hidden="true" />
-        Rendering {pct}%
-      </button>
-    );
-  }
-  if (r.state === 'ready') {
-    return (
-      <button className="vr-render is-ready" onClick={() => engine.renderPreview()} title="Preview rendered — playback is smooth. Click to render again.">
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M3.5 8.4 6.6 11.4 12.5 5" />
-        </svg>
-        Rendered
-      </button>
-    );
-  }
-  return (
-    <button className="vr-render" disabled={empty} onClick={() => engine.renderPreview()} title="Render preview — smooth playback for heavy effects, large images and high-resolution video. The original media and the final export are not affected.">
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <rect x="2" y="3" width="12" height="10" rx="2" />
-        <path d="m6.8 6 3.2 2-3.2 2z" />
-      </svg>
-      Render
-    </button>
-  );
-}
-
 /** Reference scrubber: purple progress bar + current / total time box. */
 function Scrubber() {
   const t = useTime();
@@ -530,6 +497,11 @@ export default function Viewer() {
   const bg = useProject((p) => p.background || '#000000');
   const setQuality = (long) => {
     engine.previewLong = long;
+    try {
+      localStorage.setItem(PREVIEW_KEY, String(long));
+    } catch {
+      /* storage unavailable */
+    }
     engine.syncSize(true);
     engine.requestDraw();
     setQualityState(long);
@@ -612,6 +584,13 @@ export default function Viewer() {
     } else if (d.type === 'background') {
       const b = BACKGROUNDS.find((x) => x.id === d.id);
       addGenerated({ ...b.gen }, { name: b.name });
+    } else if (d.type === 'filter') {
+      const { x, y } = toCanvas(e);
+      const hit = engine.hitTest(x, y);
+      const target = hit?.parentId ? getProject().clips.find((c) => c.id === hit.parentId) : hit;
+      if (target && VISUAL_KINDS.has(target.kind) && target.kind !== 'text') {
+        if (applyFilter(target.id, d.id)) select(target.id);
+      } else toast('Drop the filter onto a clip', 'Drop it on the picture in the player, or onto a clip on the timeline.');
     } else if (d.type === 'effect') {
       const { x, y } = toCanvas(e);
       const target = engine.hitTest(x, y);
@@ -674,6 +653,7 @@ export default function Viewer() {
         {(guides || grid) && <SafeGuides canvas={canvas} stage={stage} safe={guides} grid={grid} />}
         {!playing && <SelectionBox stage={stage} canvas={canvas} />}
         {!playing && <MaskOverlay stage={stage} canvas={canvas} />}
+        {!playing && <AiToolOverlay getRect={() => (canvas.current && stage.current ? displayRect(canvas.current, stage.current) : null)} />}
       </div>
 
       <Scrubber />
@@ -776,7 +756,6 @@ export default function Viewer() {
           </button>
         </div>
         <div className="vr-transport__right">
-          <RenderButton />
           <div className="vr-menuwrap">
             <button className={`vr-quality ${menu === 'q' ? 'is-on' : ''}`} onClick={() => setMenu(menu === 'q' ? null : 'q')} title="Preview quality" aria-label="Preview quality">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">

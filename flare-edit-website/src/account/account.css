@@ -304,9 +304,11 @@ body {
   line-height: 1.5;
 }
 .acc-notice button { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; color: inherit; }
-.acc-notice--error { color: #ffd0d9; background: rgba(255, 70, 110, 0.1); box-shadow: inset 0 0 0 1px rgba(255, 92, 122, 0.3); }
-.acc-notice--ok { color: #cff7e2; background: rgba(46, 204, 138, 0.1); box-shadow: inset 0 0 0 1px rgba(46, 204, 138, 0.3); }
-.acc-notice--warn { color: #ffe7c2; background: rgba(255, 180, 77, 0.1); box-shadow: inset 0 0 0 1px rgba(255, 180, 77, 0.3); }
+/* tones match the editor notifications (dark surface, FLARE EDIT accents) */
+.acc-notice { color: #e9e9e9; background: linear-gradient(180deg, #242424 0%, #1a1a1a 100%); box-shadow: inset 0 0 0 1px #353535, inset 3px 0 0 #ff7a1a; }
+.acc-notice--error { color: #ffd2ad; background: linear-gradient(90deg, rgba(255, 161, 79, 0.12), transparent 60%), #1c1c1c; box-shadow: inset 0 0 0 1px rgba(255, 161, 79, 0.38), inset 3px 0 0 #ffa14f; }
+.acc-notice--ok { color: #c9f1e5; background: linear-gradient(90deg, rgba(62, 197, 160, 0.12), transparent 60%), #1c1c1c; box-shadow: inset 0 0 0 1px rgba(62, 197, 160, 0.34), inset 3px 0 0 #3ec5a0; }
+.acc-notice--warn { color: #ffe0c4; background: linear-gradient(90deg, rgba(255, 184, 122, 0.12), transparent 60%), #1c1c1c; box-shadow: inset 0 0 0 1px rgba(255, 184, 122, 0.34), inset 3px 0 0 #ffb87a; }
 
 /* ---------------------------------------------------------------- dashboard */
 .acc-dash {

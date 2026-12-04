@@ -70,7 +70,7 @@ export default function Nav() {
 
   const enterEditor = () => {
     setOpen(false);
-    toast('Opening FLARE EDIT…', 'Start free — PLUS, PRO and ULTRA are ₹3 each.');
+    toast('Opening FLARE EDIT…', 'Start free — PLUS ₹249, PRO ₹499 and ULTRA ₹999 a month.');
     window.location.href = '/editor.html';
   };
   const to = (url) => {

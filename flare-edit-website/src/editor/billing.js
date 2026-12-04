@@ -2,7 +2,7 @@
  * FLARE EDIT plans inside the editor. Plans belong to the user's account (Supabase); purchases and
  * access codes go through the server (/api/*), which enforces the price and activates the plan.
  *   FLARE EDIT        Free (always included)
- *   PLUS / PRO / ULTRA ₹3 each, 30 days (renewing adds 30 days)
+ *   PLUS ₹249 · PRO ₹499 · ULTRA ₹999, 30 days (renewing adds 30 days)
  * Nothing here can grant a plan on its own — the editor only reflects what the account owns.
  */
 import { setUI, getUI, toast } from './store.js';
@@ -53,7 +53,7 @@ export async function redeemCoupon(code, planId) {
   return r;
 }
 
-/** Pay ₹3 with Razorpay (server-created order, server-verified payment). */
+/** Pay the plan price with Razorpay (server-created order, server-verified payment). */
 export async function checkout(planId) {
   const plan = planById(planId);
   if (!plan) throw new Error('Choose a plan first.');

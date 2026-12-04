@@ -26,7 +26,7 @@ export async function GET(request) {
     await db(`profiles?id=eq.${p.id}`, { method: 'PATCH', body: { renewal_reminder_for: p.plan_expires_at }, prefer: 'return=minimal' });
     await db('notifications', {
       method: 'POST',
-      body: { user_id: p.id, kind: 'plan', title: 'Your plan expires soon', body: `${plans[p.plan_id]} ends on ${T.date(p.plan_expires_at)}. Renew for ₹3 to keep every feature.`, link: '/account.html?view=dashboard' },
+      body: { user_id: p.id, kind: 'plan', title: 'Your plan expires soon', body: `${plans[p.plan_id]} ends on ${T.date(p.plan_expires_at)}. Renew to keep every feature.`, link: '/account.html?view=dashboard' },
       prefer: 'return=minimal',
     });
     await sendEmail({ to: p.email, userId: p.id, kind: 'renewal_reminder', template: T.renewalReminder({ name: p.full_name, planName: plans[p.plan_id], expiresAt: p.plan_expires_at }) });

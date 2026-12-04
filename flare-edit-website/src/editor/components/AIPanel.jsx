@@ -8,7 +8,8 @@ import { MODEL_INFO, FLARE_LIVE, flareConfig, runFlare, removeResult } from '../
 import { mediaFiles } from '../engine/media.js';
 import { timeStore } from '../timeStore.js';
 import { DRAG_TYPE, dragState } from './Panels.jsx';
-import Inspector from './Inspector.jsx';
+import { AiClipTools } from './AiTools.jsx';
+import { useTime } from '../timeStore.js';
 
 /*
  * AI Tools — one sidebar (reference layout): the prompt card with its tabs
@@ -259,6 +260,7 @@ export default function AIPanel() {
   const [bgColor, setBgColor] = useState('#00C853');
   const [menu, setMenu] = useState(false);
   const clip = selectedClip();
+  const t = useTime();
   const visual = clip && ['video', 'image'].includes(clip.kind);
   const locked = tier() < 4;
   const disabled = !!busy || !!job;
@@ -582,13 +584,18 @@ export default function AIPanel() {
         </div>
       )}
 
-      {clip && (
-        <div className="aix-props">
+      {!locked && (
+        <div className="aix-props aix-cliptools">
           <div className="aix-props__head">
-            <span>Clip properties</span>
-            <b>{(clip.name || clip.kind).replace(/\.[a-z0-9]{2,4}$/i, '')}</b>
+            <span>AI clip tools</span>
+            {visual ? <b>{(clip.name || clip.kind).replace(/\.[a-z0-9]{2,4}$/i, '')}</b> : null}
           </div>
-          <Inspector />
+          <div className="inspector aiq-embed">
+            <AiClipTools clip={clip} t={t} />
+          </div>
+          <button type="button" className="aix-ghost aix-cliptools__props" onClick={() => setUI({ panel: 'props' })}>
+            {clip ? 'Open clip settings' : 'Open project settings'}
+          </button>
         </div>
       )}
     </div>

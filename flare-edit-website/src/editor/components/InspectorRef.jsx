@@ -71,7 +71,7 @@ function NumField({ value, unit, onCommit, step = 1, decimals = 2 }) {
   );
 }
 
-function RangeRow({ label, value, min, max, step, onChange, display, kf }) {
+export function RangeRow({ label, value, min, max, step, onChange, display, kf }) {
   const pct = ((value - min) / (max - min)) * 100;
   return (
     <div className={`ri-range ${label?.length > 2 ? 'ri-range--named' : ''}`}>

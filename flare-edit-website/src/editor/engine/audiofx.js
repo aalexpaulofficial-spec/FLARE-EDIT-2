@@ -4,19 +4,7 @@
  *
  *   input → channel routing → pitch shift → 10-band EQ (+ legacy bass/treble) → balance → gain → output
  */
-/** Keyframe interpolation (same as engine.kfValue; kept local to avoid an import cycle). */
-function kfValue(frames, t, base) {
-  if (!frames || !frames.length) return base;
-  if (t <= frames[0].t) return frames[0].v;
-  for (let i = 1; i < frames.length; i++) {
-    if (t <= frames[i].t) {
-      const a = frames[i - 1];
-      const b = frames[i];
-      return a.v + (b.v - a.v) * ((t - a.t) / (b.t - a.t || 1));
-    }
-  }
-  return frames[frames.length - 1].v;
-}
+import { kfValue } from './keyframes.js'; // same curves as video keyframes
 
 /* ------------------------------------------------------------------ */
 /* Settings                                                            */

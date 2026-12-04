@@ -1,5 +1,6 @@
 import { drawKineticText, drawMograph, softBlur } from './motion.js';
-import { getProject, subscribe, clipDuration, clipEnd, projectDuration, ASPECTS, setUI, toast } from '../store.js';
+import { getProject, getUI, subscribe, clipDuration, clipEnd, projectDuration, ASPECTS, setUI, toast } from '../store.js';
+import { SEG, segRanges, segSigs, audioSig } from './rendercache.js';
 import { timeStore, FPS } from '../timeStore.js';
 import { createChain, loadPitchWorklet, volumeAt, panAt } from './audiofx.js';
 import { renderProject, splitById, polyLabel } from '../splits.js';
@@ -9,29 +10,56 @@ import './fxpack2.js'; // registers the extended transitions / effects
 import './flarepack.js'; // FLARE EDIT Originals: the expanded transitions / effects
 import { gradeFilter, colorValues } from './colorgrade.js';
 import { drawDesignTitle } from './titledesigns.js';
+import { drawTextFx, hasTextFx } from './textfx.js';
+import { filterById, filterCss, paintFilter } from './filters.js';
+import { hasGrade, applyGrade } from './gradegl.js';
+import { hasSrcFx, processSource } from './srcfx.js';
 import { renderVfx, isVfx, vfxName, vfxCards, loadVfxCards, prepareVfx } from './vfx/index.js';
 import { drawGenerated } from './generators.js';
 
 /** Hooks filled in by the ULTRA AI runtime once its models are loaded. */
 export const aiHooks = { cutout: null, reframeCenter: null };
 
+/* ------------------------------------------------------------------ */
+/* Device-aware preview quality                                        */
+/* ------------------------------------------------------------------ */
+export const PREVIEW_KEY = 'fe.previewLong';
+/** GPU class from the WebGL renderer string: 'low' (software / basic), 'high' (discrete-class), else 'mid'. */
+export function gpuInfo() {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl');
+    const ext = gl?.getExtension('WEBGL_debug_renderer_info');
+    const name = (ext && gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) || '';
+    const tier = !gl || /swiftshader|llvmpipe|software|basic render|microsoft basic/i.test(name) ? 'low' : /nvidia|geforce|rtx|quadro|radeon\s*(rx|pro)|arc\s*a|apple m\d\s*(pro|max|ultra)/i.test(name) ? 'high' : 'mid';
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    return { name, tier };
+  } catch {
+    return { name: '', tier: 'mid' };
+  }
+}
+/** The user's saved preview quality, otherwise one picked for this device's CPU, RAM, GPU and screen. */
+export function previewDefault() {
+  try {
+    const saved = Number(localStorage.getItem(PREVIEW_KEY));
+    if ([1280, 1920, 2560, 3840].includes(saved)) return saved;
+  } catch {
+    /* storage unavailable */
+  }
+  if (typeof navigator === 'undefined') return 1920;
+  const cores = navigator.hardwareConcurrency || 4;
+  const mem = navigator.deviceMemory || 4; // GB (browsers report at most 8)
+  const gpu = gpuInfo().tier;
+  const screenLong = Math.max(screen.width, screen.height) * (window.devicePixelRatio || 1);
+  if (gpu === 'low' || cores <= 2 || mem <= 2) return 1280;
+  if (gpu === 'high' && cores >= 8 && mem >= 8 && screenLong >= 2560) return 2560;
+  return 1920;
+}
+
 const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-/** Linear keyframe interpolation. frames: [{t, v}] sorted by t (clip-local seconds). */
-export function kfValue(frames, t, base) {
-  if (!frames || !frames.length) return base;
-  if (t <= frames[0].t) return frames[0].v;
-  for (let i = 1; i < frames.length; i++) {
-    if (t <= frames[i].t) {
-      const a = frames[i - 1];
-      const b = frames[i];
-      const k = (t - a.t) / (b.t - a.t || 1);
-      return a.v + (b.v - a.v) * k;
-    }
-  }
-  return frames[frames.length - 1].v;
-}
+export { kfValue } from './keyframes.js';
+import { kfValue } from './keyframes.js';
 
 let noiseCanvas;
 function noise() {
@@ -58,6 +86,7 @@ class Engine {
     this.els = new Map(); // clipId -> HTMLMediaElement
     this.images = new Map(); // mediaId -> HTMLImageElement
     this.frames = new Map(); // clipId -> last good video frame (canvas)
+    this.srcMap = new Map(); // clipId -> where the source picture lands on the canvas (AI-tool overlays)
     this.nodes = new WeakMap(); // element -> audio nodes
     this.layers = [];
     this.playing = false;
@@ -65,10 +94,17 @@ class Engine {
     this.raf = 0;
     this.drawQueued = false;
     this.exportState = null;
-    this.previewLong = 1920; // preview quality: 1080p by default (export quality is set separately)
+    this.previewLong = previewDefault(); // preview quality: the user's choice, else picked for this device (export is separate)
     this.previewFps = 30; // preview frame-rate cap while playing (24 / 30 / 60)
     this.lastDraw = 0;
-    this.rendered = null; // Render Preview cache: { proj, url, video, w, h }
+    // Render Preview cache, per timeline section: index -> { sig, key, url, video } (see rendercache.js)
+    this.segs = new Map();
+    this.segKey = '';
+    this.segStatus = '';
+    this.renderingSeg = -1;
+    this.mix = null; // pre-mixed soundtrack for rendered playback: { sig, buf }
+    this.cachePlay = null; // set while playing from the section cache
+    this.mixSrc = null;
     this.lagFrames = 0;
     this.lagHinted = false;
     this.host = document.createElement('div');
@@ -81,8 +117,11 @@ class Engine {
       const empty = getProject().clips.length === 0;
       if (empty && !this.wasEmpty) this.resetEmpty();
       this.wasEmpty = empty;
-      // Any edit makes a rendered preview out of date — drop it (it never affects export).
-      if (this.rendered && this.rendered.proj !== getProject()) this.dropRendered();
+      // An edit only invalidates the rendered sections it touches (never affects export).
+      if (!this.offline && (getProject() !== this.segProj || this.segKey !== this.segKeyNow())) {
+        this.segProj = getProject();
+        this.checkSegs();
+      }
       this.sync();
       this.requestDraw();
     });
@@ -211,6 +250,9 @@ class Engine {
       this.master.connect(this.ac.destination);
       this.recDest = this.ac.createMediaStreamDestination();
       this.master.connect(this.recDest);
+      // Live media → liveBus → master. Muted while rendered playback plays the pre-mixed soundtrack.
+      this.liveBus = this.ac.createGain();
+      this.liveBus.connect(this.master);
       this.els.forEach((el) => this.connectAudio(el));
       loadPitchWorklet(this.ac); // ready before anyone touches Pitch
     }
@@ -223,7 +265,7 @@ class Engine {
     // Same processing chain as export: channels → pitch → 10-band EQ → balance → gain.
     const chain = createChain(this.ac);
     src.connect(chain.input);
-    chain.output.connect(this.master);
+    chain.output.connect(this.liveBus || this.master);
     this.nodes.set(el, chain);
   }
 
@@ -245,7 +287,8 @@ class Engine {
     const textTracks = p.tracks.filter((tr) => tr.kind === 'text').reverse();
     for (const tr of [...visualTracks, ...textTracks]) {
       if (tr.hidden) continue;
-      const onTrack = p.clips.filter((c) => c.trackId === tr.id && !c.parentId);
+      // By start time: where two clips overlap on a track (snapping off), the later one draws on top.
+      const onTrack = p.clips.filter((c) => c.trackId === tr.id && !c.parentId).sort((a, b) => a.start - b.start);
       const titles = [];
       const win = (c) => {
         // A transition's window: [cut + offset, cut + offset + duration] (offset ≤ 0 starts it before the cut).
@@ -363,14 +406,9 @@ class Engine {
     this.lastDraw = 0;
     this.lagFrames = 0;
     timeStore.set({ playing: true, t: this.t });
-    const rv = this.renderedValid() && this.rendered.video;
-    if (rv) {
-      // Smooth playback from the rendered preview: live media stays paused, the cache plays (with its mixed audio).
-      this.els.forEach((el) => el.pause());
-      rv.currentTime = this.t;
-      rv.volume = clamp(this.master?.gain.value ?? 1, 0, 1);
-      rv.play().catch(() => {});
-    } else this.sync();
+    // Rendered sections play from the cache with the pre-mixed soundtrack; other sections draw live.
+    if (!this.exportState && this.segs.size && this.mix && this.mix.sig === audioSig(getProject())) this.startCachePlay();
+    else this.sync();
     cancelAnimationFrame(this.raf);
     this.raf = requestAnimationFrame(this.tick);
   }
@@ -378,11 +416,8 @@ class Engine {
   pause() {
     this.playing = false;
     cancelAnimationFrame(this.raf);
+    if (this.cachePlay) this.stopCachePlay();
     this.els.forEach((el) => el.pause());
-    if (this.rendered?.video && !this.rendered.video.paused) {
-      this.rendered.video.pause();
-      this.t = clamp(this.rendered.video.currentTime, 0, this.duration());
-    }
     // Lock the playhead to the frame the video is actually showing, so pausing
     // doesn't trigger a re-seek (which would blank the frame while it decodes).
     const top = this.activeAt(this.t).filter((a) => !a.hold && a.clip.kind === 'video').pop();
@@ -405,6 +440,10 @@ class Engine {
     if (this.offline) return;
     this.t = clamp(t, 0, Math.max(0, this.duration()));
     timeStore.set({ t: this.t });
+    if (this.cachePlay) {
+      this.startMix();
+      this.cachePlay.seg = -1;
+    }
     this.sync();
     this.requestDraw();
   }
@@ -418,15 +457,19 @@ class Engine {
     if (!this.playing) return;
     const dt = Math.min(0.1, (now - this.last) / 1000);
     this.last = now;
-    const rv = this.renderedPlaying();
-    // Rendered preview: the cached video is the clock (perfectly smooth, audio included).
-    if (rv) this.t = Math.min(rv.currentTime, this.duration());
+    const cp = this.cachePlay;
+    // Rendered playback: the pre-mixed soundtrack is the clock (frames follow it, so A/V stay in sync).
+    if (cp && this.mixSrc) this.t = Math.min(this.ac.currentTime - this.mixT0, this.duration());
     else this.t += dt;
     const end = this.duration();
     if (this.t >= end) {
       if (this.loop && !this.exportState && end > 0) {
         // Loop playback: jump back to the start and keep playing.
         this.t = 0;
+        if (cp) {
+          this.startMix();
+          cp.seg = -1;
+        }
         this.sync();
         this.raf = requestAnimationFrame(this.tick);
         return;
@@ -441,12 +484,13 @@ class Engine {
       return;
     }
     // Cap preview drawing at the preview frame rate (default 30 fps); audio / video elements keep running.
-    if (!rv) this.sync();
+    if (cp) this.stepCache();
+    else this.sync();
     if (now - this.lastDraw >= 1000 / this.previewFps - 2) {
       const t0 = performance.now();
       this.draw();
       this.lastDraw = now;
-      if (!rv) this.watchLag(performance.now() - t0);
+      if (!cp || cp.live) this.watchLag(performance.now() - t0);
     }
     timeStore.set({ t: this.t });
     this.exportState?.progress(this.t / end);
@@ -528,24 +572,112 @@ class Engine {
     });
   }
 
-  /* ---------------- Render Preview (smooth playback cache) ---------------- */
-  renderedValid() {
-    return !!this.rendered && this.rendered.proj === getProject() && this.rendered.w === this.W && this.rendered.h === this.H;
+  /* ---------------- Render Preview (section cache for smooth playback) ---------------- */
+  segKeyNow() {
+    return `${this.W}x${this.H}@${this.previewFps}`;
   }
-  renderedPlaying() {
-    const rv = this.rendered?.video;
-    return this.playing && this.renderedValid() && rv && !rv.paused ? rv : null;
+  /** Drop only the sections whose content changed (all of them if preview size / fps changed), then publish the status bar. */
+  checkSegs() {
+    if (this.segKey !== this.segKeyNow()) {
+      if (this.segs.size) this.dropRendered();
+      this.segKey = this.segKeyNow();
+    }
+    const sigs = segSigs(getProject());
+    for (const [i, sg] of [...this.segs]) if (sigs[i] !== sg.sig) this.dropSeg(i);
+    this.publishSegs(sigs);
+  }
+  dropSeg(i) {
+    const sg = this.segs.get(i);
+    if (!sg) return;
+    this.segs.delete(i);
+    sg.video.pause();
+    sg.video.removeAttribute('src');
+    sg.video.load();
+    sg.video.remove();
+    URL.revokeObjectURL(sg.url);
+  }
+  /** ui.renderSegs: 'done' (rendered, up to date) | 'busy' (rendering now) | 'todo' per section. */
+  publishSegs(sigs = segSigs(getProject())) {
+    const states = sigs.map((sig, i) => (i === this.renderingSeg ? 'busy' : this.segs.get(i)?.sig === sig ? 'done' : 'todo'));
+    const key = states.join(',');
+    if (key === this.segStatus) return;
+    this.segStatus = key;
+    const cur = getUI().previewRender || {};
+    const all = states.length > 0 && states.every((x) => x === 'done');
+    setUI({ renderSegs: states, previewRender: cur.state === 'rendering' ? cur : { state: all ? 'ready' : 'none' } });
+  }
+  /** Rendered section at time t (null if not rendered / out of date / still loading). */
+  segAt(t) {
+    const sg = this.segs.get(Math.floor(t / SEG));
+    return sg && sg.key === this.segKeyNow() && sg.video.readyState >= 2 ? sg : null;
   }
   dropRendered() {
-    const r = this.rendered;
-    if (!r) return;
-    this.rendered = null;
-    r.video.pause();
-    r.video.removeAttribute('src');
-    r.video.load();
-    r.video.remove();
-    URL.revokeObjectURL(r.url);
-    setUI({ previewRender: { state: 'none' } });
+    [...this.segs.keys()].forEach((i) => this.dropSeg(i));
+    this.mix = null;
+    this.segStatus = '';
+    if (!this.offline) this.publishSegs();
+  }
+  startMix() {
+    if (this.mixSrc) {
+      try {
+        this.mixSrc.stop();
+      } catch {
+        /* already stopped */
+      }
+      this.mixSrc.disconnect();
+      this.mixSrc = null;
+    }
+    const buf = this.mix?.buf;
+    if (!buf || !this.ac) return;
+    const src = this.ac.createBufferSource();
+    src.buffer = buf;
+    src.connect(this.master);
+    const at = clamp(this.t, 0, buf.duration);
+    src.start(0, at);
+    this.mixSrc = src;
+    this.mixT0 = this.ac.currentTime - at;
+  }
+  startCachePlay() {
+    this.cachePlay = { seg: -1, live: false };
+    if (this.liveBus) this.liveBus.gain.value = 0;
+    this.startMix();
+    this.stepCache();
+  }
+  stopCachePlay() {
+    const cp = this.cachePlay;
+    this.cachePlay = null;
+    if (this.mixSrc) {
+      try {
+        this.mixSrc.stop();
+      } catch {
+        /* already stopped */
+      }
+      this.mixSrc.disconnect();
+      this.mixSrc = null;
+    }
+    const sg = cp && this.segs.get(cp.seg);
+    if (sg) sg.video.pause();
+    if (this.liveBus) this.liveBus.gain.value = 1;
+  }
+  /** While playing from the cache: rendered section → its video; unrendered section → live media (silent, the mix plays). */
+  stepCache() {
+    const cp = this.cachePlay;
+    const i = Math.floor(this.t / SEG);
+    const sg = this.segAt(this.t);
+    if (cp.seg !== i) {
+      const prev = this.segs.get(cp.seg);
+      if (prev) {
+        prev.video.pause();
+        prev.video.currentTime = 0; // parked on its first frame for next time
+      }
+      cp.seg = i;
+    }
+    cp.live = !sg;
+    if (!sg) return this.sync();
+    this.els.forEach((el) => !el.paused && el.pause());
+    const want = this.t - i * SEG;
+    if (Math.abs(sg.video.currentTime - want) > 0.15) sg.video.currentTime = want;
+    if (sg.video.paused) sg.video.play().catch(() => {});
   }
   /** Notice sustained slow frames and suggest Render Preview once per session. */
   watchLag(ms) {
@@ -556,41 +688,97 @@ class Engine {
     }
   }
   /**
-   * Render the timeline once at preview size / preview fps (same frame-accurate renderer as export)
-   * and play that file back. Original media and the final export are untouched.
+   * Render Preview: render only the sections that are missing or out of date (same frame-accurate
+   * renderer as export, at preview size / fps) and play them back. Rendered sections are kept;
+   * the original media and the final export are untouched.
    */
   async renderPreview() {
     if (this.renderJob) return;
     if (!getProject().clips.length) return toast('Nothing to render', 'Add clips to the timeline first.');
-    const { exportProject, canExportOffline } = await import('./exporter.js');
-    if (!canExportOffline()) return toast('Render preview is not supported here', 'Use a recent Chrome or Edge.', 'error');
+    const { exportProject, canExportOffline, mixAudio } = await import('./exporter.js');
+    if (!canExportOffline()) return toast('Render preview is not supported here', 'Use a recent Chrome or Edge, or the FLARE EDIT desktop app.', 'error');
     this.pause();
-    this.dropRendered();
-    const proj = getProject();
+    this.checkSegs();
+    const key = this.segKeyNow();
     const w = this.W;
     const h = this.H;
+    const fps = this.previewFps;
+    const ranges = segRanges(getProject());
+    const sigs0 = segSigs(getProject());
+    const todo = ranges.map((_, i) => i).filter((i) => this.segs.get(i)?.sig !== sigs0[i]);
+    const aSig = audioSig(getProject());
+    const mixOk = this.mix?.sig === aSig;
+    if (!todo.length && mixOk) {
+      this.segStatus = '';
+      this.publishSegs();
+      return toast('Already rendered', 'Every section is up to date — nothing needs rendering again.', 'success');
+    }
+    const framesOf = (i) => Math.max(1, Math.round(ranges[i][1] * fps) - Math.round(ranges[i][0] * fps));
+    const total = todo.reduce((n, i) => n + framesOf(i), 0) || 1;
+    let done = 0;
+    let made = 0;
+    let discarded = 0;
     const job = (this.renderJob = { cancelled: false });
-    setUI({ previewRender: { state: 'rendering', progress: 0 } });
+    // Progress = frames actually encoded / frames this pass has to render.
+    const prog = (x) => setUI({ previewRender: { state: 'rendering', progress: Math.max(0, Math.min(1, x)) } });
+    prog(0);
     try {
-      const out = await exportProject({ width: w, height: h, fps: this.previewFps, container: 'mp4', quality: 'draft' }, (p) => setUI({ previewRender: { state: 'rendering', progress: p } }), job);
-      if (getProject() !== proj) throw new Error('changed');
-      const url = URL.createObjectURL(out.blob);
-      const video = document.createElement('video');
-      video.preload = 'auto';
-      video.playsInline = true;
-      video.src = url;
-      video.addEventListener('ended', () => this.playing && this.pause());
-      this.host.appendChild(video);
-      await new Promise((res) => (video.readyState >= 2 ? res() : video.addEventListener('loadeddata', res, { once: true })));
-      this.rendered = { proj, url, video, w, h };
-      setUI({ previewRender: { state: 'ready' } });
-      toast('Preview rendered', 'Playback now runs smoothly from the rendered preview. Editing anything clears it.');
+      if (!mixOk) this.mix = { sig: aSig, buf: await mixAudio(projectDuration(getProject())) };
+      for (const i of todo) {
+        if (job.cancelled) throw new Error('cancelled');
+        if (this.segKeyNow() !== key) throw new Error('changed');
+        const now = segRanges(getProject());
+        const sig = segSigs(getProject())[i];
+        if (sig === undefined || !now[i]) continue; // the timeline got shorter
+        if (this.segs.get(i)?.sig === sig) {
+          done += framesOf(i);
+          continue;
+        }
+        this.renderingSeg = i;
+        this.publishSegs();
+        const [a, b] = now[i];
+        const out = await exportProject({ width: w, height: h, fps, container: 'mp4', quality: 'high', from: a, to: b, audio: false }, (p) => prog((done + p * framesOf(i)) / total), job);
+        done += framesOf(i);
+        // Edited while this section rendered: discard it (stays red) instead of showing stale frames.
+        if (segSigs(getProject())[i] !== sig || this.segKeyNow() !== key) {
+          discarded++;
+          continue;
+        }
+        const url = URL.createObjectURL(out.blob);
+        const video = document.createElement('video');
+        video.muted = true;
+        video.preload = 'auto';
+        video.playsInline = true;
+        video.src = url;
+        this.host.appendChild(video);
+        await new Promise((res) => {
+          if (video.readyState >= 2) return res();
+          video.addEventListener('loadeddata', res, { once: true });
+          video.addEventListener('error', res, { once: true });
+        });
+        this.dropSeg(i);
+        this.segs.set(i, { sig, key, url, video });
+        made++;
+        this.renderingSeg = -1;
+        this.publishSegs();
+        prog(done / total);
+      }
+      const skipped = ranges.length - todo.length;
+      toast(
+        'Preview rendered',
+        `${made} section${made === 1 ? '' : 's'} rendered${skipped ? ` · ${skipped} already up to date (not rendered again)` : ''}${discarded ? ` · ${discarded} changed while rendering — render again` : ''}.`,
+        'success',
+      );
     } catch (e) {
-      setUI({ previewRender: { state: 'none' } });
-      if (e.message === 'changed') toast('Render discarded', 'The timeline changed while rendering. Render again when you are ready.');
-      else if (e.message !== 'cancelled') toast('Render failed', e.message || 'Please try again.', 'error');
+      if (e.message === 'changed') toast('Render stopped', 'The preview size or frame rate changed. Render again when you are ready.');
+      else if (e.message === 'cancelled') toast('Render cancelled', 'Sections already rendered are kept (green).');
+      else toast('Render failed', e.message || 'Please try again.', 'error');
     } finally {
       this.renderJob = null;
+      this.renderingSeg = -1;
+      setUI({ previewRender: { state: 'none' } });
+      this.segStatus = '';
+      this.publishSegs();
     }
   }
   cancelRender() {
@@ -601,7 +789,8 @@ class Engine {
   draw() {
     const ctx = this.ctx;
     if (!ctx) return;
-    const rv = !this.offline && this.renderedPlaying();
+    const sg = !this.offline && this.playing && this.cachePlay ? this.segAt(this.t) : null;
+    const rv = sg && sg.video;
     if (rv) {
       ctx.save();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -620,6 +809,9 @@ class Engine {
     ctx.fillStyle = p.background || '#000';
     ctx.fillRect(0, 0, this.W, this.H);
     ctx.restore();
+    // Resizing a canvas resets its state: keep high-quality scaling on every frame.
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
     this.activeAt(this.t).forEach((a, i) => {
       try {
         this.drawClip(a.clip, a.hold, i, p, a.next, a.preroll);
@@ -637,7 +829,8 @@ class Engine {
       c = document.createElement('canvas');
       this.frames.set(clipId, c);
     }
-    const k = Math.min(1, 1920 / Math.max(el.videoWidth, el.videoHeight));
+    // Full resolution while exporting (a 2K/4K render must never fall back to a 1080p copy).
+    const k = this.offline ? 1 : Math.min(1, Math.max(1920, this.previewLong) / Math.max(el.videoWidth, el.videoHeight));
     const w = Math.round(el.videoWidth * k);
     const h = Math.round(el.videoHeight * k);
     if (c.width !== w || c.height !== h) {
@@ -731,6 +924,10 @@ class Engine {
     l.globalCompositeOperation = 'source-over';
     l.globalAlpha = 1;
     l.filter = 'none';
+    // Scale footage with high-quality filtering: the browser default ('low') aliases and softens
+    // when e.g. 4K footage is drawn at 1080p or 1080p footage at 4K.
+    l.imageSmoothingEnabled = true;
+    l.imageSmoothingQuality = 'high';
     l.clearRect(0, 0, W, H);
     l.save();
 
@@ -780,6 +977,9 @@ class Engine {
       if (col.hue) filters.push(`hue-rotate(${col.hue}deg)`);
       const lut = !off.color && clip.lut && lutById(clip.lut);
       if (lut?.filter) filters.push(lut.filter);
+      // Filter look (Filters panel): CSS part here, blend passes after drawing.
+      const flt = this.filterFor(clip);
+      if (flt) filters.push(filterCss(flt.def, flt.k));
 
       if (s.color) {
         l.fillStyle = s.color;
@@ -841,13 +1041,29 @@ class Engine {
           l.scale(-1, 1);
         }
 
+        // AI tools on the source picture: Lens Correction · Object Remover · Relight · Face Mosaic · Chroma Key · Portrait Cutout
+        if (hasSrcFx(clip)) {
+          const mt = s.src instanceof HTMLVideoElement ? s.src.currentTime : local;
+          const P = processSource(clip, s.src, s.sw, s.sh, mt, local, this.offline);
+          if (P) {
+            const k = P.width / s.sw;
+            sx *= k;
+            sy *= k;
+            sw *= k;
+            sh *= k;
+            src = P;
+          }
+        }
+        // Where the source lands on the canvas (the preview's AI-tool overlays map pointer → source with this).
+        this.srcMap.set(clip.id, { ar: s.sw / s.sh, m: l.getTransform(), u0: sx / (src.width || src.videoWidth || src.naturalWidth || s.sw), v0: sy / (src.height || src.videoHeight || src.naturalHeight || s.sh), u1: (sx + sw) / (src.width || src.videoWidth || src.naturalWidth || s.sw), v1: (sy + sh) / (src.height || src.videoHeight || src.naturalHeight || s.sh), dx, dy, dw, dh });
+
         // AI background removal (ULTRA)
         if (clip.ai?.bg && aiHooks.cutout) {
-          const cut = aiHooks.cutout(clip, s.src);
+          const cut = aiHooks.cutout(clip, src, src === s.src ? undefined : `p${src.width}:${s.src.currentTime ?? local}`);
           if (cut) {
             if (clip.ai.bg === 'blur') {
               l.filter = [...filters, 'blur(18px)'].join(' ') || 'none';
-              l.drawImage(s.src, sx, sy, sw, sh, dx, dy, dw, dh);
+              l.drawImage(src, sx, sy, sw, sh, dx, dy, dw, dh);
             } else if (clip.ai.bg === 'color') {
               l.fillStyle = clip.ai.bgColor || '#00C853';
               l.fillRect(dx, dy, dw, dh);
@@ -927,6 +1143,9 @@ class Engine {
       }
       // Post passes — only affect drawn pixels
       this.post(l, L, clip, lut, R, local);
+      if (flt) paintFilter(l, L, flt.def, flt.k, R, Math.floor(local * 24));
+      // Color › HSL · Curves · Color Wheels · HDR (GPU pass on this clip's layer).
+      if (!off.color && hasGrade(clip.grade)) applyGrade(L, clip.grade);
     }
     l.restore();
     if (mv) this.applyMask(l, mv, R, cx, cy, ox, oy, rot, scale);
@@ -1234,6 +1453,19 @@ class Engine {
     ctx.restore();
   }
 
+  /** The clip's filter look ({ def, k }), or the one being hovered in the Filters panel (preview only, never exported). */
+  filterFor(clip) {
+    const pv = !this.offline && this.filterPreview;
+    if (pv && pv.clipId === clip.id) {
+      const def = filterById(pv.id);
+      if (def) return { def, k: pv.amount ?? clip.filter?.amount ?? 1 };
+    }
+    if (!clip.filter || clip.off?.filter) return null;
+    const def = filterById(clip.filter.id);
+    const k = clip.filter.amount ?? 1;
+    return def && k > 0 ? { def, k } : null;
+  }
+
   drawEffectLayer(clip, local, dur, index) {
     const def = effectById(clip.fx?.type);
     if (!def) return;
@@ -1449,6 +1681,16 @@ class Engine {
   drawText(l, clip, local, dur, R) {
     const tx = clip.text?.upper ? { ...clip.text, content: clip.text.content.toUpperCase(), upper: false } : clip.text;
     if (!tx) return;
+    // Title Effects (In / Out / Loop): plain titles animate per letter, designed/kinetic ones as a block.
+    if (hasTextFx(tx)) {
+      const block = tx.design
+        ? (ll) => drawDesignTitle(ll, tx, local, dur, R, this.W, this.H)
+        : tx.motion
+          ? (ll) => drawKineticText(ll, tx, local, dur, R, this.W, this.H)
+          : null;
+      drawTextFx(l, tx, local, dur, R, this.W, this.H, block);
+      return;
+    }
     // Designed templates (Modern Title 11, Gaming Lower Third 1…): plates + text drawn here.
     if (tx.design && drawDesignTitle(l, tx, local, dur, R, this.W, this.H)) return;
     // Kinetic typography (per-character / per-word motion) from FLARE 1.0 styles.

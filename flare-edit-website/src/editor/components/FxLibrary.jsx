@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { isFav, toggleFav, bumpUse, useLibVersion } from './libcats.js';
 import { useUI, setUI, getProject } from '../store.js';
 import { applyEffect, applyTransition, addTitle, setClip, select, addSplitClip } from '../actions.js';
 import { splitById, polyBox, polyLabel } from '../splits.js';
@@ -113,6 +114,30 @@ const Gem = () => (
 
 const shorten = (s, n = 18) => (s.length <= n ? s : `${s.slice(0, Math.ceil(n / 2) - 1)}…${s.slice(-Math.floor(n / 2) + 1)}`);
 
+function FavStar({ kind, id, name }) {
+  useLibVersion();
+  const on = isFav(kind, id);
+  return (
+    <button
+      type="button"
+      className={`fxc__fav ${on ? 'is-on' : ''}`}
+      title={on ? 'Remove from Favorites' : 'Add to Favorites'}
+      aria-label={`${on ? 'Remove' : 'Add'} ${name} ${on ? 'from' : 'to'} Favorites`}
+      aria-pressed={on}
+      onPointerDown={(e) => e.stopPropagation()}
+      onClick={(e) => {
+        e.stopPropagation();
+        toggleFav(kind, id);
+      }}
+      onDoubleClick={(e) => e.stopPropagation()}
+    >
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z" />
+      </svg>
+    </button>
+  );
+}
+
 export function FxCard({ kind, item, index = 0, onApply, dragPayload, onDragStart }) {
   const gem = false;
   const icon = 'plus';
@@ -184,7 +209,7 @@ export function FxCard({ kind, item, index = 0, onApply, dragPayload, onDragStar
       <div
         className="fxc__thumb"
         draggable
-        onDragStart={(e) => onDragStart?.(e, dragPayload)}
+        onDragStart={(e) => (bumpUse(kind, item.id), onDragStart?.(e, dragPayload))}
         onClick={() => {
           // single click selects nothing; double-click opens the preview
           clearTimeout(clickT.current);
@@ -197,10 +222,12 @@ export function FxCard({ kind, item, index = 0, onApply, dragPayload, onDragStar
       >
         <canvas ref={ref} width={240} height={136} />
         {gem && <Gem />}
+        <FavStar kind={kind} id={item.id} name={item.name} />
         <button
           className="fxc__act"
           onClick={(e) => {
             e.stopPropagation();
+            bumpUse(kind, item.id);
             onApply?.();
           }}
           onDoubleClick={(e) => e.stopPropagation()}
@@ -496,7 +523,7 @@ export function TitlePreviewModal({ modal }) {
 /* ------------------------------------------------------------------ */
 /* Split-screen templates                                              */
 /* ------------------------------------------------------------------ */
-const SPLIT_PICS = ['/stock/people-friends.jpg', '/stock/lake-shore.jpg', '/stock/people-street.jpg', '/stock/golden-cliff.jpg', '/stock/people-flower.jpg', '/stock/forest-river.jpg', '/stock/people-smile.jpg', '/stock/classic-car.jpg', '/stock/people-fashion.jpg'];
+const SPLIT_PICS = ['/stock/people-friends.jpg', '/stock/lake-shore.jpg', '/stock/people-street.jpg', '/stock/golden-cliff.jpg', '/stock/people-smile.jpg', '/stock/forest-river.jpg', '/stock/people-smile.jpg', '/stock/classic-car.jpg', '/stock/people-fashion.jpg'];
 
 /** Draw a split template filled with pictures (same geometry as the engine). */
 export function drawSplit(ctx, tpl, pics, W, H, t = 0) {
@@ -537,7 +564,7 @@ export function SplitCard({ tpl, onApply, onDragStart }) {
       <div
         className="fxc__thumb spc__thumb"
         draggable
-        onDragStart={(e) => onDragStart?.(e, { type: 'split', id: tpl.id })}
+        onDragStart={(e) => (bumpUse('split', tpl.id), onDragStart?.(e, { type: 'split', id: tpl.id }))}
         onDoubleClick={open}
         onPointerEnter={() => setHover(true)}
         onPointerLeave={() => setHover(false)}
@@ -546,6 +573,7 @@ export function SplitCard({ tpl, onApply, onDragStart }) {
         onKeyDown={(e) => e.key === 'Enter' && open()}
         aria-label={`Preview ${tpl.name}`}
       >
+        <FavStar kind="split" id={tpl.id} name={tpl.name} />
         <svg viewBox="0 0 160 90" preserveAspectRatio="none" aria-hidden="true">
           {tpl.slots.map((slot, i) => (
             <polygon key={i} points={slot.map(([x, y]) => `${x * 160},${y * 90}`).join(' ')} />
@@ -564,6 +592,7 @@ export function SplitCard({ tpl, onApply, onDragStart }) {
           className="fxc__act"
           onClick={(e) => {
             e.stopPropagation();
+            bumpUse('split', tpl.id);
             onApply?.();
           }}
           onDoubleClick={(e) => e.stopPropagation()}

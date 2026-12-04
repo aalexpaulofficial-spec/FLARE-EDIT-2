@@ -1,6 +1,6 @@
 /**
  * POST /api/razorpay/order   { plan }   (Authorization: Bearer <Supabase access token>)
- * Creates a Razorpay order for the signed-in user. The amount comes from public.plans (₹3 for
+ * Creates a Razorpay order for the signed-in user. The amount comes from public.plans (₹249 / ₹499 / ₹999 for
  * PLUS / PRO / ULTRA) — anything the browser sends about price is ignored.
  */
 import { preflight, handle, json, readJson, HttpError } from '../_lib/http.js';

@@ -11,7 +11,7 @@ const P = (n) => `/fx-demo/${n}.jpg`;
 export const DEMO_POOL = [
   'people-fashion', 'lake-shore', 'moto-01', 'portrait-pink', 'golden-cliff', 'studio-neon-set', 'people-street', 'forest-river',
   'cinematographer', 'moto-04', 'people-smile', 'coast-aerial', 'hero-portrait', 'clapperboard', 'mountain-mist', 'moto-07',
-  'people-flower', 'classic-car', 'portrait-leather', 'film-crew', 'people-skate', 'moto-02', 'editing-desk', 'portrait-blazer',
+  'blossom-branch', 'classic-car', 'portrait-leather', 'film-crew', 'people-skate', 'moto-02', 'editing-desk', 'portrait-blazer',
   'moto-09', 'people-friends', 'cinema-camera', 'moto-05', 'filmmaker', 'moto-11', 'film-crew-soundstage', 'moto-03',
   'moto-06', 'moto-08', 'moto-10',
 ].map(P);
@@ -239,9 +239,9 @@ const addE = (cat, name, ops, extra = {}) => fx.push({ id: `fl-e-${name.toLowerC
 const TITLE_BG = {
   Cinematic: ['lake-shore', 'mountain-mist', 'golden-cliff', 'coast-aerial', 'film-crew', 'forest-river', 'cinematographer', 'moto-03'],
   'Lower Thirds': ['hero-portrait', 'portrait-blazer', 'people-smile', 'filmmaker', 'portrait-leather', 'people-street', 'editing-desk', 'people-friends'],
-  Minimal: ['mountain-mist', 'lake-shore', 'coast-aerial', 'people-flower', 'golden-cliff', 'forest-river'],
+  Minimal: ['mountain-mist', 'lake-shore', 'coast-aerial', 'blossom-lake', 'golden-cliff', 'forest-river'],
   'Bold Impact': ['moto-01', 'moto-04', 'moto-07', 'people-skate', 'moto-09', 'moto-02', 'moto-11', 'moto-05'],
-  Elegant: ['people-flower', 'people-fashion', 'portrait-pink', 'golden-cliff', 'portrait-leather', 'lake-shore'],
+  Elegant: ['wedding-vineyard', 'people-fashion', 'portrait-pink', 'golden-cliff', 'portrait-leather', 'lake-shore'],
   'Neon & Tech': ['studio-neon-set', 'cinema-camera', 'editing-desk', 'classic-car', 'clapperboard', 'people-street', 'film-crew-soundstage', 'moto-10'],
 };
 

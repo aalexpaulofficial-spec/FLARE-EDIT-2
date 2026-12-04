@@ -14,10 +14,13 @@ import { mediaFiles, decodeAudio } from '../engine/media.js';
 import { splitAt, addGenerated, setClip, titleTrackFor } from '../actions.js';
 import { interpretPrompt } from '../library.js';
 import { loadPipeline } from './hfEnv.js';
+import { srcHooks, needsFaces, needsMask } from '../engine/srcfx.js';
 
 const WASM = '/mediapipe/wasm';
 const SEG_MODEL = '/mediapipe/models/selfie_segmenter.tflite';
 const DET_MODEL = '/mediapipe/models/efficientdet_lite0.tflite';
+const FACE_MODEL = '/mediapipe/models/blaze_face_short_range.tflite';
+const MULTI_MODEL = '/mediapipe/models/selfie_multiclass_256x256.tflite';
 
 const busy = (label, progress = null) => setUI({ busy: label ? { label, progress } : null });
 
@@ -68,9 +71,9 @@ export async function loadSegmenter() {
   return segLoading;
 }
 
-function cutout(clip, src) {
+function cutout(clip, src, frameKey) {
   if (!segmenter) return null;
-  const key = src instanceof HTMLVideoElement ? src.currentTime : src.src || 'img';
+  const key = frameKey ?? (src instanceof HTMLVideoElement ? src.currentTime : src.src || 'img');
   const hit = cutCache.get(clip.id);
   if (hit && hit.key === key) return hit.canvas;
   const sw = src.videoWidth || src.naturalWidth || src.width;
@@ -130,6 +133,162 @@ export async function setBackground(clipId, mode, color) {
   cutCache.delete(clipId);
   engine.requestDraw();
 }
+
+/* ------------------------------------------------------------------ */
+/* Faces (Face Mosaic · Relight) and portrait masks (Portrait Cutout) */
+/* ------------------------------------------------------------------ */
+let faceDet;
+let faceLoading;
+const faceCache = new Map(); // clipId -> { key, at, faces }
+
+export async function loadFaceDetector() {
+  if (faceDet) return faceDet;
+  faceLoading ||= (async () => {
+    busy('Loading face-detection model…');
+    try {
+      faceDet = await create('FaceDetector', {
+        baseOptions: { modelAssetPath: FACE_MODEL },
+        runningMode: 'VIDEO',
+        minDetectionConfidence: 0.3,
+        minSuppressionThreshold: 0.3,
+      });
+      srcHooks.faces = facesFor;
+      engine.requestDraw();
+      return faceDet;
+    } finally {
+      busy(null);
+    }
+  })();
+  return faceLoading;
+}
+
+/** Faces in this frame (0…1 boxes, centre + size), smoothed so mosaics / lights don't jitter. */
+function facesFor(clip, canvas, key) {
+  if (!faceDet) return null;
+  const hit = faceCache.get(clip.id);
+  if (hit && hit.key === key) return hit.faces;
+  // While playing, detect at most ~20×/s and reuse the last result in between.
+  const now = performance.now();
+  if (hit && !engine.offline && engine.playing && now - hit.at < 45 && Math.abs(key - hit.key) < 0.2) return hit.faces;
+  let dets = [];
+  try {
+    dets = faceDet.detectForVideo(canvas, nextTs()).detections || [];
+  } catch (e) {
+    console.warn('face detection failed', e);
+    return hit?.faces || [];
+  }
+  const W = canvas.width;
+  const H = canvas.height;
+  const raw = dets.map((d) => {
+    const b = d.boundingBox;
+    return { x: (b.originX + b.width / 2) / W, y: (b.originY + b.height / 2) / H, w: b.width / W, h: b.height / H };
+  });
+  // Temporal smoothing: match each face to the nearest one from the previous frame.
+  const near = hit && Math.abs(key - hit.key) < 0.25;
+  const faces = raw.map((f) => {
+    const p = near && hit.faces.reduce((a, b) => (!a || Math.hypot(b.x - f.x, b.y - f.y) < Math.hypot(a.x - f.x, a.y - f.y) ? b : a), null);
+    if (!p || Math.hypot(p.x - f.x, p.y - f.y) > f.w) return f;
+    const k = 0.55;
+    return { x: p.x + (f.x - p.x) * k, y: p.y + (f.y - p.y) * k, w: p.w + (f.w - p.w) * k, h: p.h + (f.h - p.h) * k };
+  });
+  // Keep a face that blinked out for a frame or two (motion blur, turned head).
+  if (near && faces.length < hit.faces.length && (hit.miss || 0) < 4) {
+    hit.faces.forEach((p) => !faces.some((f) => Math.hypot(f.x - p.x, f.y - p.y) < p.w) && faces.push(p));
+    faceCache.set(clip.id, { key, at: now, faces, miss: (hit.miss || 0) + 1 });
+  } else faceCache.set(clip.id, { key, at: now, faces, miss: 0 });
+  return faces;
+}
+
+/** Faces for the overlay (selection on the preview). */
+export const lastFaces = (clipId) => faceCache.get(clipId)?.faces || [];
+
+let multiSeg;
+let multiLoading;
+export async function loadMultiSegmenter() {
+  if (multiSeg) return multiSeg;
+  multiLoading ||= (async () => {
+    busy('Loading full-body cutout model…');
+    try {
+      multiSeg = await create('ImageSegmenter', {
+        baseOptions: { modelAssetPath: MULTI_MODEL },
+        runningMode: 'VIDEO',
+        outputCategoryMask: false,
+        outputConfidenceMasks: true,
+      });
+      engine.requestDraw();
+      return multiSeg;
+    } finally {
+      busy(null);
+    }
+  })();
+  return multiLoading;
+}
+
+const maskCache = new Map(); // clipId -> { key, canvas }
+/** Person alpha mask for Portrait Cutout ('fast' = selfie model, 'hd' = multi-class 1 − background). */
+function maskFor(clip, canvas, key, model, lo, hi, blur) {
+  const seg = model === 'hd' ? multiSeg : segmenter;
+  if (!seg) {
+    (model === 'hd' ? loadMultiSegmenter : loadSegmenter)().then(() => engine.requestDraw());
+    return null;
+  }
+  const ck = `${key}|${model}|${lo}|${hi}|${blur}`;
+  const hit = maskCache.get(clip.id);
+  if (hit && hit.key === ck) return hit.canvas;
+  let res;
+  try {
+    res = seg.segmentForVideo(canvas, nextTs());
+  } catch (e) {
+    console.warn('segmentation failed', e);
+    return hit?.canvas || null;
+  }
+  const masks = res.confidenceMasks || [];
+  const m0 = masks[0];
+  if (!m0) return null;
+  const mw = m0.width;
+  const mh = m0.height;
+  const bg = model === 'hd' ? m0.getAsFloat32Array() : null;
+  const fg = model === 'hd' ? null : m0.getAsFloat32Array();
+  const entry = hit || { canvas: document.createElement('canvas'), raw: document.createElement('canvas') };
+  entry.raw.width = mw;
+  entry.raw.height = mh;
+  const g = entry.raw.getContext('2d');
+  const img = g.createImageData(mw, mh);
+  for (let i = 0; i < mw * mh; i++) {
+    const p = fg ? fg[i] : 1 - bg[i];
+    img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = 255;
+    img.data[i * 4 + 3] = Math.min(1, Math.max(0, (p - lo) / (hi - lo))) * 255;
+  }
+  g.putImageData(img, 0, 0);
+  res.close?.();
+  // Upscale with smoothing (and the mode's feather) so edges aren't blocky.
+  const c = entry.canvas;
+  const W = Math.min(canvas.width, 1280);
+  const H = Math.round((W * canvas.height) / canvas.width);
+  c.width = W;
+  c.height = H;
+  const cg = c.getContext('2d');
+  cg.clearRect(0, 0, W, H);
+  cg.imageSmoothingQuality = 'high';
+  cg.filter = blur ? `blur(${blur * (W / 640)}px)` : 'none';
+  cg.drawImage(entry.raw, 0, 0, W, H);
+  cg.filter = 'none';
+  entry.key = ck;
+  maskCache.set(clip.id, entry);
+  return c;
+}
+
+/** Load every model the project's clips use (called before export, and when a project opens). */
+async function prepareModels(project) {
+  const jobs = [];
+  for (const c of project.clips || []) {
+    if (needsFaces(c)) jobs.push(loadFaceDetector());
+    if (needsMask(c)) jobs.push(c.portrait.model === 'hd' ? loadMultiSegmenter() : loadSegmenter());
+  }
+  await Promise.all(jobs);
+}
+srcHooks.mask = maskFor;
+srcHooks.prepare = prepareModels;
 
 /* ------------------------------------------------------------------ */
 /* Smart reframe                                                      */

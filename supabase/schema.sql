@@ -7,9 +7,9 @@
 --
 --  Prices are enforced here: the payment API reads plans.price_paise, never the browser.
 --    lionz (FLARE EDIT)        FREE  (₹0)   never expires
---    plus  (FLARE EDIT PLUS)   ₹3    (300 paise)  30 days
---    pro   (FLARE EDIT PRO)    ₹3    (300 paise)  30 days
---    ultra (FLARE EDIT ULTRA)  ₹3    (300 paise)  30 days
+--    plus  (FLARE EDIT PLUS)   ₹249  (24900 paise)  30 days
+--    pro   (FLARE EDIT PRO)    ₹499  (49900 paise)  30 days
+--    ultra (FLARE EDIT ULTRA)  ₹999  (99900 paise)  30 days
 -- =====================================================================================
 
 create extension if not exists pgcrypto;
@@ -30,9 +30,9 @@ create table if not exists public.plans (
 
 insert into public.plans (id, name, tier, price_paise, currency, validity_days) values
   ('lionz', 'FLARE EDIT',       1,   0, 'INR', null),
-  ('plus',  'FLARE EDIT PLUS',  2, 300, 'INR', 30),
-  ('pro',   'FLARE EDIT PRO',   3, 300, 'INR', 30),
-  ('ultra', 'FLARE EDIT ULTRA', 4, 300, 'INR', 30)
+  ('plus',  'FLARE EDIT PLUS',  2,  24900, 'INR', 30),
+  ('pro',   'FLARE EDIT PRO',   3,  49900, 'INR', 30),
+  ('ultra', 'FLARE EDIT ULTRA', 4,  99900, 'INR', 30)
 on conflict (id) do update set
   name = excluded.name, tier = excluded.tier, price_paise = excluded.price_paise,
   currency = excluded.currency, validity_days = excluded.validity_days, is_active = true;
@@ -357,7 +357,7 @@ begin
     update public.subscriptions set status = 'expired' where user_id = r.id and status = 'active';
     insert into public.notifications (user_id, kind, title, body, link)
     values (r.id, 'plan', 'Your plan has expired',
-            'Your paid FLARE EDIT plan ended and your account is now on the Free plan. Renew any time for ₹3.',
+            'Your paid FLARE EDIT plan ended and your account is now on the Free plan. Renew any time.',
             '/account.html?view=dashboard');
     o_user_id := r.id; o_plan_id := r.plan_id; o_email := r.email; o_full_name := r.full_name; o_expired_at := r.plan_expires_at;
     return next;

@@ -63,14 +63,14 @@ export function welcome({ name }) {
   const site = siteUrl();
   return {
     subject: 'Welcome to FLARE EDIT — your creative studio is ready',
-    text: `Hi ${name || 'there'},\n\nWelcome to FLARE EDIT by FLAMESONE. Your account is ready and the Free plan is active.\nOpen the editor: ${site}/editor.html\nYour dashboard: ${site}/account.html?view=dashboard\n\nUpgrade to PLUS, PRO or ULTRA any time for just ₹3 (30 days).\n\n— FLAMESONE`,
+    text: `Hi ${name || 'there'},\n\nWelcome to FLARE EDIT by FLAMESONE. Your account is ready and the Free plan is active.\nOpen the editor: ${site}/editor.html\nYour dashboard: ${site}/account.html?view=dashboard\n\nUpgrade to PLUS (₹249), PRO (₹499) or ULTRA (₹999) any time — 30 days each.\n\n— FLAMESONE`,
     html: layout({
       preheader: 'Your FLARE EDIT account is ready. Start creating in seconds.',
       hero: `${site}/email/welcome-banner.png`,
       heading: `Welcome to FLARE EDIT, ${first(name)}.`,
       body:
         p(`Your account is ready and the ${b('FLARE EDIT Free')} plan is active — timeline editing, titles, transitions, effects, audio and 1080p export, right in your browser.`) +
-        p(`When you want more creative power, upgrade to ${b('PLUS')}, ${b('PRO')} or ${b('ULTRA')} with FLARE 1.0 AI — just ${b('₹3')} for 30 days.`) +
+        p(`When you want more creative power, upgrade to ${b('PLUS')}, ${b('PRO')} or ${b('ULTRA')} with FLARE 1.0 AI — from ${b('₹249')} for 30 days.`) +
         button('Open FLARE EDIT', `${site}/editor.html`) +
         p(`<span style="font-size:13px;color:#8d92b8">Manage your plan, payments and notifications in <a href="${site}/account.html?view=dashboard" style="color:#c4b5fd">your dashboard</a>.</span>`),
     }),
@@ -123,12 +123,12 @@ export function renewalReminder({ name, planName, expiresAt }) {
   const site = siteUrl();
   return {
     subject: `${planName} expires on ${date(expiresAt)}`,
-    text: `Hi ${name || 'there'},\n\nYour ${planName} plan expires on ${date(expiresAt)}. Renew for ₹3 to keep every feature: ${site}/account.html?view=dashboard\n\n— FLAMESONE`,
+    text: `Hi ${name || 'there'},\n\nYour ${planName} plan expires on ${date(expiresAt)}. Renew to keep every feature: ${site}/account.html?view=dashboard\n\n— FLAMESONE`,
     html: layout({
-      preheader: `Renew ${planName} for ₹3 to keep every feature.`,
+      preheader: `Renew ${planName} to keep every feature.`,
       heading: 'Your plan is about to expire',
       body:
-        p(`Hi ${first(name)}, your ${b(planName)} plan expires on ${b(date(expiresAt))}. Renew now for ${b('₹3')} — the new 30 days are added on top of your remaining time.`) +
+        p(`Hi ${first(name)}, your ${b(planName)} plan expires on ${b(date(expiresAt))}. Renew now — the new 30 days are added on top of your remaining time.`) +
         button('Renew my plan', `${site}/account.html?view=dashboard`),
     }),
   };
@@ -138,13 +138,13 @@ export function planExpired({ name, planName }) {
   const site = siteUrl();
   return {
     subject: `${planName} has expired`,
-    text: `Hi ${name || 'there'},\n\nYour ${planName} plan has expired and your account is now on the Free plan. Your projects are untouched. Renew for ₹3: ${site}/account.html?view=dashboard\n\n— FLAMESONE`,
+    text: `Hi ${name || 'there'},\n\nYour ${planName} plan has expired and your account is now on the Free plan. Your projects are untouched. Renew any time: ${site}/account.html?view=dashboard\n\n— FLAMESONE`,
     html: layout({
-      preheader: 'Your account is now on the Free plan. Renew any time for ₹3.',
+      preheader: 'Your account is now on the Free plan. Renew any time.',
       heading: 'Your plan has expired',
       body:
-        p(`Hi ${first(name)}, your ${b(planName)} plan has ended and your account is now on ${b('FLARE EDIT Free')}. Nothing else changes — renew any time for ${b('₹3')} to get every feature back.`) +
-        button('Renew for ₹3', `${site}/account.html?view=dashboard`),
+        p(`Hi ${first(name)}, your ${b(planName)} plan has ended and your account is now on ${b('FLARE EDIT Free')}. Nothing else changes — renew any time to get every feature back.`) +
+        button('Renew now', `${site}/account.html?view=dashboard`),
     }),
   };
 }
