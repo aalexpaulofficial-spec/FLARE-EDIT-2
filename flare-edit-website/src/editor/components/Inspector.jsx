@@ -606,7 +606,7 @@ export default function Inspector() {
         )}
       </div>
       <footer className="insp-foot">
-        <Icon name="keyframe" size={10} fill color="#E9FF5C" /> {Object.values(clip.keyframes || {}).reduce((n, a) => n + (a?.length || 0), 0)} keyframes · {clip.effects.length} effects
+        <Icon name="keyframe" size={10} fill color="#FFA35C" /> {Object.values(clip.keyframes || {}).reduce((n, a) => n + (a?.length || 0), 0)} keyframes · {clip.effects.length} effects
       </footer>
     </aside>
   );

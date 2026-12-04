@@ -1,10 +1,8 @@
 ; FLARE EDIT installer hooks (bundle.windows.nsis.installerHooks).
 ;
-; No desktop shortcut: FLARE EDIT is reached from the Start Menu (FLAMESONE → FLARE EDIT) and its
-; install folder. Tauri's template offers a "Create desktop shortcut" box on the finish page and
-; creates one on every silent/passive install (which includes updates) — both are switched off here.
-; A FLARE EDIT shortcut that was already on the desktop before this install (the user's own) is left
-; alone, and no other file on the desktop is touched.
+; Desktop shortcut: every install and update leaves a "FLARE EDIT" shortcut on the desktop that
+; points at the installed app and uses its icon (official logo on black). The Start Menu entry
+; (FLAMESONE → FLARE EDIT) is kept as before.
 
 ; Licence page (bundle.licenseFile = windows/EULA.rtf, generated from the website's EULA): an
 ; unticked "I accept the License Agreement." checkbox must be ticked before Next is enabled; Cancel
@@ -15,29 +13,15 @@
 !define MUI_LICENSEPAGE_TEXT_TOP "Scroll to read the agreement. Full EULA: https://flareedit.com/legal/eula"
 !define MUI_LICENSEPAGE_TEXT_BOTTOM "You must accept the License Agreement to install FLARE EDIT. Click Cancel if you do not accept."
 
-Var FeDesktopLnkBefore
-
-; Remove the finish page's "Create desktop shortcut" checkbox.
+; The finish page's optional "Create desktop shortcut" box is replaced by always creating it.
 !macro NSIS_HOOK_PREFINISHPAGE
   !undef MUI_FINISHPAGE_SHOWREADME
   !undef MUI_FINISHPAGE_SHOWREADME_TEXT
   !undef MUI_FINISHPAGE_SHOWREADME_FUNCTION
 !macroend
 
-!macro NSIS_HOOK_PREINSTALL
-  StrCpy $FeDesktopLnkBefore 0
-  IfFileExists "$DESKTOP\${PRODUCTNAME}.lnk" 0 +2
-    StrCpy $FeDesktopLnkBefore 1
-!macroend
-
-; Silent/passive installs (updates) call CreateOrUpdateDesktopShortcut just before this hook:
-; undo it unless that shortcut was already there.
 !macro NSIS_HOOK_POSTINSTALL
-  ${If} $FeDesktopLnkBefore = 0
-    !insertmacro IsShortcutTarget "$DESKTOP\${PRODUCTNAME}.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
-    Pop $0
-    ${If} $0 = 1
-      Delete "$DESKTOP\${PRODUCTNAME}.lnk"
-    ${EndIf}
-  ${EndIf}
+  SetShellVarContext current
+  CreateShortcut "$DESKTOP\${PRODUCTNAME}.lnk" "$INSTDIR\${MAINBINARYNAME}.exe" "" "$INSTDIR\${MAINBINARYNAME}.exe" 0
+  !insertmacro SetLnkAppUserModelId "$DESKTOP\${PRODUCTNAME}.lnk"
 !macroend

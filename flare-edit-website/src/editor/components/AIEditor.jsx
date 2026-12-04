@@ -21,7 +21,7 @@ function Bolt({ size = 22, mono }) {
       <defs>
         <linearGradient id="lz-bolt" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#5BE0FF" />
-          <stop offset="0.5" stopColor="#DBFF02" />
+          <stop offset="0.5" stopColor="#FF7A1A" />
           <stop offset="1" stopColor="#FF5FC8" />
         </linearGradient>
       </defs>

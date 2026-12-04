@@ -32,12 +32,21 @@ function returnUrl(view = 'dashboard') {
 
 /**
  * Where a sign-up confirmation link returns to. In the Windows app it comes back to the app itself
- * (loopback callback), which signs the user in and opens the installed editor.
+ * (loopback callback), which signs the user in and opens their dashboard.
  */
 const emailReturn = async () => (isDesktop() ? desktopAuthRedirect() : returnUrl('dashboard'));
 
-/** Where to go once signed in: ?next=, else the dashboard on the web and the editor in the Windows app. */
-const afterSignIn = () => nextParam() || (isDesktop() ? '/editor.html' : null);
+/**
+ * Where to go once signed in: always the dashboard (ENTER STUDIO opens the editor from there), on the
+ * web and in the Windows app. A ?next= that isn't the editor (or carries a purchase) is still honoured.
+ */
+const afterSignIn = () => {
+  const next = nextParam();
+  if (!next) return null;
+  const u = new URL(next, location.origin);
+  if (u.pathname === '/editor.html' && !u.searchParams.has('buy')) return null;
+  return next;
+};
 
 /** Windows app only: the password just used to sign up, kept in memory (never stored) so the app can
  * sign itself in as soon as the email is confirmed — even if the link was opened on another device. */
@@ -441,7 +450,7 @@ function Verify({ go, email }) {
       <header className="acc-form__head">
         <h1>Verify your email</h1>
         <p>
-          We sent a verification link to <b>{email || 'your inbox'}</b>. {isDesktop() ? 'Open it to activate your account — FLARE EDIT signs you in here and opens your editor automatically.' : 'Open it to activate your account — you’ll land straight in your dashboard.'}
+          We sent a verification link to <b>{email || 'your inbox'}</b>. {isDesktop() ? 'Open it to activate your account — FLARE EDIT signs you in here and opens your dashboard automatically.' : 'Open it to activate your account — you’ll land straight in your dashboard.'}
         </p>
       </header>
       <Notice msg={msg} />
@@ -942,7 +951,7 @@ export function Dashboard({ session, demo }) {
     // If the account was already deleted the server call fails — still clear this browser's session.
     const { error } = await sb.auth.signOut().catch((e) => ({ error: e }));
     if (error) await sb.auth.signOut({ scope: 'local' }).catch(() => {});
-    location.href = isDesktop() ? '/account.html?view=signin&next=%2Feditor.html' : '/';
+    location.href = isDesktop() ? '/account.html?view=signin' : '/';
   };
 
   const validity = useMemo(() => {
@@ -1072,8 +1081,8 @@ export function Dashboard({ session, demo }) {
         </div>
       )}
       <div className="ad-actions">
-        <a className="lp-btn lp-btn--accent lp-btn--sm" href={`/editor.html?v=${current.id}`}>
-          Open {short(current) === 'FREE' ? 'editor' : current.name}
+        <a className="lp-btn lp-btn--accent lp-btn--sm" href={`/editor.html?v=${current.id}`} aria-label={`Enter Studio — open the ${current.name} editor`}>
+          ENTER STUDIO
           <Svg d={I.arrow} size={14} />
         </a>
         {paid ? (
@@ -1404,8 +1413,8 @@ export function Dashboard({ session, demo }) {
                 </div>
               )}
             </div>
-            <a className="lp-btn lp-btn--accent ad-nav__cta" href={`/editor.html?v=${current.id}`}>
-              Open editor
+            <a className="lp-btn lp-btn--accent ad-nav__cta" href={`/editor.html?v=${current.id}`} aria-label="Enter Studio — open the editor">
+              ENTER STUDIO
             </a>
             <button className="ad-avatar" onClick={() => setTab('settings')} aria-label="Settings" title={displayName}>
               {acc.avatar_url ? <img src={acc.avatar_url} alt="" referrerPolicy="no-referrer" /> : initial}

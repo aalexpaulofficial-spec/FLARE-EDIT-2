@@ -1,11 +1,11 @@
 {
-  "version": "1.0.4",
-  "notes": "New startup screens, official FLARE EDIT logo, version shown in the title bar, licence agreement and first-launch privacy notice, clearer offline message.",
-  "pub_date": "2026-12-04T06:41:29.490Z",
+  "version": "1.0.5",
+  "notes": "FLARE EDIT 1.0.5: black-background app icon, desktop shortcut on install, dashboard-first launch with ENTER STUDIO, red-orange-yellow studio colours",
+  "pub_date": "2026-12-04T08:42:01.710Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUUvZTc2eDJUT09VZi9iVlBIdkxlS0Y5R0pOSkM2TUQvenp1aUI3L0UrRlJiTjZpYkJmbUpETEZHWEdHbk9DM3liQ2VYbTFueHdNeTkzRGJTeHN6dmdBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MzY2MzY5CWZpbGU6RkxBUkUgRURJVF8xLjAuNF94NjQtc2V0dXAuZXhlCXZlcnNpb246MS4wLjQKdmJnNTdaL2FkdlpsaGhRZ0R3RTlSaFNDL3hrOHRZSXZpMWFWOXJhS1RZWHk2RzVxaXVLSUVrUzVqNkNJcm5scndVZm1NaVllem54cTBHOUhod0RwRFE9PQo=",
-      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.4_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUlmOE0zZDhvcTFzRDVML3ZKbEFpZ2NUOXRNdVpuQTJhVTJvUG55S3BYNnNheFRwZHdtaFBwUjc1cjZrNGdqQUwwZkNUbTY1NE4weFB1WFo5ejFCTHdVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MzczMTYwCWZpbGU6RkxBUkUgRURJVF8xLjAuNV94NjQtc2V0dXAuZXhlCXZlcnNpb246MS4wLjUKUlRqSFo2S3BKcGJwV3k3ZVZ2T2NUL1g0c3pzV1grR1NEZ0NYTitWSnZFNG5YSlExSENyd2NBRVNtZGIzRzJ4OWF3WG1pZU9DSG1NbDhGMFpWbVNMQlE9PQo=",
+      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.5_x64-setup.exe"
     }
   }
 }

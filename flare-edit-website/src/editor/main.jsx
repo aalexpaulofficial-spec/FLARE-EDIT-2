@@ -70,6 +70,12 @@ async function boot() {
     await leaveTo(signInUrl());
     return;
   }
+  // Windows app launch (the page showing the splash): signed-in users start on their dashboard,
+  // and open the editor from there with ENTER STUDIO.
+  if (splash) {
+    await leaveTo('/account.html?view=dashboard');
+    return;
+  }
   try {
     const account = await getAccount();
     if (!account) {

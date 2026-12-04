@@ -14,7 +14,7 @@ function useEnterEditor() {
   const toast = useToast();
   return () => {
     toast('Opening FLARE EDIT…', 'Start free — PLUS, PRO and ULTRA are ₹3 each.');
-    window.location.href = '/editor.html';
+    window.location.href = '/account.html?view=dashboard'; // sign in if needed, then ENTER STUDIO
   };
 }
 

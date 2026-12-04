@@ -6,7 +6,7 @@ import '../styles/global.css';
 import './account.css';
 
 // Windows app: external links open in the browser; Google sign-in and email confirmation come back
-// to the app (loopback callback). On success the account page follows the new session into the editor.
+// to the app (loopback callback). On success the account page follows the new session to the dashboard.
 installDesktopLinks();
 listenForAuthCallback((r) => {
   if (r.error) {

@@ -11,14 +11,14 @@ There is no second editor: every UI, tool and plan change is made once in `flare
 | Startup splash (desktop only) | `flare-edit-website/editor.html` (`#fe-splash-tpl`), `src/desktop/splash.js`, `public/desktop/splash-1.webp`, `splash-2.webp` |
 | Sign-in callback (loopback) | `desktop/src-tauri/src/auth.rs`, `flare-edit-website/src/lib/platform.js` |
 | Code signing | `desktop/scripts/sign.mjs`, `signature.mjs`, `desktop/signing.json` |
-| Installer tweaks (no desktop shortcut) | `desktop/src-tauri/windows/hooks.nsh` |
+| Installer tweaks (desktop shortcut, licence page) | `desktop/src-tauri/windows/hooks.nsh` |
 | Update prompt | `flare-edit-website/src/desktop/updates.js` |
 | Native shell, installer, permissions | `desktop/src-tauri` |
 
 ## What the app does
 
 - **Startup (every launch):** Splash 1 for 8 s → soft crossfade with a light sweep → Splash 2 for 8 s →
-  the editor (signed in) or the sign-in screen. The images are shown exactly as supplied, with one small
+  the dashboard (signed in) or the sign-in screen; ENTER STUDIO on the dashboard opens the editor. The images are shown exactly as supplied, with one small
   circular loader at the bottom centre that keeps spinning across both screens. The editor boots
   **underneath** the splash (session check, plan, editor render); if that takes longer than 16 s,
   Splash 2 stays up, loader spinning, until it's ready.
@@ -29,7 +29,7 @@ There is no second editor: every UI, tool and plan change is made once in `flare
   Google sign-in and sign-up confirmation links finish in the default browser and come back to the
   app over a one-time loopback listener (`http://127.0.0.1:<random port>/auth-callback`, RFC 8252,
   PKCE — the verifier never leaves the app). Supabase already accepts `127.0.0.1` redirects; no
-  dashboard change is needed. After signing in or confirming the email, the app opens the editor.
+  dashboard change is needed. After signing in or confirming the email, the app opens the dashboard.
 - **Payments:** Razorpay checkout opens in the default browser on flareedit.com; the app picks the
   new plan up automatically. External links open in the browser too.
 - **API:** account/billing calls go to `https://flareedit.com/api/*` with the WebView's own fetch
@@ -59,7 +59,8 @@ npm run build
 
 Output: `src-tauri/target/release/bundle/nsis/FLARE EDIT_<version>_x64-setup.exe` (+ `.sig`).
 The NSIS wizard installs per-user (no admin prompt), lets the user pick the install folder, and creates
-a Start Menu entry (FLAMESONE → FLARE EDIT) — **no desktop shortcut**, also not on updates. WebView2 is
+a Start Menu entry (FLAMESONE → FLARE EDIT) and a **FLARE EDIT desktop shortcut** (also restored on
+updates). Icons: the official logo on solid black (`src-tauri/icons`, generated from `icons/source.png`). WebView2 is
 installed automatically if missing. Every binary goes through `scripts/sign.mjs` (app exe, NSIS
 plugins, uninstaller, installer).
 
