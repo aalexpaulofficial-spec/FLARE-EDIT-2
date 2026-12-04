@@ -843,7 +843,7 @@
   background: #1c1e1f; color: #f4f4f5; font-family: Inter, system-ui, sans-serif;
 }
 .fe-gate__box { display: grid; gap: 14px; justify-items: center; max-width: 420px; }
-.fe-gate__logo { display: block; width: 56px; height: 56px; border-radius: 14px; box-shadow: 0 10px 30px -10px rgba(255, 120, 60, 0.55); }
+.fe-gate__logo { display: block; width: 56px; height: 56px; }
 .fe-gate h1 { margin: 0; font: 400 26px/1.1 Anton, Impact, sans-serif; letter-spacing: 0.02em; text-transform: uppercase; }
 .fe-gate p { margin: 0; font-size: 13.5px; line-height: 1.6; color: #a1a3a5; }
 .fe-gate__bar { width: 180px; height: 3px; border-radius: 3px; background: #2a2c2e; overflow: hidden; position: relative; }

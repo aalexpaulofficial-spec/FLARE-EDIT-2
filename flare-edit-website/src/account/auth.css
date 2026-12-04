@@ -401,3 +401,4 @@
   .acc-mini__progress b::after,
   .acc-mini li.is-next::before { animation: none; }
 }
+.acc-mini__logo--img { background: none; object-fit: contain; border-radius: 0; }

@@ -657,7 +657,7 @@ function AuthPromo() {
         <div className="acc-minis">
           <div className="acc-mini">
             <div className="acc-mini__head">
-              <span className="acc-mini__logo">F</span>
+              <img className="acc-mini__logo acc-mini__logo--img" src="/brand/flare-edit-icon-64.png" alt="" width="26" height="26" />
               <span>
                 <b>Travel Reel</b>
                 <small>4K export</small>

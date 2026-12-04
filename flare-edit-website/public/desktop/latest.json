@@ -1,11 +1,11 @@
 {
-  "version": "1.0.3",
-  "notes": "Faster startup on slow networks, animated startup, Google sign-in in the app, no desktop shortcut.",
-  "pub_date": "2026-12-04T04:28:47.824Z",
+  "version": "1.0.4",
+  "notes": "New startup screens, official FLARE EDIT logo, version shown in the title bar, licence agreement and first-launch privacy notice, clearer offline message.",
+  "pub_date": "2026-12-04T06:41:29.490Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUhxYWdyc0N0RW1La1dyYTJTQnJrMTVUbzAxRWFBbWFoRWJ3RW5URzhOTGs3aDJjN05XTVZmdUpTU1kycENmeE55NkkvU3krOXlXWlVHWGE4OWplZVFzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MzU4NDc3CWZpbGU6RkxBUkUgRURJVF8xLjAuM194NjQtc2V0dXAuZXhlCXZlcnNpb246MS4wLjMKY2J3cHhkVlR4Y0tuNXpLZElPenRCdGpPQTE3a3kyUTEwdjFQQURtaHh2ay91UEh0TXc1TEo1Rk9iRmlrS05jNVVOVWtwRkJNWUJJWUxvOVprZWVTQ0E9PQo=",
-      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.3_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUUvZTc2eDJUT09VZi9iVlBIdkxlS0Y5R0pOSkM2TUQvenp1aUI3L0UrRlJiTjZpYkJmbUpETEZHWEdHbk9DM3liQ2VYbTFueHdNeTkzRGJTeHN6dmdBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MzY2MzY5CWZpbGU6RkxBUkUgRURJVF8xLjAuNF94NjQtc2V0dXAuZXhlCXZlcnNpb246MS4wLjQKdmJnNTdaL2FkdlpsaGhRZ0R3RTlSaFNDL3hrOHRZSXZpMWFWOXJhS1RZWHk2RzVxaXVLSUVrUzVqNkNJcm5scndVZm1NaVllem54cTBHOUhod0RwRFE9PQo=",
+      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.4_x64-setup.exe"
     }
   }
 }
