@@ -121,3 +121,17 @@ installer is downloaded. EV certificates no longer skip this.
 3. `node scripts/release.mjs "What's new"` — checks the Authenticode signature, copies the installer to `flare-edit-website/public/desktop/`,
    writes `latest.json` and turns on the website's **Download for Windows** button.
 4. Commit and deploy the website. Installed apps see the update on their next launch.
+
+## macOS app
+
+The same app builds for macOS on GitHub's Mac runners. `.github/workflows/macos.yml` produces a
+universal `.dmg` (Apple Silicon + Intel, macOS 11+) and publishes it as the GitHub release
+`mac-v<version>`. It runs automatically when `tauri.conf.json` (the version) changes, or by hand from
+GitHub → Actions → "macOS app" → Run workflow. `src-tauri/tauri.macos.conf.json` holds the Mac-only
+settings (dmg bundle, `.icns` icon, ad-hoc signature, no updater artifacts).
+
+The website has no Mac download button for now; the `.dmg` is only on the GitHub release.
+
+The Mac build is ad-hoc signed, not notarised (that needs an Apple Developer account). On first launch
+macOS says it can't verify the developer. Open it once with right-click → Open, or System Settings →
+Privacy & Security → Open Anyway. The Mac app doesn't auto-update yet: `latest.json` only lists Windows.
