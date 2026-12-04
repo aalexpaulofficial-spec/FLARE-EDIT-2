@@ -950,11 +950,11 @@ function openInspectorSection(tab, heading) {
 /* Timeline tools (Filmora-style): Select · Blade · Hand · Zoom · Track Select Forward */
 /* ------------------------------------------------------------------ */
 export const TOOLS = [
-  { id: 'select', name: 'Select', key: 'V', icon: <path d="M4.04 4.69a.5.5 0 0 1 .65-.65l16 6.5a.5.5 0 0 1-.06.95l-6.13 1.58a2 2 0 0 0-1.43 1.43l-1.58 6.13a.5.5 0 0 1-.95.06z" />, hint: 'Select, move and trim clips' },
+  { id: 'select', name: 'Select (default)', key: 'V', icon: <path d="M4.04 4.69a.5.5 0 0 1 .65-.65l16 6.5a.5.5 0 0 1-.06.95l-6.13 1.58a2 2 0 0 0-1.43 1.43l-1.58 6.13a.5.5 0 0 1-.95.06z" />, hint: 'Select, move and trim clips' },
   {
     id: 'blade',
-    name: 'Blade (Cut)',
-    key: 'C',
+    name: 'Cut',
+    key: 'C / S',
     icon: (
       <>
         <circle cx="6" cy="6" r="3" />
@@ -963,13 +963,6 @@ export const TOOLS = [
       </>
     ),
     hint: 'Click a clip to cut it at that point',
-  },
-  {
-    id: 'hand',
-    name: 'Hand',
-    key: 'H',
-    icon: <path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />,
-    hint: 'Drag to scroll the timeline',
   },
   {
     id: 'zoom',
@@ -984,8 +977,15 @@ export const TOOLS = [
     hint: 'Click to zoom in · Alt+click to zoom out',
   },
   {
+    id: 'hand',
+    name: 'Hand',
+    key: 'H',
+    icon: <path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />,
+    hint: 'Drag to scroll the timeline',
+  },
+  {
     id: 'trackfwd',
-    name: 'Track Select Forward',
+    name: 'Arrow (Track Select Forward)',
     key: 'A',
     icon: <path d="M3 12h13M12 7l5 5-5 5M21 4v16" />,
     hint: 'Click to select every clip from that point on · Shift = this track only',
@@ -1005,12 +1005,12 @@ const Ico = ({ children }) => (
 
 /**
  * Grid button → every timeline tool (edit actions, tracks, zoom, snapping).
- * Cursor button → the pointer tools (Select · Blade/Cut · Hand · Zoom · Track Select Forward).
+ * Then the pointer tools inline: Select (V) · Cut (C/S) · Zoom (Z) · Hand (H) · Arrow (A) — one highlighted.
  */
 function ToolPicker({ snapping, actions }) {
   const tool = useUI((u) => u.tool || 'select');
   const raw = useUI((u) => u.toolMenu);
-  const open = raw === true ? 'pointer' : raw || null; // 'all' | 'pointer' | null
+  const open = raw === 'all' ? 'all' : null; // the grid menu; pointer tools are inline buttons
   const ref = useRef(null);
   useEffect(() => {
     if (!open) return undefined;
@@ -1023,7 +1023,6 @@ function ToolPicker({ snapping, actions }) {
       window.removeEventListener('keydown', esc);
     };
   }, [open]);
-  const cur = toolById(tool);
   const toggle = (m) => setUI({ toolMenu: open === m ? false : m });
   const run = (fn) => () => {
     setUI({ toolMenu: false });
@@ -1037,21 +1036,14 @@ function ToolPicker({ snapping, actions }) {
         <rect x="3.5" y="13.5" width="7" height="7" rx="2" />
         <rect x="13.5" y="13.5" width="7" height="7" rx="2" />
       </TB>
-      <TB title={`Pointer tools — now: ${cur.name} (${cur.key})`} on onClick={() => toggle('pointer')}>
-        {cur.icon}
-      </TB>
-      {open === 'pointer' && (
-        <div className="tlr-toolmenu" role="menu" aria-label="Pointer tools">
-          <div className="tlr-toolmenu__head">Pointer tools</div>
-          {TOOLS.map((t) => (
-            <button key={t.id} type="button" role="menuitemradio" aria-checked={tool === t.id} className={`tlr-toolmenu__item ${tool === t.id ? 'is-on' : ''}`} onClick={() => setTool(t.id)} title={t.hint}>
-              <Ico>{t.icon}</Ico>
-              <span>{t.name}</span>
-              <kbd>{t.key}</kbd>
-            </button>
-          ))}
-        </div>
-      )}
+      {/* Every pointer tool stays visible; exactly one is highlighted as active. */}
+      <span className="tlr-toolset" role="radiogroup" aria-label="Timeline tools">
+        {TOOLS.map((t) => (
+          <TB key={t.id} title={`${t.name} (${t.key}) — ${t.hint}`} on={tool === t.id} pressed={tool === t.id} onClick={() => setTool(t.id)}>
+            {t.icon}
+          </TB>
+        ))}
+      </span>
       {open === 'all' && (
         <div className="tlr-toolmenu tlr-toolmenu--all" role="menu" aria-label="All timeline tools">
           <div className="tlr-toolmenu__head">Timeline tools</div>
@@ -1080,9 +1072,9 @@ function ToolPicker({ snapping, actions }) {
   );
 }
 
-function TB({ title, onClick, on, disabled, children }) {
+function TB({ title, onClick, on, pressed, disabled, children }) {
   return (
-    <button className={`tlr-btn ${on ? 'is-on' : ''}`} onClick={onClick} disabled={disabled} title={title} aria-label={title}>
+    <button type="button" className={`tlr-btn ${on ? 'is-on' : ''}`} onClick={onClick} disabled={disabled} title={title} aria-label={title} aria-pressed={pressed}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         {children}
       </svg>
@@ -1430,7 +1422,7 @@ export default function Timeline() {
     { label: 'Undo', key: 'Ctrl+Z', onClick: undo, icon: <><path d="m9 20-5-5 5-5" /><path d="M4 15h10.5a5.5 5.5 0 0 0 0-11H11" /></> },
     { label: 'Redo', key: 'Ctrl+Shift+Z', onClick: redo, icon: <><path d="m15 20 5-5-5-5" /><path d="M20 15H9.5a5.5 5.5 0 0 1 0-11H13" /></> },
     '-',
-    { label: 'Split at playhead', key: 'S', onClick: splitAtPlayhead, icon: <><circle cx="18" cy="6" r="3" /><circle cx="18" cy="18" r="3" /><path d="M15.88 8.12 12 12M4 4l11.88 11.88M9.2 14.8 4 20" /></> },
+    { label: 'Split at playhead', key: 'Ctrl+B', onClick: splitAtPlayhead, icon: <><path d="M12 2v20" /><rect x="2.5" y="7" width="6.5" height="10" rx="1.5" /><rect x="15" y="7" width="6.5" height="10" rx="1.5" /></> },
     { label: 'Delete', key: 'Del', disabled: !selectedId && !multiSel?.length, onClick: () => (multiSel?.length ? deleteSelection() : deleteClip()), icon: <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6" /> },
     { label: 'Duplicate', key: 'Ctrl+D', disabled: !selectedId, onClick: () => duplicateClip(), icon: <><rect x="8" y="8" width="13" height="13" rx="2.5" /><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-8A2.5 2.5 0 0 0 3 5.5v8A2.5 2.5 0 0 0 5.5 16H8" /></> },
     { label: 'Crop', disabled: !selectedVisual, why: 'Select a video or image clip', onClick: () => (setClip(selectedId, (c) => void (c.off = { ...(c.off || {}), crop: false })), openInspectorSection('video', 'Crop')), icon: <><path d="M6 2v14a2 2 0 0 0 2 2h14" /><path d="M18 22V8a2 2 0 0 0-2-2H2" /></> },
@@ -1467,10 +1459,10 @@ export default function Timeline() {
           <TB title="Delete (Del)" disabled={!selectedId && !multiSel?.length} onClick={() => (multiSel?.length ? deleteSelection() : deleteClip())}>
             <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6" />
           </TB>
-          <TB title="Split at playhead (S)" onClick={splitAtPlayhead}>
-            <circle cx="18" cy="6" r="3" />
-            <circle cx="18" cy="18" r="3" />
-            <path d="M15.88 8.12 12 12M4 4l11.88 11.88M9.2 14.8 4 20" />
+          <TB title="Split at playhead (Ctrl+B)" onClick={splitAtPlayhead}>
+            <path d="M12 2v20" />
+            <rect x="2.5" y="7" width="6.5" height="10" rx="1.5" />
+            <rect x="15" y="7" width="6.5" height="10" rx="1.5" />
           </TB>
           <TB title="Crop" disabled={!selectedVisual} onClick={() => {
             setClip(selectedId, (c) => void (c.off = { ...(c.off || {}), crop: false }));
@@ -1513,10 +1505,10 @@ export default function Timeline() {
           </TB>
           <span className="tlr-sep" />
           <button className="tlr-addtrack" onClick={() => insertTrack('video', 'top')} title="Add a video track on top">
-            + Video Track
+            + Video<span className="tlr-addtrack__word"> Track</span>
           </button>
           <button className="tlr-addtrack" onClick={() => insertTrack('audio', 'bottom')} title="Add an audio track at the bottom">
-            + Audio Track
+            + Audio<span className="tlr-addtrack__word"> Track</span>
           </button>
         </div>
         <div className="tlr-zoom">

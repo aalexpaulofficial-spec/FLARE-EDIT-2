@@ -4431,6 +4431,7 @@ body.is-dragging-media .ed-app .tl-dropzone,
 
 /* ---------------- Timeline tools ---------------- */
 .tlr-toolpick { position: relative; display: inline-flex; gap: 2px; }
+.tlr-toolset { display: inline-flex; align-items: center; gap: 2px; }
 .tlr-toolmenu {
   position: absolute;
   left: 0;

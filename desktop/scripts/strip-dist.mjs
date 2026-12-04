@@ -6,6 +6,6 @@ import { fileURLToPath } from 'node:url';
 
 const dir = resolve(dirname(fileURLToPath(import.meta.url)), '../../flare-edit-website/dist/desktop');
 for (const f of readdirSync(dir)) {
-  if (/\.(exe|sig)$/.test(f) || f === 'latest.json') rmSync(resolve(dir, f));
+  if (/\.(exe|sig|dmg)$/.test(f) || f === 'latest.json') rmSync(resolve(dir, f));
 }
 console.log('dist/desktop:', readdirSync(dir).join(', '));

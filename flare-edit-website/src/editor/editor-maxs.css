@@ -1228,3 +1228,12 @@
 /* Official FLARE EDIT logo in the top bar (replaces the old lime "F" tile). */
 .ed-app .rb-mark.rb-mark--logo { background: none; box-shadow: none; overflow: hidden; }
 .ed-app .rb-mark.rb-mark--logo img { display: block; width: 28px; height: 28px; border-radius: 8px; }
+
+/* Five inline pointer tools: when the toolbar row is tight, the add-track buttons drop the word "Track". */
+.ed-app .tlr-bar .tlr-tools { container-type: inline-size; }
+@container (max-width: 780px) {
+  .tlr-addtrack__word { display: none; }
+}
+@media (max-width: 1600px) {
+  .ed-app .tlr-bar .tlr-tools { gap: 1px; }
+}

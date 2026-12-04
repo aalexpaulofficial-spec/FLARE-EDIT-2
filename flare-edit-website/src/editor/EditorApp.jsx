@@ -66,7 +66,9 @@ function useShortcuts() {
       } else if (mod && k === 'd') {
         e.preventDefault();
         duplicateClip();
-      } else if (!mod && k === 's') {
+      } else if (mod && k === 'b') {
+        // Split at playhead (S now picks the Cut tool, like C)
+        e.preventDefault();
         splitAtPlayhead();
       } else if (k === 'delete' || k === 'backspace') {
         if (getUI().multiSel?.length) {
@@ -86,9 +88,10 @@ function useShortcuts() {
       } else if (e.key === '?' || (k === '/' && e.shiftKey)) {
         e.preventDefault();
         setUI({ modal: getUI().modal?.type === 'shortcuts' ? null : { type: 'shortcuts' } });
-      } else if (!mod && !e.altKey && ['v', 'c', 'b', 'h', 'z', 'a'].includes(k)) {
-        // timeline tools (Filmora keys): V select · C/B blade · H hand · Z zoom · A track select forward
-        setUI({ tool: { v: 'select', c: 'blade', b: 'blade', h: 'hand', z: 'zoom', a: 'trackfwd' }[k], toolMenu: false });
+      } else if (!mod && !e.altKey && !e.shiftKey && ['v', 'c', 's', 'b', 'h', 'z', 'a'].includes(k)) {
+        // timeline tools: V select (default) · C/S cut · Z zoom · H hand · A arrow (track select forward)
+        e.preventDefault();
+        setUI({ tool: { v: 'select', c: 'blade', s: 'blade', b: 'blade', h: 'hand', z: 'zoom', a: 'trackfwd' }[k], toolMenu: false });
       } else if (k === 'f' && !mod) {
         e.preventDefault();
         toggleFullscreen();

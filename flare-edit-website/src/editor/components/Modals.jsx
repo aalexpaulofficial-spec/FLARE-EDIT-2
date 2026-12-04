@@ -507,7 +507,7 @@ const SHORTCUT_GROUPS = [
     title: 'Editing',
     icon: <path d="M10.5 3.2 12.8 5.5 6 12.3H3.7V10zM3 14h10" />,
     items: [
-      [['S'], 'Split at playhead'],
+      [[MOD, 'B'], 'Split at playhead'],
       [['Delete'], 'Delete selected clip'],
       [['Shift', 'Delete'], 'Ripple delete'],
       [[MOD, 'D'], 'Duplicate clip'],
@@ -526,6 +526,11 @@ const SHORTCUT_GROUPS = [
       </>
     ),
     items: [
+      [['V'], 'Select tool (default)'],
+      [['C'], 'Cut tool (also S)'],
+      [['Z'], 'Zoom tool'],
+      [['H'], 'Hand tool'],
+      [['A'], 'Arrow tool (select forward)'],
       [['M'], 'Add marker'],
       [['+'], 'Zoom in'],
       [['−'], 'Zoom out'],

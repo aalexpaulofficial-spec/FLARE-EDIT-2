@@ -1,0 +1,74 @@
+# FLARE EDIT for macOS: builds a universal (Apple Silicon + Intel) .dmg on a GitHub macOS runner and
+# publishes it as the release "mac-v<version>". The website's "Download for Mac" button links to it.
+# Runs when the app version changes (tauri.conf.json) or this file changes, or by hand (Actions → Run).
+name: macOS app
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/macos.yml
+      - desktop/src-tauri/tauri.conf.json
+      - desktop/src-tauri/tauri.macos.conf.json
+
+permissions:
+  contents: write
+
+concurrency:
+  group: macos-app
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-14
+    timeout-minutes: 60
+    env:
+      # Public, browser-safe values (they ship in flareedit.com's own JavaScript). No secrets here.
+      VITE_SUPABASE_URL: https://oceiogqooyhgubborjys.supabase.co
+      VITE_SUPABASE_ANON_KEY: sb_publishable_j2crlp5XOoUCx3ioN22IRw_QQIwwUVJ
+      VITE_BILLING_API: /api
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+
+      - name: Install dependencies
+        run: |
+          npm ci --prefix flare-edit-website
+          npm ci --prefix desktop
+
+      - name: Build FLARE EDIT.app + .dmg (universal)
+        working-directory: desktop
+        run: npx tauri build --target universal-apple-darwin
+
+      - name: Collect the installer
+        id: out
+        run: |
+          VER=$(node -p "require('./desktop/src-tauri/tauri.conf.json').version")
+          DMG=$(ls desktop/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg | head -1)
+          mkdir -p out
+          cp "$DMG" "out/FLARE-EDIT_${VER}_universal.dmg"
+          ls -la out
+          lipo -info "desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos/FLARE EDIT.app/Contents/MacOS/FLARE EDIT"
+          echo "ver=$VER" >> "$GITHUB_OUTPUT"
+
+      - name: Publish release mac-v${{ steps.out.outputs.ver }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: mac-v${{ steps.out.outputs.ver }}
+          name: FLARE EDIT ${{ steps.out.outputs.ver }} for macOS
+          body: FLARE EDIT ${{ steps.out.outputs.ver }} for macOS 11+ (universal — Apple Silicon and Intel).
+          files: out/*.dmg
+          overwrite_files: true
+          make_latest: false
