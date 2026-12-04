@@ -6,6 +6,7 @@ import { renderProject, splitById, polyLabel } from '../splits.js';
 import { effectById, lutById, getMasks, transitionById } from '../library.js';
 import { composeEffect, renderTransition } from './fxpack.js';
 import './fxpack2.js'; // registers the extended transitions / effects
+import './flarepack.js'; // FLARE EDIT Originals: the expanded transitions / effects
 import { gradeFilter, colorValues } from './colorgrade.js';
 import { drawDesignTitle } from './titledesigns.js';
 import { renderVfx, isVfx, vfxName, vfxCards, loadVfxCards, prepareVfx } from './vfx/index.js';

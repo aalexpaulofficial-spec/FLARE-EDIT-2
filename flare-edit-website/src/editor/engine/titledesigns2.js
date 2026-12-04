@@ -5,6 +5,7 @@
  * shapes, so they preview and export identically. Editable: text (line 1 / line 2),
  * text colour, accent colour, font, position, size, and timing (the clip's length).
  */
+import { drawFlareTitle } from './flaretitles.js';
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const easeOut = (p) => 1 - (1 - clamp(p)) ** 3;
 const easeBack = (p) => {
@@ -161,7 +162,7 @@ function subscribeBtn(l, cx, cy, h, label, accent, k, tx) {
 /** Draw one of the DESIGNS2 titles. Returns false when tx.design isn't one of them. */
 export function drawDesignTitle2(l, tx, local, dur, R, W, H) {
   const d = DESIGNS2[tx.design];
-  if (!d) return false;
+  if (!d) return drawFlareTitle(l, tx, local, dur, R, W, H);
   const [title = d.title, sub = d.sub] = String(tx.content ?? d.title).split('\n');
   const k = (H / 1080) * ((tx.size || 100) / 100);
   const accent = tx.accent || d.accent;

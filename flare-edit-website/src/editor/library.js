@@ -1,4 +1,5 @@
 import { VFX } from './engine/vfx/index.js';
+import { FLARE_TRANSITIONS, FLARE_EFFECTS, FLARE_TITLES } from './flarelib.js';
 /*
  * Creative library: effects, transitions, cinematic LUTs, title templates,
  * split-screen layouts and procedural backgrounds. `tier` gates each item to
@@ -79,6 +80,8 @@ export const EFFECTS = [
 ];
 // The 5 viral video effects (claude-video-effects by @vibha.in.progress, MIT) — original names kept.
 const VFX_SW = [['#ff8a3d', '#ffd36b'], ['#8668e9', '#ff9cf0'], ['#2de2ff', '#2f6bff'], ['#ff3d7f', '#ffb3d9'], ['#34d36e', '#c6ff3d']];
+// FLARE EDIT Originals (flarelib.js → engine/flarepack.js): six categories × 30 effects.
+FLARE_EFFECTS.forEach((e) => EFFECTS.push({ id: e.id, name: e.name, tier: 1, cat: 'Templates', group: e.cat, compose: e.id, demo: e.demo, thumbT: 1.6, swatch: ['#ff6a1a', '#ffd23f'] }));
 VFX.forEach((v, i) => EFFECTS.push({ id: `vfx:${v.name}`, name: v.name, n: v.n, tier: 1, cat: 'Viral', desc: v.desc, vfx: v.name, opts: v.opts, swatch: VFX_SW[i % VFX_SW.length] }));
 export const effectById = (id) => EFFECTS.find((e) => e.id === id);
 
@@ -162,6 +165,8 @@ export const TRANSITIONS = [
   { id: 'flashback-zoom', name: 'Flashback Zoom', tier: 1, fx: true, cat: 'Library', order: 34, thumbP: 0.3 },
   { id: 'lightning-zoom', name: 'Lightning Zoom', tier: 1, fx: true, cat: 'Library', order: 35, thumbP: 0.32 },
 ];
+// FLARE EDIT Originals (flarelib.js → engine/flarepack.js): eight categories × 30 transitions.
+FLARE_TRANSITIONS.forEach((t) => TRANSITIONS.push({ id: t.id, name: t.name, tier: 1, fx: true, cat: 'Library', group: t.cat, thumbP: t.kind === 'dip' ? 0.3 : t.kind === 'light' ? (['flash', 'bloom', 'burn'].includes(t.style) ? 0.3 : 0.42) : t.kind === 'glitch' ? 0.42 : 0.45 }));
 /** Demo shots used by the library thumbnails and the preview window. */
 export const FX_DEMO = ['/stock/people-skate.jpg', '/stock/people-smile.jpg', '/stock/people-fashion.jpg', '/stock/people-street.jpg'];
 export const transitionById = (id) => TRANSITIONS.find((t) => t.id === id);
@@ -203,6 +208,20 @@ export const TITLE_TEMPLATES = [
   { id: 'news-style-lower-third-03', name: 'News Style Lower Third 03', tier: 1, lib: true, order: 17, thumbScale: 1.6, text: T({ design: 'news-lt03', content: 'NEWS STYLE PACK\nBREAKING', font: 'Inter', size: 100, x: 0.5, y: 0.8, color: '#ffffff', accent: '#ff3a1f', shadow: false, animation: 'none' }) },
   { id: 'typewriter-title-04', name: 'Typewriter Title 04', tier: 1, lib: true, order: 18, thumbScale: 1.4, text: T({ design: 'typewriter04', content: 'COMMENT BELOW', font: 'Inter', size: 100, x: 0.5, y: 0.5, color: '#ff2a2a', accent: '#ff1f1f', shadow: false, animation: 'none' }) },
 ];
+
+// FLARE EDIT Originals (flarelib.js → engine/flaretitles.js): six categories × 30 titles.
+FLARE_TITLES.forEach((t) => {
+  const s = t.style;
+  TITLE_TEMPLATES.push({
+    id: t.id,
+    name: t.name,
+    tier: 1,
+    group: t.cat,
+    thumbScale: s.layout === 'lower' ? 1.7 : 1.5,
+    text: T({ design: t.id, content: s.sub ? `${s.content}
+${s.sub}` : s.content, font: s.font, weight: s.weight, italic: !!s.italic, size: s.size, color: s.color, accent: s.accent, x: s.layout === 'lower' ? 0.3 : 0.5, y: s.layout === 'lower' ? 0.8 : 0.5, shadow: false, animation: 'none' }),
+  });
+});
 
 export const TITLE_ANIMATIONS = [
   { id: 'none', name: 'None', tier: 1 },

@@ -41,6 +41,10 @@ import {
   STOCK_COLORS,
 } from "../library.js";
 import { MAIN_TOOLS, MORE_TOOLS } from "./ToolRail.jsx";
+import { FLARE_TRANSITION_CATS, FLARE_EFFECT_CATS, FLARE_TITLE_CATS } from "../flarelib.js";
+
+/** FLARE EDIT Originals: one library section per category, in catalogue order. */
+const originals = (list, cats) => cats.map((c) => [c, list.filter((x) => x.group === c).map((x) => x.id)]);
 import { TierBadge, LockedBadge, Slider, Empty, PanelResizer } from "./ui.jsx";
 import AIPanel from "./AIPanel.jsx";
 import { FxCard, SplitCard } from "./FxLibrary.jsx";
@@ -424,6 +428,7 @@ const TITLE_GROUPS = [
   ["Instagram & Social", ["social-media-lower-third-04", "social-media-lower-third-12", "social-media-title-01"]],
   ["Subscribe & Outro", ["creator-youtube-title-01", "subscribe-title-09", "subscribe-title-05", "outro-youtube-title-06", "outro-youtube-title-01", "social-end-title-14"]],
   ["Gaming, News & More", ["gaming-lower-third-1", "road-trip-lowerthird-3", "news-style-lower-third-03", "typewriter-title-04"]],
+  ...originals(TITLE_TEMPLATES, FLARE_TITLE_CATS),
 ];
 
 function TitlesPanel() {
@@ -493,6 +498,7 @@ const TRANSITION_GROUPS = [
   ["Ink & Brush", ["moonlight-04", "moonlight-05", "romantic-03", "ink-brush", "travel-memories-2", "glowink"]],
   ["Light & Zoom", ["filmburn", "cinematic-02", "flashback-zoom", "lightning-zoom", "glowswitch", "revelation", "tropical"]],
   ["Creative & 3D", ["grid-01", "tear-paper-recovery", "depth-slice", "photo-switch-left", "strobe-split-03", "multilayer-prism-1", "row-split", "slide3d", "carousel-close", "carousel-right"]],
+  ...originals(TRANSITIONS, FLARE_TRANSITION_CATS),
 ];
 
 const EFFECT_GROUPS = [
@@ -503,6 +509,7 @@ const EFFECT_GROUPS = [
   ["Frames & Overlays", ["ig-popup", "retro-phoframe-1", "retro-fade-overlay-02", "colorful-overlay-07", "cinema-21-9", "shiny-gold-overlay-08", "tight-focus"]],
   ["Particles & Light", ["lightning-strikes-01", "star-particles-overlay-04", "spark-orbit", "fire-particles-overlay-04", "starlight", "pet-dream-spark"]],
   ["Sound FX", ["arc-whoosh-sfx"]],
+  ...originals(EFFECTS, FLARE_EFFECT_CATS),
 ];
 
 function EffectsPanel() {

@@ -5,6 +5,7 @@ import { splitById, polyBox, polyLabel } from '../splits.js';
 import { effectById, transitionById, TITLE_TEMPLATES, TITLE_ANIMATIONS, FONTS, FX_DEMO } from '../library.js';
 import { FX_COMPOSERS, renderTransition, drawCover } from '../engine/fxpack.js';
 import '../engine/fxpack2.js';
+import '../engine/flarepack.js';
 import { engine } from '../engine/engine.js';
 
 /* ------------------------------------------------------------------ */
@@ -142,7 +143,17 @@ export function FxCard({ kind, item, index = 0, onApply, dragPayload, onDragStar
       paintItem(g, kind, item, W, H, kind === 'title' ? t % 4 : t, { p: Math.min(1, cyc), imgs: pics, dur: 4, thumb: true });
       raf = requestAnimationFrame(loop);
     };
-    still();
+    // Large libraries: paint each still only once its card scrolls into view.
+    let io = null;
+    if (typeof IntersectionObserver === 'function') {
+      io = new IntersectionObserver((ents) => {
+        if (ents.some((x) => x.isIntersecting)) {
+          io.disconnect();
+          if (!hover.current) still();
+        }
+      });
+      io.observe(c);
+    } else still();
     const el = c.parentElement;
     const on = () => {
       hover.current = true;
@@ -156,6 +167,7 @@ export function FxCard({ kind, item, index = 0, onApply, dragPayload, onDragStar
     el.addEventListener('pointerenter', on);
     el.addEventListener('pointerleave', off);
     return () => {
+      io?.disconnect();
       cancelAnimationFrame(raf);
       el.removeEventListener('pointerenter', on);
       el.removeEventListener('pointerleave', off);
