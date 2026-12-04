@@ -6,6 +6,7 @@ import { db, one, rpc, getProfile, getPlan, notify } from './supabase.js';
 import { rzp } from './razorpay.js';
 import { sendEmail } from './email.js';
 import * as T from './templates.js';
+import { periodOf, PERIOD_DAYS } from './prices.js';
 
 const receiptNo = () => {
   const d = new Date();
@@ -42,17 +43,26 @@ export async function finalizePayment(orderId, paymentId) {
   const paid = updated[0];
 
   const act = await rpc('activate_plan', { p_user: row.user_id, p_plan: row.plan_id, p_source: 'payment', p_payment: row.id });
+  // activate_plan adds the plan's 30 days; a yearly order gets the rest of its 365 days here (once — not on a duplicate).
+  const period = periodOf(row.plan_id, row.amount_paise, row.currency);
+  if (period === 'yearly' && act.expires_at && !act.duplicate) {
+    const extra = (PERIOD_DAYS.yearly - PERIOD_DAYS.monthly) * 86400000;
+    const exp = new Date(new Date(act.expires_at).getTime() + extra).toISOString();
+    await db(`profiles?id=eq.${row.user_id}`, { method: 'PATCH', body: { plan_expires_at: exp }, prefer: 'return=minimal' });
+    await db(`subscriptions?id=eq.${act.subscription_id}`, { method: 'PATCH', body: { expires_at: exp }, prefer: 'return=minimal' });
+    act.expires_at = exp;
+  }
 
   const [profile, plan] = await Promise.all([getProfile(row.user_id), getPlan(row.plan_id)]);
   const name = profile?.full_name;
-  await notify(row.user_id, 'payment', `Payment received — ${T.inr(row.amount_paise)}`, `Receipt ${receipt} for ${plan.name}.`);
+  await notify(row.user_id, 'payment', `Payment received — ${T.money(row.amount_paise, row.currency)}`, `Receipt ${receipt} for ${plan.name}.`);
   await notify(row.user_id, 'plan', act.renewal ? `${plan.name} renewed` : `${plan.name} activated`, act.expires_at ? `Valid until ${T.date(act.expires_at)}.` : 'Enjoy every feature.');
   await Promise.all([
     sendEmail({
       to: profile?.email,
       userId: row.user_id,
       kind: 'payment_receipt',
-      template: T.paymentReceipt({ name, planName: plan.name, amountPaise: row.amount_paise, receiptNo: receipt, paymentId, orderId, paidAt: paid.paid_at, method: pay.method }),
+      template: T.paymentReceipt({ name, planName: plan.name, amountPaise: row.amount_paise, currency: row.currency, period, receiptNo: receipt, paymentId, orderId, paidAt: paid.paid_at, method: pay.method }),
     }),
     sendEmail({
       to: profile?.email,
@@ -81,6 +91,6 @@ export async function markFailed(orderId, paymentId, reason) {
     to: profile?.email,
     userId: row.user_id,
     kind: 'payment_failed',
-    template: T.paymentFailed({ name: profile?.full_name, planName: plan?.name || 'FLARE EDIT', amountPaise: row.amount_paise, reason }),
+    template: T.paymentFailed({ name: profile?.full_name, planName: plan?.name || 'FLARE EDIT', amountPaise: row.amount_paise, currency: row.currency, reason }),
   });
 }

@@ -3,7 +3,7 @@ import { LegalLink } from '../../legal/LegalLink.jsx';
 import { useUI } from '../store.js';
 import { setVersion } from '../actions.js';
 import { EDITIONS } from '../features.js';
-import { PLANS, planById, fmtINR, planName, redeemCoupon, checkout, PLAN_DAYS } from '../billing.js';
+import { PLANS, planById, fmtUSD, planName, redeemCoupon, checkout, PLAN_PRICES, PERIOD_DAYS, yearlySaving } from '../billing.js';
 import { VERSIONS } from '../../data/versions.js';
 
 const DESC = Object.fromEntries(VERSIONS.map((v) => [v.id, v.desc]));
@@ -25,13 +25,16 @@ export function PricingPanel({ initial, title, sub }) {
   const owned = useUI((u) => u.owned) || 0;
   const version = useUI((u) => u.version);
   const firstOpen = PLANS.find((p) => p.tier > owned)?.id || 'ultra';
-  const [sel, setSel] = useState(planById(initial)?.tier >= owned && planById(initial)?.inr ? initial : firstOpen);
+  const [sel, setSel] = useState(planById(initial)?.tier >= owned && planById(initial)?.usd ? initial : firstOpen);
+  const [period, setPeriod] = useState('monthly');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(null); // 'coupon' | 'pay'
   const [msg, setMsg] = useState(null); // { kind, text }
   const plan = planById(sel);
-  const renew = plan && plan.inr > 0 && plan.tier === owned;
-  const canBuy = plan && plan.inr > 0 && plan.tier >= owned;
+  const renew = plan && plan.usd > 0 && plan.tier === owned;
+  const canBuy = plan && plan.usd > 0 && plan.tier >= owned;
+  const priceAt = (p) => PLAN_PRICES[p.id]?.[period] || 0;
+  const days = PERIOD_DAYS[period];
 
   const run = async (what, fn) => {
     setBusy(what);
@@ -50,7 +53,15 @@ export function PricingPanel({ initial, title, sub }) {
       <header className="prc__head">
         <span className="prc__badge">FLARE EDIT by FLAMESONE</span>
         <h2>{title || 'Choose your FLARE EDIT plan'}</h2>
-        <p>{sub || `FLARE EDIT is free. PLUS is ₹249, PRO ₹499 and ULTRA ₹999 for ${PLAN_DAYS} days. Higher plans include everything below them.`}</p>
+        <p>{sub || 'FLARE EDIT is free. PLUS is $7.99, PRO $14.99 and ULTRA $29.99 a month — or pay yearly and save 33%. Higher plans include everything below them.'}</p>
+        <div className="prc-period" role="tablist" aria-label="Billing period">
+          {['monthly', 'yearly'].map((k) => (
+            <button key={k} type="button" role="tab" aria-selected={period === k} className={period === k ? 'is-on' : ''} onClick={() => setPeriod(k)}>
+              {k === 'monthly' ? 'Monthly' : 'Yearly'}
+              {k === 'yearly' && <em>Save {yearlySaving('ultra')}%</em>}
+            </button>
+          ))}
+        </div>
       </header>
 
       <div className="prc__grid" role="radiogroup" aria-label="Plans">
@@ -80,8 +91,8 @@ export function PricingPanel({ initial, title, sub }) {
               <b className="prc-card__name">{planName(p)}</b>
               <span className="prc-card__tag">{DESC[p.id] || TAGLINE[p.id]}</span>
               <span className="prc-card__price">
-                <strong>{fmtINR(p.inr)}</strong>
-                <em>{p.inr ? `${PLAN_DAYS} days` : 'Forever'}</em>
+                <strong>{fmtUSD(priceAt(p))}</strong>
+                <em>{p.usd ? (period === 'yearly' ? '/ year · 365 days' : '/ month · 30 days') : 'Forever'}</em>
               </span>
               <ul>
                 {p.perks.map((x) => (
@@ -116,18 +127,18 @@ export function PricingPanel({ initial, title, sub }) {
               </div>
             </form>
             <div className="prc-pay">
-              <button type="button" className="prc-pay__btn" disabled={!!busy} onClick={() => run('pay', () => checkout(sel))}>
-                {busy === 'pay' ? 'Opening checkout…' : `${renew ? 'Renew' : 'Pay'} ${fmtINR(plan.inr)} · ${PLAN_DAYS} days`}
+              <button type="button" className="prc-pay__btn" disabled={!!busy} onClick={() => run('pay', () => checkout(sel, period))}>
+                {busy === 'pay' ? 'Opening checkout…' : `${renew ? 'Renew' : 'Pay'} ${fmtUSD(priceAt(plan))} · ${days} days`}
               </button>
               <span className="prc-pay__note">
                 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <rect x="3.5" y="7" width="9" height="6.5" rx="1.5" />
                   <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
                 </svg>
-                Secure checkout by Razorpay · UPI, cards, net banking
+                Secure checkout by Razorpay · cards, UPI, net banking · prices in USD
               </span>
               <span className="prc-pay__legal">
-                One-time payment for {PLAN_DAYS} days — no auto-renewal. By paying you agree to the <LegalLink slug="terms">Terms</LegalLink>,{' '}
+                One-time payment for {days} days — no auto-renewal. By paying you agree to the <LegalLink slug="terms">Terms</LegalLink>,{' '}
                 <LegalLink slug="billing">Billing Policy</LegalLink> and <LegalLink slug="refunds">Refund Policy</LegalLink>.
               </span>
             </div>
@@ -135,7 +146,7 @@ export function PricingPanel({ initial, title, sub }) {
         ) : (
           <div className="prc-owned">
             <span>
-              <Check /> {plan.inr ? `You own ${planName(plan)}.` : `${planName(plan)} is free and included with your account.`}
+              <Check /> {plan.usd ? `You own ${planName(plan)}.` : `${planName(plan)} is free and included with your account.`}
             </span>
             {version !== plan.id && (
               <button type="button" className="prc-pay__btn" onClick={() => setVersion(plan.id)}>
@@ -157,7 +168,7 @@ export function PlanGate() {
   return (
     <div className="prc-gate" role="dialog" aria-modal="true" aria-label="Choose your FLARE EDIT plan">
       <div className="prc-gate__card">
-        <PricingPanel initial="ultra" sub="Pick a plan to start editing. FLARE EDIT is free; PLUS is ₹249, PRO ₹499 and ULTRA ₹999 a month. FLARE AI tools are included with V4 — ULTRA." />
+        <PricingPanel initial="ultra" sub="Pick a plan to start editing. FLARE EDIT is free; PLUS is $7.99, PRO $14.99 and ULTRA $29.99 a month (save 33% yearly). FLARE AI tools are included with V4 — ULTRA." />
       </div>
     </div>
   );

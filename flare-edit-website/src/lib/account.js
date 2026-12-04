@@ -85,14 +85,15 @@ function loadRazorpay() {
  * Buy or renew a plan: server creates the order (price from the database), Razorpay Checkout takes
  * the payment, the server verifies the signature and activates the plan. Resolves to the verify result.
  */
-export async function checkoutPlan(planId) {
+export async function checkoutPlan(planId, period = 'monthly') {
+  period = period === 'yearly' ? 'yearly' : 'monthly';
   // Windows app: payments happen in the user's default browser on flareedit.com; the app picks the
   // new plan up from the account (it re-checks on focus and every minute).
   if (isDesktop()) {
-    await openExternal(`${WEB_ORIGIN}/account.html?view=dashboard&buy=${encodeURIComponent(planId)}`);
+    await openExternal(`${WEB_ORIGIN}/account.html?view=dashboard&buy=${encodeURIComponent(planId)}&period=${period}`);
     throw Object.assign(new Error('Finish the payment in your browser — your plan unlocks here automatically once it’s paid.'), { external: true });
   }
-  const order = await api('/razorpay/order', { plan: planId });
+  const order = await api('/razorpay/order', { plan: planId, period });
   await loadRazorpay();
   return new Promise((resolve, reject) => {
     // Razorpay keeps its window open after a failed attempt so the user can retry — remember the
@@ -104,7 +105,7 @@ export async function checkoutPlan(planId) {
       amount: order.amount,
       currency: order.currency,
       name: 'FLAMESONE',
-      description: `${order.plan.name} — ${order.plan.renewal ? 'renewal, ' : ''}30 days`,
+      description: `${order.plan.name} — ${order.plan.period === 'yearly' ? 'Yearly' : 'Monthly'}, ${order.plan.renewal ? 'renewal, ' : ''}${order.plan.days || 30} days`,
       prefill: order.prefill,
       theme: { color: '#7b4dff' },
       handler: async (resp) => {

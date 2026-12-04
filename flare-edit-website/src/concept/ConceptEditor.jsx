@@ -2,7 +2,7 @@ import { useId } from 'react';
 import Icon from '../components/Icon.jsx';
 import { SceneG, PAL, waveBars } from '../components/Scene.jsx';
 import { gradient, rgba, svgId } from '../lib/color.js';
-import { priceOf, fmtINR } from '../data/pricing.js';
+import { priceOf, fmtUSD } from '../data/pricing.js';
 
 const PLAN_OF = { V1: 'lionz', V2: 'plus', V3: 'pro', V4: 'ultra' };
 
@@ -77,7 +77,7 @@ function Toolbar() {
             {e.active && <span className="c-seg__spark">✦</span>}
           </span>
         ))}
-        <span className="c-selector__free">FREE · UPGRADES FROM ₹249</span>
+        <span className="c-selector__free">FREE · UPGRADES FROM $7.99</span>
       </div>
 
       <div className="c-toolbar__right">
@@ -148,7 +148,7 @@ function EditionStrip() {
                   </span>
                 )}
                 <span className="c-edition__free" style={{ color: e.accent, borderColor: rgba(e.accent, 0.45), background: gradient(e.colors, '90deg', 0.18) }}>
-                  {fmtINR(priceOf(PLAN_OF[e.v]).inr)}
+                  {fmtUSD(priceOf(PLAN_OF[e.v]).usd)}
                 </span>
               </div>
             </div>

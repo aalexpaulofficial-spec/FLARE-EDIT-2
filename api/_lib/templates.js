@@ -8,6 +8,8 @@ const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const first = (name) => esc(String(name || '').trim().split(/\s+/)[0] || 'there');
 export const inr = (paise) => (paise ? '₹' + (paise / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 }) : 'Free');
+/** Amount in the smallest unit (paise / cents) with its currency: ₹249, $7.99. */
+export const money = (minor, currency = 'INR') => (!minor ? 'Free' : currency === 'INR' ? inr(minor) : `${currency === 'USD' ? '$' : currency + ' '}${(minor / 100).toFixed(2)}`);
 export const date = (d) =>
   d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' }) : '—';
 
@@ -63,26 +65,26 @@ export function welcome({ name }) {
   const site = siteUrl();
   return {
     subject: 'Welcome to FLARE EDIT — your creative studio is ready',
-    text: `Hi ${name || 'there'},\n\nWelcome to FLARE EDIT by FLAMESONE. Your account is ready and the Free plan is active.\nOpen the editor: ${site}/editor.html\nYour dashboard: ${site}/account.html?view=dashboard\n\nUpgrade to PLUS (₹249), PRO (₹499) or ULTRA (₹999) any time — 30 days each.\n\n— FLAMESONE`,
+    text: `Hi ${name || 'there'},\n\nWelcome to FLARE EDIT by FLAMESONE. Your account is ready and the Free plan is active.\nOpen the editor: ${site}/editor.html\nYour dashboard: ${site}/account.html?view=dashboard\n\nUpgrade to PLUS ($7.99), PRO ($14.99) or ULTRA ($29.99) a month any time — or pay yearly and save 33%.\n\n— FLAMESONE`,
     html: layout({
       preheader: 'Your FLARE EDIT account is ready. Start creating in seconds.',
       hero: `${site}/email/welcome-banner.png`,
       heading: `Welcome to FLARE EDIT, ${first(name)}.`,
       body:
         p(`Your account is ready and the ${b('FLARE EDIT Free')} plan is active — timeline editing, titles, transitions, effects, audio and 1080p export, right in your browser.`) +
-        p(`When you want more creative power, upgrade to ${b('PLUS')}, ${b('PRO')} or ${b('ULTRA')} with FLARE 1.0 AI — from ${b('₹249')} for 30 days.`) +
+        p(`When you want more creative power, upgrade to ${b('PLUS')}, ${b('PRO')} or ${b('ULTRA')} with FLARE 1.0 AI — from ${b('$7.99')} a month, or save 33% yearly.`) +
         button('Open FLARE EDIT', `${site}/editor.html`) +
         p(`<span style="font-size:13px;color:#8d92b8">Manage your plan, payments and notifications in <a href="${site}/account.html?view=dashboard" style="color:#c4b5fd">your dashboard</a>.</span>`),
     }),
   };
 }
 
-export function paymentReceipt({ name, planName, amountPaise, receiptNo, paymentId, orderId, paidAt, method }) {
+export function paymentReceipt({ name, planName, amountPaise, currency = 'INR', period, receiptNo, paymentId, orderId, paidAt, method }) {
   const site = siteUrl();
   const pairs = [
     ['Receipt no.', receiptNo],
-    ['Plan', planName],
-    ['Amount paid', inr(amountPaise)],
+    ['Plan', period ? `${planName} (${period === 'yearly' ? 'Yearly, 365 days' : 'Monthly, 30 days'})` : planName],
+    ['Amount paid', money(amountPaise, currency)],
     ['Payment method', method ? String(method).toUpperCase() : 'Razorpay'],
     ['Date', date(paidAt)],
     ['Payment ID', paymentId],
@@ -92,7 +94,7 @@ export function paymentReceipt({ name, planName, amountPaise, receiptNo, payment
     subject: `Payment received — receipt ${receiptNo}`,
     text: `Hi ${name || 'there'},\n\nWe received your payment. Thank you!\n\n${pairs.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\nView your payments: ${site}/account.html?view=dashboard\n\n— FLAMESONE`,
     html: layout({
-      preheader: `${inr(amountPaise)} received for ${planName}. Your receipt is inside.`,
+      preheader: `${money(amountPaise, currency)} received for ${planName}. Your receipt is inside.`,
       heading: 'Payment successful',
       body: p(`Hi ${first(name)}, thank you — we received your payment for ${b(planName)}. Here is your receipt.`) + rows(pairs) + button('View payment history', `${site}/account.html?view=dashboard`),
     }),
@@ -149,16 +151,16 @@ export function planExpired({ name, planName }) {
   };
 }
 
-export function paymentFailed({ name, planName, amountPaise, reason }) {
+export function paymentFailed({ name, planName, amountPaise, currency = 'INR', reason }) {
   const site = siteUrl();
   return {
     subject: `Payment for ${planName} didn’t go through`,
-    text: `Hi ${name || 'there'},\n\nYour payment of ${inr(amountPaise)} for ${planName} failed${reason ? `: ${reason}` : ''}. If any amount was debited, your bank reverses it automatically. Try again: ${site}/account.html?view=dashboard\n\n— FLAMESONE`,
+    text: `Hi ${name || 'there'},\n\nYour payment of ${money(amountPaise, currency)} for ${planName} failed${reason ? `: ${reason}` : ''}. If any amount was debited, your bank reverses it automatically. Try again: ${site}/account.html?view=dashboard\n\n— FLAMESONE`,
     html: layout({
       preheader: 'No plan change was made. You can try again in a moment.',
       heading: 'Payment failed',
       body:
-        p(`Hi ${first(name)}, your payment of ${b(inr(amountPaise))} for ${b(planName)} didn’t go through${reason ? ` — <i>${esc(reason)}</i>` : ''}.`) +
+        p(`Hi ${first(name)}, your payment of ${b(money(amountPaise, currency))} for ${b(planName)} didn’t go through${reason ? ` — <i>${esc(reason)}</i>` : ''}.`) +
         p('If any amount was debited, your bank reverses it automatically within 5–7 working days.') +
         button('Try again', `${site}/account.html?view=dashboard`),
     }),

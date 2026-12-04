@@ -4,7 +4,7 @@ import { supabase, authConfigured } from '../lib/supabase.js';
 import { isDesktop, webOrigin, openExternal, desktopAuthRedirect, cancelDesktopAuth } from '../lib/platform.js';
 import { LegalLink, LegalLinks } from '../legal/LegalLink.jsx';
 import { getAccount, checkoutPlan, redeemCouponCode, sendWelcome, restoreProfile, accountExists, watchAuth, PLAN_NAME, PLAN_TIER } from '../lib/account.js';
-import { PLAN_INR, PLAN_DAYS, fmtINR } from '../data/pricing.js';
+import { PLAN_USD, PLAN_DAYS, PLAN_PRICES, fmtUSD, fmtMoney, yearlySaving, normPeriod } from '../data/pricing.js';
 import { VERSIONS } from '../data/versions.js';
 import { EditorMock } from '../components/landing/Mock.jsx';
 import './auth.css';
@@ -367,7 +367,7 @@ function SignUp({ go, setPendingEmail, prefill = '' }) {
     <form className="acc-form" onSubmit={submit} noValidate>
       <header className="acc-form__head">
         <h1>Create Your Account</h1>
-        <p>Enter your details to start editing — free forever, upgrades from ₹249 a month.</p>
+        <p>Enter your details to start editing — free forever, upgrades from $7.99 a month.</p>
       </header>
       <GoogleButton label="Sign up with Google" />
       <div className="acc-or">
@@ -747,7 +747,7 @@ function AuthShell({ children }) {
 /* ------------------------------------------------------------------ */
 /* Dashboard                                                           */
 /* ------------------------------------------------------------------ */
-const PLANS = VERSIONS.map((v) => ({ id: v.id, name: PLAN_NAME[v.id], tier: PLAN_TIER[v.id], inr: PLAN_INR[v.id], edition: v.edition, desc: v.desc, features: v.features }));
+const PLANS = VERSIONS.map((v) => ({ id: v.id, name: PLAN_NAME[v.id], tier: PLAN_TIER[v.id], usd: PLAN_USD[v.id], edition: v.edition, desc: v.desc, features: v.features }));
 
 const TABS = [
   ['overview', 'Overview'],
@@ -860,12 +860,13 @@ export function Dashboard({ session, demo }) {
     }
   }, [sb, demo]);
 
+  const [period, setPeriod] = useState(() => normPeriod(params().get('period')));
   const buy = useCallback(
-    async (planId) => {
+    async (planId, per = 'monthly') => {
       setBusy(planId);
       setFlash(null);
       try {
-        const r = await checkoutPlan(planId);
+        const r = await checkoutPlan(planId, per);
         await load();
         setFlash({ kind: 'ok', text: `${PLAN_NAME[planId]} is active${r.expiresAt ? ` until ${fmtDate(r.expiresAt)}` : ''}. A receipt is on its way to your inbox.` });
       } catch (e) {
@@ -882,12 +883,15 @@ export function Dashboard({ session, demo }) {
     load().then((a) => {
       // Arrived from a plan card on the website (?buy=pro) → open checkout once.
       const want = params().get('buy');
-      if (a && want && !autoBuy.current && PLAN_INR[want] > 0 && PLAN_TIER[want] >= a.tier) {
+      if (a && want && !autoBuy.current && PLAN_USD[want] > 0 && PLAN_TIER[want] >= a.tier) {
         autoBuy.current = true;
         const u = new URL(location.href);
+        const per = normPeriod(u.searchParams.get('period'));
+        setPeriod(per);
         u.searchParams.delete('buy');
+        u.searchParams.delete('period');
         history.replaceState(null, '', u);
-        buy(want);
+        buy(want, per);
       }
     });
     if (session.user.email_confirmed_at && !demo) sendWelcome();
@@ -958,7 +962,8 @@ export function Dashboard({ session, demo }) {
     if (!acc?.plan_expires_at || acc.expired) return null;
     const ms = new Date(acc.plan_expires_at) - Date.now();
     const days = Math.max(0, Math.ceil(ms / 864e5));
-    return { days, pct: Math.max(4, Math.min(100, (ms / (PLAN_DAYS * 864e5)) * 100)) };
+    const span = days > PLAN_DAYS ? 365 : PLAN_DAYS; // yearly plans run 365 days
+    return { days, pct: Math.max(4, Math.min(100, (ms / (span * 864e5)) * 100)) };
   }, [acc]);
 
   const [tab, setTabState] = useState(() => {
@@ -1018,13 +1023,25 @@ export function Dashboard({ session, demo }) {
   const first = (acc.full_name || acc.email || '').split(/[\s@]/)[0];
   const initial = (first[0] || '?').toUpperCase();
   const current = PLANS.find((p) => p.id === acc.plan_id) || PLANS[0];
-  const paid = current.inr > 0;
+  const paid = current.usd > 0;
   const verified = !!session.user.email_confirmed_at;
   const short = (p) => p.name.replace('FLARE EDIT', '').trim() || 'FREE';
   const providers = (session.user.app_metadata?.providers || [session.user.app_metadata?.provider || 'email']).map((p) => (p === 'google' ? 'Google' : 'Email & password')).join(' · ');
-  const upgrades = PLANS.filter((p) => p.tier > current.tier && p.inr > 0);
+  const upgrades = PLANS.filter((p) => p.tier > current.tier && p.usd > 0);
   const paidRows = payments.filter((p) => p.status === 'paid');
-  const totalPaid = paidRows.reduce((s, p) => s + (p.amount_paise || 0), 0) / 100;
+  const totalsBy = paidRows.reduce((m, p) => ({ ...m, [p.currency || 'INR']: (m[p.currency || 'INR'] || 0) + (p.amount_paise || 0) }), {});
+  const totalPaid = Object.entries(totalsBy).map(([c, v]) => fmtMoney(v, c)).join(' + ') || fmtUSD(0).replace('Free', '$0');
+  const priceAt = (p) => PLAN_PRICES[p.id]?.[period] || 0;
+  const periodToggle = (
+    <div className="prc-period ad-period" role="tablist" aria-label="Billing period">
+      {['monthly', 'yearly'].map((k) => (
+        <button key={k} type="button" role="tab" aria-selected={period === k} className={period === k ? 'is-on' : ''} onClick={() => setPeriod(k)}>
+          {k === 'monthly' ? 'Monthly' : 'Yearly'}
+          {k === 'yearly' && <em>Save {yearlySaving('ultra')}%</em>}
+        </button>
+      ))}
+    </div>
+  );
   const METHOD = { upi: 'UPI', card: 'Card', netbanking: 'Net banking', wallet: 'Wallet', emi: 'EMI', coupon: 'Access code' };
   const PAY_WORD = { paid: 'Payment received', failed: 'Payment failed', created: 'Checkout started', refunded: 'Refunded' };
 
@@ -1034,7 +1051,7 @@ export function Dashboard({ session, demo }) {
       at: p.paid_at || p.created_at,
       icon: I.card,
       title: `${PAY_WORD[p.status] || p.status} · ${PLAN_NAME[p.plan_id]}`,
-      meta: `₹${(p.amount_paise / 100).toLocaleString('en-IN')}`,
+      meta: fmtMoney(p.amount_paise, p.currency),
       go: () => setTab('payments'),
     })),
     ...notes.map((n) => ({ id: `n${n.id}`, at: n.created_at, icon: I.bell, title: n.title, meta: reads.has(n.id) ? '' : 'New', go: () => setBell(true) })),
@@ -1056,7 +1073,7 @@ export function Dashboard({ session, demo }) {
       <dl className="ad-facts">
         <div>
           <dt>Price</dt>
-          <dd>{paid ? `₹${current.inr} / ${PLAN_DAYS} days` : 'Free forever'}</dd>
+          <dd>{paid ? `${fmtUSD(PLAN_PRICES[current.id].monthly)} / month · ${fmtUSD(PLAN_PRICES[current.id].yearly)} / year` : 'Free forever'}</dd>
         </div>
         <div>
           <dt>{paid ? 'Started' : 'Member since'}</dt>
@@ -1086,8 +1103,8 @@ export function Dashboard({ session, demo }) {
           <Svg d={I.arrow} size={14} />
         </a>
         {paid ? (
-          <button className="lp-btn lp-btn--dark lp-btn--sm" disabled={!!busy || !verified} onClick={() => buy(current.id)}>
-            {busy === current.id ? 'Opening checkout…' : `Renew · ₹${current.inr}`}
+          <button className="lp-btn lp-btn--dark lp-btn--sm" disabled={!!busy || !verified} onClick={() => buy(current.id, period)}>
+            {busy === current.id ? 'Opening checkout…' : `Renew ${period === 'yearly' ? 'yearly' : 'monthly'} · ${fmtUSD(priceAt(current))}`}
           </button>
         ) : (
           <button className="lp-btn lp-btn--dark lp-btn--sm" onClick={() => setTab('subscription')}>
@@ -1198,12 +1215,13 @@ export function Dashboard({ session, demo }) {
       <section className="ad-card" aria-labelledby="ad-up-h">
         <div className="ad-cardhead">
           <h2 id="ad-up-h">{upgrades.length ? 'Upgrade options' : 'Plans'}</h2>
-          <p>Each plan runs {PLAN_DAYS} days · renewing adds {PLAN_DAYS} days to the time you have left.</p>
+          <p>Monthly runs {PLAN_DAYS} days, Yearly runs 365 days · renewing adds the time to what you have left. Prices in USD.</p>
+          {periodToggle}
         </div>
         <ul className="ad-plans">
           {PLANS.map((p) => {
             const isCurrent = p.id === current.id;
-            const isUp = p.tier > current.tier && p.inr > 0;
+            const isUp = p.tier > current.tier && p.usd > 0;
             return (
               <li key={p.id} className={isCurrent ? 'is-current' : ''}>
                 <span className="ad-plans__meter" aria-hidden="true">
@@ -1215,11 +1233,11 @@ export function Dashboard({ session, demo }) {
                   <b>{p.name}</b>
                   <small>{p.edition}</small>
                 </span>
-                <span className="ad-plans__price">{p.inr ? `₹${p.inr}` : 'Free'}</span>
+                <span className="ad-plans__price">{p.usd ? `${fmtUSD(priceAt(p))} / ${period === 'yearly' ? 'yr' : 'mo'}` : 'Free'}</span>
                 {isCurrent ? (
                   <span className="ad-chip">Current</span>
                 ) : isUp ? (
-                  <button className="lp-btn lp-btn--accent lp-btn--sm" disabled={!!busy || !verified} onClick={() => buy(p.id)}>
+                  <button className="lp-btn lp-btn--accent lp-btn--sm" disabled={!!busy || !verified} onClick={() => buy(p.id, period)}>
                     {busy === p.id ? 'Opening…' : 'Upgrade'}
                   </button>
                 ) : (
@@ -1232,7 +1250,7 @@ export function Dashboard({ session, demo }) {
         <form className="ad-code" onSubmit={applyCode}>
           <span>Have an access code?</span>
           <select value={codePlan} onChange={(e) => setCodePlan(e.target.value)} aria-label="Plan for the code">
-            {PLANS.filter((p) => p.inr > 0).map((p) => (
+            {PLANS.filter((p) => p.usd > 0).map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
               </option>
@@ -1252,7 +1270,7 @@ export function Dashboard({ session, demo }) {
       <div className="ad-cardhead">
         <h2 id="ad-pay-h">Payment history</h2>
         <p>
-          {paidRows.length} successful · ₹{totalPaid.toLocaleString('en-IN')} total · secured by Razorpay
+          {paidRows.length} successful · {totalPaid} total · secured by Razorpay
         </p>
       </div>
       {payments.length ? (
@@ -1274,7 +1292,7 @@ export function Dashboard({ session, demo }) {
                   <td data-l="Plan">{PLAN_NAME[p.plan_id]}</td>
                   <td data-l="Amount">
                     <span>
-                      ₹{(p.amount_paise / 100).toLocaleString('en-IN')}
+                      {fmtMoney(p.amount_paise, p.currency)}
                       {p.method && <small> · {METHOD[p.method] || p.method}</small>}
                     </span>
                   </td>

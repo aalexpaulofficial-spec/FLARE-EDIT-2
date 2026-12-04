@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useUI, setUI, useProject, update, ASPECTS } from '../store.js';
 import { EDITIONS } from '../features.js';
 import { setVersion, tier, requireFeature, requireTier } from '../actions.js';
-import { planById, fmtINR } from '../billing.js';
+import { planById, fmtUSD } from '../billing.js';
 import { RES } from './Modals.jsx';
 
 /** Kept for the "All tools" panel. */
@@ -273,7 +273,7 @@ function Settings({ onClose }) {
           {EDITIONS.map((e) => (
             <option key={e.id} value={e.id}>
               {e.name}
-              {e.tier > owned ? ` — unlock ${fmtINR(planById(e.id).inr)}` : ''}
+              {e.tier > owned ? ` — unlock ${fmtUSD(planById(e.id).usd)}` : ''}
             </option>
           ))}
         </select>

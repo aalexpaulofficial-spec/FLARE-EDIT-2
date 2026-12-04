@@ -5,11 +5,13 @@
 --  HOW TO RUN: Supabase dashboard → SQL Editor → New query → paste this whole file → Run.
 --  Safe to run more than once (everything is "if not exists" / "create or replace" / upsert).
 --
---  Prices are enforced here: the payment API reads plans.price_paise, never the browser.
+--  Prices are enforced on the server (api/_lib/prices.js), never taken from the browser.
 --    lionz (FLARE EDIT)        FREE  (₹0)   never expires
---    plus  (FLARE EDIT PLUS)   ₹249  (24900 paise)  30 days
---    pro   (FLARE EDIT PRO)    ₹499  (49900 paise)  30 days
---    ultra (FLARE EDIT ULTRA)  ₹999  (99900 paise)  30 days
+--    plus  (FLARE EDIT PLUS)   $7.99 / 30 days  ·  $63.99 / 365 days
+--    pro   (FLARE EDIT PRO)    $14.99 / 30 days ·  $119.99 / 365 days
+--    ultra (FLARE EDIT ULTRA)  $29.99 / 30 days ·  $239.99 / 365 days
+--    The charged amount comes from api/_lib/prices.js (USD cents); price_paise below holds the
+--    monthly price in cents for display. Yearly orders get 365 days (api/_lib/billing.js).
 -- =====================================================================================
 
 create extension if not exists pgcrypto;
@@ -29,10 +31,10 @@ create table if not exists public.plans (
 );
 
 insert into public.plans (id, name, tier, price_paise, currency, validity_days) values
-  ('lionz', 'FLARE EDIT',       1,   0, 'INR', null),
-  ('plus',  'FLARE EDIT PLUS',  2,  24900, 'INR', 30),
-  ('pro',   'FLARE EDIT PRO',   3,  49900, 'INR', 30),
-  ('ultra', 'FLARE EDIT ULTRA', 4,  99900, 'INR', 30)
+  ('lionz', 'FLARE EDIT',       1,  0,    'USD', null),
+  ('plus',  'FLARE EDIT PLUS',  2,  799,  'USD', 30),
+  ('pro',   'FLARE EDIT PRO',   3,  1499, 'USD', 30),
+  ('ultra', 'FLARE EDIT ULTRA', 4,  2999, 'USD', 30)
 on conflict (id) do update set
   name = excluded.name, tier = excluded.tier, price_paise = excluded.price_paise,
   currency = excluded.currency, validity_days = excluded.validity_days, is_active = true;

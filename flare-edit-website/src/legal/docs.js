@@ -285,7 +285,7 @@ export const DOCS = [
     sections: [
       {
         h: 'No automatic renewal',
-        body: ['Paid plans are not subscriptions that renew by themselves. Each payment buys a fixed period (currently 30 days). Nothing is charged again unless you choose to renew.'],
+        body: ['Paid plans are not subscriptions that renew by themselves. Each payment buys a fixed period (30 days for Monthly, 365 days for Yearly). Nothing is charged again unless you choose to renew.'],
       },
       {
         h: 'Cancelling',
@@ -325,12 +325,12 @@ export const DOCS = [
           {
             list: [
               'FLARE EDIT (Free) — the core editor with 720p and 1080p export. Free, no time limit.',
-              'FLARE EDIT PLUS — ₹249 for 30 days.',
-              'FLARE EDIT PRO — ₹499 for 30 days; adds 2K and 4K export.',
-              'FLARE EDIT ULTRA — ₹999 for 30 days; adds FLARE AI tools, including cloud AI generation when available.',
+              'FLARE EDIT PLUS — $7.99 for 30 days (Monthly) or $63.99 for 365 days (Yearly).',
+              'FLARE EDIT PRO — $14.99 for 30 days (Monthly) or $119.99 for 365 days (Yearly); adds 2K and 4K export.',
+              'FLARE EDIT ULTRA — $29.99 for 30 days (Monthly) or $239.99 for 365 days (Yearly); adds FLARE AI tools, including cloud AI generation when available.',
             ],
           },
-          'Each plan includes everything in the plans below it. The pricing page always shows current features and prices. Prices are in Indian Rupees and [[confirm: inclusive / exclusive of GST]].',
+          'Each plan includes everything in the plans below it. The pricing page always shows current features and prices. Prices are in US Dollars (USD) and [[confirm: inclusive / exclusive of applicable taxes]]. If your card or bank account is in another currency, your bank may apply its own conversion rate and fees.',
         ],
       },
       {
@@ -343,7 +343,7 @@ export const DOCS = [
       {
         h: 'Expiry and renewal',
         body: [
-          'Plans do not renew automatically and no card is stored for future charges. We remind you by email and in your dashboard about 3 days before your plan expires. If you renew the same plan before it expires, the new 30 days are added on top of the time you have left. When a plan expires the account returns to the Free plan; paid features lock again, but nothing on your device is deleted.',
+          'Plans do not renew automatically and no card is stored for future charges. We remind you by email and in your dashboard about 3 days before your plan expires. If you renew the same plan before it expires, the new period (30 or 365 days) is added on top of the time you have left. When a plan expires the account returns to the Free plan; paid features lock again, but nothing on your device is deleted.',
           'You can move up to a higher plan at any time. You cannot buy a lower plan while a higher one is active, because the higher plan already includes it.',
         ],
       },

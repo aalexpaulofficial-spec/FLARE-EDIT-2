@@ -13,7 +13,7 @@ import './sections.css';
 function useEnterEditor() {
   const toast = useToast();
   return () => {
-    toast('Opening FLARE EDIT…', 'Start free — PLUS ₹249, PRO ₹499 and ULTRA ₹999 a month.');
+    toast('Opening FLARE EDIT…', 'Start free — PLUS $7.99, PRO $14.99 and ULTRA $29.99 a month, or save 33% yearly.');
     window.location.href = '/account.html?view=dashboard'; // sign in if needed, then ENTER STUDIO
   };
 }
@@ -85,11 +85,14 @@ function WindowsDownload() {
   if (!WINDOWS_DOWNLOAD.url || isDesktop()) return null;
   return (
     <a className="lp-btn lp-btn--win" href={WINDOWS_DOWNLOAD.url} download aria-label={`Download FLARE EDIT for Windows${WINDOWS_DOWNLOAD.version ? ` ${WINDOWS_DOWNLOAD.version}` : ''} — Windows only`}>
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M3 5.1 10.4 4v7.1H3V5.1Zm8.4-1.2L21 2.5v8.6h-9.6V3.9ZM3 12.9h7.4V20L3 18.9v-6Zm8.4 0H21v8.6l-9.6-1.4v-7.2Z" />
       </svg>
       Download for Windows
-      <small>Windows only{WINDOWS_DOWNLOAD.size ? ` · ${WINDOWS_DOWNLOAD.size}` : ''}</small>
+      <small>
+        {WINDOWS_DOWNLOAD.version ? `v${WINDOWS_DOWNLOAD.version}` : 'Windows 10/11'}
+        {WINDOWS_DOWNLOAD.size ? ` · ${WINDOWS_DOWNLOAD.size}` : ''}
+      </small>
     </a>
   );
 }
@@ -102,21 +105,21 @@ export function LandingHero() {
       <Silk />
       <div className="lp-wrap lp-hero__copy">
         <h1 id="lp-hero-title" className="lp-h1 lp-in" style={{ '--i': 0 }}>
-          Edit cinematic videos
+          Turn every idea into
           <br />
-          <span className="lp-mute">right in your browser</span>
+          <span className="lp-mute">a cinematic story</span>
         </h1>
         <p className="lp-lede lp-in" style={{ '--i': 1 }}>
-          Meet FLARE EDIT, the video studio by FLAMESONE. Cut, colour-grade and export your projects with a professional timeline, filters and pro adjustments — all in one place.
+          FLARE EDIT by FLAMESONE — a pro timeline, colour grading and AI tools, in your browser or on Windows. Start free.
         </p>
         <div className="lp-ctas lp-in" style={{ '--i': 2 }}>
           <button className="lp-btn lp-btn--accent" onClick={enter}>
             Start Editing <Icon name="arrowRight" size={15} strokeWidth={1.9} className="arrow" />
           </button>
+          <WindowsDownload />
           <button className="lp-btn lp-btn--dark" onClick={() => scrollToId('overview')}>
             Learn More
           </button>
-          <WindowsDownload />
         </div>
       </div>
 
@@ -186,7 +189,7 @@ export function Showcase() {
           <div className="lp-quote__body">
             <h3>Our promise</h3>
             <p>
-              FLARE EDIT exists so every creator can make videos that look and feel professional — without expensive software, powerful hardware or years of practice. Start free, and upgrade to PLUS, PRO or ULTRA from ₹249 a month.
+              FLARE EDIT exists so every creator can make videos that look and feel professional — without expensive software, powerful hardware or years of practice. Start free, and upgrade to PLUS, PRO or ULTRA from $7.99 a month.
             </p>
             <span className="lp-quote__by">The FLAMESONE team · Makers of FLARE EDIT</span>
           </div>

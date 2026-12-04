@@ -1,5 +1,5 @@
 /** The four FLARE EDIT editions (prices: src/data/pricing.js). */
-import { priceOf, fmtINR, PLAN_DAYS } from './pricing.js';
+import { priceOf, fmtUSD, PLAN_PRICES, yearlyPerMonth, yearlySaving, normPeriod } from './pricing.js';
 
 export const VERSIONS = [
   {
@@ -57,10 +57,18 @@ export const VERSIONS = [
   },
 ];
 
-/** Display price for a version, e.g. { amount: '₹249', per: '30 days', free: false } or { amount: 'Free', per: 'forever', free: true }. */
-export const priceLabel = (v) => {
-  const { inr } = priceOf(v.id);
-  return { amount: fmtINR(inr), per: inr ? `${PLAN_DAYS} days` : 'forever', free: !inr };
+/**
+ * Display price for a version and billing period, e.g.
+ *   monthly → { amount: '$7.99', per: 'month', note: 'Billed monthly · 30 days' }
+ *   yearly  → { amount: '$5.33', per: 'month', note: 'Billed $63.99 yearly · 365 days', save: 33 }
+ *   free    → { amount: '$0', per: 'forever', free: true }
+ */
+export const priceLabel = (v, period = 'monthly') => {
+  const { usd } = priceOf(v.id, period);
+  if (!usd) return { amount: '$0', per: 'forever', note: 'No card needed', free: true };
+  if (normPeriod(period) === 'yearly')
+    return { amount: fmtUSD(yearlyPerMonth(v.id)), per: 'month', total: fmtUSD(usd), note: `${fmtUSD(usd)} billed yearly · 365 days`, save: yearlySaving(v.id), free: false };
+  return { amount: fmtUSD(usd), per: 'month', total: fmtUSD(usd), note: 'Billed monthly · 30 days', yearly: fmtUSD(PLAN_PRICES[v.id].yearly), free: false };
 };
 
 export const versionName = (v) => (v.suffix ? `${v.base} ${v.suffix}` : v.base);

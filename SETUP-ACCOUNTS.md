@@ -14,7 +14,7 @@ It creates:
 
 | Table | Purpose |
 |---|---|
-| `plans` | FREE (₹0), PLUS ₹249 (24900 paise), PRO ₹499 (49900), ULTRA ₹999 (99900), 30 days. **The server charges these prices.** |
+| `plans` | FREE ($0), PLUS $7.99, PRO $14.99, ULTRA $29.99 (USD cents, 30 days). Yearly: $63.99 / $119.99 / $239.99 for 365 days. **The server charges the prices in `api/_lib/prices.js`.** |
 | `profiles` | One per user (auto-created on sign-up, Free plan), current plan + expiry |
 | `payments` | Every Razorpay order: amount, status, payment id, receipt no. |
 | `subscriptions` | Every activation / renewal (payment, coupon) |
