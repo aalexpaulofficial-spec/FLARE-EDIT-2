@@ -1,5 +1,6 @@
 import { VFX } from './engine/vfx/index.js';
-import { FLARE_TRANSITIONS, FLARE_EFFECTS, FLARE_TITLES } from './flarelib.js';
+import { FLARE_TRANSITIONS, FLARE_EFFECTS, FLARE_TITLES, DEMO_POOL } from './flarelib.js';
+export { DEMO_POOL };
 /*
  * Creative library: effects, transitions, cinematic LUTs, title templates,
  * split-screen layouts and procedural backgrounds. `tier` gates each item to
@@ -166,7 +167,7 @@ export const TRANSITIONS = [
   { id: 'lightning-zoom', name: 'Lightning Zoom', tier: 1, fx: true, cat: 'Library', order: 35, thumbP: 0.32 },
 ];
 // FLARE EDIT Originals (flarelib.js → engine/flarepack.js): eight categories × 30 transitions.
-FLARE_TRANSITIONS.forEach((t) => TRANSITIONS.push({ id: t.id, name: t.name, tier: 1, fx: true, cat: 'Library', group: t.cat, thumbP: t.kind === 'dip' ? 0.3 : t.kind === 'light' ? (['flash', 'bloom', 'burn'].includes(t.style) ? 0.3 : 0.42) : t.kind === 'glitch' ? 0.42 : 0.45 }));
+FLARE_TRANSITIONS.forEach((t) => TRANSITIONS.push({ id: t.id, name: t.name, tier: 1, fx: true, cat: 'Library', group: t.cat, demo: t.demo, thumbP: t.kind === 'dip' ? 0.3 : t.kind === 'light' ? (['flash', 'bloom', 'burn'].includes(t.style) ? 0.3 : 0.42) : t.kind === 'glitch' ? 0.42 : 0.45 }));
 /** Demo shots used by the library thumbnails and the preview window. */
 export const FX_DEMO = ['/stock/people-skate.jpg', '/stock/people-smile.jpg', '/stock/people-fashion.jpg', '/stock/people-street.jpg'];
 export const transitionById = (id) => TRANSITIONS.find((t) => t.id === id);
@@ -217,6 +218,7 @@ FLARE_TITLES.forEach((t) => {
     name: t.name,
     tier: 1,
     group: t.cat,
+    demo: t.demo,
     thumbScale: s.layout === 'lower' ? 1.7 : 1.5,
     text: T({ design: t.id, content: s.sub ? `${s.content}
 ${s.sub}` : s.content, font: s.font, weight: s.weight, italic: !!s.italic, size: s.size, color: s.color, accent: s.accent, x: s.layout === 'lower' ? 0.3 : 0.5, y: s.layout === 'lower' ? 0.8 : 0.5, shadow: false, animation: 'none' }),

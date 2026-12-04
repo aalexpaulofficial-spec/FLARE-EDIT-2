@@ -2,9 +2,20 @@
  * FLARE EDIT Originals — the expanded Transitions, Effects and Titles libraries.
  * Pure data: every item is a spec drawn by engine/flarepack.js (transitions + effects) and
  * engine/flaretitles.js (titles). No third-party artwork or footage — everything is generated
- * by the renderer, and the library previews use the bundled Unsplash-licensed /stock photos.
+ * by the renderer, and the library previews use the bundled Unsplash-licensed photos in /public/fx-demo.
  * Grouped by category; each category holds 30 items.
  */
+
+/** Library preview photos: 640px copies in /public/fx-demo (Unsplash License — see fx-demo/CREDITS.txt). */
+const P = (n) => `/fx-demo/${n}.jpg`;
+export const DEMO_POOL = [
+  'people-fashion', 'lake-shore', 'moto-01', 'portrait-pink', 'golden-cliff', 'studio-neon-set', 'people-street', 'forest-river',
+  'cinematographer', 'moto-04', 'people-smile', 'coast-aerial', 'hero-portrait', 'clapperboard', 'mountain-mist', 'moto-07',
+  'people-flower', 'classic-car', 'portrait-leather', 'film-crew', 'people-skate', 'moto-02', 'editing-desk', 'portrait-blazer',
+  'moto-09', 'people-friends', 'cinema-camera', 'moto-05', 'filmmaker', 'moto-11', 'film-crew-soundstage', 'moto-03',
+  'moto-06', 'moto-08', 'moto-10',
+].map(P);
+const DEMO = DEMO_POOL;
 
 /* ================================================================== */
 /* Transitions                                                         */
@@ -215,6 +226,7 @@ const LIGHTS = [
   ['Pixel Rain', 'prain', { n: 40 }],
 ].forEach(([name, field, o]) => addT('Panels & Tiles', `tile-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, name, { kind: 'field', field, soft: 0.03, ...o }));
 
+tr.forEach((t, i) => (t.demo = [DEMO_POOL[(i * 3) % DEMO_POOL.length], DEMO_POOL[(i * 3 + 13) % DEMO_POOL.length]]));
 export const FLARE_TRANSITIONS = tr;
 export const FLARE_TRANSITION_CATS = ['Smooth Blends', 'Glide & Push', 'Reveal Wipes', 'Shape Cuts', 'Zoom & Spin', 'Light Bursts', 'Glitch Lab', 'Panels & Tiles'];
 
@@ -223,7 +235,15 @@ export const FLARE_TRANSITION_CATS = ['Smooth Blends', 'Glide & Push', 'Reveal W
 /* ================================================================== */
 const fx = [];
 const addE = (cat, name, ops, extra = {}) => fx.push({ id: `fl-e-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, name, cat, ops, ...extra });
-const DEMO = ['/stock/people-fashion.jpg', '/stock/lake-shore.jpg', '/stock/people-street.jpg', '/stock/golden-cliff.jpg', '/stock/forest-river.jpg', '/stock/people-smile.jpg', '/stock/coast-aerial.jpg', '/stock/mountain-mist.jpg', '/stock/classic-car.jpg', '/stock/people-skate.jpg', '/stock/people-flower.jpg', '/stock/people-friends.jpg'];
+/** Themed backdrops for the title thumbnails, per category. */
+const TITLE_BG = {
+  Cinematic: ['lake-shore', 'mountain-mist', 'golden-cliff', 'coast-aerial', 'film-crew', 'forest-river', 'cinematographer', 'moto-03'],
+  'Lower Thirds': ['hero-portrait', 'portrait-blazer', 'people-smile', 'filmmaker', 'portrait-leather', 'people-street', 'editing-desk', 'people-friends'],
+  Minimal: ['mountain-mist', 'lake-shore', 'coast-aerial', 'people-flower', 'golden-cliff', 'forest-river'],
+  'Bold Impact': ['moto-01', 'moto-04', 'moto-07', 'people-skate', 'moto-09', 'moto-02', 'moto-11', 'moto-05'],
+  Elegant: ['people-flower', 'people-fashion', 'portrait-pink', 'golden-cliff', 'portrait-leather', 'lake-shore'],
+  'Neon & Tech': ['studio-neon-set', 'cinema-camera', 'editing-desk', 'classic-car', 'clapperboard', 'people-street', 'film-crew-soundstage', 'moto-10'],
+};
 
 // 1 · Colour Moods
 [
@@ -645,5 +665,10 @@ const TECH = [
 ];
 TECH.forEach(([n, deco, anim, accent]) => addTi('Neon & Tech', n, { layout: 'center', deco, anim, font: ['terminal', 'grid', 'pixel'].includes(deco) || ['decode', 'digits', 'type'].includes(anim) ? 'JetBrains Mono' : 'Sora', weight: 700, upper: true, track: 0.08, content: n === 'Digital Clock' ? '00:59' : n === 'Game Over' ? 'GAME OVER' : n === 'Level Up' ? 'LEVEL UP' : n === 'Loading Bar' ? 'LOADING' : n === 'Warning Sign' ? 'WARNING' : 'SYSTEM ONLINE', sub: '', color: '#ffffff', accent, size: 100 }));
 
+ti.forEach((t) => {
+  const bg = TITLE_BG[t.cat] || [];
+  const n = ti.filter((x) => x.cat === t.cat).indexOf(t);
+  t.demo = bg.length ? P(bg[n % bg.length]) : DEMO_POOL[n % DEMO_POOL.length];
+});
 export const FLARE_TITLES = ti;
 export const FLARE_TITLE_CATS = ['Cinematic', 'Lower Thirds', 'Minimal', 'Bold Impact', 'Elegant', 'Neon & Tech'];

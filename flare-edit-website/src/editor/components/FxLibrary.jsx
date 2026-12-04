@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useUI, setUI, getProject } from '../store.js';
 import { applyEffect, applyTransition, addTitle, setClip, select, addSplitClip } from '../actions.js';
 import { splitById, polyBox, polyLabel } from '../splits.js';
-import { effectById, transitionById, TITLE_TEMPLATES, TITLE_ANIMATIONS, FONTS, FX_DEMO } from '../library.js';
+import { effectById, transitionById, TITLE_TEMPLATES, TITLE_ANIMATIONS, FONTS, FX_DEMO, DEMO_POOL } from '../library.js';
 import { FX_COMPOSERS, renderTransition, drawCover } from '../engine/fxpack.js';
 import '../engine/fxpack2.js';
 import '../engine/flarepack.js';
@@ -86,8 +86,12 @@ export function paintItem(ctx, kind, item, W, H, t, { p, imgs: pics, text, dur =
 /** Which demo pictures an item uses (varied across the grid, like the reference). */
 function demoFor(kind, item, index) {
   if (kind === 'effect') return [item.demo || FX_DEMO[0]];
-  if (kind === 'transition') return [FX_DEMO[index % FX_DEMO.length], FX_DEMO[(index + 1) % FX_DEMO.length]];
-  return [];
+  if (kind === 'transition') {
+    if (Array.isArray(item.demo)) return item.demo;
+    const n = DEMO_POOL.length;
+    return [DEMO_POOL[(index * 3) % n], DEMO_POOL[(index * 3 + 13) % n]];
+  }
+  return item.demo ? [item.demo] : [];
 }
 
 /* ------------------------------------------------------------------ */
@@ -256,7 +260,7 @@ export function FxPreviewModal({ modal }) {
 
   useEffect(() => {
     if (!item) return;
-    Promise.all((kind === 'effect' ? [item.demo || FX_DEMO[0]] : [FX_DEMO[index % 4], FX_DEMO[(index + 1) % 4]]).map(loadImg)).then(setPics);
+    Promise.all(demoFor(kind, item, index).map(loadImg)).then(setPics);
   }, [item, kind, index]);
 
   useLoop(
@@ -362,7 +366,7 @@ export function TitlePreviewModal({ modal }) {
   const [pic, setPic] = useState(null);
   const ref = useRef(null);
   useEffect(() => {
-    loadImg(FX_DEMO[0]).then(setPic);
+    loadImg(tpl.demo || FX_DEMO[0]).then(setPic);
   }, []);
   useLoop(ref, (g, W, H, t) => paintItem(g, 'title', tpl, W, H, t % (dur + 0.6), { imgs: [pic], text, dur }), [pic, text, dur]);
   const set = (k, v) => setText((x) => ({ ...x, [k]: v }));
