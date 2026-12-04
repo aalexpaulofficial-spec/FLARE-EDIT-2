@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PlanArt from '../components/PlanArt.jsx';
 import { supabase, authConfigured } from '../lib/supabase.js';
-import { isDesktop, webOrigin, openExternal, DESKTOP_AUTH_CALLBACK } from '../lib/platform.js';
+import { isDesktop, webOrigin, openExternal, desktopAuthRedirect, cancelDesktopAuth } from '../lib/platform.js';
 import { getAccount, checkoutPlan, redeemCouponCode, sendWelcome, restoreProfile, accountExists, watchAuth, PLAN_NAME, PLAN_TIER } from '../lib/account.js';
 import { PLAN_INR, PLAN_DAYS, fmtINR } from '../data/pricing.js';
 import { VERSIONS } from '../data/versions.js';
@@ -28,6 +28,19 @@ function returnUrl(view = 'dashboard') {
   if (buy) u.searchParams.set('buy', buy);
   return u.toString();
 }
+
+/**
+ * Where a sign-up confirmation link returns to. In the Windows app it comes back to the app itself
+ * (loopback callback), which signs the user in and opens the installed editor.
+ */
+const emailReturn = async () => (isDesktop() ? desktopAuthRedirect() : returnUrl('dashboard'));
+
+/** Where to go once signed in: ?next=, else the dashboard on the web and the editor in the Windows app. */
+const afterSignIn = () => nextParam() || (isDesktop() ? '/editor.html' : null);
+
+/** Windows app only: the password just used to sign up, kept in memory (never stored) so the app can
+ * sign itself in as soon as the email is confirmed — even if the link was opened on another device. */
+let signupSecret = null;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 function passwordProblem(pw) {
@@ -146,6 +159,7 @@ function Notice({ msg }) {
 
 function GoogleButton({ label = 'Continue with Google' }) {
   const [busy, setBusy] = useState(false);
+  const [waiting, setWaiting] = useState(false); // desktop: Google is open in the browser
   const [err, setErr] = useState(null);
   return (
     <>
@@ -158,15 +172,17 @@ function GoogleButton({ label = 'Continue with Google' }) {
           setErr(null);
           if (isDesktop()) {
             // Google doesn't allow sign-in inside embedded app windows: continue in the default browser,
-            // which hands the result back to the app through flareedit://auth-callback.
-            const { data, error } = await supabase().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: DESKTOP_AUTH_CALLBACK, skipBrowserRedirect: true } });
-            if (error || !data?.url) {
-              setErr({ kind: 'error', text: friendly(error || 'Google sign-in could not start.') });
-              setBusy(false);
-              return;
+            // which hands the result back to this app over a one-time loopback callback (see platform.js).
+            try {
+              const redirectTo = await desktopAuthRedirect();
+              const { data, error } = await supabase().auth.signInWithOAuth({ provider: 'google', options: { redirectTo, skipBrowserRedirect: true } });
+              if (error || !data?.url) throw error || new Error('Google sign-in could not start.');
+              await openExternal(data.url);
+              setWaiting(true);
+              setErr({ kind: 'ok', text: 'Continue in your browser — once you’ve chosen your Google account, FLARE EDIT signs you in and opens your editor.' });
+            } catch (e) {
+              setErr({ kind: 'error', text: friendly(e) });
             }
-            await openExternal(data.url);
-            setErr({ kind: 'ok', text: 'Continue in your browser — FLARE EDIT opens again here once you’ve signed in with Google.' });
             setBusy(false);
             return;
           }
@@ -178,9 +194,22 @@ function GoogleButton({ label = 'Continue with Google' }) {
         }}
       >
         <Google />
-        {busy ? 'Redirecting to Google…' : label}
+        {busy ? 'Redirecting to Google…' : waiting ? 'Waiting for Google in your browser…' : label}
       </button>
       {err && <Notice msg={err} />}
+      {waiting && (
+        <button
+          type="button"
+          className="acc-link acc-google-cancel"
+          onClick={() => {
+            cancelDesktopAuth();
+            setWaiting(false);
+            setErr(null);
+          }}
+        >
+          Cancel Google sign-in
+        </button>
+      )}
     </>
   );
 }
@@ -196,7 +225,7 @@ function SignIn({ go, prefill = '' }) {
   const [busy, setBusy] = useState(false);
 
   const resend = async () => {
-    const { error } = await supabase().auth.resend({ type: 'signup', email, options: { emailRedirectTo: returnUrl('dashboard') } });
+    const { error } = await supabase().auth.resend({ type: 'signup', email, options: { emailRedirectTo: await emailReturn() } });
     setMsg(error ? { kind: 'error', text: friendly(error) } : { kind: 'ok', text: `Verification link sent to ${email}.` });
   };
 
@@ -309,7 +338,7 @@ function SignUp({ go, setPendingEmail, prefill = '' }) {
     const { data, error } = await supabase().auth.signUp({
       email,
       password: f.password,
-      options: { data: { full_name: name }, emailRedirectTo: returnUrl('dashboard') },
+      options: { data: { full_name: name }, emailRedirectTo: await emailReturn() },
     });
     setBusy(false);
     if (error) return setMsg({ kind: 'error', text: friendly(error) });
@@ -318,6 +347,7 @@ function SignUp({ go, setPendingEmail, prefill = '' }) {
       return setMsg({ kind: 'error', text: 'An account with this email already exists.', action: { label: 'Sign in', run: () => go('signin') } });
     }
     if (!data.session) {
+      if (isDesktop()) signupSecret = { email, password: f.password };
       setPendingEmail(email);
       go('verify');
     }
@@ -374,6 +404,31 @@ function SignUp({ go, setPendingEmail, prefill = '' }) {
 function Verify({ go, email }) {
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
+
+  // Windows app: sign in by itself as soon as the email is confirmed. The confirmation link normally
+  // comes straight back to the app (loopback); this also covers a link opened on another device.
+  useEffect(() => {
+    const secret = signupSecret;
+    if (!isDesktop() || !secret || secret.email !== email) return;
+    let stop = false;
+    const started = Date.now();
+    const tick = async () => {
+      if (stop || Date.now() - started > 20 * 60 * 1000) return;
+      const { data, error } = await supabase().auth.signInWithPassword(secret);
+      if (stop) return;
+      if (data?.session) {
+        signupSecret = null; // signed in → the auth watcher opens the editor
+        return;
+      }
+      if (error && !/email not confirmed|fetch|network|rate/i.test(error.message)) return; // e.g. password changed elsewhere
+      setTimeout(tick, 6000);
+    };
+    const t = setTimeout(tick, 6000);
+    return () => {
+      stop = true;
+      clearTimeout(t);
+    };
+  }, [email]);
   return (
     <div className="acc-form acc-form--center">
       <span className="acc-badge-icon">
@@ -382,7 +437,7 @@ function Verify({ go, email }) {
       <header className="acc-form__head">
         <h1>Verify your email</h1>
         <p>
-          We sent a verification link to <b>{email || 'your inbox'}</b>. Open it to activate your account — you’ll land straight in your dashboard.
+          We sent a verification link to <b>{email || 'your inbox'}</b>. {isDesktop() ? 'Open it to activate your account — FLARE EDIT signs you in here and opens your editor automatically.' : 'Open it to activate your account — you’ll land straight in your dashboard.'}
         </p>
       </header>
       <Notice msg={msg} />
@@ -393,7 +448,7 @@ function Verify({ go, email }) {
           disabled={busy}
           onClick={async () => {
             setBusy(true);
-            const { error } = await supabase().auth.resend({ type: 'signup', email, options: { emailRedirectTo: returnUrl('dashboard') } });
+            const { error } = await supabase().auth.resend({ type: 'signup', email, options: { emailRedirectTo: await emailReturn() } });
             setBusy(false);
             setMsg(error ? { kind: 'error', text: friendly(error) } : { kind: 'ok', text: 'A new link is on its way. Check spam if you don’t see it.' });
           }}
@@ -1433,7 +1488,7 @@ export default function AccountApp() {
   useEffect(() => {
     if (session === undefined) return;
     if (session && ['signin', 'signup', 'verify'].includes(view)) {
-      const next = nextParam();
+      const next = afterSignIn();
       if (next) location.replace(next);
       else go('dashboard');
     } else if (!session && view === 'dashboard') {

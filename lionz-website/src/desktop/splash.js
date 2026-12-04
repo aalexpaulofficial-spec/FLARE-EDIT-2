@@ -1,75 +1,64 @@
 /**
- * FLARE EDIT for Windows — startup sequence, on every launch:
- *   Splash 1 for 8 s → crossfade → Splash 2 for 8 s → fade → editor.
+ * FLARE EDIT for Windows — startup sequence, on every app launch (the splash markup and its
+ * animations live in editor.html; it is never shown on the website):
  *
- * Timing: Splash 1 is fully on screen from t = 0 (once both images are decoded, so neither pops in)
- * until t = 8 s, when Splash 2 begins to cross in; Splash 2 is on screen from t = 8 s to t = 16 s,
- * then the window fades to the editor's background and opens the editor. While the splash is up the
- * editor's code is preloaded, so it opens straight away. The images are shown exactly as supplied —
- * object-fit: contain, no cropping or stretching (the window opens at their 16:9 shape).
+ *   t = 0      Splash 1, with its moving loader
+ *   t = 8 s    Splash 2 crosses in (soft blur + light sweep); the same loader glides on, never restarting
+ *   t ≥ 16 s   the splash fades away to reveal the editor — but only once the editor has really
+ *              finished starting (signed-in check, plan loaded, editor rendered). If that takes longer,
+ *              Splash 2 stays up, still animating, until it's ready. Signed out → the sign-in screen.
  *
- * Only for the desktop app: on the website this page just redirects home.
+ * The editor boots underneath the splash the whole time, so nothing half-loaded is ever shown.
+ * t = 0 is the moment both images are decoded and Splash 1 is on screen (no pop-in).
  */
-import { isDesktop } from '../lib/platform.js';
-
-const HOLD = 8000; // each image
-const CROSS = 900; // crossfade 1 → 2
-const OUT = 650; // fade into the editor
-const EDITOR = '/editor.html';
-
-const log = (window.__splash = []);
-const mark = (e) => log.push({ e, t: Math.round(performance.now()) });
-
-const preview = import.meta.env.DEV && new URLSearchParams(location.search).has('preview');
-if (!isDesktop() && !preview) {
-  location.replace('/');
-} else {
-  run();
-}
-
-async function run() {
-  const [a, b] = document.querySelectorAll('.sp__img');
-  await Promise.all([a, b].map((img) => img.decode().catch(() => {})));
-  preloadEditor();
-
-  document.documentElement.style.setProperty('--sp-cross', `${CROSS}ms`);
-  document.documentElement.style.setProperty('--sp-out', `${OUT}ms`);
-  await frame();
-  a.classList.add('is-on');
-  const t0 = performance.now();
-  mark('splash1');
-
-  await until(t0 + HOLD);
-  b.classList.add('is-on'); // Splash 2 sits on top and fades in over a still-solid Splash 1 (no dip to black)
-  mark('splash2');
-
-  await until(t0 + 2 * HOLD);
-  document.body.classList.add('is-leaving');
-  mark('leave');
-  await wait(OUT);
-  mark('editor');
-  if (preview) return; // dev preview: stay here so the timeline can be inspected
-  location.replace(EDITOR);
-}
-
-/** Warm the editor's scripts and styles while the splash is showing. */
-async function preloadEditor() {
-  try {
-    const html = await (await fetch(EDITOR, { cache: 'no-cache' })).text();
-    const doc = new DOMParser().parseFromString(html, 'text/html');
-    doc.querySelectorAll('script[type="module"][src], link[rel="modulepreload"][href], link[rel="stylesheet"][href]').forEach((el) => {
-      const href = el.getAttribute('src') || el.getAttribute('href');
-      const link = document.createElement('link');
-      link.rel = el.tagName === 'SCRIPT' || el.rel === 'modulepreload' ? 'modulepreload' : 'preload';
-      if (link.rel === 'preload') link.as = 'style';
-      link.href = href;
-      document.head.appendChild(link);
-    });
-  } catch {
-    /* the editor still opens normally, just without the head start */
-  }
-}
+const HOLD = 8000;
+const OUT = 700; // fade from the splash to the editor
+const LEAVE = 600; // fade before switching to the sign-in page
 
 const wait = (ms) => new Promise((r) => setTimeout(r, Math.max(0, ms)));
 const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-const until = (t) => wait(t - performance.now());
+
+/** Start the sequence if this page is showing the launch splash; otherwise null. */
+export function startSplash() {
+  const el = document.getElementById('fe-splash');
+  if (!el) return null;
+  const log = (window.__splash = []);
+  const mark = (e) => log.push({ e, t: Math.round(performance.now()) });
+
+  const minimum = (async () => {
+    const imgs = [...el.querySelectorAll('img')];
+    await Promise.all(imgs.map((img) => img.decode().catch(() => {})));
+    await frame();
+    el.classList.add('is-1');
+    const t0 = performance.now();
+    mark('splash1');
+    await wait(t0 + HOLD - performance.now());
+    el.classList.add('is-2');
+    mark('splash2');
+    await wait(t0 + 2 * HOLD - performance.now());
+    mark('minimum');
+  })();
+
+  return {
+    /** The editor is ready: once 16 s have passed, fade the splash away to show it. */
+    async reveal() {
+      mark('ready');
+      await minimum;
+      mark('reveal');
+      el.classList.add('is-out');
+      await wait(OUT);
+      el.remove();
+      document.documentElement.classList.remove('fe-splashing');
+      mark('done');
+    },
+    /** Leave the editor page (e.g. to sign in): once 16 s have passed, fade out, then go. */
+    async leave(url) {
+      mark('ready');
+      await minimum;
+      mark('leave');
+      el.classList.add('is-leave');
+      await wait(LEAVE);
+      location.replace(url);
+    },
+  };
+}

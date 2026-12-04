@@ -508,3 +508,10 @@ body {
 .acc-restore p b { color: #fff; font-weight: 600; word-break: break-all; }
 .acc-restore .acc-field { text-align: left; }
 .acc-restore .acc-link { justify-self: center; }
+
+/* Windows app: cancel a Google sign-in that's waiting in the browser. */
+.acc-google-cancel {
+  display: block;
+  margin: 8px auto 0;
+  font-size: 13px;
+}

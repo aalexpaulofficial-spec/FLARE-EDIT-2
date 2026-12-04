@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { verifiedSession, watchAuth, getAccount, signInUrl, authConfigured } from '../lib/account.js';
 import { setAccess } from '../lib/access.js';
 import { installDesktopLinks, listenForAuthCallback, isDesktop } from '../lib/platform.js';
+import { startSplash } from '../desktop/splash.js';
 import '../styles/global.css';
 import './editor.css';
 import './editor-ref.css';
@@ -10,6 +11,21 @@ import './editor-theme.css';
 import './editor-maxs.css';
 
 const root = createRoot(document.getElementById('root'));
+
+// Windows app launch: the splash (editor.html) is already on screen; the editor boots underneath it.
+const splash = startSplash();
+/** Show what boot produced — after the splash sequence when there is one. */
+const reveal = () => splash?.reveal();
+/** Leave this page — after the splash sequence when there is one. */
+const leaveTo = (url) => (splash ? splash.leave(url) : location.replace(url));
+
+/** Resolves once the editor has actually painted its workspace (or after 15 s at most). */
+async function editorPainted() {
+  const t = Date.now();
+  while (!document.querySelector('#root [class*=timeline]') && Date.now() - t < 15000) await new Promise((r) => setTimeout(r, 50));
+  await document.fonts?.ready;
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+}
 
 function Gate({ title, text, action, loading }) {
   return (
@@ -42,12 +58,12 @@ async function boot() {
   }
   if (!authConfigured()) {
     root.render(<Gate title="Accounts are being set up" text="Sign-in isn’t configured on this deployment yet. Please check back shortly." />);
-    return;
+    return reveal();
   }
   // Supabase Auth decides: a stored session only counts once getUser() confirms the account exists.
   const session = await verifiedSession();
   if (!session) {
-    location.replace(signInUrl());
+    await leaveTo(signInUrl());
     return;
   }
   try {
@@ -65,7 +81,7 @@ async function boot() {
           }
         />,
       );
-      return;
+      return reveal();
     }
     setAccess(account);
   } catch (e) {
@@ -80,7 +96,7 @@ async function boot() {
         }
       />,
     );
-    return;
+    return reveal();
   }
   const { default: EditorApp } = await import('./EditorApp.jsx');
   root.render(
@@ -88,6 +104,10 @@ async function boot() {
       <EditorApp />
     </StrictMode>,
   );
+  if (splash) {
+    await editorPainted();
+    await reveal();
+  }
   watchSignOut(session.user.id);
 }
 
@@ -118,5 +138,5 @@ function watchSignOut(userId) {
 }
 
 installDesktopLinks();
-listenForAuthCallback((error) => !error && location.reload());
+listenForAuthCallback((r) => r.ok && location.reload());
 boot().then(() => isDesktop() && import('../desktop/updates.js').then((m) => m.checkForUpdates()));

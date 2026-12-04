@@ -56,31 +56,58 @@ export function installDesktopLinks() {
 }
 
 /**
- * Desktop Google sign-in: Google blocks sign-in inside embedded web views, so the app opens the
- * system browser and Supabase sends the browser back to flareedit://auth-callback?code=… — the
- * installed app receives that link and finishes the sign-in here (PKCE: the verifier never left the app).
+ * Desktop sign-in callback. Google blocks sign-in inside embedded app windows, and email-confirmation
+ * links open in the browser — so both finish in the default browser, and Supabase sends that browser to
+ * a one-time loopback listener in the app (http://127.0.0.1:<port>/auth-callback, RFC 8252; see
+ * desktop/src-tauri/src/auth.rs). The app exchanges the code with its PKCE verifier, which never
+ * leaves the app, so the code alone is useless to anyone else.
  */
-export const DESKTOP_AUTH_CALLBACK = 'flareedit://auth-callback';
+export async function desktopAuthRedirect() {
+  const { invoke } = await import('@tauri-apps/api/core');
+  const port = await invoke('auth_listen');
+  return `http://127.0.0.1:${port}/auth-callback`;
+}
 
-export async function listenForAuthCallback(onSignedIn) {
+export async function cancelDesktopAuth() {
   if (!isDesktop()) return;
-  const { onOpenUrl, getCurrent } = await import('@tauri-apps/plugin-deep-link');
-  const handle = async (urls) => {
-    for (const raw of urls || []) {
-      let u;
-      try {
-        u = new URL(raw);
-      } catch {
-        continue;
-      }
-      if (u.protocol !== 'flareedit:' || !`${u.host}${u.pathname}`.includes('auth-callback')) continue;
-      const code = u.searchParams.get('code');
-      if (!code) continue;
-      const { supabase } = await import('./supabase.js');
-      const { error } = await supabase().auth.exchangeCodeForSession(code);
-      onSignedIn?.(error || null);
+  const { invoke } = await import('@tauri-apps/api/core');
+  await invoke('auth_cancel').catch(() => {});
+}
+
+/**
+ * Desktop: finish sign-ins that come back from the browser. `onResult({ ok })` after a session was
+ * created, `onResult({ error, cancelled })` when the user cancelled or Supabase refused.
+ */
+export async function listenForAuthCallback(onResult) {
+  if (!isDesktop()) return;
+  const [{ invoke }, { listen }] = await Promise.all([import('@tauri-apps/api/core'), import('@tauri-apps/api/event')]);
+  let busy = false;
+  const handle = async (raw) => {
+    if (!raw || busy) return;
+    let u;
+    try {
+      u = new URL(raw);
+    } catch {
+      return;
     }
+    const q = new URLSearchParams(u.search);
+    const err = q.get('error_description') || q.get('error');
+    if (err) {
+      const cancelled = q.get('error') === 'access_denied' || /cancel|denied/i.test(err);
+      return onResult?.({ error: cancelled ? 'Google sign-in was cancelled.' : err.replace(/\+/g, ' '), cancelled });
+    }
+    const code = q.get('code');
+    if (!code) return;
+    busy = true;
+    const { supabase } = await import('./supabase.js');
+    const flowId = q.get('sb_flow_id'); // present when supabase-js tags PKCE flows
+    const { error } = await supabase().auth.exchangeCodeForSession(code, flowId ? { flowId } : undefined);
+    busy = false;
+    onResult?.(error ? { error: /verifier|flow state|expired|invalid/i.test(error.message) ? 'That sign-in link has expired or was opened from another device. Please sign in again.' : error.message } : { ok: true });
   };
-  handle(await getCurrent().catch(() => null));
-  await onOpenUrl(handle);
+  await listen('auth-callback', (e) => {
+    invoke('auth_take').catch(() => {}); // handled here — don't replay it on the next page
+    handle(e.payload);
+  });
+  handle(await invoke('auth_take').catch(() => null)); // arrived while this page was loading
 }

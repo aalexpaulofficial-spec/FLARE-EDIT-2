@@ -67,7 +67,6 @@ export default defineConfig(({ mode }) => {
           editor: resolve(import.meta.dirname, 'editor.html'),
           account: resolve(import.meta.dirname, 'account.html'),
           concept: resolve(import.meta.dirname, 'concept.html'),
-          splash: resolve(import.meta.dirname, 'splash.html'), // Windows app startup (redirects home on the web)
         },
       },
     },

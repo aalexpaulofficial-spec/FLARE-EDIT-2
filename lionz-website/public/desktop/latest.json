@@ -1,11 +1,11 @@
 {
-  "version": "1.0.1",
-  "notes": "Improvements and fixes.",
-  "pub_date": "2026-12-03T20:16:46.919Z",
+  "version": "1.0.2",
+  "notes": "Animated startup, Google sign-in in the app, no desktop shortcut.",
+  "pub_date": "2026-12-04T04:12:54.156Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUE3ZE1KdzIrMEhiZlJCeWkxQmZMQTVKdUdINjFLUWdRdHhuNTlnSGVwRUljR3ZOakVJbGZiU3pXL1pnNnpJWkRiSFZvV2YwZ0lpdWYyOFZGbHFkN3d3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MzI4OTk1CWZpbGU6RkxBUkUgRURJVF8xLjAuMV94NjQtc2V0dXAuZXhlCXZlcnNpb246MS4wLjEKV3BsR0J6dzl4Zm1rK2tUWGNiNjJRWktKL1BhcVRDSzRFeGpxSmY4a1RSRk01eE9rY241OHZYYldXSnlyRXVlNFJuWUpFd2tTWmRRV0doQWJFVWVpREE9PQo=",
-      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.1_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MU16cHJKMWVnZ2NnU2JNUjdXYW5iWENFd1IycFJwTjRpUGx0Mis2b3RIY1FoRzhvQWJzNkZNYWNPVVI2UWRmYktMYjBkblg2QzlRVzU5Sm1Gbmc1emdnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MzU3NDg0CWZpbGU6RkxBUkUgRURJVF8xLjAuMl94NjQtc2V0dXAuZXhlCXZlcnNpb246MS4wLjIKQTR5NlM3Wi9SWUREeFlabEgrOWpYOVhZWWFOOU9xdXZrWWlGRkZpN2gySnlhTTdya0hLUWNOL3ZrYU10blJUZDY5Uk03TXBIZHpNZlJlOUg0ODZVREE9PQo=",
+      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.2_x64-setup.exe"
     }
   }
 }

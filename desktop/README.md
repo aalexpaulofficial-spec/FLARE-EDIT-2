@@ -8,20 +8,28 @@ There is no second editor: every UI, tool and plan change is made once in `lionz
 |---|---|
 | Editor, account pages, design system | `lionz-website/src` (shared) |
 | Web ⇄ desktop differences | `lionz-website/src/lib/platform.js` |
-| Startup splash (desktop only) | `lionz-website/splash.html`, `src/desktop/splash.js`, `public/desktop/splash-1.webp`, `splash-2.webp` |
+| Startup splash (desktop only) | `lionz-website/editor.html` (`#fe-splash-tpl`), `src/desktop/splash.js`, `public/desktop/splash-1.webp`, `splash-2.webp` |
+| Sign-in callback (loopback) | `desktop/src-tauri/src/auth.rs`, `lionz-website/src/lib/platform.js` |
+| Code signing | `desktop/scripts/sign.mjs`, `signature.mjs`, `desktop/signing.json` |
+| Installer tweaks (no desktop shortcut) | `desktop/src-tauri/windows/hooks.nsh` |
 | Update prompt | `lionz-website/src/desktop/updates.js` |
 | Native shell, installer, permissions | `desktop/src-tauri` |
 
 ## What the app does
 
-- **Startup:** Splash 1 for 8 s → crossfade → Splash 2 for 8 s → fade → editor, on every launch.
-  The images are shown exactly as supplied (whole picture, original proportions); the editor's code
-  is preloaded meanwhile.
+- **Startup (every launch):** Splash 1 for 8 s → soft crossfade with a light sweep → Splash 2 for 8 s →
+  the editor (signed in) or the sign-in screen. Each image keeps a continuously moving loader (one
+  spinner that never restarts, a light running along the image's own progress bar). The images are
+  shown exactly as supplied. The editor boots **underneath** the splash (session check, plan, editor
+  render); if that takes longer than 16 s, Splash 2 keeps animating until it's ready.
 - **Offline-capable UI:** the frontend is bundled in the app (served from `tauri.localhost`); no
   remote page is loaded into the window. Editing, local files and rendering run in WebView2
   (Chromium), with its hardware video decode/encode (WebCodecs) and GPU compositing.
-- **Accounts:** same Supabase project as the website. Email/password works in the app. Google
-  sign-in opens the default browser and returns through `flareedit://auth-callback`.
+- **Accounts:** same Supabase project as the website. Email/password sign-in works in the app.
+  Google sign-in and sign-up confirmation links finish in the default browser and come back to the
+  app over a one-time loopback listener (`http://127.0.0.1:<random port>/auth-callback`, RFC 8252,
+  PKCE — the verifier never leaves the app). Supabase already accepts `127.0.0.1` redirects; no
+  dashboard change is needed. After signing in or confirming the email, the app opens the editor.
 - **Payments:** Razorpay checkout opens in the default browser on flareedit.com; the app picks the
   new plan up automatically. External links open in the browser too.
 - **API:** account/billing calls go to `https://flareedit.com/api/*` with the WebView's own fetch
@@ -37,9 +45,7 @@ There is no second editor: every UI, tool and plan change is made once in `lionz
 
 1. Rust (MSVC toolchain), Visual Studio Build Tools with C++, Node 20+.
 2. `cd desktop && npm install`
-3. Supabase → Authentication → URL Configuration → **Redirect URLs**: add `flareedit://auth-callback`
-   (needed for Google sign-in in the app).
-4. The updater key pair is in `%USERPROFILE%\.flare-edit-keys\` (`updater.key`, `updater.key.password`,
+3. The updater key pair is in `%USERPROFILE%\.flare-edit-keys\` (`updater.key`, `updater.key.password`,
    `updater.key.pub`). **Back it up and never commit it** — without it, installed apps can't be updated.
 
 ## Build the installer
@@ -53,13 +59,49 @@ npm run build
 
 Output: `src-tauri/target/release/bundle/nsis/FLARE EDIT_<version>_x64-setup.exe` (+ `.sig`).
 The NSIS wizard installs per-user (no admin prompt), lets the user pick the install folder, and creates
-Start Menu and desktop shortcuts; WebView2 is installed automatically if missing.
+a Start Menu entry (FLAMESONE → FLARE EDIT) — **no desktop shortcut**, also not on updates. WebView2 is
+installed automatically if missing. Every binary goes through `scripts/sign.mjs` (app exe, NSIS
+plugins, uninstaller, installer).
+
+## Code signing (removes "Unknown publisher")
+
+Windows shows the publisher from an **Authenticode signature by a publicly trusted CA** — nothing else
+(the `publisher` field only fills in Apps & features). Until a certificate is configured, builds are
+unsigned and `release.mjs` refuses to publish them unless given `--allow-unsigned`.
+
+The name Windows shows is the certificate's subject, so for **"FLAMESONE"** the certificate must be
+issued to an organisation legally registered as FLAMESONE. An individual certificate shows the
+person's legal name instead.
+
+**Get a certificate (India-based business):** Microsoft Artifact Signing (Azure Trusted Signing,
+~US$10/month) has so far only validated organisations in the USA, Canada, EU and UK, and individuals
+in the USA and Canada (check Microsoft's current eligibility before buying anything else), so use a public CA's **OV code-signing certificate** (Sectigo, DigiCert,
+SSL.com, GlobalSign; roughly US$200–500/year):
+1. Register FLAMESONE as a business if it isn't already (e.g. Udyam/MSME, partnership, LLP or Pvt Ltd)
+   and make sure the registered name, address and phone number are verifiable in public records or
+   directories (a D-U-N-S number helps).
+2. Order an **OV Code Signing** certificate with organisation name exactly `FLAMESONE`. Since June
+   2023 the key must live on hardware: choose the CA's USB token (FIPS 140-2) or its cloud signing
+   service (e.g. SSL.com eSigner, DigiCert KeyLocker).
+3. Complete validation (documents + a call-back to the listed phone number), usually 1–7 days.
+4. Install the token driver, then find the certificate's thumbprint:
+   `Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert | Format-List Subject, Thumbprint`
+5. Build with `FLARE_SIGN_THUMBPRINT=<thumbprint>` and `FLARE_REQUIRE_SIGNING=1` set (cloud signers:
+   `FLARE_SIGN_COMMAND`, see `scripts/sign.mjs`). Each file is signed SHA-256 with an RFC 3161 SHA-256
+   timestamp (`signing.json` → `timestampUrl`) and verified: valid chain, timestamped, subject
+   `FLAMESONE` — otherwise the build fails. Renew with the **same organisation name**, so the
+   publisher identity stays the same across updates.
+
+**SmartScreen:** a correctly signed installer shows "Verified publisher: FLAMESONE" in the UAC prompt
+instead of "Unknown publisher". A *new* certificate still has no download reputation, so Microsoft
+Defender SmartScreen may show "Windows protected your PC" for a while; that fades as the signed
+installer is downloaded. EV certificates no longer skip this.
 
 ## Releasing
 
 1. Bump `version` in `src-tauri/tauri.conf.json` (and `Cargo.toml`).
 2. Build (above), then **install and test that installer** (fresh install and an update over the
    previous version).
-3. `node scripts/release.mjs "What's new"` — copies the installer to `lionz-website/public/desktop/`,
+3. `node scripts/release.mjs "What's new"` — checks the Authenticode signature, copies the installer to `lionz-website/public/desktop/`,
    writes `latest.json` and turns on the website's **Download for Windows** button.
 4. Commit and deploy the website. Installed apps see the update on their next launch.

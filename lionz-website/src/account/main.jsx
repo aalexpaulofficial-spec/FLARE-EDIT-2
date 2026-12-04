@@ -5,11 +5,16 @@ import { installDesktopLinks, listenForAuthCallback } from '../lib/platform.js';
 import '../styles/global.css';
 import './account.css';
 
-// Windows app: external links open in the browser; Google sign-in returns via flareedit://auth-callback
-// (the account page then follows the new session to the dashboard or ?next=).
+// Windows app: external links open in the browser; Google sign-in and email confirmation come back
+// to the app (loopback callback). On success the account page follows the new session into the editor.
 installDesktopLinks();
-listenForAuthCallback((error) => {
-  if (error) location.replace(`/account.html?view=signin&error_description=${encodeURIComponent(error.message || 'Google sign-in failed.')}`);
+listenForAuthCallback((r) => {
+  if (r.error) {
+    const u = new URL(location.href);
+    u.searchParams.set('view', 'signin');
+    u.searchParams.set('error_description', r.error);
+    location.replace(u);
+  }
 });
 
 createRoot(document.getElementById('root')).render(

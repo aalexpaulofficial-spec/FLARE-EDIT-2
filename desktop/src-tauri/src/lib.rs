@@ -4,10 +4,14 @@
 //! flareedit.com, bundled inside the app and served from the local `tauri.localhost` origin —
 //! no remote page is ever loaded into the app window. Native pieces live here:
 //! - single instance: launching again (or opening a `flareedit://` link) focuses the open window;
-//! - deep links: `flareedit://auth-callback?code=…` completes Google sign-in started in the browser;
+//! - sign-in callback (auth.rs): Google sign-in and email confirmation finish in the browser and
+//!   come back over a one-time loopback listener (http://127.0.0.1:<port>/auth-callback, RFC 8252);
+//! - deep links: `flareedit://` links focus / reach the app;
 //! - opener: payments and external links open in the user's default browser;
 //! - account/billing API calls use the WebView's own fetch (same network stack as the browser);
 //! - updater + process: signed (minisign) updates with Update Now / Update Later in the UI.
+
+mod auth;
 
 use tauri::Manager;
 
@@ -26,6 +30,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
+        .invoke_handler(tauri::generate_handler![auth::auth_listen, auth::auth_take, auth::auth_cancel])
         .setup(|app| {
             // The installer registers flareedit:// too; registering at runtime also covers dev runs.
             #[cfg(windows)]
