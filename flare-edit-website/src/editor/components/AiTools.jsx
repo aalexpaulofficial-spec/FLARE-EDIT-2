@@ -13,6 +13,27 @@ import {
 } from '../engine/srcfx.js';
 import { lastFaces, loadFaceDetector, loadSegmenter, loadMultiSegmenter } from '../ai/runtime.js';
 import { RefSection, RangeRow, Diamond } from './InspectorRef.jsx';
+import { AI_TOOL_TIER, AI_TOOL_LABEL, aiToolLocked, requireAiTool } from '../ai/tiers.js';
+import { editionByTier } from '../features.js';
+
+/** LOCKED badge with the plan that unlocks an AI tool (nothing when the active plan includes it). */
+export function AiLock({ tool }) {
+  const locked = useUI((u) => aiToolLocked(tool, u));
+  if (!locked) return null;
+  const e = editionByTier(AI_TOOL_TIER[tool]);
+  return (
+    <span
+      className={`ai-lock plan-tag--${e.id}`}
+      title={`LOCKED — ${AI_TOOL_LABEL[tool]} is included with ${e.name}. Click to see the plan.`}
+      onClick={(ev) => (ev.stopPropagation(), requireAiTool(tool))}
+    >
+      <svg width="9" height="9" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M4 7V5a4 4 0 0 1 8 0v2M3 7h10v7H3z" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
+      </svg>
+      LOCKED · {e.short}
+    </span>
+  );
+}
 
 const live = { history: false };
 const pct = (v) => `${Math.round(v * 100)}`;
@@ -67,10 +88,12 @@ const useTool = (clip) => {
 const Status = ({ children }) => <p className="aiq-status">{children}</p>;
 
 /** AI panel section: ON/OFF switch · title · chevron (same switch as Auto Enhance). Controls are locked while OFF. */
-function AiSec({ title, on, onToggle, disabled, defaultOpen = false, children }) {
+function AiSec({ title, on: rawOn, onToggle, disabled, defaultOpen = false, children, tool }) {
   const [open, setOpen] = useState(defaultOpen);
+  const locked = useUI((u) => !!tool && aiToolLocked(tool, u));
+  const on = rawOn && !locked;
   return (
-    <section className={`aix-sec aiq-sec ${open ? 'is-open' : ''} ${on ? 'is-live' : ''}`}>
+    <section className={`aix-sec aiq-sec ${open ? 'is-open' : ''} ${on ? 'is-live' : ''} ${locked ? 'is-locked' : ''}`}>
       <header className="aix-sec__head">
         <button
           type="button"
@@ -79,6 +102,7 @@ function AiSec({ title, on, onToggle, disabled, defaultOpen = false, children })
           disabled={disabled}
           className={`aix-switch ${on ? 'is-on' : ''}`}
           onClick={() => {
+            if (locked) return requireAiTool(tool);
             onToggle(!on);
             if (!on) setOpen(true);
           }}
@@ -87,15 +111,25 @@ function AiSec({ title, on, onToggle, disabled, defaultOpen = false, children })
         />
         <button type="button" className="aix-sec__title" onClick={() => setOpen(!open)} aria-expanded={open}>
           {title}
-          <em className={`aiq-state ${on ? 'is-on' : ''}`}>{on ? 'ON' : 'OFF'}</em>
+          {tool ? <AiLock tool={tool} /> : null}
+          {!locked && <em className={`aiq-state ${on ? 'is-on' : ''}`}>{on ? 'ON' : 'OFF'}</em>}
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M4 10l4-4 4 4" />
           </svg>
         </button>
       </header>
       {open && (
-        <div className={`aix-sec__body aiq-body ${on ? '' : 'is-off'}`} aria-disabled={!on}>
-          {!on && !disabled && <p className="aiq-offnote">Switch ON to use {title}.</p>}
+        <div
+          className={`aix-sec__body aiq-body ${on ? '' : 'is-off'} ${locked ? 'aiq-locked' : ''}`}
+          aria-disabled={!on}
+          onClickCapture={locked ? (e) => (e.preventDefault(), e.stopPropagation(), requireAiTool(tool)) : undefined}
+        >
+          {locked && (
+            <p className="aiq-offnote aiq-locknote">
+              {title} is included with {editionByTier(AI_TOOL_TIER[tool]).name}. <button type="button" className="ri-link" onClick={() => requireAiTool(tool)}>See plans</button>
+            </p>
+          )}
+          {!on && !disabled && !locked && <p className="aiq-offnote">Switch ON to use {title}.</p>}
           {children}
         </div>
       )}
@@ -130,7 +164,7 @@ function ObjectRemover({ clip }) {
     setTimeout(() => setProg(null), 700);
   };
   return (
-    <AiSec title="AI Object Remover" on={!!clip.erase && E.on !== false} onToggle={(v) => (setAiTool(clip.id, 'erase', { on: v }), !v && setUI({ aiTool: null }))}>
+    <AiSec tool="erase" title="AI Object Remover" on={!!clip.erase && E.on !== false} onToggle={(v) => (setAiTool(clip.id, 'erase', { on: v }), !v && setUI({ aiTool: null }))}>
       <Head right={<span className="aiq-credit" title="AI Object Remover runs on this device — no credits are used">Credits: ∞ on-device</span>}>Selection</Head>
       <div className="aiq-tools">
         <ToolBtn on={tool?.kind === 'erase' && tool.tool === 'box'} onClick={() => pickTool('box')} title="Magic Box — drag a box around the object on the preview" label="Magic Box">
@@ -210,6 +244,7 @@ function RelightSection({ clip, t }) {
   }, [F.amount]);
   return (
     <AiSec
+      tool="relight"
       title="Relight"
       on={R.on !== false && !!clip.relight}
       onToggle={(v) => setAiTool(clip.id, 'relight', (r) => (v && !r.face && !r.amb ? { on: true, preset: 'custom', face: { ...FACE_DEFAULT, amount: 0.5 } } : { on: v }))}
@@ -268,7 +303,7 @@ function MosaicSection({ clip, t }) {
     if (style !== 'none') loadFaceDetector();
   }, [style]);
   return (
-    <AiSec title="AI Face Mosaic" on={Mz.on !== false && style !== 'none'} onToggle={(v) => (setAiTool(clip.id, 'mosaic', { on: v, style: v && style === 'none' ? 'blur' : style }), !v && setUI({ aiTool: null }))}>
+    <AiSec tool="mosaic" title="AI Face Mosaic" on={Mz.on !== false && style !== 'none'} onToggle={(v) => (setAiTool(clip.id, 'mosaic', { on: v, style: v && style === 'none' ? 'blur' : style }), !v && setUI({ aiTool: null }))}>
       <div className="aiq-grid aiq-grid--mosaic">
         {MOSAIC_STYLES.map(([id, name]) => (
           <button key={id} type="button" className={`aiq-card ${style === id ? 'is-on' : ''}`} onClick={() => setAiTool(clip.id, 'mosaic', { on: true, style: id })} title={name}>
@@ -396,7 +431,7 @@ function PortraitSection({ clip }) {
   };
   const tinted = ['neon', 'flashing', 'outline', 'glow', 'shadow', 'echo', 'comic'].includes(P.preset);
   return (
-    <AiSec title="AI Portrait Cutout" on={P.preset !== 'none'} onToggle={(v) => set({ preset: v ? (clip.portrait?.lastPreset || 'human') : 'none', lastPreset: P.preset !== 'none' ? P.preset : clip.portrait?.lastPreset })} defaultOpen={P.preset !== 'none'}>
+    <AiSec tool="portrait" title="AI Portrait Cutout" on={P.preset !== 'none'} onToggle={(v) => set({ preset: v ? (clip.portrait?.lastPreset || 'human') : 'none', lastPreset: P.preset !== 'none' ? P.preset : clip.portrait?.lastPreset })} defaultOpen={P.preset !== 'none'}>
       <Head>Model</Head>
       <Select label="Cutout model" value={P.model} onChange={(v) => set({ model: v })} options={PORTRAIT_MODELS.map(([v, n]) => [v, n])} />
       <p className="aiq-note">{PORTRAIT_MODELS.find(([v]) => v === P.model)?.[2]}</p>
@@ -442,8 +477,8 @@ export function AiClipTools({ clip, t }) {
   if (!clip || (clip.kind !== 'video' && clip.kind !== 'image')) {
     return (
       <div className="aiq">
-        {['AI Object Remover', 'AI Portrait Cutout', 'Relight', 'AI Face Mosaic'].map((n) => (
-          <AiSec key={n} title={n} on={false} disabled onToggle={() => {}}>
+        {[['erase', 'AI Object Remover'], ['portrait', 'AI Portrait Cutout'], ['relight', 'Relight'], ['mosaic', 'AI Face Mosaic']].map(([id, n]) => (
+          <AiSec key={n} tool={id} title={n} on={false} disabled onToggle={() => {}}>
             <p className="aiq-note">Select a video or image clip.</p>
           </AiSec>
         ))}

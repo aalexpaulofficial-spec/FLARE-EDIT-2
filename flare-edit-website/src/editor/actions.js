@@ -8,6 +8,7 @@ import { FEATURE_TIER, FEATURE_LABEL, MAX_VIDEO_TRACKS, editionById, editionByTi
 import { effectById, transitionById, TITLE_TEMPLATES, SPLIT_LAYOUTS, MASK_DEFAULTS, getMasks } from './library.js';
 import { splitById, polyBox, emptySlot } from './splits.js';
 import { filterById } from './engine/filters.js';
+import './plantiers.js'; // plan tiers for the five creative libraries
 
 /* ------------------------------------------------------------------ */
 /* Edition gating                                                     */
@@ -388,7 +389,7 @@ export function applyTransition(clipId, transitionId, edge = 'in', duration = 0.
     const cut = edge === 'out' ? clipEnd(c) - d : c.start;
     addSfx(def.sfx, Math.max(0, cut - (def.sfx === 'whoosh' ? Math.max(0, 0.6 - d / 2) : 0.05)));
   }
-  toast(`${def.name} added`, def.sfx ? `Its ${{ thunder: 'thunder', whoosh: 'whoosh', shutter: 'camera-shutter', glitch: 'glitch' }[def.sfx] || 'sound'} sound was added on an audio track.` : edge === 'out' ? 'Applied to the end of the clip.' : 'Applied to the start of the clip.');
+  toast(`${def.name} added`, def.sfx ? `Its ${{ thunder: 'thunder', whoosh: 'whoosh', shutter: 'camera-shutter', glitch: 'glitch', boom: 'impact boom', impact: 'glass smash', pageflip: 'page flip', zap: 'laser zap', pop: 'party pop', chime: 'magic chime', swish: 'swish', beep: 'countdown beep', crackle: 'fire crackle' }[def.sfx] || 'sound'} sound was added on an audio track.` : edge === 'out' ? 'Applied to the end of the clip.' : 'Applied to the start of the clip.');
 }
 
 /** Put a synthesized sound effect on a free audio track at `at` seconds. */
@@ -454,6 +455,7 @@ export function clearSplitLayout() {
 export function applySplitTemplate(templateId, at) {
   const tpl = splitById(templateId);
   if (!tpl) return;
+  if (!requireTier(tpl.tier || 1, tpl.name)) return;
   const p = getProject();
   const t0 = at ?? timeStore.get().t;
   const N = tpl.slots.length;
@@ -912,13 +914,16 @@ export function pasteClip(at = timeStore.get().t) {
 export function addSplitClip(templateId, { trackId, start } = {}) {
   const tpl = splitById(templateId);
   if (!tpl) return null;
+  if (!requireTier(tpl.tier || 1, tpl.name)) return null;
   const at = Math.max(0, start ?? timeStore.get().t);
   let id;
   let made;
   update((p) => {
-    const { track, created, dur } = videoLayerFor(p, trackId, at, 5);
+    // slideshows: about 2.5 s per photo; layouts and single-photo motion: 5–6 s
+    const want = tpl.anim?.seq ? tpl.slots.length * 2.5 : tpl.anim && tpl.slots.length > 1 ? 6 : 5;
+    const { track, created, dur } = videoLayerFor(p, trackId, at, want);
     const clip = makeClip('split', { name: tpl.name, out: dur, trackId: track.id, start: at });
-    clip.split = { tpl: tpl.id, slots: tpl.slots.map(() => emptySlot()), border: 0, borderColor: '#ffffff' };
+    clip.split = { tpl: tpl.id, slots: tpl.slots.map(() => emptySlot()), border: 0, borderColor: '#ffffff', ...(tpl.anim ? { speed: 1 } : {}) };
     p.clips.push(clip);
     id = clip.id;
     made = { name: track.name, created };
@@ -1050,6 +1055,7 @@ const FILTERABLE = new Set(['video', 'image', 'generated', 'color']);
 export function applyFilter(clipId, filterId, { quiet = false } = {}) {
   const def = filterById(filterId);
   if (!def) return false;
+  if ((def.tier || 1) > tier() && (quiet || !requireTier(def.tier, `${def.name} filter`))) return false;
   const c = getProject().clips.find((x) => x.id === clipId);
   if (!c) {
     toast('Select a clip first', 'Click a video or image clip on the timeline, then choose a filter.');
@@ -1071,6 +1077,7 @@ export function applyFilter(clipId, filterId, { quiet = false } = {}) {
 export function applyFilterToAll(filterId) {
   const def = filterById(filterId);
   if (!def) return;
+  if (!requireTier(def.tier || 1, `${def.name} filter`)) return;
   let n = 0;
   update((p) => {
     for (const c of p.clips) {

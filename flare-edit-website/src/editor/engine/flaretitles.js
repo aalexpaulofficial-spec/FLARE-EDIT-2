@@ -42,6 +42,111 @@ function layout(l, str, font, track) {
 /**
  * Draw a FLARE EDIT title. Returns false when `tx.design` isn't one of ours.
  */
+/** Small generic icons for social / location labels (simple shapes, no brand logos). */
+function drawIcon(l, kind, x, y, r, col) {
+  l.save();
+  l.translate(x, y);
+  l.fillStyle = col;
+  l.strokeStyle = col;
+  l.lineWidth = r * 0.22;
+  l.lineJoin = 'round';
+  l.lineCap = 'round';
+  l.beginPath();
+  switch (kind) {
+    case 'play':
+      l.moveTo(-r * 0.45, -r * 0.62);
+      l.lineTo(r * 0.7, 0);
+      l.lineTo(-r * 0.45, r * 0.62);
+      l.closePath();
+      l.fill();
+      break;
+    case 'camera':
+      l.roundRect(-r * 0.85, -r * 0.5, r * 1.7, r * 1.2, r * 0.22);
+      l.moveTo(-r * 0.3, -r * 0.5);
+      l.lineTo(-r * 0.15, -r * 0.78);
+      l.lineTo(r * 0.3, -r * 0.78);
+      l.lineTo(r * 0.45, -r * 0.5);
+      l.stroke();
+      l.beginPath();
+      l.arc(0, r * 0.1, r * 0.36, 0, TAU);
+      l.stroke();
+      break;
+    case 'heart':
+      l.moveTo(0, r * 0.75);
+      l.bezierCurveTo(-r * 1.2, -r * 0.1, -r * 0.55, -r * 1.0, 0, -r * 0.35);
+      l.bezierCurveTo(r * 0.55, -r * 1.0, r * 1.2, -r * 0.1, 0, r * 0.75);
+      l.fill();
+      break;
+    case 'chat':
+      l.ellipse(0, -r * 0.08, r * 0.9, r * 0.68, 0, 0, TAU);
+      l.fill();
+      l.beginPath();
+      l.moveTo(-r * 0.5, r * 0.4);
+      l.lineTo(-r * 0.75, r * 0.85);
+      l.lineTo(-r * 0.05, r * 0.55);
+      l.fill();
+      l.globalCompositeOperation = 'destination-out';
+      for (const dx of [-0.4, 0, 0.4]) {
+        l.beginPath();
+        l.arc(dx * r, -r * 0.08, r * 0.11, 0, TAU);
+        l.fill();
+      }
+      break;
+    case 'bell':
+      l.moveTo(-r * 0.7, r * 0.45);
+      l.quadraticCurveTo(-r * 0.55, r * 0.3, -r * 0.55, -r * 0.1);
+      l.arc(0, -r * 0.1, r * 0.55, Math.PI, 0);
+      l.quadraticCurveTo(r * 0.55, r * 0.3, r * 0.7, r * 0.45);
+      l.closePath();
+      l.fill();
+      l.beginPath();
+      l.arc(0, r * 0.62, r * 0.17, 0, TAU);
+      l.fill();
+      break;
+    case 'mic':
+      l.roundRect(-r * 0.3, -r * 0.85, r * 0.6, r * 1.1, r * 0.3);
+      l.fill();
+      l.beginPath();
+      l.arc(0, -r * 0.05, r * 0.58, 0.15 * Math.PI, 0.85 * Math.PI);
+      l.moveTo(0, r * 0.55);
+      l.lineTo(0, r * 0.85);
+      l.stroke();
+      break;
+    case 'globe':
+      l.arc(0, 0, r * 0.8, 0, TAU);
+      l.moveTo(-r * 0.8, 0);
+      l.lineTo(r * 0.8, 0);
+      l.moveTo(0, -r * 0.8);
+      l.ellipse(0, 0, r * 0.35, r * 0.8, 0, -Math.PI / 2, Math.PI * 1.5);
+      l.stroke();
+      break;
+    case 'pin':
+      l.arc(0, -r * 0.25, r * 0.6, Math.PI * 0.85, Math.PI * 0.15);
+      l.lineTo(0, r * 0.9);
+      l.closePath();
+      l.fill();
+      l.globalCompositeOperation = 'destination-out';
+      l.beginPath();
+      l.arc(0, -r * 0.25, r * 0.24, 0, TAU);
+      l.fill();
+      break;
+    case 'phone':
+      l.roundRect(-r * 0.45, -r * 0.85, r * 0.9, r * 1.7, r * 0.18);
+      l.stroke();
+      l.beginPath();
+      l.arc(0, r * 0.58, r * 0.1, 0, TAU);
+      l.fill();
+      break;
+    default:
+      // '@'
+      l.font = `800 ${r * 1.7}px Inter, sans-serif`;
+      l.textAlign = 'center';
+      l.textBaseline = 'middle';
+      l.fillText('@', 0, r * 0.08);
+  }
+  l.restore();
+}
+
 export function drawFlareTitle(l, tx, local, dur, R, W, H) {
   const st = BY_ID.get(tx.design);
   if (!st) return false;
@@ -593,6 +698,126 @@ export function drawFlareTitle(l, tx, local, dur, R, W, H) {
       box(cx - bw / 2, y, bw * clamp(local / Math.max(1, dur - 0.5)), 10 * k, 5 * k, acc);
       break;
     }
+    /* ---- lower-third families ---- */
+    case 'social': {
+      // generic icon badge + handle pill (no platform logos — colours only)
+      const r = BH / 2;
+      const ix = BX - r * 1.15;
+      box(ix - r, BY, (BW + r * 2.15) * grow, BH, r, st.panel || 'rgba(14,14,20,0.82)');
+      l.fillStyle = st.iconBg ? (Array.isArray(st.iconBg) ? (() => {
+        const g = l.createLinearGradient(ix - r, BY, ix + r, BY + BH);
+        st.iconBg.forEach((c, i) => g.addColorStop(i / (st.iconBg.length - 1), c));
+        return g;
+      })() : st.iconBg) : acc;
+      l.beginPath();
+      l.arc(ix, cy, r * 0.82 * Math.min(1, grow * 1.4), 0, TAU);
+      l.fill();
+      drawIcon(l, st.icon || 'at', ix, cy, r * 0.46 * Math.min(1, grow * 1.4), '#ffffff');
+      if (st.cta) {
+        // call-to-action chip at the end (e.g. FOLLOW / SUBSCRIBE / JOIN)
+        l.font = `800 ${BH * 0.3}px Inter, sans-serif`;
+        const cw = l.measureText(st.cta).width + BH * 0.6;
+        const x = BX + BW + r * 0.2;
+        box(x, BY + BH * 0.18, cw * grow, BH * 0.64, BH * 0.32, acc);
+        if (grow > 0.9) {
+          l.fillStyle = '#ffffff';
+          l.textAlign = 'center';
+          l.fillText(st.cta, x + cw / 2, cy + 1);
+          l.textAlign = 'left';
+        }
+      }
+      break;
+    }
+    case 'locpill': {
+      const r = BH / 2;
+      box(BX - r * 1.1, BY, (BW + r * 1.1) * grow, BH, r, '#ffffff');
+      l.fillStyle = acc;
+      l.beginPath();
+      l.arc(BX - r * 0.35, cy, r * 0.62, 0, TAU);
+      l.fill();
+      drawIcon(l, 'pin', BX - r * 0.35, cy, r * 0.36, '#ffffff');
+      break;
+    }
+    case 'card': {
+      l.save();
+      l.shadowColor = 'rgba(0,0,0,0.35)';
+      l.shadowBlur = 24 * k;
+      l.shadowOffsetY = 6 * k;
+      box(BX, BY, BW * grow, BH, 6 * k, st.panel || '#ffffff');
+      l.restore();
+      l.fillStyle = acc;
+      l.fillRect(BX, BY, 8 * k, BH * grow);
+      break;
+    }
+    case 'fadebar': {
+      const g = l.createLinearGradient(BX - pad, 0, BX + BW * 1.8, 0);
+      g.addColorStop(0, `rgba(0,0,0,${0.78 * grow})`);
+      g.addColorStop(0.6, `rgba(0,0,0,${0.45 * grow})`);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      l.fillStyle = g;
+      l.fillRect(BX - pad * 3, BY, BW * 2.2, BH);
+      l.fillStyle = acc;
+      l.fillRect(BX, BY - 3 * k, BW * 0.6 * grow, 3 * k);
+      break;
+    }
+    case 'twotone': {
+      const tw = (LT.w + pad * 2) * grow;
+      box(BX, BY, tw, fs + pad * 0.9, 0, acc);
+      if (sub) box(BX + pad * 0.6, sY - sfs / 2 - pad * 0.35, ((LS?.w || 0) + pad * 2) * grow, sfs + pad * 0.7, 0, st.panel || '#121218');
+      break;
+    }
+    case 'angle': {
+      const sk = BH * 0.35;
+      const w = BW * grow;
+      l.fillStyle = acc;
+      l.beginPath();
+      l.moveTo(BX + sk, BY);
+      l.lineTo(BX + w + sk, BY);
+      l.lineTo(BX + w - sk, BY + BH);
+      l.lineTo(BX - sk, BY + BH);
+      l.closePath();
+      l.fill();
+      l.fillStyle = st.panel || '#ffffff';
+      l.beginPath();
+      l.moveTo(BX + w + sk + 10 * k, BY);
+      l.lineTo(BX + w + sk + 26 * k, BY);
+      l.lineTo(BX + w - sk + 26 * k, BY + BH);
+      l.lineTo(BX + w - sk + 10 * k, BY + BH);
+      l.closePath();
+      l.fill();
+      break;
+    }
+    case 'newsbar': {
+      // broadcast strap: LIVE tag + headline band + ticker band + clock
+      const x0 = R.x;
+      const w = R.w * grow;
+      const h1 = fs * 1.45;
+      const h2 = sub ? sfs * 1.9 : 0;
+      const y1 = tY - h1 / 2;
+      l.fillStyle = acc;
+      l.fillRect(x0, y1, w, h1);
+      if (sub) {
+        l.fillStyle = st.panel || '#f4f4f6';
+        l.fillRect(x0, sY - h2 / 2, w, h2);
+      }
+      const live = st.tag || 'LIVE';
+      l.font = `800 ${h1 * 0.36}px Inter, sans-serif`;
+      const lw = l.measureText(live).width + h1 * 0.5;
+      const lx = tX - lw - pad * 0.8;
+      l.fillStyle = st.tagBg || '#111111';
+      l.fillRect(lx, y1 + h1 * 0.18, lw, h1 * 0.64);
+      if (grow > 0.9) {
+        l.fillStyle = '#ffffff';
+        l.textAlign = 'center';
+        l.fillText(live, lx + lw / 2, tY + 1);
+        l.textAlign = 'right';
+        l.font = `700 ${h1 * 0.34}px "JetBrains Mono", monospace`;
+        const sec = Math.floor(local);
+        l.fillText(`10:${String(24 + Math.floor(sec / 60)).padStart(2, '0')}`, x0 + R.w - pad, tY + 1);
+        l.textAlign = 'left';
+      }
+      break;
+    }
   }
   l.restore();
 
@@ -627,7 +852,8 @@ export function drawFlareTitle(l, tx, local, dur, R, W, H) {
     if (!L || !L.chars.length) return;
     l.font = font;
     const n = L.chars.length;
-    const fill = isSub && ['tag', 'stack'].includes(deco) ? (deco === 'stack' ? '#111111' : '#ffffff') : isSub && ['plate', 'pill', 'strip'].includes(deco) ? col : isSub ? (['lines', 'frame', 'doubleframe', 'index'].includes(deco) ? acc : rgba(col, 0.82)) : textFill(x0, y, L.w);
+    const SUBF = { card: acc, newsbar: '#141418', twotone: '#ffffff', locpill: shade(acc, -0.25), social: rgba(col, 0.85), fadebar: acc, angle: rgba(col, 0.9) };
+    const fill = isSub && SUBF[deco] ? SUBF[deco] : isSub && ['tag', 'stack'].includes(deco) ? (deco === 'stack' ? '#111111' : '#ffffff') : isSub && ['plate', 'pill', 'strip'].includes(deco) ? col : isSub ? (['lines', 'frame', 'doubleframe', 'index'].includes(deco) ? acc : rgba(col, 0.82)) : textFill(x0, y, L.w);
     const size = isSub ? sfs : fs;
     // effect styling
     l.save();
@@ -642,7 +868,7 @@ export function drawFlareTitle(l, tx, local, dur, R, W, H) {
       l.shadowColor = 'rgba(0,0,0,0.6)';
       l.shadowOffsetY = 10 * k;
       l.shadowBlur = 4 * k;
-    } else if (!['plate', 'tag', 'stack', 'strip', 'pill', 'sticker', 'tape', 'highlight', 'terminal', 'grid', 'hud', 'glass', 'handle', 'arrow', 'ribbon', 'slash'].includes(deco)) {
+    } else if (!['plate', 'tag', 'stack', 'strip', 'pill', 'sticker', 'tape', 'highlight', 'terminal', 'grid', 'hud', 'glass', 'handle', 'arrow', 'ribbon', 'slash', 'social', 'locpill', 'card', 'twotone', 'angle', 'newsbar'].includes(deco)) {
       l.shadowColor = 'rgba(0,0,0,0.45)';
       l.shadowBlur = 14 * k;
       l.shadowOffsetY = 3 * k;

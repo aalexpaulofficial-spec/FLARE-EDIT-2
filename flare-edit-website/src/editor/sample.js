@@ -4,7 +4,7 @@
  * opens blank. Everything is ordinary project media — users can remove it, replace it
  * or import their own files exactly as usual.
  */
-import { getProject, setUI, update, makeClip } from './store.js';
+import { getProject, setUI, update, makeClip, editStamp } from './store.js';
 import { TITLE_TEMPLATES } from './library.js';
 import { importFiles } from './engine/media.js';
 import { addMedia, setClip } from './actions.js';
@@ -22,7 +22,11 @@ const NAMES = {
 let started = false;
 let sampleState = null;
 /** True while the project is still exactly the sample as loaded (nothing to lose on leaving). */
-export const isUntouchedSample = () => !!sampleState && getProject() === sampleState;
+let sampleStamp = null;
+export const isUntouchedSample = () => !!sampleState && (getProject() === sampleState || editStamp() === sampleStamp);
+/** True while the sample is still being built (its intermediate states are never saved). */
+export const sampleLoading = () => started && !sampleState && !sampleFailed;
+let sampleFailed = false;
 
 async function fetchFile(name, type) {
   const res = await fetch(BASE + name);
@@ -31,7 +35,13 @@ async function fetchFile(name, type) {
   return new File([blob], NAMES[name] || name.replace(/^moto-/, 'Moto ').replace('.jpg', '.jpg'), { type: blob.type || type });
 }
 
-export async function loadSampleProject() {
+export async function loadSampleProject({ again = false } = {}) {
+  if (again) {
+    started = false;
+    sampleState = null;
+    sampleStamp = null;
+    sampleFailed = false;
+  }
   const p = getProject();
   if (started || p.clips.length || p.media.length) return;
   started = true;
@@ -99,9 +109,11 @@ export async function loadSampleProject() {
     }
     setUI({ selectedId: null, multiSel: [] });
     sampleState = getProject();
+    sampleStamp = editStamp();
   } catch (e) {
     console.warn('Sample project unavailable', e);
   } finally {
+    if (!sampleState) sampleFailed = true;
     setUI({ busy: null });
   }
 }

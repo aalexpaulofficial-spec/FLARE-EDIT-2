@@ -9,6 +9,7 @@ import { gradient } from '../../lib/color.js';
 import { FxPreviewModal, TitlePreviewModal, SplitPreviewModal } from './FxLibrary.jsx';
 import { VfxPreviewModal } from './VfxLibrary.jsx';
 import { PricingPanel } from './Pricing.jsx';
+import ProjectsHome from './ProjectsHome.jsx';
 
 function Shell({ children, onClose, wide }) {
   return (
@@ -609,6 +610,7 @@ export function Modals() {
   if (modal.type === 'upgrade') return <UpgradeModal modal={modal} />;
   if (modal.type === 'export') return <ExportModal />;
   if (modal.type === 'shortcuts') return <ShortcutsModal />;
+  if (modal.type === 'projects') return <ProjectsHome modal={modal} />;
   if (modal.type === 'vfxpreview') return <VfxPreviewModal modal={modal} />;
   if (modal.type === 'fxpreview') return modal.kind === 'title' ? <TitlePreviewModal modal={modal} /> : modal.kind === 'split' ? <SplitPreviewModal modal={modal} /> : <FxPreviewModal modal={modal} />;
   return null;

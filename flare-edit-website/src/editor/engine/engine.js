@@ -3,11 +3,12 @@ import { getProject, getUI, subscribe, clipDuration, clipEnd, projectDuration, A
 import { SEG, segRanges, segSigs, audioSig } from './rendercache.js';
 import { timeStore, FPS } from '../timeStore.js';
 import { createChain, loadPitchWorklet, volumeAt, panAt } from './audiofx.js';
-import { renderProject, splitById, polyLabel } from '../splits.js';
+import { renderProject, splitById, polyLabel, polyBox, slotMotion } from '../splits.js';
 import { effectById, lutById, getMasks, transitionById } from '../library.js';
 import { composeEffect, renderTransition } from './fxpack.js';
 import './fxpack2.js'; // registers the extended transitions / effects
 import './flarepack.js'; // FLARE EDIT Originals: the expanded transitions / effects
+import './artpack.js'; // themed art transitions (festive, sports, manga, VFX, paper, credits …)
 import { gradeFilter, colorValues } from './colorgrade.js';
 import { drawDesignTitle } from './titledesigns.js';
 import { drawTextFx, hasTextFx } from './textfx.js';
@@ -888,7 +889,7 @@ class Engine {
       return;
     }
     if (clip.kind === 'split') {
-      this.drawSplitFrame(clip);
+      this.drawSplitFrame(clip, local, dur);
       return;
     }
     // Effects can cover only part of a clip (start/dur are clip-local seconds).
@@ -1383,16 +1384,33 @@ class Engine {
   /** Effect layer: re-renders everything already composited below it through the effect. */
   /** Animated motion-graphics layer (grid builds, light sweeps, bolts…). */
   /** Split Screen clip frame: numbered placeholders for empty slots (preview only) and slot borders. */
-  drawSplitFrame(clip) {
+  drawSplitFrame(clip, local = 0, dur = 1) {
     const tpl = splitById(clip.split?.tpl);
     if (!tpl) return;
     const W = this.W;
     const H = this.H;
     const ctx = this.ctx;
+    // Slideshow presets: placeholders and borders follow each frame's motion.
+    const moving = tpl.anim && !tpl.anim.inside;
     const path = (poly) => {
+      let pts = poly;
+      if (moving) {
+        const i = tpl.slots.indexOf(poly);
+        const m = slotMotion(tpl, i, local, dur, clip.split.speed);
+        const b = polyBox(poly);
+        const cx = b.x + b.w / 2;
+        const cy = b.y + b.h / 2;
+        const r = (m.rotation * Math.PI) / 180;
+        pts = poly.map(([px, py]) => {
+          const dx = (px - cx) * W * m.scale;
+          const dy = (py - cy) * H * m.scale;
+          return [(cx * W + m.x * W + dx * Math.cos(r) - dy * Math.sin(r)) / W, (cy * H + m.y * H + dx * Math.sin(r) + dy * Math.cos(r)) / H];
+        });
+      }
       ctx.beginPath();
-      poly.forEach(([px, py], i) => (i ? ctx.lineTo(px * W, py * H) : ctx.moveTo(px * W, py * H)));
+      pts.forEach(([px, py], i) => (i ? ctx.lineTo(px * W, py * H) : ctx.moveTo(px * W, py * H)));
       ctx.closePath();
+      return pts;
     };
     const media = getProject().media;
     ctx.save();
@@ -1404,10 +1422,10 @@ class Engine {
       const sl = clip.split.slots?.[i];
       const filled = sl?.mediaId && media.some((m) => m.id === sl.mediaId);
       if (filled || this.offline) return; // empty slots export as background
-      path(poly);
+      const moved = path(poly);
       ctx.fillStyle = '#2a2d35';
       ctx.fill();
-      const [lx, ly] = polyLabel(poly);
+      const [lx, ly] = polyLabel(moved);
       const r = Math.max(14, Math.min(W, H) * 0.045);
       ctx.fillStyle = 'rgba(134, 104, 233, 0.9)';
       ctx.beginPath();

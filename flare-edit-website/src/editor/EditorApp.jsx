@@ -14,7 +14,30 @@ import { splitAtPlayhead, deleteClip, duplicateClip, copyClip, pasteClip, select
 import { timeStore, FPS, setFPS } from './timeStore.js';
 import { editionById } from './features.js';
 import { update } from './store.js';
-import { loadSampleProject, isUntouchedSample } from './sample.js';
+import { loadSampleProject } from './sample.js';
+import { startAutosave, restoreFromUrl, listProjects, isDirty, saveProject, flush, createProject } from './projects.js';
+
+/** Start-up: reopen ?project=…, else show Recent Projects when there are any, else the sample project. */
+async function bootProjects(e) {
+  startAutosave();
+  if (await restoreFromUrl()) return;
+  const q = new URLSearchParams(location.search);
+  if (q.has('new')) {
+    // "+ New project" from the dashboard: an empty timeline, no sample.
+    const u = new URL(location.href);
+    u.searchParams.delete('new');
+    history.replaceState(null, '', u);
+    await createProject();
+    return;
+  }
+  const list = await listProjects().catch(() => []);
+  if (list.length && !getUI().modal) {
+    setUI({ modal: { type: 'projects', home: true } });
+    return;
+  }
+  toast(`Welcome to ${e.name}`, `${e.tagline}. A sample project is loaded — import your own media any time.`);
+  loadSampleProject();
+}
 
 function useShortcuts() {
   useEffect(() => {
@@ -124,8 +147,15 @@ export default function EditorApp() {
     restorePanelWidths();
     const e = editionById(getUI().version);
     document.title = `${e.name} — FLAMESONE`;
-    if (getUI().owned) toast(`Welcome to ${e.name}`, `${e.tagline}. A sample project is loaded — import your own media any time.`);
-    if (getUI().owned) loadSampleProject();
+    if (getUI().owned) bootProjects(e);
+    // Ctrl+S saves the project from anywhere (even while typing in a field).
+    const onSave = (ev) => {
+      if ((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && !ev.altKey && ev.key.toLowerCase() === 's') {
+        ev.preventDefault();
+        if (getUI().owned && (getProject().clips.length || getProject().media.length)) saveProject({ quiet: false, force: true }).catch(() => {});
+      }
+    };
+    window.addEventListener('keydown', onSave, true);
     const wanted = editionById(new URLSearchParams(location.search).get('v') || '');
     if (new URLSearchParams(location.search).get('v') && wanted.tier > (getUI().owned || 0)) setUI({ modal: { type: 'upgrade', label: wanted.name, edition: wanted.id } });
     // In-app notifications: surface the newest unread announcement / new feature.
@@ -134,8 +164,10 @@ export default function EditorApp() {
         if (n) setTimeout(() => toast(n.title, n.body || 'See what’s new in your dashboard.'), 2600);
       }),
     );
+    // Leaving with edits that are not stored yet: save straight away and ask the browser to confirm.
     const warn = (ev) => {
-      if (getProject().clips.length && !isUntouchedSample()) {
+      if (isDirty()) {
+        flush();
         ev.preventDefault();
         ev.returnValue = '';
       }
@@ -161,6 +193,7 @@ export default function EditorApp() {
     const iv = setInterval(recheck, 60000);
     return () => {
       window.removeEventListener('beforeunload', warn);
+      window.removeEventListener('keydown', onSave, true);
       window.removeEventListener('focus', recheck);
       clearInterval(iv);
     };

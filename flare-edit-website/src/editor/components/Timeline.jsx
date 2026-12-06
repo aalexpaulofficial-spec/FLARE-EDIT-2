@@ -290,7 +290,7 @@ function RenderBar({ zoom }) {
   );
 }
 
-function Ruler({ zoom, width, markers, onMarkerMenu }) {
+function Ruler({ zoom, width, markers, onMarkerMenu, onZoomDrag }) {
   const step = tickStep(zoom);
   const minor = step / 5;
   const ticks = [];
@@ -319,6 +319,19 @@ function Ruler({ zoom, width, markers, onMarkerMenu }) {
   return (
     <div className="tl-ruler" style={{ width, '--minor': `${minor * zoom}px` }} onPointerDown={scrub}>
       <RenderBar zoom={zoom} />
+      {onZoomDrag && (
+        <div
+          className="tl-zoomstrip"
+          onPointerDown={onZoomDrag}
+          onDoubleClick={(e) => e.stopPropagation()}
+          title="Drag right to zoom in · drag left to zoom out"
+          aria-label="Timeline zoom — drag left or right"
+          role="slider"
+          aria-valuenow={Math.round(zoomToSlider(zoom) / 10)}
+          aria-valuemin={0}
+          aria-valuemax={100}
+        />
+      )}
       {ticks}
       {markers.map((m) => (
         <Marker key={m.id} m={m} zoom={zoom} onMenu={onMarkerMenu} />
@@ -1606,6 +1619,49 @@ export default function Timeline() {
       requestAnimationFrame(() => (sc.scrollLeft = Math.max(0, timeStore.get().t * nz - px)));
     }
   };
+  /**
+   * Zoom by dragging the top band of the ruler: right = zoom in, left = zoom out, continuous while
+   * dragging. The time under the pointer stays under the pointer, so the playhead, clips, ruler and
+   * markers stay aligned — only the scale changes, clips never move in time.
+   */
+  const zoomDrag = (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const sc = scroller.current;
+    const ruler = e.currentTarget.parentElement;
+    if (!sc || !ruler) return;
+    const z0 = getUI().zoom;
+    const sx = e.clientX;
+    const left0 = ruler.getBoundingClientRect().left;
+    const scroll0 = sc.scrollLeft;
+    const anchorT = Math.max(0, (sx - left0) / z0);
+    let lastX = sx;
+    let raf = 0;
+    const apply = () => {
+      raf = 0;
+      const nz = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z0 * Math.exp((lastX - sx) / 160)));
+      if (nz === getUI().zoom) return;
+      setUI({ zoom: nz });
+      const target = Math.max(0, scroll0 + left0 + anchorT * nz - sx);
+      sc.scrollLeft = target;
+      requestAnimationFrame(() => (sc.scrollLeft = target)); // after the wider/narrower lanes lay out
+    };
+    const move = (ev) => {
+      lastX = ev.clientX;
+      if (!raf) raf = requestAnimationFrame(apply);
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+      document.documentElement.classList.remove('tl-zooming');
+    };
+    document.documentElement.classList.add('tl-zooming');
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+  };
   const fit = () => {
     setUI({ zoom: Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, (vw - HEAD_W - 40) / Math.max(1, total))) });
     if (scroller.current) scroller.current.scrollLeft = 0;
@@ -1839,7 +1895,7 @@ export default function Timeline() {
             <div className="tl-corner">
               <CornerTime />
             </div>
-            <Ruler zoom={zoom} width={width} markers={p.markers} onMarkerMenu={(id, x, y) => setMarkerMenu({ id, x, y })} />
+            <Ruler zoom={zoom} width={width} markers={p.markers} onMarkerMenu={(id, x, y) => setMarkerMenu({ id, x, y })} onZoomDrag={zoomDrag} />
           </div>
 
           <TrackDropZone where="top" width={width} onDrop={onZoneDrop} />

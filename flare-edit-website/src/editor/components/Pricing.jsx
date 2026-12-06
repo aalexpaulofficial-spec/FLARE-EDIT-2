@@ -4,6 +4,7 @@ import { useUI } from '../store.js';
 import { setVersion } from '../actions.js';
 import { EDITIONS } from '../features.js';
 import { PLANS, planById, fmtUSD, planName, redeemCoupon, checkout, PLAN_PRICES, PERIOD_DAYS, yearlySaving } from '../billing.js';
+import { priceIn, fmtIn, yearlyDeal, payCurrency, setPayCurrency, PAY_METHODS } from '../../data/pricing.js';
 import { VERSIONS } from '../../data/versions.js';
 
 const DESC = Object.fromEntries(VERSIONS.map((v) => [v.id, v.desc]));
@@ -27,13 +28,15 @@ export function PricingPanel({ initial, title, sub }) {
   const firstOpen = PLANS.find((p) => p.tier > owned)?.id || 'ultra';
   const [sel, setSel] = useState(planById(initial)?.tier >= owned && planById(initial)?.usd ? initial : firstOpen);
   const [period, setPeriod] = useState('monthly');
+  const [cur, setCurState] = useState(payCurrency);
+  const setCur = (c) => (setCurState(c), setPayCurrency(c));
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(null); // 'coupon' | 'pay'
   const [msg, setMsg] = useState(null); // { kind, text }
   const plan = planById(sel);
   const renew = plan && plan.usd > 0 && plan.tier === owned;
   const canBuy = plan && plan.usd > 0 && plan.tier >= owned;
-  const priceAt = (p) => PLAN_PRICES[p.id]?.[period] || 0;
+  const priceAt = (p) => priceIn(p.id, period, cur);
   const days = PERIOD_DAYS[period];
 
   const run = async (what, fn) => {
@@ -59,6 +62,13 @@ export function PricingPanel({ initial, title, sub }) {
             <button key={k} type="button" role="tab" aria-selected={period === k} className={period === k ? 'is-on' : ''} onClick={() => setPeriod(k)}>
               {k === 'monthly' ? 'Monthly' : 'Yearly'}
               {k === 'yearly' && <em>Save {yearlySaving('ultra')}%</em>}
+            </button>
+          ))}
+        </div>
+        <div className="prc-period" role="tablist" aria-label="Payment currency">
+          {['USD', 'INR'].map((k) => (
+            <button key={k} type="button" role="tab" aria-selected={cur === k} className={cur === k ? 'is-on' : ''} onClick={() => setCur(k)} title={PAY_METHODS[k]}>
+              {k === 'USD' ? 'USD $' : 'INR ₹'}
             </button>
           ))}
         </div>
@@ -91,7 +101,8 @@ export function PricingPanel({ initial, title, sub }) {
               <b className="prc-card__name">{planName(p)}</b>
               <span className="prc-card__tag">{DESC[p.id] || TAGLINE[p.id]}</span>
               <span className="prc-card__price">
-                <strong>{fmtUSD(priceAt(p))}</strong>
+                {p.usd > 0 && period === 'yearly' && <s className="prc-card__was">{fmtIn(yearlyDeal(p.id, cur).was, cur)}</s>}
+                <strong>{p.usd ? fmtIn(priceAt(p), cur) : fmtUSD(0)}</strong>
                 <em>{p.usd ? (period === 'yearly' ? '/ year · 365 days' : '/ month · 30 days') : 'Forever'}</em>
               </span>
               <ul>
@@ -127,15 +138,15 @@ export function PricingPanel({ initial, title, sub }) {
               </div>
             </form>
             <div className="prc-pay">
-              <button type="button" className="prc-pay__btn" disabled={!!busy} onClick={() => run('pay', () => checkout(sel, period))}>
-                {busy === 'pay' ? 'Opening checkout…' : `${renew ? 'Renew' : 'Pay'} ${fmtUSD(priceAt(plan))} · ${days} days`}
+              <button type="button" className="prc-pay__btn" disabled={!!busy} onClick={() => run('pay', () => checkout(sel, period, cur))}>
+                {busy === 'pay' ? 'Opening checkout…' : `${renew ? 'Renew' : 'Pay'} ${fmtIn(priceAt(plan), cur)} · ${days} days`}
               </button>
               <span className="prc-pay__note">
                 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <rect x="3.5" y="7" width="9" height="6.5" rx="1.5" />
                   <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
                 </svg>
-                Secure checkout by Razorpay · cards, UPI, net banking · prices in USD
+                Secure checkout by Razorpay · {cur === 'INR' ? 'charged in INR' : 'charged in USD'} · {PAY_METHODS[cur]}
               </span>
               <span className="prc-pay__legal">
                 One-time payment for {days} days — no auto-renewal. By paying you agree to the <LegalLink slug="terms">Terms</LegalLink>,{' '}

@@ -58,12 +58,12 @@ export async function redeemCoupon(code) {
 }
 
 /** Pay the plan price with Razorpay (server-created order, server-verified payment). */
-export async function checkout(planId, period = 'monthly') {
+export async function checkout(planId, period = 'monthly', currency = 'USD') {
   const plan = planById(planId);
   if (!plan) throw new Error('Choose a plan first.');
   if (!plan.usd) throw new Error(`${planName(plan)} is free and already included.`);
   try {
-    const r = await checkoutPlan(plan.id, period);
+    const r = await checkoutPlan(plan.id, period, currency);
     await afterUnlock(plan, 'Payment received — thank you! Your receipt is on its way by email.');
     return r;
   } catch (e) {

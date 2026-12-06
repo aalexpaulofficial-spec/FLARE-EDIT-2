@@ -1,39 +1,33 @@
 import { useEffect, useRef, useState } from 'react';
-import { useProject, useUI, update, setUI, subscribe, getProject } from '../store.js';
+import { useProject, useUI, update, setUI, noteEdit } from '../store.js';
 import { editionById } from '../features.js';
 import { engine } from '../engine/engine.js';
 import { toggleFullscreen, isFullscreen } from './Viewer.jsx';
 import ToolRail from './ToolRail.jsx';
+import { saveProject, fmtAgo } from '../projects.js';
 
-/** "Last edit 2 min ago" — tracks real edits to the project in this session. */
-function useLastEdit() {
-  const [at, setAt] = useState(null);
+/** Save status for the project pill: Saving… · Saved just now · Unsaved changes. */
+function useSaveStatus() {
+  const save = useUI((u) => u.save);
   const [, tick] = useState(0);
   useEffect(() => {
-    let last = getProject();
-    const off = subscribe(() => {
-      const p = getProject();
-      if (p !== last) {
-        last = p;
-        setAt(Date.now());
-      }
-    });
     const iv = setInterval(() => tick((x) => x + 1), 20000);
-    return () => {
-      off();
-      clearInterval(iv);
-    };
+    return () => clearInterval(iv);
   }, []);
-  if (!at) return 'No changes yet';
-  const m = Math.floor((Date.now() - at) / 60000);
-  return m < 1 ? 'Last edit just now' : `Last edit ${m} min ago`;
+  const st = save?.state;
+  if (st === 'saving') return ['Saving…', 'is-saving'];
+  if (st === 'dirty') return ['Unsaved changes', 'is-dirty'];
+  if (st === 'error') return ['Not saved — click Save', 'is-error'];
+  if (st === 'saved') return [`Saved ${fmtAgo(save.at)}`, 'is-saved'];
+  return ['Not saved yet', ''];
 }
 
 export default function TopBar() {
   const tierNow = editionById(useUI((u) => u.version)).tier;
   const name = useProject((p) => p.name);
   const hasClips = useProject((p) => p.clips.length > 0);
-  const saved = useLastEdit();
+  const [saved, savedCls] = useSaveStatus();
+  const hasContent = useProject((p) => p.clips.length > 0 || p.media.length > 0);
   const input = useRef(null);
 
   const preview = () => {
@@ -63,7 +57,7 @@ export default function TopBar() {
           <input
             ref={input}
             value={name}
-            onChange={(e) => update((p) => void (p.name = e.target.value), { history: false })}
+            onChange={(e) => (noteEdit(), update((p) => void (p.name = e.target.value), { history: false }))}
             aria-label="Project name"
             spellCheck={false}
             size={Math.max(6, Math.min(28, name.length + 1))}
@@ -75,7 +69,7 @@ export default function TopBar() {
             </svg>
           </button>
         </label>
-        <span className="rb-save" title="Changes are kept while this tab is open — Export to save a video file">
+        <span className={`rb-save ${savedCls}`} title="Projects save automatically on this device. Ctrl+S saves now.">
           {saved}
         </span>
         <a className="rb-back" href="/" title="Close the editor — back to FLAMESONE — FLARE EDIT home" aria-label="Close editor">
@@ -92,14 +86,26 @@ export default function TopBar() {
           </svg>
           Preview
         </button>
-        <button className="rb-btn rb-btn--text is-disabled" disabled title="Sharing is coming soon" aria-disabled="true">
+        <button className="rb-btn rb-btn--text" onClick={() => setUI({ modal: { type: 'projects' } })} title="Projects — open a saved project or create a new one">
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="11.5" cy="4" r="1.8" />
-            <circle cx="4.5" cy="8" r="1.8" />
-            <circle cx="11.5" cy="12" r="1.8" />
-            <path d="M6.1 7.1 9.9 4.9M6.1 8.9l3.8 2.2" />
+            <rect x="2" y="2.5" width="5" height="5" rx="1.2" />
+            <rect x="9" y="2.5" width="5" height="5" rx="1.2" />
+            <rect x="2" y="9.5" width="5" height="5" rx="1.2" />
+            <rect x="9" y="9.5" width="5" height="5" rx="1.2" />
           </svg>
-          Share
+          Projects
+        </button>
+        <button
+          className="rb-btn rb-btn--text rb-btn--save"
+          onClick={() => saveProject({ quiet: false, force: true }).catch(() => {})}
+          disabled={!hasContent}
+          title={hasContent ? 'Save the project on this device (Ctrl+S) — it also saves automatically' : 'Import media or add clips first'}
+        >
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 2.5h8l2.5 2.5v8.5H3z" />
+            <path d="M5.5 2.5v3h4.5v-3M5.5 13.5V9.5h5v4" />
+          </svg>
+          Save
         </button>
         <button className="rb-btn rb-btn--render" onClick={() => setUI({ modal: { type: 'export' } })} disabled={!hasClips} title={hasClips ? 'Export the video' : 'Add clips to export'}>
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">

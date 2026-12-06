@@ -3,8 +3,9 @@ import PlanArt from '../components/PlanArt.jsx';
 import { supabase, authConfigured } from '../lib/supabase.js';
 import { isDesktop, webOrigin, openExternal, desktopAuthRedirect, cancelDesktopAuth } from '../lib/platform.js';
 import { LegalLink, LegalLinks } from '../legal/LegalLink.jsx';
+import { listProjectsOf, ownerKey, fmtAgo as agoOf, resLabel, fmtDur } from '../lib/projectstore.js';
 import { getAccount, checkoutPlan, redeemCouponCode, sendWelcome, restoreProfile, accountExists, watchAuth, PLAN_NAME, PLAN_TIER } from '../lib/account.js';
-import { PLAN_USD, PLAN_DAYS, PLAN_PRICES, fmtUSD, fmtMoney, yearlySaving, normPeriod } from '../data/pricing.js';
+import { PLAN_USD, PLAN_DAYS, PLAN_PRICES, fmtUSD, fmtMoney, yearlySaving, normPeriod, priceIn, fmtIn, yearlyDeal, payCurrency, setPayCurrency, normCurrency, PAY_METHODS } from '../data/pricing.js';
 import { VERSIONS } from '../data/versions.js';
 import { EditorMock } from '../components/landing/Mock.jsx';
 import './auth.css';
@@ -928,6 +929,49 @@ class DashboardBoundary extends Component {
   }
 }
 
+/** Projects saved by the editor on this device for this account — reopen or start a new one. */
+function ProjectsCard({ userId, version }) {
+  const [list, setList] = useState(null);
+  useEffect(() => {
+    listProjectsOf(ownerKey({ id: userId }))
+      .then(setList)
+      .catch(() => setList([]));
+  }, [userId]);
+  const open = (id) => `/editor.html?v=${version}&project=${encodeURIComponent(id)}`;
+  return (
+    <section className="ad-card ad-projects" aria-labelledby="ad-prj-h">
+      <div className="ad-cardhead">
+        <h2 id="ad-prj-h">Your projects</h2>
+        <a className="lp-btn lp-btn--accent lp-btn--sm" href={`/editor.html?v=${version}&new=1`}>
+          + New project
+        </a>
+      </div>
+      {list === null ? (
+        <p className="ad-empty">Loading…</p>
+      ) : list.length ? (
+        <ul className="ad-prj">
+          {list.slice(0, 8).map((p) => (
+            <li key={p.id}>
+              <a href={open(p.id)} title={`Continue “${p.name}”`}>
+                <span className="ad-prj__thumb">
+                  {p.thumb ? <img src={p.thumb} alt="" /> : null}
+                  <em>{fmtDur(p.duration)}</em>
+                </span>
+                <b>{p.name}</b>
+                <small>
+                  Edited {agoOf(p.updatedAt)} · {resLabel(p.resolution)}
+                </small>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="ad-empty">Projects you edit in FLARE EDIT are saved automatically on this device and show up here.</p>
+      )}
+    </section>
+  );
+}
+
 export function Dashboard({ session, demo }) {
   const [acc, setAcc] = useState(null);
   const [payments, setPayments] = useState([]);
@@ -978,12 +1022,14 @@ export function Dashboard({ session, demo }) {
   }, [sb, demo]);
 
   const [period, setPeriod] = useState(() => normPeriod(params().get('period')));
+  const [cur, setCurState] = useState(payCurrency);
+  const setCur = (c) => (setCurState(c), setPayCurrency(c));
   const buy = useCallback(
-    async (planId, per = 'monthly') => {
+    async (planId, per = 'monthly', currency = 'USD') => {
       setBusy(planId);
       setFlash(null);
       try {
-        const r = await checkoutPlan(planId, per);
+        const r = await checkoutPlan(planId, per, currency);
         await load();
         setFlash({ kind: 'ok', text: `${PLAN_NAME[planId]} is active${r.expiresAt ? ` until ${fmtDate(r.expiresAt)}` : ''}. A receipt is on its way to your inbox.` });
       } catch (e) {
@@ -1004,11 +1050,14 @@ export function Dashboard({ session, demo }) {
         autoBuy.current = true;
         const u = new URL(location.href);
         const per = normPeriod(u.searchParams.get('period'));
+        const c = normCurrency(u.searchParams.get('cur') || payCurrency());
         setPeriod(per);
+        setCurState(c);
         u.searchParams.delete('buy');
         u.searchParams.delete('period');
+        u.searchParams.delete('cur');
         history.replaceState(null, '', u);
-        buy(want, per);
+        buy(want, per, c);
       }
     });
     if (session.user.email_confirmed_at && !demo) sendWelcome();
@@ -1152,15 +1201,24 @@ export function Dashboard({ session, demo }) {
   const paidRows = payments.filter((p) => p.status === 'paid');
   const totalsBy = paidRows.reduce((m, p) => ({ ...m, [p.currency || 'INR']: (m[p.currency || 'INR'] || 0) + (p.amount_paise || 0) }), {});
   const totalPaid = Object.entries(totalsBy).map(([c, v]) => fmtMoney(v, c)).join(' + ') || fmtUSD(0).replace('Free', '$0');
-  const priceAt = (p) => PLAN_PRICES[p.id]?.[period] || 0;
+  const priceAt = (p) => priceIn(p.id, period, cur);
   const periodToggle = (
-    <div className="prc-period ad-period" role="tablist" aria-label="Billing period">
-      {['monthly', 'yearly'].map((k) => (
-        <button key={k} type="button" role="tab" aria-selected={period === k} className={period === k ? 'is-on' : ''} onClick={() => setPeriod(k)}>
-          {k === 'monthly' ? 'Monthly' : 'Yearly'}
-          {k === 'yearly' && <em>Save {yearlySaving('ultra')}%</em>}
-        </button>
-      ))}
+    <div className="ad-toggles">
+      <div className="prc-period ad-period" role="tablist" aria-label="Billing period">
+        {['monthly', 'yearly'].map((k) => (
+          <button key={k} type="button" role="tab" aria-selected={period === k} className={period === k ? 'is-on' : ''} onClick={() => setPeriod(k)}>
+            {k === 'monthly' ? 'Monthly' : 'Yearly'}
+            {k === 'yearly' && <em>Save {yearlySaving('ultra')}%</em>}
+          </button>
+        ))}
+      </div>
+      <div className="prc-period ad-period" role="tablist" aria-label="Payment currency">
+        {['USD', 'INR'].map((k) => (
+          <button key={k} type="button" role="tab" aria-selected={cur === k} className={cur === k ? 'is-on' : ''} onClick={() => setCur(k)} title={PAY_METHODS[k]}>
+            {k === 'USD' ? 'USD $' : 'INR ₹'}
+          </button>
+        ))}
+      </div>
     </div>
   );
   const METHOD = { upi: 'UPI', card: 'Card', netbanking: 'Net banking', wallet: 'Wallet', emi: 'EMI', coupon: 'Access code' };
@@ -1194,7 +1252,7 @@ export function Dashboard({ session, demo }) {
       <dl className="ad-facts">
         <div>
           <dt>Price</dt>
-          <dd>{permanent ? 'Permanent access' : paid ? `${fmtUSD(PLAN_PRICES[current.id].monthly)} / month · ${fmtUSD(PLAN_PRICES[current.id].yearly)} / year` : 'Free forever'}</dd>
+          <dd>{permanent ? 'Permanent access' : paid ? `${fmtIn(priceIn(current.id, 'monthly', cur), cur)} / month · ${fmtIn(priceIn(current.id, 'yearly', cur), cur)} / year` : 'Free forever'}</dd>
         </div>
         <div>
           <dt>{paid ? 'Started' : 'Member since'}</dt>
@@ -1224,8 +1282,8 @@ export function Dashboard({ session, demo }) {
           <Svg d={I.arrow} size={14} />
         </a>
         {permanent ? null : paid ? (
-          <button className="lp-btn lp-btn--dark lp-btn--sm" disabled={!!busy || !verified} onClick={() => buy(current.id, period)}>
-            {busy === current.id ? 'Opening checkout…' : `Renew ${period === 'yearly' ? 'yearly' : 'monthly'} · ${fmtUSD(priceAt(current))}`}
+          <button className="lp-btn lp-btn--dark lp-btn--sm" disabled={!!busy || !verified} onClick={() => buy(current.id, period, cur)}>
+            {busy === current.id ? 'Opening checkout…' : `Renew ${period === 'yearly' ? 'yearly' : 'monthly'} · ${fmtIn(priceAt(current), cur)}`}
           </button>
         ) : (
           <button className="lp-btn lp-btn--dark lp-btn--sm" onClick={() => setTab('subscription')}>
@@ -1302,6 +1360,8 @@ export function Dashboard({ session, demo }) {
         </section>
       </div>
 
+      <ProjectsCard userId={session.user.id} version={current.id} />
+
       <section className="ad-card" aria-labelledby="ad-act-h">
         <div className="ad-cardhead">
           <h2 id="ad-act-h">Recent activity</h2>
@@ -1337,7 +1397,10 @@ export function Dashboard({ session, demo }) {
         <header className="ad-pricing__head">
           <div>
             <h2 id="ad-up-h">{permanent ? 'Your plans' : upgrades.length ? 'Upgrade your plan' : 'Plans & renewal'}</h2>
-            <p>Prices in USD · one-time payment, no auto-renewal · renewing adds the time to what you have left.</p>
+            <p>
+              Prices in USD, or pay in Indian rupees · {cur === 'INR' ? 'charged in INR' : 'charged in USD'} via {PAY_METHODS[cur]} · one-time payment, no auto-renewal · renewing adds the time to what you
+              have left.
+            </p>
           </div>
           {periodToggle}
         </header>
@@ -1375,10 +1438,17 @@ export function Dashboard({ session, demo }) {
                   {p.usd ? (
                     <>
                       <b>
-                        {fmtUSD(price)}
+                        {period === 'yearly' && <s className="ad-was">{fmtIn(yearlyDeal(p.id, cur).was, cur)}</s>}
+                        {fmtIn(price, cur)}
                         <small>{period === 'yearly' ? ' / year' : ' / month'}</small>
                       </b>
-                      <small>{period === 'yearly' ? `≈ ${fmtUSD(Math.floor((price / 12) * 100) / 100)} a month` : `or ${fmtUSD(PLAN_PRICES[p.id].yearly)} a year`}</small>
+                      <small>
+                        {period === 'yearly'
+                          ? `Save ${fmtIn(yearlyDeal(p.id, cur).saved, cur)} (${yearlyDeal(p.id, cur).pct}%) vs 12 × monthly`
+                          : `or ${fmtIn(priceIn(p.id, 'yearly', cur), cur)} a year`}
+                        {' · '}
+                        {cur === 'INR' ? `${fmtUSD(priceIn(p.id, period, 'USD'))} in USD` : `${fmtIn(priceIn(p.id, period, 'INR'), 'INR')} in INR`}
+                      </small>
                     </>
                   ) : (
                     <>
@@ -1391,7 +1461,7 @@ export function Dashboard({ session, demo }) {
                   {isCurrent ? (
                     <span className="ad-chip ad-chip--ok">Current</span>
                   ) : isUp ? (
-                    <button className="lp-btn lp-btn--accent lp-btn--sm" disabled={!!busy || !verified} onClick={() => buy(p.id, period)}>
+                    <button className="lp-btn lp-btn--accent lp-btn--sm" disabled={!!busy || !verified} onClick={() => buy(p.id, period, cur)}>
                       {busy === p.id ? 'Opening…' : 'Upgrade'}
                     </button>
                   ) : (

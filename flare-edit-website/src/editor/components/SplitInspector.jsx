@@ -174,6 +174,21 @@ export default function SplitInspector({ clip }) {
         </FSection>
       )}
 
+      {tpl.anim && (
+        <FSection title="Slideshow motion">
+          <FRow
+            label="Motion speed"
+            value={clip.split.speed || 1}
+            min={0.5}
+            max={2}
+            step={0.05}
+            display={`${(clip.split.speed || 1).toFixed(2)}×`}
+            onChange={(v) => update((d) => void (d.clips.find((c) => c.id === clip.id).split.speed = +v.toFixed(2)), live)}
+          />
+          <p className="spi-hint">Clip length sets the slideshow duration — trim the clip on the timeline to make it longer or shorter.</p>
+        </FSection>
+      )}
+
       <FSection title="Border">
         <FRow
           label="Width"

@@ -4664,3 +4664,21 @@ body.is-resizing .ed-app .tl-resizer::after {
 .prc-period button:hover { color: #fff; }
 .prc-period button.is-on { background: #fff; color: #0b0b0b; }
 .prc-period em { padding: 1px 7px; border-radius: 999px; font-style: normal; font-size: 10.5px; font-weight: 700; background: #f2445b; color: #fff; }
+.prc-card__was { font-size: 13px; color: rgba(255, 255, 255, 0.45); }
+.prc__head .prc-period + .prc-period { margin-left: 8px; }
+
+/* Zoom grip: the top band of the ruler (over the render bar). Drag ↔ to zoom. */
+.ed-app .tl-zoomstrip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 12px;
+  z-index: 2;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.ed-app .tl-zoomstrip:hover,
+.tl-zooming .ed-app .tl-zoomstrip { background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0)); }
+.tl-zooming,
+.tl-zooming * { cursor: ew-resize !important; user-select: none; }

@@ -1,19 +1,21 @@
 /**
- * POST /api/razorpay/order   { plan, period: 'monthly' | 'yearly' }   (Authorization: Bearer <Supabase access token>)
- * Creates a Razorpay order for the signed-in user. The amount comes from _lib/prices.js (USD; PLUS $7.99 / $63.99,
- * PRO $14.99 / $119.99, ULTRA $29.99 / $239.99 a month / a year) — anything the browser sends about price is ignored.
+ * POST /api/razorpay/order   { plan, period: 'monthly' | 'yearly', currency: 'USD' | 'INR' }   (Authorization: Bearer <Supabase access token>)
+ * Creates a Razorpay order for the signed-in user. The amount comes from _lib/prices.js for the chosen currency
+ * (USD: PLUS $7.99 / $63.99, PRO $14.99 / $119.99, ULTRA $29.99 / $239.99; INR: ₹699 / ₹5,599, ₹1,299 / ₹10,499,
+ * ₹2,599 / ₹20,999 a month / a year) — anything the browser sends about price is ignored.
  */
 import { preflight, handle, json, readJson, HttpError } from '../_lib/http.js';
 import { requireUser, getPlan, getProfile, effectiveTier, db } from '../_lib/supabase.js';
 import { rzp, keyId } from '../_lib/razorpay.js';
-import { CURRENCY, PERIOD_DAYS, normPeriod, priceFor } from '../_lib/prices.js';
+import { PERIOD_DAYS, normPeriod, normCurrency, priceFor } from '../_lib/prices.js';
 
 export const POST = handle(async (request) => {
   const user = await requireUser(request);
   if (!user.email_confirmed_at && !user.confirmed_at) throw new HttpError(403, 'Please verify your email address before purchasing a plan.');
 
-  const { plan: planId, period: rawPeriod } = await readJson(request);
+  const { plan: planId, period: rawPeriod, currency: rawCurrency } = await readJson(request);
   const period = normPeriod(rawPeriod);
+  const CURRENCY = normCurrency(rawCurrency);
   const plan = await getPlan(String(planId || ''));
   if (!plan) throw new HttpError(400, 'Choose a valid plan.');
   if (plan.price_paise <= 0) throw new HttpError(400, `${plan.name} is free — it is already included with your account.`);
@@ -22,7 +24,7 @@ export const POST = handle(async (request) => {
   if (profile && profile.plan_id !== 'lionz' && !profile.plan_expires_at) throw new HttpError(409, 'Your account has permanent FLARE EDIT access — there is nothing to buy.');
   const tier = await effectiveTier(profile);
   if (plan.tier < tier) throw new HttpError(409, 'You already have a higher plan. It includes everything in this one.');
-  const amount = priceFor(plan.id, period);
+  const amount = priceFor(plan.id, period, CURRENCY);
   if (!amount) throw new HttpError(400, 'This plan has no price set.');
 
   const order = await rzp('/orders', {

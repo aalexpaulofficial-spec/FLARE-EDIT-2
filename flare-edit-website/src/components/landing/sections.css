@@ -201,3 +201,12 @@
 .lp-plan__price { flex-wrap: nowrap; }
 .lp-plan__tags span { white-space: nowrap; }
 .lp-plan__bill { min-height: 2.9em; line-height: 1.45; }
+
+/* Dual currency (USD primary + INR) and the genuine yearly saving */
+.lp-plan__was { align-self: flex-start; margin-right: 6px; font-size: 15px; color: var(--lp-mute); text-decoration-thickness: 1.5px; }
+.lp-plan__inr { margin: 4px 0 0; font-size: 12.5px; color: var(--lp-soft); }
+.lp-plan__inr b { color: #fff; font-weight: 600; }
+.lp-plan__deal { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; font-size: 12.5px; color: #fff; background: rgba(123, 77, 255, 0.14); box-shadow: inset 0 0 0 1px rgba(160, 130, 255, 0.28); }
+.lp-plan__deal s { color: var(--lp-mute); margin-right: 2px; }
+.lp-plan__deal small { display: block; margin-top: 2px; font-size: 11px; color: var(--lp-mute); }
+.lp-billing__cur button { padding: 9px 16px; }

@@ -835,16 +835,21 @@ const TEMPLATE_GROUPS = [
 ];
 
 const isRectSlot = (pts) => pts.length === 4 && pts.every(([x, y]) => pts.filter(([a]) => Math.abs(a - x) < 1e-3).length === 2 && pts.filter(([, b]) => Math.abs(b - y) < 1e-3).length === 2);
-const SPLIT_GROUPS = TEMPLATE_GROUPS.map(([head, test]) => [head.replace("Split Screen · ", ""), SPLIT_TEMPLATES.filter((tpl) => test(tpl.slots.length)).map((t) => t.id)]).filter(([, ids]) => ids.length);
+const SHOW_GROUPS = ["Slideshow · 1 Photo", "Slideshow · 2 Photos", "Slideshow · 3 Photos", "Slideshow · 4 Photos", "Slideshow · Multi-Photo"];
+const SPLIT_GROUPS = [
+  ...SHOW_GROUPS.map((g) => [g, SPLIT_TEMPLATES.filter((t) => t.group === g).map((t) => t.id)]),
+  ...TEMPLATE_GROUPS.map(([head, test]) => [head.replace("Split Screen · ", ""), SPLIT_TEMPLATES.filter((tpl) => !tpl.anim && test(tpl.slots.length)).map((t) => t.id)]),
+].filter(([, ids]) => ids.length);
 const SPLIT_EXTRA = [
-  ["Grid", SPLIT_TEMPLATES.filter((t) => t.slots.length > 1 && t.slots.every(isRectSlot)).map((t) => t.id)],
-  ["Diagonal & Shapes", SPLIT_TEMPLATES.filter((t) => t.slots.some((sl) => !isRectSlot(sl))).map((t) => t.id)],
+  ["Photo Slideshows", SPLIT_TEMPLATES.filter((t) => t.anim).map((t) => t.id)],
+  ["Grid", SPLIT_TEMPLATES.filter((t) => !t.anim && t.slots.length > 1 && t.slots.every(isRectSlot)).map((t) => t.id)],
+  ["Diagonal & Shapes", SPLIT_TEMPLATES.filter((t) => !t.anim && t.slots.some((sl) => !isRectSlot(sl))).map((t) => t.id)],
 ];
 
 function TemplatesPanel() {
   return (
     <div className="panel">
-      <PanelHead title="Split Screen" />
+      <PanelHead title="Split Screen & Slideshows" />
       <LibrarySections
         kind="split screens"
         groups={SPLIT_GROUPS}

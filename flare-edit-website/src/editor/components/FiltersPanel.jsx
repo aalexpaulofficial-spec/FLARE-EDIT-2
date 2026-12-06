@@ -4,7 +4,7 @@ import { engine } from '../engine/engine.js';
 import { FILTERS, FILTER_CATS, filterById, paintFilterThumb } from '../engine/filters.js';
 import { applyFilter, applyFilterToAll, setFilterAmount, removeFilter } from '../actions.js';
 import { loadImg } from './FxLibrary.jsx';
-import { Slider } from './ui.jsx';
+import { Slider, PlanTag } from './ui.jsx';
 
 const FILTERABLE = new Set(['video', 'image', 'generated', 'color']);
 
@@ -116,6 +116,7 @@ function FilterTile({ f, on, clipId, onApply, onDragStart }) {
         aria-label={`Apply filter ${f.name}`}
       >
         <canvas ref={ref} width={240} height={136} />
+        <PlanTag tier={f.tier || 1} />
         {on && <i className="flt-tile__check" aria-hidden="true">✓</i>}
       </div>
       <span className="fxc__name">{f.name}</span>

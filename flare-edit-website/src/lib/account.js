@@ -94,15 +94,16 @@ function loadRazorpay() {
  * Buy or renew a plan: server creates the order (price from the database), Razorpay Checkout takes
  * the payment, the server verifies the signature and activates the plan. Resolves to the verify result.
  */
-export async function checkoutPlan(planId, period = 'monthly') {
+export async function checkoutPlan(planId, period = 'monthly', currency = 'USD') {
   period = period === 'yearly' ? 'yearly' : 'monthly';
+  currency = String(currency).toUpperCase() === 'INR' ? 'INR' : 'USD';
   // Windows app: payments happen in the user's default browser on flareedit.com; the app picks the
   // new plan up from the account (it re-checks on focus and every minute).
   if (isDesktop()) {
-    await openExternal(`${WEB_ORIGIN}/account.html?view=dashboard&buy=${encodeURIComponent(planId)}&period=${period}`);
+    await openExternal(`${WEB_ORIGIN}/account.html?view=dashboard&buy=${encodeURIComponent(planId)}&period=${period}&cur=${currency}`);
     throw Object.assign(new Error('Finish the payment in your browser — your plan unlocks here automatically once it’s paid.'), { external: true });
   }
-  const order = await api('/razorpay/order', { plan: planId, period });
+  const order = await api('/razorpay/order', { plan: planId, period, currency });
   await loadRazorpay();
   return new Promise((resolve, reject) => {
     // Razorpay keeps its window open after a failed attempt so the user can retry — remember the

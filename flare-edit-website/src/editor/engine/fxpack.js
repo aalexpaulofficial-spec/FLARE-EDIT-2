@@ -753,14 +753,106 @@ export function renderTransition(ctx, id, A, B, p, W, H, t = 0) {
 /* ================================================================== */
 
 /** Synthesize a sound effect as a 16-bit WAV File. kind: 'thunder' | 'whoosh'. */
-export const SFX_FILE = { thunder: 'Thunder SFX.wav', whoosh: 'Whoosh SFX.wav', shutter: 'Camera Shutter SFX.wav', glitch: 'Glitch SFX.wav' };
+export const SFX_FILE = {
+  thunder: 'Thunder SFX.wav', whoosh: 'Whoosh SFX.wav', shutter: 'Camera Shutter SFX.wav', glitch: 'Glitch SFX.wav',
+  boom: 'Impact Boom SFX.wav', impact: 'Glass Smash SFX.wav', pageflip: 'Page Flip SFX.wav', zap: 'Laser Zap SFX.wav', pop: 'Party Pop SFX.wav',
+  chime: 'Magic Chime SFX.wav', swish: 'Swish SFX.wav', beep: 'Countdown Beep SFX.wav', crackle: 'Fire Crackle SFX.wav',
+};
+const SFX_SECS = { thunder: 3.2, shutter: 0.45, glitch: 0.9, boom: 1.8, impact: 1.3, pageflip: 0.6, zap: 0.7, pop: 0.8, chime: 1.8, swish: 0.7, beep: 2.6, crackle: 2.2 };
 export function synthSfx(kind) {
   const sr = 44100;
-  const secs = kind === 'thunder' ? 3.2 : kind === 'shutter' ? 0.45 : kind === 'glitch' ? 0.9 : 1.2;
+  const secs = SFX_SECS[kind] || 1.2;
   const n = Math.floor(sr * secs);
   const out = new Float32Array(n);
   const rnd = rng(kind === 'thunder' ? 9001 : 4242);
-  if (kind === 'shutter') {
+  const TAU = 2 * Math.PI;
+  if (kind === 'boom') {
+    // deep sub drop + noise punch
+    let lp = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i / sr;
+      const w = rnd() * 2 - 1;
+      lp += 0.04 * (w - lp);
+      const f = 38 + 110 * Math.exp(-t * 9);
+      out[i] = Math.sin(TAU * f * t) * Math.exp(-t * 2.4) * 1.2 + lp * 3 * Math.exp(-t * 5) + w * Math.exp(-t * 40) * 0.5;
+    }
+  } else if (kind === 'impact') {
+    // glass smash: bright noise burst + random high tinkles
+    for (let i = 0; i < n; i++) {
+      const t = i / sr;
+      const w = rnd() * 2 - 1;
+      let tink = 0;
+      for (let k = 0; k < 7; k++) {
+        const t0 = 0.04 + k * 0.11 + (k * 0.037) % 0.05;
+        if (t > t0) tink += Math.sin(TAU * (2600 + k * 730) * (t - t0)) * Math.exp(-(t - t0) * 22) * 0.35;
+      }
+      out[i] = w * Math.exp(-t * 14) + tink + Math.sin(TAU * 70 * t) * Math.exp(-t * 18) * 0.6;
+    }
+  } else if (kind === 'pageflip') {
+    let hp = 0;
+    let prev = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i / sr;
+      const w = rnd() * 2 - 1;
+      hp = 0.9 * (hp + w - prev);
+      prev = w;
+      const env = Math.sin(Math.PI * Math.min(1, t / 0.32)) ** 2 + (t > 0.36 ? Math.exp(-(t - 0.36) * 40) * 0.8 : 0);
+      out[i] = hp * env * (0.6 + 0.4 * Math.sin(t * 140));
+    }
+  } else if (kind === 'zap') {
+    let ph = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i / sr;
+      ph += (TAU * (2400 * Math.exp(-t * 7) + 180)) / sr;
+      out[i] = (Math.sin(ph) + 0.35 * Math.sign(Math.sin(ph * 0.5))) * Math.exp(-t * 4.5);
+    }
+  } else if (kind === 'pop') {
+    // party popper: pop + confetti rustle
+    for (let i = 0; i < n; i++) {
+      const t = i / sr;
+      const w = rnd() * 2 - 1;
+      out[i] = Math.sin(TAU * 220 * t * Math.exp(-t * 30)) * Math.exp(-t * 45) * 1.4 + w * Math.exp(-t * 60) * 0.8 + w * 0.12 * Math.exp(-t * 3) * (rnd() < 0.08 ? 3 : 1);
+    }
+  } else if (kind === 'chime') {
+    const notes = [1318.5, 1568, 1975.5, 2637];
+    for (let i = 0; i < n; i++) {
+      const t = i / sr;
+      let v = 0;
+      notes.forEach((f, k) => {
+        const t0 = k * 0.09;
+        if (t > t0) v += (Math.sin(TAU * f * (t - t0)) + 0.3 * Math.sin(TAU * f * 2.01 * (t - t0))) * Math.exp(-(t - t0) * 3.2) * 0.35;
+      });
+      out[i] = v;
+    }
+  } else if (kind === 'swish') {
+    let lp = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i / sr;
+      const w = rnd() * 2 - 1;
+      const env = Math.sin(Math.PI * clamp(t / secs, 0, 1)) ** 3;
+      lp += (0.05 + 0.5 * env) * (w - lp);
+      out[i] = (w - lp) * env;
+    }
+  } else if (kind === 'beep') {
+    // three short beeps then a longer high one
+    for (let i = 0; i < n; i++) {
+      const t = i / sr;
+      const k = Math.floor(t / 0.6);
+      const lt = t - k * 0.6;
+      const len = k < 3 ? 0.14 : 0.45;
+      const f = k < 3 ? 880 : 1760;
+      out[i] = lt < len ? Math.sin(TAU * f * lt) * Math.min(1, lt * 200, (len - lt) * 200) * 0.7 : 0;
+    }
+  } else if (kind === 'crackle') {
+    let lp = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i / sr;
+      const w = rnd() * 2 - 1;
+      lp += 0.02 * (w - lp);
+      const pop = rnd() < 0.0016 ? 1 : 0;
+      out[i] = lp * 2.2 + (pop ? w * 2 : 0) + (rnd() < 0.02 ? w * 0.25 : 0);
+    }
+  } else if (kind === 'shutter') {
     // camera shutter: two sharp mechanical clicks
     for (let i = 0; i < n; i++) {
       const t = i / sr;

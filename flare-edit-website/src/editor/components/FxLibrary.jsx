@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { isFav, toggleFav, bumpUse, useLibVersion } from './libcats.js';
 import { useUI, setUI, getProject } from '../store.js';
 import { applyEffect, applyTransition, addTitle, setClip, select, addSplitClip } from '../actions.js';
-import { splitById, polyBox, polyLabel } from '../splits.js';
+import { splitById, polyBox, polyLabel, slotMotion } from '../splits.js';
 import { effectById, transitionById, TITLE_TEMPLATES, TITLE_ANIMATIONS, FONTS, FX_DEMO, DEMO_POOL } from '../library.js';
 import { FX_COMPOSERS, renderTransition, drawCover } from '../engine/fxpack.js';
 import '../engine/fxpack2.js';
 import '../engine/flarepack.js';
+import '../engine/artpack.js';
+import { PlanTag } from './ui.jsx';
 import { engine } from '../engine/engine.js';
 
 /* ------------------------------------------------------------------ */
@@ -221,6 +223,7 @@ export function FxCard({ kind, item, index = 0, onApply, dragPayload, onDragStar
         aria-label={`Preview ${item.name}`}
       >
         <canvas ref={ref} width={240} height={136} />
+        <PlanTag tier={item.tier || 1} />
         {gem && <Gem />}
         <FavStar kind={kind} id={item.id} name={item.name} />
         <button
@@ -529,16 +532,35 @@ const SPLIT_PICS = ['/stock/people-friends.jpg', '/stock/lake-shore.jpg', '/stoc
 export function drawSplit(ctx, tpl, pics, W, H, t = 0) {
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, W, H);
+  // Slideshow presets loop over a 6 s demo (1 photo: 5 s; multi-photo slideshows: 2 s per photo).
+  const n = tpl.slots.length;
+  const loop = tpl.anim ? (tpl.anim.seq ? Math.max(6, n * 2) : n === 1 ? 5 : 6) : 0;
+  const lt = loop ? t % loop : 0;
   tpl.slots.forEach((slot, i) => {
     const img = pics[i % pics.length];
     if (!img) return;
     const b = polyBox(slot);
+    const cx = (b.x + b.w / 2) * W;
+    const cy = (b.y + b.h / 2) * H;
+    const m = tpl.anim ? slotMotion(tpl, i, lt, loop) : null;
+    const path = () => {
+      ctx.beginPath();
+      slot.forEach(([x, y], k) => (k ? ctx.lineTo(x * W, y * H) : ctx.moveTo(x * W, y * H)));
+      ctx.closePath();
+    };
     ctx.save();
-    ctx.beginPath();
-    slot.forEach(([x, y], k) => (k ? ctx.lineTo(x * W, y * H) : ctx.moveTo(x * W, y * H)));
-    ctx.closePath();
+    const move = () => {
+      ctx.translate(cx + m.x * W, cy + m.y * H);
+      ctx.rotate((m.rotation * Math.PI) / 180);
+      ctx.scale(m.scale, m.scale);
+      ctx.translate(-cx, -cy);
+    };
+    if (m) ctx.globalAlpha = Math.max(0, Math.min(1, m.opacity));
+    if (m && !tpl.anim.inside) move();
+    path();
     ctx.clip();
-    const z = 1 + 0.04 * Math.sin(t * 0.8 + i);
+    if (m && tpl.anim.inside) move();
+    const z = tpl.anim ? 1 : 1 + 0.04 * Math.sin(t * 0.8 + i);
     drawCover(ctx, img, b.x * W, b.y * H, b.w * W, b.h * H, { zoom: z });
     ctx.restore();
   });
@@ -556,7 +578,17 @@ export function SplitCard({ tpl, onApply, onDragStart }) {
   useEffect(() => {
     if (!hover || !pics || !ref.current) return;
     const c = ref.current;
-    drawSplit(c.getContext('2d'), tpl, pics, c.width, c.height);
+    if (!tpl.anim) return void drawSplit(c.getContext('2d'), tpl, pics, c.width, c.height);
+    // slideshow presets play their motion while hovered
+    let raf = 0;
+    let t0 = 0;
+    const tick = (now) => {
+      t0 ||= now;
+      drawSplit(c.getContext('2d'), tpl, pics, c.width, c.height, (now - t0) / 1000);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
   }, [hover, pics, tpl]);
   const open = () => setUI({ modal: { type: 'fxpreview', kind: 'split', id: tpl.id } });
   return (
@@ -574,6 +606,7 @@ export function SplitCard({ tpl, onApply, onDragStart }) {
         aria-label={`Preview ${tpl.name}`}
       >
         <FavStar kind="split" id={tpl.id} name={tpl.name} />
+        <PlanTag tier={tpl.tier || 1} />
         <svg viewBox="0 0 160 90" preserveAspectRatio="none" aria-hidden="true">
           {tpl.slots.map((slot, i) => (
             <polygon key={i} points={slot.map(([x, y]) => `${x * 160},${y * 90}`).join(' ')} />
@@ -626,7 +659,7 @@ export function SplitPreviewModal({ modal }) {
           ×
         </button>
         <h2 className="fxpv__title">{tpl.name}</h2>
-        <p className="fxpv__sub">{tpl.slots.length} numbered frames. Adds a Split Screen clip at the playhead — then pick a video or image for each frame in the Inspector.</p>
+        <p className="fxpv__sub">{tpl.anim ? `${tpl.slots.length === 1 ? 'Photo motion' : `${tpl.slots.length}-photo slideshow`} — adds a clip at the playhead; pick a photo or video for each frame in the Inspector, then set its length and Motion speed.` : `${tpl.slots.length} numbered frames. Adds a Split Screen clip at the playhead — then pick a video or image for each frame in the Inspector.`}</p>
         <div className="fxpv__stage">
           <canvas ref={ref} width={960} height={540} />
         </div>

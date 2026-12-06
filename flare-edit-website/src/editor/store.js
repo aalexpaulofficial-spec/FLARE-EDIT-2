@@ -73,6 +73,13 @@ let project = initialProject();
 let ui = initialUI();
 const past = [];
 const future = [];
+// Real user edits (undoable steps) and project swaps — lets the sample tell "untouched" apart
+// from background refreshes (thumbnails, waveforms) that don't go through history.
+let edits = 0;
+let generation = 0;
+export const editStamp = () => `${generation}:${edits}`;
+/** Count a change made without an undo step (e.g. typing the project name) as a real edit. */
+export const noteEdit = () => void edits++;
 const listeners = new Set();
 
 const emit = () => listeners.forEach((l) => l());
@@ -121,6 +128,7 @@ export function update(mutator, { history = true } = {}) {
   if (draft.tracks.some(removable)) draft.tracks = draft.tracks.filter((t) => !removable(t));
   renumberTracks(draft);
   if (history) {
+    edits++;
     past.push(project);
     if (past.length > 120) past.shift();
     future.length = 0;
@@ -131,6 +139,7 @@ export function update(mutator, { history = true } = {}) {
 
 /** Push the current project as an undo checkpoint (used before live drags). */
 export function checkpoint() {
+  edits++;
   past.push(project);
   if (past.length > 120) past.shift();
   future.length = 0;
@@ -138,6 +147,7 @@ export function checkpoint() {
 
 export function undo() {
   if (!past.length) return;
+  edits++;
   future.push(project);
   project = past.pop();
   if (ui.selectedId && !project.clips.some((c) => c.id === ui.selectedId)) ui = { ...ui, selectedId: null };
@@ -145,8 +155,20 @@ export function undo() {
 }
 export function redo() {
   if (!future.length) return;
+  edits++;
   past.push(project);
   project = future.pop();
+  emit();
+}
+/** A new, empty project (default tracks and settings). */
+export const freshProject = () => initialProject();
+/** Swap in another project (open / new). Undo history belongs to the old project and is cleared. */
+export function replaceProject(p) {
+  const base = initialProject();
+  project = { ...base, ...p, tracks: p.tracks?.length ? p.tracks : base.tracks, clips: p.clips || [], media: p.media || [], markers: p.markers || [] };
+  past.length = 0;
+  future.length = 0;
+  generation++;
   emit();
 }
 export const canUndo = () => past.length > 0;

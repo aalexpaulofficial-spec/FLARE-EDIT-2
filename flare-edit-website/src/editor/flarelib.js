@@ -226,6 +226,232 @@ const LIGHTS = [
   ['Pixel Rain', 'prain', { n: 40 }],
 ].forEach(([name, field, o]) => addT('Panels & Tiles', `tile-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, name, { kind: 'field', field, soft: 0.03, ...o }));
 
+/* ---- Themed "art" transitions (engine/artpack.js) ---------------- */
+// Library still frame per style: the moment that shows the look best (not a white flash / full cover).
+const ART_THUMB = { energy: 0.3, speedlines: 0.3, rec: 0.3, stripes: 0.36, pitch: 0.36, celfire: 0.36, smoke: 0.36, wrap: 0.38, clash: 0.3, rays: 0.74, rangoli: 0.74, letterbox: 0.25, leak: 0.35, shutter: 0.22, ball: 0.25, powder: 0.3, star: 0.42 };
+const ART = (cat, list) =>
+  list.forEach(([name, style, o = {}]) => addT(cat, `art-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, name, { kind: 'art', style, thumbP: ART_THUMB[style] ?? 0.5, ...o }));
+const RANGOLI = {
+  classic: ['#c2185b', '#ff9800', '#ffeb3b', '#00a8a8', '#7b1fa2'],
+  marigold: ['#e65100', '#ffb300', '#fff176', '#d84315', '#6d4c41'],
+  peacock: ['#0d47a1', '#00897b', '#76ff03', '#1de9b6', '#311b92'],
+  lotus: ['#ad1457', '#f48fb1', '#fff3e0', '#ff7043', '#4a148c'],
+};
+ART('Winter Wonder', [
+  ['Snowfall Veil', 'snow'],
+  ['Snow Burst', 'snow', { mode: 'burst' }],
+  ['Flurry Rush', 'snow', { mode: 'fly' }],
+  ['Snow Sweep', 'snow', { mode: 'wipe' }],
+  ['Frost Bloom', 'frost'],
+  ['Gold Star Flight', 'star'],
+  ['Star Shower', 'star', { mode: 'shower' }],
+  ['Glitter Swoosh', 'glitter', { shape: 'swoosh', color: '#ffcf4a', dark: true }],
+  ['Tinsel Ring', 'glitter', { shape: 'ring', color: '#ffd56b', dark: true }],
+  ['Ornament Glow Rain', 'glitter', { shape: 'rain', color: '#ff4a5a', dark: true }],
+  ['Silver Sparkle Heart', 'glitter', { shape: 'heart', color: '#dfe8ff', dark: true }],
+  ['Plaid Gift Wrap', 'wrap', { pat: 'plaid', ribbon: '#e8b64c' }],
+  ['Candy Stripe Wrap', 'wrap', { pat: 'candy' }],
+  ['Snowflake Paper', 'wrap', { pat: 'flakes', ribbon: '#dfe8ff' }],
+  ['Knit Sweater Wipe', 'wrap', { pat: 'knit', ang: 90 }],
+  ['Fireside Bokeh', 'bokeh'],
+]);
+ART('Countdown Night', [
+  ['Midnight Fireworks', 'fireworks'],
+  ['Grand Finale', 'fireworks', { big: true, n: 8, colors: ['#ff5a7a', '#5ad1ff', '#ffd36b', '#9a7bff'] }],
+  ['Neon Fireworks', 'fireworks', { colors: ['#ff3df0', '#2de2ff', '#a8ff3d'] }],
+  ['Confetti Rain', 'confetti'],
+  ['Confetti Cannon', 'confetti', { mode: 'pop' }],
+  ['Gold Confetti', 'confetti', { colors: ['#ffcf4a', '#fff3c4', '#e8b64c', '#ffffff'] }],
+  ['Three Two One', 'digits', { thumbP: 0.2 }],
+  ['Silver Countdown', 'digits', { color: '#dfe8ff', thumbP: 0.52 }],
+  ['Gold Starburst', 'star', { mode: 'burst' }],
+  ['Champagne Columns', 'glitter', { shape: 'columns', color: '#ffe08a', dark: true }],
+  ['Sparkler Spiral', 'glitter', { shape: 'spiral', color: '#ffd36b', dark: true }],
+  ['Glitter Frame', 'glitter', { shape: 'border', color: '#ffcf4a', dark: true }],
+  ['Gold Star Paper', 'wrap', { pat: 'gold' }],
+]);
+ART('Festival of Colour', [
+  ['Rangoli Bloom', 'rangoli', { pal: RANGOLI.classic }],
+  ['Diya Rangoli', 'rangoli', { pal: RANGOLI.marigold, diya: true }],
+  ['Peacock Rangoli', 'rangoli', { pal: RANGOLI.peacock }],
+  ['Lotus Rangoli', 'rangoli', { pal: RANGOLI.lotus, spin: -2 }],
+  ['Rangoli Kaleidoscope', 'rangoli', { pal: RANGOLI.classic, mode: 'kaleido' }],
+  ['Colour Powder Burst', 'powder'],
+  ['Powder Splash', 'powder', { mode: 'center' }],
+  ['Pink Gulal Cloud', 'powderfield', { color: '#ff2d8a' }],
+  ['Saffron Powder', 'powderfield', { color: '#ff8a00', cx: 0.3, cy: 0.6 }],
+  ['Green Powder Wave', 'powderfield', { color: '#18c964', cx: 0.75, cy: 0.4 }],
+  ['Marigold Petal Rain', 'flora', { sprite: 'petal', colors: ['#ff9800', '#ffc107', '#ff5722'] }],
+  ['Festival Sparklers', 'fireworks', { colors: ['#ffd36b', '#ff8a2a', '#fff3c4'] }],
+  ['Lamp Light Bokeh', 'bokeh', { colors: ['#ffb347', '#ffcf4a', '#ff7a1a'] }],
+  ['Festival Confetti', 'confetti', { colors: ['#ff2d8a', '#ffd400', '#18c964', '#2f7bff', '#ff7a00'] }],
+]);
+ART('Game Day', [
+  ['Ball Fly-Through', 'ball'],
+  ['Ball Rush', 'ball', { mode: 'swarm' }],
+  ['Pitch Sweep', 'pitch'],
+  ['Pitch Sweep Up', 'pitch', { ang: 270 }],
+  ['Team Stripes Red Blue', 'stripes'],
+  ['Team Stripes Green Gold', 'stripes', { pal: ['#0f8a3c', '#ffcf2e', '#0f8a3c'] }],
+  ['Team Stripes Orange Black', 'stripes', { pal: ['#ff6a00', '#111111', '#ffffff'], ang: 18 }],
+  ['Victory Stripes Up', 'stripes', { pal: ['#ffcf2e', '#ffffff', '#111111'], ang: 270 }],
+  ['Hex Arena Wipe', 'hexwipe', { thumbP: 0.4 }],
+  ['Hex Gold Wipe', 'hexwipe', { pal: ['#ffcf2e', '#111111'], thumbP: 0.4 }],
+  ['Sprint Lines', 'speedlines', { mode: 'dir' }],
+  ['Broadcast Slice', 'beam', { color: '#ffcf2e' }],
+  ['Stadium Flash', 'energy', { color: '#ffffff' }],
+]);
+ART('Manga Action', [
+  ['Speed Line Burst', 'speedlines', { flash: true }],
+  ['Speed Line Spin', 'speedlines', { mode: 'rotate' }],
+  ['Speed Line Dash', 'speedlines', { mode: 'dir' }],
+  ['Dark Speed Lines', 'speedlines', { color: '#000000' }],
+  ['Power Burst Gold', 'energy'],
+  ['Spirit Burst Blue', 'energy', { color: '#4ab8ff' }],
+  ['Cel Fire Rush', 'celfire'],
+  ['Ice Blade Rush', 'celfire', { pal: ['#1d5bd8', '#5ab8ff', '#dff4ff'], outline: '#06204a' }],
+  ['Thunder Aura Rush', 'celfire', { pal: ['#5a1fd1', '#a56bff', '#fff27a'], outline: '#1a0640', ang: 180 }],
+  ['Smoke Puff Rush', 'smoke'],
+  ['Dark Smoke Rush', 'smoke', { color: '#4a4f5a', shade: '#2a2d35', outline: '#0a0a0e', ang: 180 }],
+  ['Lightning Strike', 'lightning'],
+  ['Manga Panels', 'panels', { thumbP: 0.4 }],
+  ['Red Blue Clash', 'clash'],
+  ['Impact Rays', 'rays'],
+  ['Hero Rays Gold', 'rays', { pal: ['#ffcf2e', '#ff8a00', '#fff3c4'] }],
+  ['Halftone Pop', 'halftone', { from: 'center' }],
+]);
+ART('Blockbuster FX', [
+  ['Energy Blade', 'beam', { thumbP: 0.55 }],
+  ['Crimson Blade', 'beam', { color: '#ff3048', ang: 24, thumbP: 0.55 }],
+  ['Laser Scan', 'laser'],
+  ['Grid Scanner', 'laser', { grid: true, color: '#3dff9a' }],
+  ['Red Laser Sweep', 'laser', { color: '#ff3048', ang: 90 }],
+  ['Glass Shatter', 'shatter', { thumbP: 0.45 }],
+  ['Ice Shatter', 'shatter', { color: '#9ad8ff', thumbP: 0.45 }],
+  ['Shockwave Ring', 'ring'],
+  ['Portal Ring', 'ring', { portal: true, color: '#b07bff' }],
+  ['Fire Portal', 'ring', { portal: true, color: '#ff8a2a' }],
+  ['Plasma Storm', 'lightning', { colors: ['#b07bff', '#4ab8ff'], n: 6 }],
+  ['Nova Burst', 'energy', { color: '#bfe6ff' }],
+  ['Flame Rush', 'celfire', { ang: 270 }],
+  ['Burn Away', 'burn'],
+  ['Chroma Drift', 'drift'],
+]);
+ART('Paper Craft', [
+  ['Paper Tear Right', 'tear'],
+  ['Paper Tear Down', 'tear', { ang: 90 }],
+  ['Kraft Paper Tear', 'tear', { paper: '#cfa874', ang: 180 }],
+  ['Newsprint Tear', 'tear', { paper: '#e8e4d8', ang: 270 }],
+  ['Torn Hole', 'tearhole'],
+  ['Cardboard Hole', 'tearhole', { paper: '#b98d58' }],
+  ['Page Peel', 'peel'],
+  ['Page Peel Top Left', 'peel', { corner: 'tl' }],
+  ['Notebook Peel', 'peel', { corner: 'tr', paper: '#f4f0c8' }],
+  ['Halftone Dots', 'halftone'],
+  ['Halftone Burst', 'halftone', { from: 'center', cell: 56 }],
+]);
+ART('Street Spray', [
+  ['Spray Burst Pink', 'spray'],
+  ['Neon Spray Glow', 'spray', { color: '#2de2ff', glow: true }],
+  ['Drip Wall Yellow', 'drips'],
+  ['Drip Wall Red', 'drips', { color: '#ff2f4a' }],
+  ['Marker Strokes', 'paint', { ang: -15 }],
+  ['Neon Tag Strokes', 'paint', { color: '#ff3df0', glow: true, ang: 12 }],
+  ['Paint Roller', 'paint', { n: 1, color: '#ffffff' }],
+  ['Ink Splat', 'ink', { color: '#ff2f6a', n: 3, seed: 4 }],
+  ['Chalk Swipe', 'paint', { field: 'chalk', color: '#f4f4f4' }],
+]);
+ART("Painter's Stroke", [
+  ['Ink Brush Sweep', 'paint', { n: 5 }],
+  ['Gold Brush Sweep', 'paint', { color: '#ffcf4a', glow: true, n: 3 }],
+  ['White Brush Sweep', 'paint', { color: '#ffffff', ang: 180 }],
+  ['Ink Blot Classic', 'ink'],
+  ['Watercolour Blot', 'ink', { color: '#3a6bd8', n: 6, seed: 2, rim: 0.09 }],
+]);
+ART('Four Seasons', [
+  ['Sakura Drift', 'flora', { sprite: 'petal', colors: ['#ffb7d2', '#ffd1e3', '#ff9cc2'], mode: 'drift' }],
+  ['Sakura Sweep', 'flora', { sprite: 'petal', colors: ['#ffb7d2', '#ffd1e3', '#ff9cc2'], mode: 'sweep', n: 220, size: 0.1 }],
+  ['Petal Swirl', 'flora', { sprite: 'petal', colors: ['#ff7aa8', '#ffd1e3'], mode: 'swirl' }],
+  ['Autumn Maple Rain', 'flora', { sprite: 'maple', colors: ['#e8501c', '#f39c12', '#c0392b'], n: 70 }],
+  ['Maple Sweep', 'flora', { sprite: 'maple', colors: ['#e8501c', '#f39c12', '#c0392b'], mode: 'sweep' }],
+  ['Leaf Pile Rise', 'flora', { sprite: 'maple', colors: ['#d35400', '#f1c40f', '#a04000'], mode: 'pile', n: 70 }],
+  ['Tropical Palm Sweep', 'flora', { sprite: 'palm', colors: ['#2e8b3a', '#4caf50'], mode: 'sweep', n: 30 }],
+  ['Monstera Sweep', 'flora', { sprite: 'monstera', colors: ['#1f7a35', '#2e9e48'], mode: 'sweep', n: 34, ang: 180 }],
+  ['Butterfly Flight', 'flora', { sprite: 'butterfly', colors: ['#5ab8ff', '#ffb347', '#ff7ad1'], mode: 'drift', n: 26 }],
+  ['Spring Bokeh', 'bokeh', { colors: ['#b8f27a', '#ffe08a', '#ffb7d2'] }],
+  ['Summer Light Leak', 'leak'],
+  ['Winter Frost', 'frost'],
+]);
+ART('Heartline', [
+  ['Glitter Heart', 'glitter', { shape: 'heart', color: '#ff7aa8', dark: true }],
+  ['Rose Petal Drift', 'flora', { sprite: 'petal', colors: ['#e0143c', '#ff4d6d', '#b0102e'], mode: 'drift' }],
+  ['Love Light Leak', 'leak', { colors: ['#ff4d6d', '#ff9cc2', '#ffd1e3'] }],
+]);
+ART('Stardust', [
+  ['Gold Dust Field', 'glitter', { color: '#ffcf4a' }],
+  ['Silver Dust Wave', 'glitter', { shape: 'wave', color: '#dfe8ff', dark: true }],
+  ['Blue Dust Spiral', 'glitter', { shape: 'spiral', color: '#6bc8ff', dark: true }],
+  ['Pink Sparkle Ring', 'glitter', { shape: 'ring', color: '#ff7ad1', dark: true }],
+  ['Magic Swoosh Blue', 'glitter', { shape: 'swoosh', color: '#7fd8ff', dark: true }],
+]);
+ART('Camera Roll', [
+  ['REC Viewfinder', 'rec'],
+  ['Shutter Iris', 'shutter'],
+  ['Photo Freeze', 'photo', { thumbP: 0.4 }],
+  ['Photo Spread', 'photo', { mode: 'spread', thumbP: 0.4 }],
+  ['Film Leader Countdown', 'countdown', { thumbP: 0.3 }],
+]);
+ART('Opening Credits', [
+  ['Letterbox Reveal', 'letterbox'],
+  ['Golden Light Line', 'letterbox', { color: '#ffcf4a' }],
+  ['Curtain Rise', 'slide', { dir: 'up', push: 0.25 }],
+  ['Opening Countdown', 'countdown', { thumbP: 0.3 }],
+  ['Warm Light Leak Open', 'leak', { colors: ['#ffb347', '#ffd98a', '#ff7a59'] }],
+  ['Iris Open', 'shutter', { thumbP: 0.75 }],
+  ['Title Flash Open', 'energy', { color: '#fff3c4' }],
+]);
+ART('End Credits', [
+  ['Credits Roll Up', 'filmroll', { thumbP: 0.4 }],
+  ['Film Strip Roll', 'filmroll', { bg: '#1a120a', thumbP: 0.55 }],
+  ['Letterbox Close', 'letterbox', { color: '#dfe8ff' }],
+  ['Fade Out Rise', 'slide', { dir: 'up', fadeOut: true, zoomOut: true }],
+  ['Card Float Up', 'slide', { dir: 'up', card: true }],
+  ['Final Frame Freeze', 'photo', { thumbP: 0.55 }],
+]);
+ART('Slideshow Moves', [
+  ['Slide Up', 'slide', { dir: 'up' }],
+  ['Slide Up Card', 'slide', { dir: 'up', card: true }],
+  ['Parallax Rise', 'slide', { dir: 'up', push: 0.35 }],
+  ['Rise & Settle', 'slide', { dir: 'up', zoomOut: true, push: 0.6 }],
+  ['Slide Down Card', 'slide', { dir: 'down', card: true }],
+  ['Slide Left Card', 'slide', { dir: 'left', card: true }],
+  ['Slide Right Card', 'slide', { dir: 'right', card: true }],
+  ['Photo Print Rise', 'photo', { mode: 'rise', thumbP: 0.45 }],
+  ['Photo Fan Spread', 'photo', { mode: 'spread', thumbP: 0.45 }],
+  ['Snapshot Freeze', 'photo', { thumbP: 0.6 }],
+  ['Float Up Fade', 'slide', { dir: 'up', fadeOut: true, push: 0.3 }],
+  ['Slide Down', 'slide', { dir: 'down' }],
+  ['Slide Left', 'slide', { dir: 'left' }],
+  ['Slide Right', 'slide', { dir: 'right' }],
+  ['Zoom In Slide', 'slide', { dir: 'up', zoomOut: true, push: 1, fadeOut: true, card: true }],
+]);
+ART('Sound Hits', [
+  ['Whoosh Dash', 'speedlines', { mode: 'dir', sfx: 'whoosh' }],
+  ['Shutter Snap', 'shutter', { sfx: 'shutter' }],
+  ['REC Snap', 'rec', { sfx: 'shutter' }],
+  ['Impact Boom', 'energy', { sfx: 'boom' }],
+  ['Thunder Crack', 'lightning', { sfx: 'thunder' }],
+  ['Glass Smash', 'shatter', { sfx: 'impact', thumbP: 0.45 }],
+  ['Page Flip', 'peel', { sfx: 'pageflip' }],
+  ['Laser Zap', 'laser', { sfx: 'zap' }],
+  ['Party Popper', 'confetti', { mode: 'pop', sfx: 'pop' }],
+  ['Magic Chime', 'glitter', { shape: 'swoosh', color: '#ffe08a', dark: true, sfx: 'chime' }],
+  ['Glitch Burst', 'drift', { sfx: 'glitch', amount: 90 }],
+  ['Smoke Swish', 'smoke', { sfx: 'swish' }],
+  ['Countdown Beep', 'countdown', { sfx: 'beep', thumbP: 0.3 }],
+  ['Fire Crackle', 'celfire', { sfx: 'crackle' }],
+]);
+
 tr.forEach((t, i) => (t.demo = [DEMO_POOL[(i * 3) % DEMO_POOL.length], DEMO_POOL[(i * 3 + 13) % DEMO_POOL.length]]));
 export const FLARE_TRANSITIONS = tr;
 export const FLARE_TRANSITION_CATS = ['Smooth Blends', 'Glide & Push', 'Reveal Wipes', 'Shape Cuts', 'Zoom & Spin', 'Light Bursts', 'Glitch Lab', 'Panels & Tiles'];
@@ -664,6 +890,85 @@ const TECH = [
   ['Power On', 'none', 'poweron', '#ffffff'],
 ];
 TECH.forEach(([n, deco, anim, accent]) => addTi('Neon & Tech', n, { layout: 'center', deco, anim, font: ['terminal', 'grid', 'pixel'].includes(deco) || ['decode', 'digits', 'type'].includes(anim) ? 'JetBrains Mono' : 'Sora', weight: 700, upper: true, track: 0.08, content: n === 'Digital Clock' ? '00:59' : n === 'Game Over' ? 'GAME OVER' : n === 'Level Up' ? 'LEVEL UP' : n === 'Loading Bar' ? 'LOADING' : n === 'Warning Sign' ? 'WARNING' : 'SYSTEM ONLINE', sub: '', color: '#ffffff', accent, size: 100 }));
+
+/* ---- Lower thirds: names, presenters, social labels, locations, broadcast straps ---- */
+const LT2 = (name, deco, anim, accent, o = {}) =>
+  addTi('Lower Thirds', name, { layout: 'lower', deco, anim, font: 'Inter', weight: 700, upper: false, track: 0.02, content: 'Alex Rivera', sub: 'Creative Director', color: '#ffffff', accent, size: 100, ...o });
+// name & designation
+LT2('Executive Card', 'card', 'wipe', '#1f6bff', { color: '#111111' });
+LT2('Boardroom Card', 'card', 'slide', '#0f8a6c', { color: '#111111', content: 'Meera Krishnan', sub: 'Chief Financial Officer' });
+LT2('Navy Corporate Card', 'card', 'rise', '#c8a24a', { panel: '#0e1a33', content: 'Daniel Joseph', sub: 'Managing Director' });
+LT2('Presenter Two-Tone', 'twotone', 'slide', '#ff6a1a');
+LT2('Host Two-Tone Blue', 'twotone', 'wipe', '#1f6bff', { content: 'Sara Thomas', sub: 'Show Host' });
+LT2('Guest Speaker', 'twotone', 'rise', '#e62e5a', { content: 'Dr. Arjun Menon', sub: 'Keynote Speaker' });
+LT2('Cinematic Fade Name', 'fadebar', 'fade', '#e8b64c', { weight: 600 });
+LT2('Film Credit Name', 'fadebar', 'track', '#ffffff', { font: 'Instrument Serif', weight: 400, content: 'Elena Cruz', sub: 'Director of Photography' });
+LT2('Documentary Name', 'fadebar', 'wipe', '#ff7a1a', { content: 'Ravi Shankar', sub: 'Fisherman, 42 years' });
+LT2('Angle Name Red', 'angle', 'slide', '#e62e2e');
+LT2('Angle Name Teal', 'angle', 'slide', '#14b8b0', { panel: '#111111' });
+LT2('Sport Angle Name', 'angle', 'slam', '#ffcf2e', { color: '#111111', content: 'No. 10  Leo Martins', sub: 'Forward' });
+LT2('Interview Card Dark', 'card', 'fade', '#ff6a1a', { panel: '#16161c', content: 'Nisha Paul', sub: 'Founder, Studio Nine' });
+LT2('Award Winner Card', 'card', 'rise', '#e8b64c', { panel: '#1a1408', content: 'Best Short Film', sub: 'Winner 2026' });
+// social & creator labels (generic icons in each network's colours — type your own handle)
+LT2('Video Channel Handle', 'social', 'scale', '#ff2a2a', { icon: 'play', iconBg: '#ff2a2a', cta: 'SUBSCRIBE', content: '@yourchannel', sub: '' });
+LT2('Subscribe Bell Bar', 'social', 'slide', '#ff2a2a', { icon: 'bell', iconBg: '#ff2a2a', cta: 'SUBSCRIBE', content: 'Turn on notifications', sub: '' });
+LT2('Photo Feed Handle', 'social', 'scale', '#d62976', { icon: 'camera', iconBg: ['#feda75', '#fa7e1e', '#d62976', '#962fbf', '#4f5bd5'], cta: 'FOLLOW', content: '@your.handle', sub: '' });
+LT2('Social Page Label', 'social', 'slide', '#1877f2', { icon: 'heart', iconBg: '#1877f2', cta: 'LIKE', content: 'Your Page Name', sub: '' });
+LT2('Chat Contact Label', 'social', 'rise', '#25d366', { icon: 'chat', iconBg: '#25d366', cta: 'CHAT', content: '+91 98765 43210', sub: 'Message us anytime' });
+LT2('Call Now Label', 'social', 'scale', '#25d366', { icon: 'phone', iconBg: '#25d366', cta: 'CALL', content: '+1 555 010 2026', sub: '' });
+LT2('Short Video Handle', 'social', 'pop', '#ff2d55', { icon: 'play', iconBg: ['#25f4ee', '#111111', '#ff2d55'], panel: '#000000', cta: 'FOLLOW', content: '@yourname', sub: '' });
+LT2('Podcast Mic Label', 'social', 'rise', '#9b5cff', { icon: 'mic', iconBg: '#9b5cff', cta: 'LISTEN', content: 'The Flare Podcast', sub: 'Episode 12' });
+LT2('Website Label', 'social', 'slide', '#14b8b0', { icon: 'globe', iconBg: '#14b8b0', content: 'www.yoursite.com', sub: '' });
+LT2('Light Handle Label', 'social', 'scale', '#ff3d8a', { icon: 'at', iconBg: '#ff3d8a', panel: '#ffffff', color: '#111111', content: 'yourhandle', sub: '' });
+// locations
+LT2('Location Tag', 'locpill', 'drop', '#ff3d3d', { color: '#111111', content: 'Kochi, Kerala', sub: 'India' });
+LT2('Travel Location', 'locpill', 'rise', '#14b8b0', { color: '#111111', content: 'Santorini', sub: 'Greece' });
+LT2('City Location', 'locpill', 'slide', '#1f6bff', { color: '#111111', content: 'Downtown Dubai', sub: 'United Arab Emirates' });
+// broadcast straps
+LT2('Breaking News Strap', 'newsbar', 'slide', '#d7141a', { tag: 'BREAKING', content: 'Headline goes here', sub: 'Live coverage continues · more updates soon' });
+LT2('Live Report Strap', 'newsbar', 'wipe', '#1f4bd8', { tag: 'LIVE', content: 'City marathon begins', sub: 'Over 20,000 runners expected today' });
+LT2('Sports Desk Strap', 'newsbar', 'slide', '#0f8a3c', { tag: 'SCORE', content: 'Kerala 2 – 1 Goa', sub: 'Second half underway' });
+LT2('Weather Desk Strap', 'newsbar', 'wipe', '#f39c12', { tag: 'WEATHER', content: 'Sunny, 31°C', sub: 'Light showers expected this evening' });
+LT2('Business Desk Strap', 'newsbar', 'slide', '#0e1a33', { tag: 'MARKETS', tagBg: '#c8a24a', content: 'Markets close higher', sub: 'Tech shares lead the gains' });
+LT2('Reporter ID', 'twotone', 'slide', '#d7141a', { content: 'Priya Nair', sub: 'Reporting from Mumbai' });
+
+/* ---- Opening titles ---- */
+const OPEN = [
+  ['Grand Premiere', 'ornament', 'track', 'Sora', 700, 'THE GRAND PREMIERE', 'A FLARE EDIT FILM', '#e8b64c'],
+  ['Trailer Slam Open', 'none', 'slam', 'Sora', 800, 'COMING THIS SUMMER', '', '#ff7a1a'],
+  ['Golden Hour Open', 'lines', 'blur', 'Instrument Serif', 400, 'Golden Hour', 'a short film', '#e8b64c'],
+  ['Studio Presents', 'none', 'fade', 'Inter', 300, 'FLAMESONE STUDIOS', 'PRESENTS', '#ffffff'],
+  ['Chapter One', 'index', 'rise', 'Sora', 700, 'Chapter One', 'THE BEGINNING', '#ff6a1a'],
+  ['Neon Night Open', 'neon', 'flicker', 'Sora', 700, 'NIGHT CITY', '', '#ff3df0'],
+  ['Wedding Story Open', 'ornament', 'fade', 'Instrument Serif', 400, 'Anna & Rahul', 'OUR WEDDING STORY', '#e8b64c'],
+  ['Travel Diary Open', 'underline', 'wipe', 'Sora', 700, 'TRAVEL DIARY', 'KERALA · 2026', '#14b8b0'],
+  ['Documentary Open', 'bar', 'type', 'JetBrains Mono', 600, 'THE LAST FOREST', 'A DOCUMENTARY', '#3dff7a'],
+  ['Vlog Intro Open', 'pill', 'pop', 'Sora', 800, 'WELCOME BACK', 'NEW EPISODE', '#ff3d8a'],
+  ['Mystery Open', 'none', 'mask', 'Sora', 800, 'WHO DID IT?', '', '#ff2d2d'],
+  ['Cosmic Open', 'none', 'sparkle', 'Inter', 300, 'BEYOND THE STARS', '', '#9ad8ff'],
+  ['Corporate Open', 'frame', 'scale', 'Inter', 600, 'ANNUAL REVIEW 2026', 'YOUR COMPANY', '#1f6bff'],
+  ['Event Open', 'doubleframe', 'rise', 'Sora', 700, 'SUMMER FEST', 'LIVE · 12 JUNE', '#ffcf2e'],
+];
+OPEN.forEach(([n, deco, anim, font, weight, content, sub, accent]) => addTi('Opening Titles', n, { layout: 'center', deco, anim, font, weight, upper: content === content.toUpperCase(), italic: font === 'Instrument Serif', track: weight <= 300 ? 0.35 : 0.08, content, sub, color: '#ffffff', accent, size: 100 }));
+
+/* ---- End credits & closing titles ---- */
+const ENDC = [
+  ['Classic Roll Credits', 'none', 'roll', 'Inter', 400, 'DIRECTED BY', 'YOUR NAME', '#ffffff'],
+  ['Cast Card', 'lines', 'fade', 'Inter', 500, 'STARRING', 'Alex Rivera · Meera Krishnan', '#e8b64c'],
+  ['The End Serif', 'none', 'blur', 'Instrument Serif', 400, 'The End', '', '#ffffff'],
+  ['Thanks For Watching', 'none', 'rise', 'Sora', 800, 'THANKS FOR WATCHING', 'SEE YOU NEXT TIME', '#ff6a1a'],
+  ['Produced By', 'underline', 'track', 'Inter', 600, 'PRODUCED BY', 'FLAMESONE STUDIOS', '#ffffff'],
+  ['Music Credit', 'dot', 'fade', 'Inter', 500, 'ORIGINAL MUSIC', 'Composed by Your Name', '#14b8b0'],
+  ['Special Thanks', 'frame', 'fade', 'Inter', 400, 'SPECIAL THANKS', 'Family · Friends · Crew', '#ffffff'],
+  ['Fin', 'none', 'fade', 'Georgia', 400, 'Fin.', '', '#ffffff'],
+  ['To Be Continued', 'arrow', 'slide', 'Sora', 800, 'TO BE CONTINUED', '', '#ffcf2e'],
+  ['Golden End Card', 'ornament', 'sparkle', 'Sora', 700, 'THE END', '', '#e8b64c'],
+  ['Neon Outro', 'neonbox', 'flicker', 'Sora', 700, 'SEE YOU SOON', '', '#2de2ff'],
+  ['Subscribe Outro', 'pill', 'pop', 'Sora', 800, 'SUBSCRIBE FOR MORE', 'NEW VIDEOS EVERY WEEK', '#ff2a2a'],
+];
+ENDC.forEach(([n, deco, anim, font, weight, content, sub, accent]) => addTi('End Credits', n, { layout: 'center', deco, anim, font, weight, upper: content === content.toUpperCase(), italic: font === 'Instrument Serif', track: weight <= 400 ? 0.2 : 0.08, content, sub, color: '#ffffff', accent, size: 100 }));
+TITLE_BG['Opening Titles'] = ['mountain-mist', 'concert-stage', 'coast-aerial', 'desert-road', 'golden-cliff', 'neon-crossing', 'wedding-vineyard', 'forest-river'];
+TITLE_BG['End Credits'] = ['golden-cliff', 'lake-shore', 'fireworks-night', 'wedding-hill', 'mountain-mist', 'snow-road'];
 
 ti.forEach((t) => {
   const bg = TITLE_BG[t.cat] || [];

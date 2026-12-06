@@ -8,7 +8,8 @@ import { MODEL_INFO, FLARE_LIVE, flareConfig, runFlare, removeResult } from '../
 import { mediaFiles } from '../engine/media.js';
 import { timeStore } from '../timeStore.js';
 import { DRAG_TYPE, dragState } from './Panels.jsx';
-import { AiClipTools } from './AiTools.jsx';
+import { AiClipTools, AiLock } from './AiTools.jsx';
+import { aiToolLocked, requireAiTool, syncAiAccess } from '../ai/tiers.js';
 import { useTime } from '../timeStore.js';
 
 /*
@@ -134,24 +135,37 @@ function Results({ list, model }) {
 }
 
 /** Collapsible tool section (reference: lime switch / dot · condensed title · chevron). */
-function Section({ title, on, onToggle, dot, children, defaultOpen = true }) {
+function Section({ title, on, onToggle, dot, children, defaultOpen = true, tool }) {
   const [open, setOpen] = useState(defaultOpen);
+  const locked = useUI((u) => tool && aiToolLocked(tool, u));
   return (
-    <section className={`aix-sec ${open ? 'is-open' : ''}`}>
+    <section className={`aix-sec ${open ? 'is-open' : ''} ${locked ? 'is-locked' : ''}`}>
       <header className="aix-sec__head">
         {onToggle ? (
-          <button type="button" role="switch" aria-checked={!!on} className={`aix-switch ${on ? 'is-on' : ''}`} onClick={onToggle} aria-label={`${title} on/off`} />
+          <button
+            type="button"
+            role="switch"
+            aria-checked={!!on && !locked}
+            className={`aix-switch ${on && !locked ? 'is-on' : ''}`}
+            onClick={() => (locked ? requireAiTool(tool) : onToggle())}
+            aria-label={`${title} on/off`}
+          />
         ) : (
           <i className={`aix-dot ${dot ? 'is-on' : ''}`} aria-hidden="true" />
         )}
         <button type="button" className="aix-sec__title" onClick={() => setOpen(!open)} aria-expanded={open}>
           {title}
+          {tool && <AiLock tool={tool} />}
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M4 10l4-4 4 4" />
           </svg>
         </button>
       </header>
-      {open && <div className="aix-sec__body">{children}</div>}
+      {open && (
+        <div className={`aix-sec__body ${locked ? 'aiq-locked' : ''}`} onClickCapture={locked ? (e) => (e.preventDefault(), e.stopPropagation(), requireAiTool(tool)) : undefined}>
+          {children}
+        </div>
+      )}
     </section>
   );
 }
@@ -262,7 +276,12 @@ export default function AIPanel() {
   const clip = selectedClip();
   const t = useTime();
   const visual = clip && ['video', 'image'].includes(clip.kind);
-  const locked = tier() < 4;
+  const locked = tier() < 4; // FLARE VISION / FLARE MOTION generation (ULTRA)
+  const genTab = tab === 'image' || tab === 'video';
+  useUI((u) => u.aiAccess);
+  const capLocked = aiToolLocked('captions');
+  const gradeLocked = aiToolLocked('grade');
+  useEffect(() => void syncAiAccess(), []);
   const disabled = !!busy || !!job;
   const ready = cfg?.state === 'ready';
 
@@ -417,18 +436,18 @@ export default function AIPanel() {
             <span>Select a video or audio clip with speech. It is transcribed on your device and added as timed caption clips you can edit.</span>
           )}
         </div>
-        <button className="aix-go" disabled={disabled || locked} onClick={() => autoCaptions(clip?.id)}>
+        <button className="aix-go" disabled={disabled} onClick={() => requireAiTool('captions') && autoCaptions(clip?.id)}>
           <Wand />
-          Generate captions
+          {capLocked ? <>Generate captions <AiLock tool="captions" /></> : 'Generate captions'}
         </button>
       </div>
     ),
     grade: (
       <div className="aix-box">
         <textarea className="aix-prompt" value={gradePrompt} onChange={(e) => setGradePrompt(e.target.value)} rows={5} placeholder="Describe the look — e.g. warm vintage film with soft contrast." aria-label="Colour grade prompt" />
-        <button className="aix-go" disabled={disabled || !visual || locked || !gradePrompt.trim()} onClick={runGrade}>
+        <button className="aix-go" disabled={disabled || (!gradeLocked && (!visual || !gradePrompt.trim()))} onClick={() => requireAiTool('grade') && runGrade()}>
           <Wand />
-          {visual ? 'Apply grade' : 'Select a clip to grade'}
+          {gradeLocked ? <>Apply grade <AiLock tool="grade" /></> : visual ? 'Apply grade' : 'Select a clip to grade'}
         </button>
         {gradeMsg && <p className="aix-msg">{gradeMsg}</p>}
       </div>
@@ -473,7 +492,7 @@ export default function AIPanel() {
             </button>
           ))}
         </div>
-        {locked && (
+        {locked && genTab && (
           <div className="aix-lock">
             <span className="aix-lock__ico" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
@@ -481,8 +500,8 @@ export default function AIPanel() {
                 <path d="M8 11V7a4 4 0 0 1 8 0v4" />
               </svg>
             </span>
-            <b>AI tools are part of FLARE EDIT ULTRA</b>
-            <span>FLARE VISION images, FLARE MOTION video, captions, colour grading, background removal and more.</span>
+            <b>{tab === 'video' ? 'Video generation' : 'Image generation'} is part of FLARE EDIT ULTRA</b>
+            <span>FLARE VISION images and FLARE MOTION video. The other AI tools below unlock with your plan.</span>
             <button className="aix-go aix-go--sm" onClick={() => setVersion('ultra')}>
               Unlock FLARE EDIT ULTRA
             </button>
@@ -507,9 +526,10 @@ export default function AIPanel() {
       {tab === 'image' && !locked && FLARE_LIVE.vision && <Results list={results} model="vision" />}
       {tab === 'video' && !locked && FLARE_LIVE.motion && <Results list={results} model="motion" />}
 
-      {!locked && (
+      {(
         <div className="aix-tools">
           <Section
+            tool="background"
             title="Background removal"
             on={visual && !!clip.ai?.bg}
             onToggle={() => visual && !disabled && setBackground(clip.id, clip.ai?.bg ? null : 'remove')}
@@ -546,6 +566,7 @@ export default function AIPanel() {
             )}
           </Section>
           <Section
+            tool="reframe"
             title="Smart reframe"
             on={reframeOn}
             onToggle={() => !disabled && smartReframe(reframeOn ? '16:9' : aspect === '16:9' ? '9:16' : aspect)}
@@ -560,6 +581,7 @@ export default function AIPanel() {
             <p className="aix-note">Tracks the subject and re-centres every clip for the new shape.</p>
           </Section>
           <Section
+            tool="scenes"
             title="Scene detect"
             on={!!clip?.ai?.scenes}
             onToggle={() => clip?.kind === 'video' && !disabled && (clip.ai?.scenes ? sceneDetectOff(clip.id) : sceneDetect(clip.id))}
@@ -571,6 +593,7 @@ export default function AIPanel() {
             {clip?.kind !== 'video' && <p className="aix-note">Select a video clip.</p>}
           </Section>
           <Section
+            tool="enhance"
             title="Auto enhance"
             on={visual && !!clip.ai?.enhance}
             onToggle={() => visual && !disabled && (clip.ai?.enhance ? autoEnhanceOff(clip.id) : autoEnhance(clip.id))}
@@ -584,7 +607,7 @@ export default function AIPanel() {
         </div>
       )}
 
-      {!locked && (
+      {(
         <div className="aix-props aix-cliptools">
           <div className="aix-props__head">
             <span>AI clip tools</span>

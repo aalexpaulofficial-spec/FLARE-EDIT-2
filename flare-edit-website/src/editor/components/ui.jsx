@@ -1,5 +1,5 @@
-import { checkpoint } from '../store.js';
-import { editionByTier } from '../features.js';
+import { checkpoint, useUI } from '../store.js';
+import { editionByTier, editionById } from '../features.js';
 import { gradient } from '../../lib/color.js';
 
 export function TierBadge({ tier }) {
@@ -19,6 +19,24 @@ export function LockedBadge({ tier }) {
       <svg width="9" height="9" viewBox="0 0 16 16" fill="none" aria-hidden="true">
         <path d="M4 7V5a4 4 0 0 1 8 0v2M3 7h10v7H3z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
       </svg>
+      {e.short}
+    </span>
+  );
+}
+
+/** Plan tag on a library card: PLUS / PRO / ULTRA, with a lock when the active plan doesn't include it. */
+export function PlanTag({ tier: need }) {
+  const cur = useUI((u) => editionById(u.version).tier);
+  const e = editionByTier(need);
+  if (!e || need <= 1) return null;
+  const locked = need > cur;
+  return (
+    <span className={`plan-tag plan-tag--${e.id} ${locked ? 'is-locked' : ''}`} title={locked ? `LOCKED — included with ${e.name}` : `${e.name} item`}>
+      {locked && (
+        <svg width="9" height="9" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M4 7V5a4 4 0 0 1 8 0v2M3 7h10v7H3z" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
+        </svg>
+      )}
       {e.short}
     </span>
   );

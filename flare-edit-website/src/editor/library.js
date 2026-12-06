@@ -167,7 +167,7 @@ export const TRANSITIONS = [
   { id: 'lightning-zoom', name: 'Lightning Zoom', tier: 1, fx: true, cat: 'Library', order: 35, thumbP: 0.32 },
 ];
 // FLARE EDIT Originals (flarelib.js → engine/flarepack.js): eight categories × 30 transitions.
-FLARE_TRANSITIONS.forEach((t) => TRANSITIONS.push({ id: t.id, name: t.name, tier: 1, fx: true, cat: 'Library', group: t.cat, demo: t.demo, thumbP: t.kind === 'dip' ? 0.3 : t.kind === 'light' ? (['flash', 'bloom', 'burn'].includes(t.style) ? 0.3 : 0.42) : t.kind === 'glitch' ? 0.42 : 0.45 }));
+FLARE_TRANSITIONS.forEach((t) => TRANSITIONS.push({ id: t.id, name: t.name, tier: 1, fx: true, cat: 'Library', group: t.cat, demo: t.demo, ...(t.sfx ? { sfx: t.sfx } : {}), thumbP: t.kind === 'art' ? (t.thumbP ?? 0.5) : t.kind === 'dip' ? 0.3 : t.kind === 'light' ? (['flash', 'bloom', 'burn'].includes(t.style) ? 0.3 : 0.42) : t.kind === 'glitch' ? 0.42 : 0.45 }));
 /** Demo shots used by the library thumbnails and the preview window. */
 export const FX_DEMO = ['/stock/people-skate.jpg', '/stock/people-smile.jpg', '/stock/people-fashion.jpg', '/stock/people-street.jpg'];
 export const transitionById = (id) => TRANSITIONS.find((t) => t.id === id);

@@ -15,6 +15,7 @@
  *
  * Actions:
  *   config                                  → which models are live
+ *   tools                                   → { tier, tools } the AI tools this account's plan unlocks
  *   upload  { name, type, size }            → { uploadUrl, fileUrl } (browser PUTs the file there)
  *   submit  { model, mode, prompt, settings, videoUrl?, refUrls? } → { job }
  *   status  { job }                         → { status: queued|running|done|failed, … }
@@ -40,6 +41,14 @@ export const MODELS = {
     endpoint: () => process.env.FLARE_MOTION_ENDPOINT || 'fal-ai/wan-t2v',
     editEndpoint: () => process.env.FLARE_MOTION_EDIT_ENDPOINT || 'fal-ai/wan-vace',
   },
+};
+
+/** Plan needed for each on-device AI tool (same table as src/editor/ai/tiers.js). */
+export const AI_TOOL_TIER = {
+  enhance: 1, captions: 1, scenes: 1,
+  reframe: 2, grade: 2, background: 2,
+  mosaic: 3, relight: 3, portrait: 3,
+  erase: 4,
 };
 
 const IMAGE_SIZE = { '16:9': 'landscape_16_9', '9:16': 'portrait_16_9', '1:1': 'square_hd', '4:5': 'portrait_4_3' };
@@ -134,7 +143,13 @@ export const POST = handle(async (request) => {
   if (action === 'config') return json({ configured, provider: 'fal.ai', models: info });
 
   const user = await requireUser(request);
-  if ((await effectiveTier(await getProfile(user.id))) < 4) throw new HttpError(403, 'FLARE VISION and FLARE MOTION are part of FLARE EDIT ULTRA.');
+  const tier = await effectiveTier(await getProfile(user.id));
+  // Which AI tools the editor may unlock — decided here from the account's subscription.
+  if (action === 'tools') {
+    const tools = Object.keys(AI_TOOL_TIER).filter((id) => tier >= AI_TOOL_TIER[id]);
+    return json({ tier, tools, generation: tier >= 4 });
+  }
+  if (tier < 4) throw new HttpError(403, 'FLARE VISION and FLARE MOTION are part of FLARE EDIT ULTRA.');
   if (!configured) return json({ configured: false, error: 'FLARE AI generation is not switched on yet on this server.' }, 503);
 
   if (action === 'upload') {
