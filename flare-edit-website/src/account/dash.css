@@ -338,3 +338,69 @@ body:has(.ad) { background: #141414; }
 
 .ad-period { margin-top: 0; }
 .ad-plans__price { white-space: nowrap; }
+
+/* ---------- Subscription: plans & pricing ---------- */
+.ad-pricing__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px 24px; flex-wrap: wrap; margin-bottom: 18px; }
+.ad-pricing__head h2 { margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -0.01em; color: #fff; }
+.ad-pricing__head p { margin: 6px 0 0; max-width: 520px; font-size: 13.5px; line-height: 1.5; color: var(--lp-mute); }
+.ad-pricing__head .prc-period { flex: none; }
+
+.ad-billing { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+.ad-billing > button { display: grid; gap: 3px; padding: 12px 16px; border-radius: 14px; background: rgba(255, 255, 255, 0.03); box-shadow: inset 0 0 0 1px var(--lp-line); transition: box-shadow 0.25s, background 0.25s; }
+.ad-billing > button.is-on { background: rgba(242, 68, 91, 0.07); box-shadow: inset 0 0 0 1px rgba(242, 68, 91, 0.45); }
+.ad-billing b { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: #fff; }
+.ad-billing em { padding: 1px 8px; border-radius: 999px; font-style: normal; font-size: 11px; font-weight: 600; background: var(--acc); color: #fff; }
+.ad-billing span { font-size: 12.5px; color: var(--lp-mute); }
+
+.ad-tiers { list-style: none; margin: 0; padding: 0; }
+.ad-tiers li {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) 168px 118px;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 4px;
+  border-top: 1px solid var(--lp-line);
+}
+.ad-tiers li:first-child { border-top: 0; }
+.ad-tiers li.is-current { margin: 0 -12px; padding: 16px 16px; border-radius: 14px; border-top-color: transparent; background: rgba(255, 255, 255, 0.04); }
+.ad-tiers li.is-current + li { border-top-color: transparent; }
+.ad-tiers__name { display: grid; gap: 2px; min-width: 0; }
+.ad-tiers__name b { font-size: 15px; font-weight: 500; color: #fff; }
+.ad-tiers__name small { font-size: 13px; color: var(--lp-mute); }
+.ad-tiers li.is-top .ad-tiers__name b { color: #fff; }
+.ad-tiers__price { display: grid; gap: 2px; justify-items: end; text-align: right; white-space: nowrap; }
+.ad-tiers__price > b { font-size: 18px; font-weight: 500; letter-spacing: -0.01em; color: #fff; }
+.ad-tiers__price > b small { font-size: 12.5px; font-weight: 400; color: var(--lp-soft); }
+.ad-tiers__price > small { font-size: 12px; color: var(--lp-mute); }
+.ad-tiers__act { display: flex; justify-content: flex-end; }
+.ad-tiers__act > .ad-chip,
+.ad-tiers__act > .lp-btn { width: 108px; height: 36px; justify-content: center; }
+.ad-tiers__act > .ad-chip { display: inline-flex; align-items: center; }
+
+.ad-coupon { display: flex; align-items: center; justify-content: space-between; gap: 14px 24px; flex-wrap: wrap; margin-top: 14px; padding-top: 20px; border-top: 1px solid var(--lp-line); }
+.ad-coupon label { display: grid; gap: 3px; }
+.ad-coupon label b { font-size: 14px; font-weight: 500; color: #fff; }
+.ad-coupon label span { font-size: 12.5px; color: var(--lp-mute); }
+.ad-coupon > div { display: flex; gap: 8px; flex: 0 1 380px; }
+.ad-coupon input { flex: 1; min-width: 0; height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: #2b2b2b; color: #fff; font: inherit; font-size: 14px; letter-spacing: 0.02em; outline: 0; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); transition: box-shadow 0.2s; }
+.ad-coupon input:focus { box-shadow: inset 0 0 0 1.5px var(--acc); }
+.ad-coupon .lp-btn { height: 40px; flex: none; }
+
+@media (max-width: 640px) {
+  .ad-billing { grid-template-columns: 1fr; }
+  .ad-tiers li { grid-template-columns: 26px minmax(0, 1fr) auto; grid-template-areas: 'm n a' 'm p a'; row-gap: 6px; }
+  .ad-tiers li > .ad-plans__meter { grid-area: m; }
+  .ad-tiers__name { grid-area: n; }
+  .ad-tiers__price { grid-area: p; justify-items: start; text-align: left; grid-auto-flow: column; align-items: baseline; gap: 8px; }
+  .ad-tiers__act { grid-area: a; }
+  .ad-coupon > div { flex-basis: 100%; }
+}
+.ad-billing > button { border: 0; font: inherit; text-align: left; cursor: pointer; color: inherit; }
+.ad-billing > button:hover:not(.is-on) { background: rgba(255, 255, 255, 0.06); }
+@media (max-width: 640px) {
+  .ad-pricing__head .prc-period { display: none; }
+  .ad-billing { grid-template-columns: 1fr 1fr; }
+  .ad-tiers__price { justify-content: start; }
+  .ad-tiers__act > .ad-chip,
+  .ad-tiers__act > .lp-btn { width: 92px; }
+}

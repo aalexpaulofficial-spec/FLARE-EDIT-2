@@ -115,7 +115,7 @@ export function PricingPanel({ initial, title, sub }) {
               className="prc-coupon"
               onSubmit={(e) => {
                 e.preventDefault();
-                run('coupon', () => redeemCoupon(code, sel));
+                run('coupon', () => redeemCoupon(code));
               }}
             >
               <label htmlFor="prc-code">Coupon code</label>

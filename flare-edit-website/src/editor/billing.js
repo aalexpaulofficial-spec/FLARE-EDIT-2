@@ -44,12 +44,16 @@ async function afterUnlock(plan, how) {
 }
 
 /** Apply an access code to a plan (checked on the server). */
-export async function redeemCoupon(code, planId) {
-  const plan = planById(planId);
-  if (!plan) throw new Error('Choose a plan first.');
+export async function redeemCoupon(code) {
   if (!String(code || '').trim()) throw new Error('Enter a coupon code.');
-  const r = await redeemCouponCode(plan.id, String(code).trim());
-  await afterUnlock(plan, `Coupon applied — valid until ${new Date(r.expiresAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}.`);
+  const r = await redeemCouponCode(String(code).trim());
+  const plan = planById(r.plan || 'ultra');
+  await afterUnlock(
+    plan,
+    r.expiresAt
+      ? `Coupon applied — PLUS, PRO and ULTRA unlocked until ${new Date(r.expiresAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}.`
+      : 'Coupon applied — PLUS, PRO and ULTRA unlocked with no expiry.',
+  );
   return r;
 }
 

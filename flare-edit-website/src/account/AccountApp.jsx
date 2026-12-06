@@ -818,7 +818,6 @@ export function Dashboard({ session, demo }) {
   const [name, setName] = useState('');
   const [editing, setEditing] = useState(false);
   const [code, setCode] = useState('');
-  const [codePlan, setCodePlan] = useState('ultra');
   const autoBuy = useRef(false);
   const sb = supabase();
   const uid = session.user.id;
@@ -940,10 +939,10 @@ export function Dashboard({ session, demo }) {
     setBusy('coupon');
     setFlash(null);
     try {
-      const r = await redeemCouponCode(codePlan, code.trim());
+      const r = await redeemCouponCode(code.trim());
       setCode('');
       await load();
-      setFlash({ kind: 'ok', text: `${PLAN_NAME[codePlan]} unlocked with your code${r.expiresAt ? ` — valid until ${fmtDate(r.expiresAt)}` : ''}.` });
+      setFlash({ kind: 'ok', text: `Coupon applied — PLUS, PRO and ULTRA are unlocked ${r.expiresAt ? `until ${fmtDate(r.expiresAt)}` : 'with no expiry'}.` });
     } catch (err) {
       setFlash({ kind: 'error', text: err.message });
     } finally {
@@ -962,7 +961,8 @@ export function Dashboard({ session, demo }) {
     if (!acc?.plan_expires_at || acc.expired) return null;
     const ms = new Date(acc.plan_expires_at) - Date.now();
     const days = Math.max(0, Math.ceil(ms / 864e5));
-    const span = days > PLAN_DAYS ? 365 : PLAN_DAYS; // yearly plans run 365 days
+    const total = acc.plan_started_at ? (new Date(acc.plan_expires_at) - new Date(acc.plan_started_at)) / 864e5 : 0;
+    const span = Math.max(PLAN_DAYS, total, days); // monthly, yearly or coupon period
     return { days, pct: Math.max(4, Math.min(100, (ms / (span * 864e5)) * 100)) };
   }, [acc]);
 
@@ -1024,6 +1024,7 @@ export function Dashboard({ session, demo }) {
   const initial = (first[0] || '?').toUpperCase();
   const current = PLANS.find((p) => p.id === acc.plan_id) || PLANS[0];
   const paid = current.usd > 0;
+  const permanent = paid && !acc.plan_expires_at; // administrator access — never expires
   const verified = !!session.user.email_confirmed_at;
   const short = (p) => p.name.replace('FLARE EDIT', '').trim() || 'FREE';
   const providers = (session.user.app_metadata?.providers || [session.user.app_metadata?.provider || 'email']).map((p) => (p === 'google' ? 'Google' : 'Email & password')).join(' · ');
@@ -1073,7 +1074,7 @@ export function Dashboard({ session, demo }) {
       <dl className="ad-facts">
         <div>
           <dt>Price</dt>
-          <dd>{paid ? `${fmtUSD(PLAN_PRICES[current.id].monthly)} / month · ${fmtUSD(PLAN_PRICES[current.id].yearly)} / year` : 'Free forever'}</dd>
+          <dd>{permanent ? 'Permanent access' : paid ? `${fmtUSD(PLAN_PRICES[current.id].monthly)} / month · ${fmtUSD(PLAN_PRICES[current.id].yearly)} / year` : 'Free forever'}</dd>
         </div>
         <div>
           <dt>{paid ? 'Started' : 'Member since'}</dt>
@@ -1081,7 +1082,7 @@ export function Dashboard({ session, demo }) {
         </div>
         <div>
           <dt>Valid until</dt>
-          <dd>{paid ? fmtDate(acc.plan_expires_at) : 'No expiry'}</dd>
+          <dd>{paid && !permanent ? fmtDate(acc.plan_expires_at) : 'No expiry'}</dd>
         </div>
       </dl>
       {validity && (
@@ -1102,7 +1103,7 @@ export function Dashboard({ session, demo }) {
           ENTER STUDIO
           <Svg d={I.arrow} size={14} />
         </a>
-        {paid ? (
+        {permanent ? null : paid ? (
           <button className="lp-btn lp-btn--dark lp-btn--sm" disabled={!!busy || !verified} onClick={() => buy(current.id, period)}>
             {busy === current.id ? 'Opening checkout…' : `Renew ${period === 'yearly' ? 'yearly' : 'monthly'} · ${fmtUSD(priceAt(current))}`}
           </button>
@@ -1212,54 +1213,87 @@ export function Dashboard({ session, demo }) {
   const subscription = (
     <>
       {planCard}
-      <section className="ad-card" aria-labelledby="ad-up-h">
-        <div className="ad-cardhead">
-          <h2 id="ad-up-h">{upgrades.length ? 'Upgrade options' : 'Plans'}</h2>
-          <p>Monthly runs {PLAN_DAYS} days, Yearly runs 365 days · renewing adds the time to what you have left. Prices in USD.</p>
+      <section className="ad-card ad-pricing" aria-labelledby="ad-up-h">
+        <header className="ad-pricing__head">
+          <div>
+            <h2 id="ad-up-h">{permanent ? 'Your plans' : upgrades.length ? 'Upgrade your plan' : 'Plans & renewal'}</h2>
+            <p>Prices in USD · one-time payment, no auto-renewal · renewing adds the time to what you have left.</p>
+          </div>
           {periodToggle}
+        </header>
+
+        <div className="ad-billing" role="group" aria-label="Billing period">
+          <button type="button" aria-pressed={period === 'monthly'} className={period === 'monthly' ? 'is-on' : ''} onClick={() => setPeriod('monthly')}>
+            <b>Monthly</b>
+            <span>30 days of access per payment</span>
+          </button>
+          <button type="button" aria-pressed={period === 'yearly'} className={period === 'yearly' ? 'is-on' : ''} onClick={() => setPeriod('yearly')}>
+            <b>
+              Yearly <em>Save {yearlySaving('ultra')}%</em>
+            </b>
+            <span>365 days of access per payment</span>
+          </button>
         </div>
-        <ul className="ad-plans">
+
+        <ul className="ad-tiers">
           {PLANS.map((p) => {
             const isCurrent = p.id === current.id;
-            const isUp = p.tier > current.tier && p.usd > 0;
+            const isUp = !permanent && p.tier > current.tier && p.usd > 0;
+            const price = priceAt(p);
             return (
-              <li key={p.id} className={isCurrent ? 'is-current' : ''}>
+              <li key={p.id} className={`${isCurrent ? 'is-current' : ''} ${p.id === 'ultra' ? 'is-top' : ''}`}>
                 <span className="ad-plans__meter" aria-hidden="true">
                   {[1, 2, 3, 4].map((t) => (
                     <i key={t} className={t <= p.tier ? 'is-on' : ''} />
                   ))}
                 </span>
-                <span className="ad-plans__txt">
+                <span className="ad-tiers__name">
                   <b>{p.name}</b>
                   <small>{p.edition}</small>
                 </span>
-                <span className="ad-plans__price">{p.usd ? `${fmtUSD(priceAt(p))} / ${period === 'yearly' ? 'yr' : 'mo'}` : 'Free'}</span>
-                {isCurrent ? (
-                  <span className="ad-chip">Current</span>
-                ) : isUp ? (
-                  <button className="lp-btn lp-btn--accent lp-btn--sm" disabled={!!busy || !verified} onClick={() => buy(p.id, period)}>
-                    {busy === p.id ? 'Opening…' : 'Upgrade'}
-                  </button>
-                ) : (
-                  <span className="ad-chip">Included</span>
-                )}
+                <span className="ad-tiers__price">
+                  {p.usd ? (
+                    <>
+                      <b>
+                        {fmtUSD(price)}
+                        <small>{period === 'yearly' ? ' / year' : ' / month'}</small>
+                      </b>
+                      <small>{period === 'yearly' ? `≈ ${fmtUSD(Math.floor((price / 12) * 100) / 100)} a month` : `or ${fmtUSD(PLAN_PRICES[p.id].yearly)} a year`}</small>
+                    </>
+                  ) : (
+                    <>
+                      <b>Free</b>
+                      <small>forever</small>
+                    </>
+                  )}
+                </span>
+                <span className="ad-tiers__act">
+                  {isCurrent ? (
+                    <span className="ad-chip ad-chip--ok">Current</span>
+                  ) : isUp ? (
+                    <button className="lp-btn lp-btn--accent lp-btn--sm" disabled={!!busy || !verified} onClick={() => buy(p.id, period)}>
+                      {busy === p.id ? 'Opening…' : 'Upgrade'}
+                    </button>
+                  ) : (
+                    <span className="ad-chip">Included</span>
+                  )}
+                </span>
               </li>
             );
           })}
         </ul>
-        <form className="ad-code" onSubmit={applyCode}>
-          <span>Have an access code?</span>
-          <select value={codePlan} onChange={(e) => setCodePlan(e.target.value)} aria-label="Plan for the code">
-            {PLANS.filter((p) => p.usd > 0).map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-          <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Enter code" autoComplete="off" spellCheck={false} aria-label="Access code" />
-          <button className="lp-btn lp-btn--dark lp-btn--sm" disabled={busy === 'coupon' || !code.trim()}>
-            {busy === 'coupon' ? 'Checking…' : 'Apply'}
-          </button>
+
+        <form className="ad-coupon" onSubmit={applyCode}>
+          <label htmlFor="ad-coupon-code">
+            <b>Have a coupon code?</b>
+            <span>Coupons unlock FLARE EDIT ULTRA — PLUS and PRO are included.</span>
+          </label>
+          <div>
+            <input id="ad-coupon-code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Enter coupon code" autoComplete="off" spellCheck={false} />
+            <button className="lp-btn lp-btn--dark lp-btn--sm" disabled={busy === 'coupon' || !code.trim() || !verified}>
+              {busy === 'coupon' ? 'Checking…' : 'Apply'}
+            </button>
+          </div>
         </form>
       </section>
     </>

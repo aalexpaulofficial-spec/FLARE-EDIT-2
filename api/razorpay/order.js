@@ -19,6 +19,7 @@ export const POST = handle(async (request) => {
   if (plan.price_paise <= 0) throw new HttpError(400, `${plan.name} is free — it is already included with your account.`);
 
   const profile = await getProfile(user.id);
+  if (profile && profile.plan_id !== 'lionz' && !profile.plan_expires_at) throw new HttpError(409, 'Your account has permanent FLARE EDIT access — there is nothing to buy.');
   const tier = await effectiveTier(profile);
   if (plan.tier < tier) throw new HttpError(409, 'You already have a higher plan. It includes everything in this one.');
   const amount = priceFor(plan.id, period);

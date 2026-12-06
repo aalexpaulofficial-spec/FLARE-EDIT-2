@@ -1,13 +1,15 @@
 /**
  * GET /api/cron/subscriptions — daily (see vercel.json "crons").
  *  1. Renewal reminders for paid plans expiring within 3 days (once per expiry date).
- *  2. Expires finished plans (back to Free) and emails the user.
+ *  2. Expires finished plans (back to Free) and emails the user. When the plan that ended was
+ *     coupon access that had paused a paid plan, the paid plan's remaining time is restored instead.
  * Vercel Cron sends "Authorization: Bearer <CRON_SECRET>".
  */
 import { json, env } from '../_lib/http.js';
 import { db, rpc } from '../_lib/supabase.js';
 import { sendEmail } from '../_lib/email.js';
 import * as T from '../_lib/templates.js';
+import { restoreAfterCoupon } from '../_lib/coupons.js';
 
 export async function GET(request) {
   if (request.headers.get('authorization') !== `Bearer ${env('CRON_SECRET')}`) return json({ error: 'unauthorized' }, 401);
@@ -35,9 +37,20 @@ export async function GET(request) {
 
   // 2. Expiry
   const expired = (await rpc('expire_plans')) || [];
+  let restored = 0;
   for (const r of expired) {
+    const back = await restoreAfterCoupon(r.o_user_id).catch((e) => (console.error('[restore]', e.message), null));
+    if (back) {
+      restored++;
+      await db('notifications', {
+        method: 'POST',
+        body: { user_id: r.o_user_id, kind: 'plan', title: `${plans[back.plan_id]} is back`, body: `Your coupon access ended, so your paid plan resumed — valid until ${T.date(back.expires_at)}.`, link: '/account.html?view=dashboard' },
+        prefer: 'return=minimal',
+      });
+      continue;
+    }
     await sendEmail({ to: r.o_email, userId: r.o_user_id, kind: 'plan_expired', template: T.planExpired({ name: r.o_full_name, planName: plans[r.o_plan_id] || 'Your plan' }) });
   }
 
-  return json({ ok: true, reminded, expired: expired.length });
+  return json({ ok: true, reminded, expired: expired.length, restored });
 }

@@ -21,6 +21,14 @@ export async function getSession() {
 export async function getAccount() {
   const { data, error } = await supabase().rpc('get_my_account');
   if (error) throw new Error(error.message);
+  // A plan just ran out: if it was coupon access that paused a paid plan, the server resumes that plan.
+  if (data?.expired && data.paid_plan_id && data.paid_plan_id !== 'lionz') {
+    const r = await api('/account/restore').catch(() => null);
+    if (r?.restored) {
+      const again = await supabase().rpc('get_my_account');
+      if (!again.error) return again.data;
+    }
+  }
   return data;
 }
 
@@ -63,7 +71,8 @@ export async function accountExists(email) {
 /** Send the one-time welcome email (server checks it's verified and not sent before). */
 export const sendWelcome = () => api('/account/welcome').catch(() => null);
 
-export const redeemCouponCode = (plan, code) => api('/coupon', { plan, code });
+/** Redeem a coupon code (checked on the server; every code unlocks ULTRA, which includes PLUS and PRO). */
+export const redeemCouponCode = (code) => api('/coupon', { code });
 
 let rzpScript;
 function loadRazorpay() {

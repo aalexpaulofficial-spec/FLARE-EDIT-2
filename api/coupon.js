@@ -1,45 +1,70 @@
 /**
- * POST /api/coupon  { plan, code }   (signed-in users only)
- * 100%-off access code. Only the SHA-256 of the current code is stored here; the revoked code
- * (rotated 2026-11-29) is not accepted. Rotate by replacing the hash (or set COUPON_SHA256 in env,
- * comma-separated, to override without a code change).
+ * POST /api/coupon  { code }   (signed-in, verified users only)
+ * Redeems one of the FLARE EDIT coupon codes (_lib/coupons.js). Every code unlocks ULTRA
+ * (which includes PLUS and PRO); the plan the browser sends is ignored.
+ *   admin code  → permanent access, administrators only
+ *   timed codes → 12 or 6 months from redemption (stacked on top of ULTRA time already owned)
+ * Each account can use each code once.
  */
-import crypto from 'node:crypto';
 import { preflight, handle, json, readJson, HttpError } from './_lib/http.js';
-import { requireUser, getPlan, getProfile, effectiveTier, rpc, db, notify } from './_lib/supabase.js';
+import { requireUser, getPlan, getProfile, rpc, db, notify } from './_lib/supabase.js';
 import { sendEmail } from './_lib/email.js';
 import * as T from './_lib/templates.js';
-
-const HASHES = () =>
-  (process.env.COUPON_SHA256 || '3e58e7f0ac17c30295a5de39987c4ccc5b37dbba2e579dce09eb1bcf0a4f0616')
-    .split(',')
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean);
+import { couponFor, isAdmin, addMonths, COUPON_PLAN } from './_lib/coupons.js';
 
 export const POST = handle(async (request) => {
   const user = await requireUser(request);
-  const { plan: planId, code } = await readJson(request);
-  const norm = String(code || '').trim().toUpperCase();
-  if (!norm) throw new HttpError(400, 'Enter a coupon code.');
-  const hash = crypto.createHash('sha256').update(norm).digest('hex');
-  if (!HASHES().includes(hash)) throw new HttpError(400, 'That coupon code isn’t valid.');
+  const { code } = await readJson(request);
+  if (!String(code || '').trim()) throw new HttpError(400, 'Enter a coupon code.');
+  if (!user.email_confirmed_at && !user.confirmed_at) throw new HttpError(403, 'Please verify your email address before using a coupon.');
 
-  const plan = await getPlan(String(planId || ''));
-  if (!plan) throw new HttpError(400, 'Choose a plan first.');
-  if (plan.price_paise <= 0) throw new HttpError(400, `${plan.name} is already free.`);
+  const coupon = couponFor(code);
+  if (!coupon) throw new HttpError(400, 'That coupon code isn’t valid.');
+  if (coupon.kind === 'admin' && !isAdmin(user)) throw new HttpError(403, 'That coupon code isn’t valid.'); // don't reveal it exists
+
+  const used = await db(`coupon_redemptions?user_id=eq.${user.id}&code_hash=eq.${coupon.hash}&select=id&limit=1`);
+  if (used.length) throw new HttpError(409, 'You have already used this coupon code on this account.');
+
+  const plan = await getPlan(COUPON_PLAN);
+  if (!plan) throw new HttpError(500, 'Plan not available.');
   const profile = await getProfile(user.id);
-  if (plan.tier < (await effectiveTier(profile))) throw new HttpError(409, 'You already have a higher plan.');
+  if (profile?.plan_id === COUPON_PLAN && !profile.plan_expires_at) throw new HttpError(409, 'Your account already has permanent FLARE EDIT ULTRA access.');
 
-  const act = await rpc('activate_plan', { p_user: user.id, p_plan: plan.id, p_source: 'coupon', p_payment: null });
-  await db('coupon_redemptions', { method: 'POST', body: { user_id: user.id, plan_id: plan.id, code_hash: hash }, prefer: 'return=minimal' });
-  await notify(user.id, 'plan', `${plan.name} unlocked`, `Coupon applied — valid until ${T.date(act.expires_at)}.`);
+  // Timed codes stack on ULTRA time the account already has; otherwise they start now.
+  const now = new Date();
+  const ownExp = profile?.plan_id === COUPON_PLAN && profile.plan_expires_at ? new Date(profile.plan_expires_at) : null;
+  const from = ownExp && ownExp > now ? ownExp : now;
+  const expires = coupon.months ? addMonths(from, coupon.months).toISOString() : null;
+
+  // Record the redemption first: if the same code is sent twice at once, only the earliest row wins.
+  const [mine] = await db('coupon_redemptions', { method: 'POST', body: { user_id: user.id, plan_id: plan.id, code_hash: coupon.hash }, prefer: 'return=representation' });
+  const drop = () => db(`coupon_redemptions?id=eq.${mine.id}`, { method: 'DELETE', prefer: 'return=minimal' });
+  const rows = await db(`coupon_redemptions?user_id=eq.${user.id}&code_hash=eq.${coupon.hash}&select=id&order=created_at.asc,id.asc`);
+  if (rows[0]?.id !== mine.id) {
+    await drop();
+    throw new HttpError(409, 'You have already used this coupon code on this account.');
+  }
+
+  let act;
+  try {
+    act = await rpc('activate_plan', { p_user: user.id, p_plan: plan.id, p_source: 'coupon', p_payment: null });
+    // activate_plan grants the plan's normal 30 days — set the coupon's own period instead.
+    await db(`profiles?id=eq.${user.id}`, { method: 'PATCH', body: { plan_expires_at: expires, renewal_reminder_for: null }, prefer: 'return=minimal' });
+    await db(`subscriptions?id=eq.${act.subscription_id}`, { method: 'PATCH', body: { expires_at: expires }, prefer: 'return=minimal' });
+  } catch (e) {
+    await drop().catch(() => {});
+    throw e;
+  }
+
+  const until = expires ? `valid until ${T.date(expires)}` : 'no expiry';
+  await notify(user.id, 'plan', `${plan.name} unlocked`, `${coupon.label} — ${until}. PLUS, PRO and ULTRA features are all included.`);
   await sendEmail({
     to: profile?.email || user.email,
     userId: user.id,
     kind: 'plan_activated',
-    template: T.planActivated({ name: profile?.full_name, planName: plan.name, expiresAt: act.expires_at, renewal: act.renewal }),
+    template: T.planActivated({ name: profile?.full_name, planName: plan.name, expiresAt: expires, renewal: false }),
   });
-  return json({ ok: true, plan: plan.id, expiresAt: act.expires_at });
+  return json({ ok: true, plan: plan.id, kind: coupon.kind, months: coupon.months, expiresAt: expires });
 });
 
 // CORS preflight from the FLARE EDIT Windows app.
