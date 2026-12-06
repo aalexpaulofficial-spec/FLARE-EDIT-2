@@ -404,3 +404,20 @@ body:has(.ad) { background: #141414; }
   .ad-tiers__act > .ad-chip,
   .ad-tiers__act > .lp-btn { width: 92px; }
 }
+
+/* Profile: full name view / edit */
+.ad-name { display: inline-flex; align-items: center; gap: 12px; min-width: 0; }
+.ad-name__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ad-name-form { display: grid; justify-items: end; gap: 6px; width: 100%; }
+.ad-name-form input[aria-invalid='true'] { box-shadow: inset 0 0 0 1.5px #ff6b7d; }
+.ad-name-form input:disabled { opacity: 0.6; }
+.ad-name-form__err { font-size: 12.5px; color: #ff8a98; text-align: right; }
+.ad-crash { display: grid; justify-items: center; gap: 10px; max-width: 360px; padding: 28px; border-radius: 20px; text-align: center; background: #1b1b1b; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.ad-crash b { color: #fff; font-weight: 500; }
+.ad-crash span { font-size: 13.5px; color: #9a9a9a; }
+@media (max-width: 640px) {
+  .ad-name-form { justify-items: stretch; }
+  .ad-name-form .ad-inline { justify-content: flex-start; }
+  .ad-name-form .ad-inline input { flex: 1 1 100%; width: auto; }
+  .ad-name-form__err { text-align: left; }
+}

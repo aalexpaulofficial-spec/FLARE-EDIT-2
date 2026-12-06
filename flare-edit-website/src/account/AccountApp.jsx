@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Component, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PlanArt from '../components/PlanArt.jsx';
 import { supabase, authConfigured } from '../lib/supabase.js';
 import { isDesktop, webOrigin, openExternal, desktopAuthRedirect, cancelDesktopAuth } from '../lib/platform.js';
@@ -806,6 +806,128 @@ function StatusPill({ status }) {
   return <span className={`acc-status acc-status--${status}`}>{label}</span>;
 }
 
+const NAME_MIN = 2;
+const NAME_MAX = 80;
+function checkName(raw) {
+  const v = String(raw || '').trim().replace(/\s+/g, ' ');
+  if (!v) return { error: 'Please enter your full name.' };
+  if (v.length < NAME_MIN) return { error: `Your name needs at least ${NAME_MIN} characters.` };
+  if (v.length > NAME_MAX) return { error: `Your name can be at most ${NAME_MAX} characters.` };
+  if (/[<>{}\\]|[\u0000-\u001f\u007f]/.test(v)) return { error: 'Please use letters, spaces and common punctuation only.' };
+  if (!/\p{L}/u.test(v)) return { error: 'Your name should include at least one letter.' };
+  return { value: v };
+}
+
+/**
+ * Full-name row of the profile settings: view ⇄ edit form. Every text sits in its own element so
+ * browser translation / extensions that wrap text nodes can't break React's update (that used to
+ * blank the whole page when Edit was clicked).
+ */
+function ProfileName({ value, onSave }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(value);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const open = () => {
+    setDraft(value);
+    setError('');
+    setEditing(true);
+  };
+  const cancel = () => {
+    if (saving) return;
+    setEditing(false);
+    setError('');
+  };
+  const submit = async (e) => {
+    e.preventDefault();
+    if (saving) return;
+    const { value: v, error: bad } = checkName(draft);
+    if (bad) return setError(bad);
+    if (v === value) return setEditing(false);
+    setSaving(true);
+    setError('');
+    try {
+      await onSave(v);
+      setEditing(false);
+    } catch (err) {
+      setError(err?.message || 'Couldn’t save your name. Please try again.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (!editing)
+    return (
+      <span className="ad-name">
+        <span className="ad-name__text">{value || 'Not set'}</span>
+        <button type="button" className="ad-textbtn" onClick={open} aria-label="Edit full name">
+          <span>Edit</span>
+        </button>
+      </span>
+    );
+  return (
+    <form className="ad-name-form" onSubmit={submit} noValidate>
+      <span className="ad-inline">
+        <input
+          value={draft}
+          onChange={(e) => {
+            setDraft(e.target.value);
+            if (error) setError('');
+          }}
+          onKeyDown={(e) => e.key === 'Escape' && cancel()}
+          maxLength={NAME_MAX + 20}
+          autoFocus
+          autoComplete="name"
+          disabled={saving}
+          aria-label="Full name"
+          aria-invalid={!!error}
+          aria-describedby={error ? 'ad-name-err' : undefined}
+          placeholder="Your full name"
+        />
+        <button type="submit" className="lp-btn lp-btn--accent ad-btn-xs" disabled={saving}>
+          <span>{saving ? 'Saving…' : 'Save'}</span>
+        </button>
+        <button type="button" className="lp-btn lp-btn--dark ad-btn-xs" onClick={cancel} disabled={saving}>
+          <span>Cancel</span>
+        </button>
+      </span>
+      {error && (
+        <span id="ad-name-err" className="ad-name-form__err" role="alert">
+          {error}
+        </span>
+      )}
+    </form>
+  );
+}
+
+/** Keeps a rendering error from blanking the whole dashboard. */
+class DashboardBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { failed: false };
+  }
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(error) {
+    console.error('[dashboard]', error);
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <div className="acc-dash acc-dash--loading">
+        <div className="ad-crash" role="alert">
+          <b>Something went wrong showing your dashboard.</b>
+          <span>Your account and data are safe.</span>
+          <button type="button" className="lp-btn lp-btn--accent lp-btn--sm" onClick={() => location.reload()}>
+            Reload dashboard
+          </button>
+        </div>
+      </div>
+    );
+  }
+}
+
 export function Dashboard({ session, demo }) {
   const [acc, setAcc] = useState(null);
   const [payments, setPayments] = useState([]);
@@ -815,8 +937,6 @@ export function Dashboard({ session, demo }) {
   const [missing, setMissing] = useState(false); // Auth account exists but its profiles row doesn't
   const [busy, setBusy] = useState(null); // plan id | 'coupon' | 'name' | 'pw'
   const [flash, setFlash] = useState(null);
-  const [name, setName] = useState('');
-  const [editing, setEditing] = useState(false);
   const [code, setCode] = useState('');
   const autoBuy = useRef(false);
   const sb = supabase();
@@ -825,7 +945,6 @@ export function Dashboard({ session, demo }) {
   const load = useCallback(async () => {
     if (demo) {
       setAcc(demo.acc);
-      setName(demo.acc.full_name || '');
       setPayments(demo.payments);
       setNotes(demo.notes);
       setReads(new Set(demo.reads));
@@ -847,7 +966,6 @@ export function Dashboard({ session, demo }) {
       }
       setMissing(false);
       setAcc(a);
-      setName(a.full_name || '');
       setPayments(p.data || []);
       setNotes(n.data || []);
       setReads(new Set((r.data || []).map((x) => x.notification_id)));
@@ -904,15 +1022,17 @@ export function Dashboard({ session, demo }) {
     await sb.from('notification_reads').upsert(fresh.map((id) => ({ user_id: uid, notification_id: id })), { onConflict: 'user_id,notification_id', ignoreDuplicates: true });
   };
 
-  const saveName = async () => {
-    const v = name.trim().replace(/\s+/g, ' ');
-    if (v.length < 2 || v.length > 80) return setFlash({ kind: 'error', text: 'Enter a name between 2 and 80 characters.' });
-    setBusy('name');
-    const { error } = await sb.from('profiles').update({ full_name: v }).eq('id', uid);
-    setBusy(null);
-    if (error) return setFlash({ kind: 'error', text: friendly(error) });
-    setEditing(false);
-    setAcc((a) => ({ ...a, full_name: v }));
+  /** Save a new full name to Supabase (RLS: own row only), then refresh the dashboard. Throws a readable error. */
+  const saveName = async (v) => {
+    if (demo) {
+      setAcc((x) => ({ ...x, full_name: v }));
+    } else {
+      const { data, error } = await sb.from('profiles').update({ full_name: v }).eq('id', uid).select('full_name').maybeSingle();
+      if (error) throw new Error(friendly(error));
+      if (!data) throw new Error('Your profile could not be updated. Please sign in again and retry.');
+      setAcc((x) => ({ ...x, full_name: data.full_name }));
+      await load();
+    }
     setFlash({ kind: 'ok', text: 'Name updated.' });
   };
 
@@ -1359,30 +1479,7 @@ export function Dashboard({ session, demo }) {
             <div>
               <dt>Full name</dt>
               <dd>
-                {editing ? (
-                  <span className="ad-inline">
-                    <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoFocus onKeyDown={(e) => e.key === 'Enter' && saveName()} aria-label="Full name" />
-                    <button className="lp-btn lp-btn--accent ad-btn-xs" onClick={saveName} disabled={busy === 'name'}>
-                      Save
-                    </button>
-                    <button
-                      className="lp-btn lp-btn--dark ad-btn-xs"
-                      onClick={() => {
-                        setEditing(false);
-                        setName(acc.full_name || '');
-                      }}
-                    >
-                      Cancel
-                    </button>
-                  </span>
-                ) : (
-                  <>
-                    {acc.full_name || '—'}
-                    <button className="ad-textbtn" onClick={() => setEditing(true)}>
-                      Edit
-                    </button>
-                  </>
-                )}
+                <ProfileName key={acc.id} value={acc.full_name || ''} onSave={saveName} />
               </dd>
             </div>
           </dl>
@@ -1576,7 +1673,11 @@ export default function AccountApp() {
   const urlError = params().get('error_description');
 
   // Local preview of the dashboard with sample data (dev server only — removed from production builds).
-  if (import.meta.env.DEV && params().get('view') === 'demo') return <Dashboard session={demoData().session} demo={demoData()} />;
+  if (import.meta.env.DEV && params().get('view') === 'demo') return (
+      <DashboardBoundary>
+        <Dashboard session={demoData().session} demo={demoData()} />
+      </DashboardBoundary>
+    );
 
   if (!authConfigured())
     return (
@@ -1597,7 +1698,12 @@ export default function AccountApp() {
       </div>
     );
 
-  if (view === 'dashboard' && session) return <Dashboard key={session.user.id} session={session} />;
+  if (view === 'dashboard' && session)
+    return (
+      <DashboardBoundary key={session.user.id}>
+        <Dashboard session={session} />
+      </DashboardBoundary>
+    );
 
   return (
     <AuthShell>

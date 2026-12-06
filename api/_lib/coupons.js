@@ -22,11 +22,14 @@ export const COUPONS = {
 };
 
 /**
- * Administrator accounts (SHA-256 of the lower-case email, so addresses aren't published).
- * More can be added without a code change through the ADMIN_EMAILS environment variable
- * (comma-separated addresses).
+ * The ONLY FLARE EDIT administrator accounts (SHA-256 of the lower-case email, so the addresses
+ * aren't published). There is deliberately no environment-variable or database route to add more:
+ * changing this list needs a code change and deploy.
  */
-const ADMIN_EMAIL_SHA256 = [];
+const ADMIN_EMAIL_SHA256 = Object.freeze([
+  '0decb2a5822a0868816fa066b614d2bd8748cacf1866c81e1f5648c37c7d2a78',
+  'd55d33759332efeaa3372c1c01d42fcd491588d1ed2d8e284a9d0b8307c86ad3',
+]);
 
 export const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 export const normCode = (code) => String(code || '').trim().toUpperCase();
@@ -35,15 +38,15 @@ export const couponFor = (code) => {
   return COUPONS[hash] ? { hash, ...COUPONS[hash] } : null;
 };
 
-/** Verified email + on the administrator list. */
+/**
+ * Is this Supabase Auth user an administrator? `user` must come from requireUser(), i.e. from
+ * Supabase Auth's /auth/v1/user for the caller's own access token — never from anything the
+ * browser typed. The email must be confirmed by Supabase and be on ADMIN_EMAIL_SHA256.
+ */
 export function isAdmin(user) {
   const email = String(user?.email || '').trim().toLowerCase();
-  if (!email || !(user.email_confirmed_at || user.confirmed_at)) return false;
-  const fromEnv = String(process.env.ADMIN_EMAILS || '')
-    .split(',')
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean);
-  return fromEnv.includes(email) || ADMIN_EMAIL_SHA256.includes(sha256(email));
+  if (!user?.id || !email || !(user.email_confirmed_at || user.confirmed_at)) return false;
+  return ADMIN_EMAIL_SHA256.includes(sha256(email));
 }
 
 export function addMonths(from, months) {
