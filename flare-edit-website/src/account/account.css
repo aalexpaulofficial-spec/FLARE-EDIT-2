@@ -509,7 +509,11 @@ body {
 .acc-restore { max-width: 440px; }
 .acc-restore p b { color: #fff; font-weight: 600; word-break: break-all; }
 .acc-restore .acc-field { text-align: left; }
-.acc-restore .acc-link { justify-self: center; }
+.acc-restore .acc-link { justify-self: center; padding: 6px 14px; border-radius: 999px; color: rgba(255, 255, 255, 0.72); font-weight: 500; font-size: 14px; transition: color 0.2s, background 0.2s; }
+.acc-restore .acc-link:hover { color: #fff; background: rgba(255, 255, 255, 0.06); text-decoration: none; }
+.acc-restore .acc-submit:disabled { opacity: 1; cursor: progress; filter: saturate(0.85) brightness(0.92); }
+.acc-restore .acc-submit .acc-spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.35); border-top-color: #fff; animation: acc-spin 0.8s linear infinite; }
+@keyframes acc-spin { to { transform: rotate(360deg); } }
 
 /* Windows app: cancel a Google sign-in that's waiting in the browser. */
 .acc-google-cancel {

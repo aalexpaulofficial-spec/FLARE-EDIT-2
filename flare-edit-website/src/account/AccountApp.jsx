@@ -792,9 +792,9 @@ function RestoreProfile({ session, onRestored, onSignOut }) {
         <Field label="Full name" value={name} onChange={setName} error={err} autoComplete="name" placeholder="Your full name" maxLength={80} autoFocus />
         <button className="acc-submit" disabled={busy}>
           {busy ? 'Restoring…' : 'Restore my profile'}
-          <Svg d={I.arrow} />
+          {busy ? <span className="acc-spin" aria-hidden="true" /> : <Svg d={I.arrow} />}
         </button>
-        <button type="button" className="acc-link" onClick={onSignOut}>
+        <button type="button" className="acc-link" onClick={onSignOut} disabled={busy}>
           Sign out
         </button>
       </form>
@@ -937,12 +937,12 @@ function ProjectsCard({ userId, version }) {
       .then(setList)
       .catch(() => setList([]));
   }, [userId]);
-  const open = (id) => `/editor.html?v=${version}&project=${encodeURIComponent(id)}`;
+  const open = (id) => `/editor.html?v=${version === 'lionz' ? 'free' : version}&project=${encodeURIComponent(id)}`;
   return (
     <section className="ad-card ad-projects" aria-labelledby="ad-prj-h">
       <div className="ad-cardhead">
         <h2 id="ad-prj-h">Your projects</h2>
-        <a className="lp-btn lp-btn--accent lp-btn--sm" href={`/editor.html?v=${version}&new=1`}>
+        <a className="lp-btn lp-btn--accent lp-btn--sm" href={`/editor.html?v=${version === 'lionz' ? 'free' : version}&new=1`}>
           + New project
         </a>
       </div>
@@ -1277,7 +1277,7 @@ export function Dashboard({ session, demo }) {
         </div>
       )}
       <div className="ad-actions">
-        <a className="lp-btn lp-btn--accent lp-btn--sm" href={`/editor.html?v=${current.id}`} aria-label={`Enter Studio — open the ${current.name} editor`}>
+        <a className="lp-btn lp-btn--accent lp-btn--sm" href={`/editor.html?v=${current.id === 'lionz' ? 'free' : current.id}`} aria-label={`Enter Studio — open the ${current.name} editor`}>
           ENTER STUDIO
           <Svg d={I.arrow} size={14} />
         </a>
@@ -1446,7 +1446,8 @@ export function Dashboard({ session, demo }) {
                         {period === 'yearly'
                           ? `Save ${fmtIn(yearlyDeal(p.id, cur).saved, cur)} (${yearlyDeal(p.id, cur).pct}%) vs 12 × monthly`
                           : `or ${fmtIn(priceIn(p.id, 'yearly', cur), cur)} a year`}
-                        {' · '}
+                      </small>
+                      <small className="ad-tiers__alt">
                         {cur === 'INR' ? `${fmtUSD(priceIn(p.id, period, 'USD'))} in USD` : `${fmtIn(priceIn(p.id, period, 'INR'), 'INR')} in INR`}
                       </small>
                     </>
@@ -1632,7 +1633,7 @@ export function Dashboard({ session, demo }) {
                 </div>
               )}
             </div>
-            <a className="lp-btn lp-btn--accent ad-nav__cta" href={`/editor.html?v=${current.id}`} aria-label="Enter Studio — open the editor">
+            <a className="lp-btn lp-btn--accent ad-nav__cta" href={`/editor.html?v=${current.id === 'lionz' ? 'free' : current.id}`} aria-label="Enter Studio — open the editor">
               ENTER STUDIO
             </a>
             <button className="ad-avatar" onClick={() => setTab('settings')} aria-label="Settings" title={displayName}>

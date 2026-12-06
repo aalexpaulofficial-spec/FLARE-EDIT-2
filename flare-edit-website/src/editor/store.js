@@ -18,6 +18,12 @@ export const trackAccepts = (track, kind) =>
   track.kind === 'video' ? LAYER_KINDS.has(kind) : track.kind === 'audio' ? kind === 'audio' : track.kind === 'text' ? kind === 'text' : false;
 
 const urlVersion = new URLSearchParams(location.search).get('v');
+// Old links used the internal plan ID — show the public name in the address bar instead.
+if (urlVersion === 'lionz') {
+  const u = new URL(location.href);
+  u.searchParams.set('v', 'free');
+  history.replaceState(history.state, '', u);
+}
 // Owned plan = the signed-in user's effective plan from Supabase (loaded in main.jsx before the editor mounts).
 function ownedTierNow() {
   return getAccessTier();

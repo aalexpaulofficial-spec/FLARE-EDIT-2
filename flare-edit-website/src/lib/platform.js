@@ -38,6 +38,13 @@ export async function openLegal(slug) {
     window.open(`/legal/${slug}`, '_blank', 'noopener');
     return;
   }
+  // The app opens it natively (same WebView2 settings as the main window — see open_legal in lib.rs).
+  try {
+    await (await import('@tauri-apps/api/core')).invoke('open_legal', { doc: slug });
+    return;
+  } catch (e) {
+    console.warn('open_legal', e);
+  }
   const { WebviewWindow, getAllWebviewWindows } = await import('@tauri-apps/api/webviewWindow');
   const url = `/legal.html?doc=${encodeURIComponent(slug)}`;
   for (const old of await getAllWebviewWindows()) if (old.label.startsWith('legal-')) old.close().catch(() => {});

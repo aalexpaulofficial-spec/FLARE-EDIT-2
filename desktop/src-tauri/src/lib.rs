@@ -15,7 +15,36 @@
 mod auth;
 mod editor_update;
 
-use tauri::Manager;
+use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
+
+/// Open a legal document (terms, privacy, eula, …) in its own window. Created here rather than from
+/// JavaScript so it gets the main window's WebView2 browser arguments — on Windows a webview with
+/// different arguments can't share the app's WebView2 profile and silently fails to open.
+#[tauri::command]
+async fn open_legal(app: tauri::AppHandle, doc: String) -> Result<(), String> {
+    if doc.is_empty() || doc.len() > 40 || !doc.chars().all(|c| c.is_ascii_lowercase() || c == '-') {
+        return Err("unknown document".into());
+    }
+    for (label, w) in app.webview_windows() {
+        if label.starts_with("legal-") {
+            let _ = w.close();
+        }
+    }
+    let args = app.config().app.windows.iter().find(|w| w.label == "main").and_then(|w| w.additional_browser_args.clone());
+    let label = format!("legal-{}", std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0));
+    let mut b = WebviewWindowBuilder::new(&app, label, WebviewUrl::App(format!("legal.html?doc={doc}").into()))
+        .title("FLARE EDIT — Legal")
+        .inner_size(980.0, 760.0)
+        .min_inner_size(420.0, 400.0)
+        .center()
+        .background_color(tauri::window::Color(20, 20, 20, 255));
+    if let Some(a) = args {
+        b = b.additional_browser_args(&a);
+    }
+    let w = b.build().map_err(|e| e.to_string())?;
+    let _ = w.set_focus();
+    Ok(())
+}
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -40,6 +69,7 @@ pub fn run() {
             auth::auth_listen,
             auth::auth_take,
             auth::auth_cancel,
+            open_legal,
             editor_update::editor_update_status,
             editor_update::editor_update_check,
             editor_update::editor_update_ready,

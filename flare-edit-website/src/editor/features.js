@@ -6,7 +6,9 @@ export const EDITIONS = [
   { id: 'ultra', v: 'V4', tier: 4, name: 'FLARE EDIT ULTRA', short: 'ULTRA', tagline: 'AI Creative Studio', colors: ['#7B4DFF', '#C44BD8', '#FF7FC8'], accent: '#F6B0E6' },
 ];
 
-export const editionById = (id) => EDITIONS.find((e) => e.id === id) || EDITIONS[3];
+/** Public name used in links (?v=free|plus|pro|ultra); "lionz" is only the internal plan ID. */
+export const editionSlug = (id) => (id === 'lionz' ? 'free' : id);
+export const editionById = (id) => EDITIONS.find((e) => e.id === (id === 'free' ? 'lionz' : id)) || EDITIONS[3];
 export const editionByTier = (tier) => EDITIONS.find((e) => e.tier === tier);
 
 /** Minimum tier for every gated capability. */

@@ -4,7 +4,7 @@ import {
 } from './store.js';
 import { timeStore } from './timeStore.js';
 import { engine } from './engine/engine.js';
-import { FEATURE_TIER, FEATURE_LABEL, MAX_VIDEO_TRACKS, editionById, editionByTier, canUse } from './features.js';
+import { FEATURE_TIER, FEATURE_LABEL, MAX_VIDEO_TRACKS, editionById, editionByTier, editionSlug, canUse } from './features.js';
 import { effectById, transitionById, TITLE_TEMPLATES, SPLIT_LAYOUTS, MASK_DEFAULTS, getMasks } from './library.js';
 import { splitById, polyBox, emptySlot } from './splits.js';
 import { filterById } from './engine/filters.js';
@@ -39,7 +39,7 @@ export function setVersion(id) {
   }
   setUI({ version: e.id, modal: null });
   const url = new URL(location.href);
-  url.searchParams.set('v', e.id);
+  url.searchParams.set('v', editionSlug(e.id));
   history.replaceState(null, '', url);
   toast(`${e.name} active`, e.tagline);
   return true;
