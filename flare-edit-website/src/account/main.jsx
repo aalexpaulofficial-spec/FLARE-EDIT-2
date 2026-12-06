@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import AccountApp from './AccountApp.jsx';
-import { installDesktopLinks, listenForAuthCallback } from '../lib/platform.js';
+import { installDesktopLinks, listenForAuthCallback, isDesktop } from '../lib/platform.js';
 import '../styles/global.css';
 import './account.css';
 
@@ -22,3 +22,7 @@ createRoot(document.getElementById('root')).render(
     <AccountApp />
   </StrictMode>,
 );
+
+// Windows app: the dashboard is the first page it opens, so app/editor update checks run here too
+// (and confirm the active editor build started, which stops the automatic rollback).
+if (isDesktop()) setTimeout(() => import('../desktop/updates.js').then((m) => m.checkForUpdates()), 1200);

@@ -3,6 +3,37 @@ import react from '@vitejs/plugin-react';
 import { resolve } from 'node:path';
 import { existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { execSync } from 'node:child_process';
+
+/**
+ * Build identity shared by the website and the Windows app's editor updates:
+ *   build = "YYYYMMDD.HHMMSS-<commit>" (sortable — a later build always compares greater).
+ * Exposed to the code as __FE_BUILD__ and published as /version.json (never cached).
+ */
+const SHELL_API = 1; // bump only when the editor needs a newer Windows app (native) to run
+function buildInfo() {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  const stamp = `${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}.${p(d.getUTCHours())}${p(d.getUTCMinutes())}${p(d.getUTCSeconds())}`;
+  let sha = (process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7);
+  if (!sha) {
+    try {
+      sha = execSync('git rev-parse --short=7 HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+    } catch {
+      sha = 'local';
+    }
+  }
+  return { build: `${stamp}-${sha}`, time: d.toISOString(), shellApi: SHELL_API };
+}
+function versionFile(info) {
+  return {
+    name: 'flare-version-file',
+    apply: 'build',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'version.json', source: `${JSON.stringify(info, null, 2)}\n` });
+    },
+  };
+}
 
 const API_DIR = resolve(import.meta.dirname, '..', 'api');
 
@@ -56,8 +87,10 @@ export default defineConfig(({ mode }) => {
   const all = loadEnv(mode, import.meta.dirname, '');
   for (const [k, v] of Object.entries(all)) if (process.env[k] === undefined) process.env[k] = v;
 
+  const info = buildInfo();
   return {
-    plugins: [react(), vercelApiDev()],
+    define: { __FE_BUILD__: JSON.stringify(info) },
+    plugins: [react(), vercelApiDev(), versionFile(info)],
     server: { port: 5173, open: false },
     optimizeDeps: { exclude: ['@huggingface/transformers'] },
     build: {

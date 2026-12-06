@@ -4,6 +4,8 @@ import { EDITIONS } from '../features.js';
 import { setVersion, tier, requireFeature, requireTier } from '../actions.js';
 import { planById, fmtUSD } from '../billing.js';
 import { RES } from './Modals.jsx';
+import { BUILD } from '../../lib/buildinfo.js';
+const BUILD_LABEL = BUILD.build === 'dev' ? 'dev' : BUILD.build.slice(0, 8).replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
 
 /** Kept for the "All tools" panel. */
 export const MAIN_TOOLS = [
@@ -287,6 +289,18 @@ function Settings({ onClose }) {
         }}
       >
         Keyboard shortcuts <kbd>?</kbd>
+      </button>
+      <div className="stg__sep" />
+      <h4 className="stg__grp">About</h4>
+      <button
+        type="button"
+        className="stg__row"
+        onClick={() => {
+          setUI({ modal: { type: 'about' } });
+          onClose();
+        }}
+      >
+        About &amp; Check for Updates <span className="stg__ver">{BUILD_LABEL}</span>
       </button>
     </div>
   );

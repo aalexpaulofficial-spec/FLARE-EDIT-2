@@ -290,3 +290,19 @@ a {
     transform: none;
   }
 }
+
+/* Windows app update card (also on the account dashboard, where the app opens) */
+.fe-update {
+  position: fixed; right: 18px; bottom: 18px; z-index: 10001; width: 340px; display: grid; gap: 10px; padding: 16px 16px 14px;
+  border-radius: 14px; background: #1f2122; color: #f4f4f5; font: 13px/1.5 Inter, system-ui, sans-serif;
+  box-shadow: inset 0 0 0 1px rgba(255, 122, 26, 0.18), 0 20px 50px -18px rgba(0, 0, 0, 0.8);
+}
+.fe-update__title { font-weight: 600; font-size: 14px; }
+.fe-update__text { margin: 0; color: #a1a3a5; }
+.fe-update__bar { height: 3px; border-radius: 3px; background: #2a2c2e; overflow: hidden; }
+.fe-update__bar i { display: block; width: 0; height: 100%; background: var(--fe-grad, linear-gradient(100deg, #ff2d2d 0%, #ff6a1a 50%, #ffc21a 100%)); transition: width 0.2s; }
+.fe-update__row { display: flex; justify-content: flex-end; gap: 8px; }
+.fe-update button { height: 32px; padding: 0 14px; border: 0; border-radius: 8px; font: 600 12.5px Inter, sans-serif; cursor: pointer; }
+.fe-update__later { background: #2a2c2e; color: #f4f4f5; }
+.fe-update__now { background: var(--fe-grad, linear-gradient(100deg, #ff2d2d 0%, #ff6a1a 50%, #ffc21a 100%)); color: #0e0f0a; }
+.fe-update button:disabled { opacity: 0.6; cursor: default; }

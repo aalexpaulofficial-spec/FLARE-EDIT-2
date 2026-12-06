@@ -15,6 +15,8 @@ import { timeStore, FPS, setFPS } from './timeStore.js';
 import { editionById } from './features.js';
 import { update } from './store.js';
 import { loadSampleProject } from './sample.js';
+import { BUILD, isNewerBuild, latestWebBuild } from '../lib/buildinfo.js';
+import { isDesktop } from '../lib/platform.js';
 import { startAutosave, restoreFromUrl, listProjects, isDirty, saveProject, flush, createProject } from './projects.js';
 
 /** Start-up: reopen ?project=…, else show Recent Projects when there are any, else the sample project. */
@@ -156,6 +158,23 @@ export default function EditorApp() {
       }
     };
     window.addEventListener('keydown', onSave, true);
+    // Website: when a newer editor is deployed while this tab is open, offer a reload (projects are
+    // saved first). The Windows app gets editor updates through its own signed update channel.
+    let webUpdateIv = 0;
+    let offered = '';
+    const checkWeb = () =>
+      latestWebBuild().then((v) => {
+        if (!v || !isNewerBuild(v.build, BUILD.build) || offered === v.build) return;
+        offered = v.build;
+        toast('A new version of FLARE EDIT is ready', 'Reload to get the latest tools and fixes — your project is saved first.', 'info', {
+          duration: 60000,
+          action: { label: 'Reload', run: () => flush().then(() => location.reload()) },
+        });
+      });
+    if (!isDesktop() && !import.meta.env.DEV) {
+      webUpdateIv = setInterval(checkWeb, 10 * 60 * 1000);
+      window.addEventListener('focus', checkWeb);
+    }
     const wanted = editionById(new URLSearchParams(location.search).get('v') || '');
     if (new URLSearchParams(location.search).get('v') && wanted.tier > (getUI().owned || 0)) setUI({ modal: { type: 'upgrade', label: wanted.name, edition: wanted.id } });
     // In-app notifications: surface the newest unread announcement / new feature.
@@ -194,6 +213,8 @@ export default function EditorApp() {
     return () => {
       window.removeEventListener('beforeunload', warn);
       window.removeEventListener('keydown', onSave, true);
+      clearInterval(webUpdateIv);
+      window.removeEventListener('focus', checkWeb);
       window.removeEventListener('focus', recheck);
       clearInterval(iv);
     };

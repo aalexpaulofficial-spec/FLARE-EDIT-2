@@ -1,11 +1,11 @@
 {
-  "version": "1.0.6",
-  "notes": "FLARE EDIT 1.0.6: new editor toolbar, AI Tools on/off switches, section-by-section Render Preview with live progress, quality fixes, and USD Monthly/Yearly plans.",
-  "pub_date": "2026-12-04T20:44:02.437Z",
+  "version": "1.0.7",
+  "notes": "FLARE EDIT 1.0.7: Save and Recent Projects with autosave, 176 new transitions, new lower thirds, opening titles and end credits, 46 photo slideshow animations, plan-based libraries and AI tools, drag-to-zoom timeline, USD and INR pricing, and live editor updates without reinstalling.",
+  "pub_date": "2026-12-06T17:02:20.097Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUpUdFFZNk5zR3hDeXA0YXVPL1FXSmxOQkgzcnp4VjE1U0RLTEVycE5hRnVMOS8veW1SSGJFT3EyRkFnS0p1RzYyZDhNMi9aMEJ3YkxwLzNtY2Jtd3dNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NDE2OTk2CWZpbGU6RkxBUkUgRURJVF8xLjAuNl94NjQtc2V0dXAuZXhlCXZlcnNpb246MS4wLjYKQnR0dmtZUlVKTVlqQy9lZFBVS3haVEsrUVR4bEdHTFJBVzF3MHk3OHg4eHRmMzR5VTBoTC9JYUduazlnVVVXcmtCNC9Jenk1NjNUb0Z4cVFHZDFEQUE9PQo=",
-      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.6_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUJpZy94S3NUM0FUckZYOXBEekpvblVVV2d0cjNaV0xpd1JncVZkTUhrSWY1emMzTXUvQzFLcEpCZ2NUbkQ5VDR0MC85VWRMTVZvM3lreUh6dFpuZkFnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NTc2MzcwCWZpbGU6RkxBUkUgRURJVF8xLjAuN194NjQtc2V0dXAuZXhlCXZlcnNpb246MS4wLjcKVDMwd05kR3ppczFxenVkOHdjTGsrUE1NSENIVGdIajl6eXNmemhDK3NYcE9Gdnk4S1lGQXdPNlJFM0NGK29DUG1qanJxODJlOG02RldrMTdoVWNRQ2c9PQo=",
+      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.7_x64-setup.exe"
     }
   }
 }
