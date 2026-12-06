@@ -4,7 +4,7 @@
  * (which includes PLUS and PRO); the plan the browser sends is ignored.
  *   admin code  → permanent access, administrators only
  *   timed codes → 12 or 6 months from redemption (stacked on top of ULTRA time already owned)
- * Each account can use each code once.
+ * Each account can use each code once, and each code only for its first `maxUses` accounts.
  */
 import { preflight, handle, json, readJson, HttpError } from './_lib/http.js';
 import { requireUser, getPlan, getProfile, rpc, db, notify } from './_lib/supabase.js';
@@ -24,6 +24,9 @@ export const POST = handle(async (request) => {
 
   const used = await db(`coupon_redemptions?user_id=eq.${user.id}&code_hash=eq.${coupon.hash}&select=id&limit=1`);
   if (used.length) throw new HttpError(409, 'You have already used this coupon code on this account.');
+  const LIMIT_MSG = 'This coupon code has reached its limit and can’t be used any more.';
+  const taken = await db(`coupon_redemptions?code_hash=eq.${coupon.hash}&select=user_id`);
+  if (new Set(taken.map((r) => r.user_id)).size >= coupon.maxUses) throw new HttpError(409, LIMIT_MSG);
 
   const plan = await getPlan(COUPON_PLAN);
   if (!plan) throw new HttpError(500, 'Plan not available.');
@@ -43,6 +46,14 @@ export const POST = handle(async (request) => {
   if (rows[0]?.id !== mine.id) {
     await drop();
     throw new HttpError(409, 'You have already used this coupon code on this account.');
+  }
+  // Same for the code's total limit: count accounts in redemption order; if this one landed past
+  // the limit (two people redeeming the last place at once), the later one is refused.
+  const all = await db(`coupon_redemptions?code_hash=eq.${coupon.hash}&select=id,user_id&order=created_at.asc,id.asc`);
+  const order = [...new Set(all.map((r) => r.user_id))];
+  if (order.indexOf(user.id) >= coupon.maxUses) {
+    await drop();
+    throw new HttpError(409, LIMIT_MSG);
   }
 
   let act;

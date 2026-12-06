@@ -7,7 +7,8 @@
  *   12 months — ULTRA for 12 months from redemption, then the account returns to its correct plan.
  *   6 months  — ULTRA for 6 months from redemption, then the account returns to its correct plan.
  *
- * Each account can redeem each code once. Redemptions are recorded in coupon_redemptions; the
+ * Each account can redeem each code once, and each code works for at most `maxUses` accounts in
+ * total (admin 1, 12-month 4, 6-month 4); once they are taken, everyone else is refused. Redemptions are recorded in coupon_redemptions; the
  * activation and expiry dates are in subscriptions (source = 'coupon').
  */
 import crypto from 'node:crypto';
@@ -16,9 +17,9 @@ import { db } from './supabase.js';
 export const COUPON_PLAN = 'ultra';
 
 export const COUPONS = {
-  f1c1d8e7e56e098cb7b7369d5b46f84b78ea157ccd3168b797e82afdf0dc331d: { kind: 'admin', months: null, label: 'Administrator access' },
-  e3df49a5b12ca1aef333fc25943d3c539d8858e7888b4fc6e030130a04ecf8f9: { kind: 'timed', months: 12, label: '12-month access' },
-  a56e7ba6558054bac04cf46ca2a01b1c3b3411a2f9ccaab63e03b314c70e1c57: { kind: 'timed', months: 6, label: '6-month access' },
+  f1c1d8e7e56e098cb7b7369d5b46f84b78ea157ccd3168b797e82afdf0dc331d: { kind: 'admin', months: null, maxUses: 1, label: 'Administrator access' },
+  e3df49a5b12ca1aef333fc25943d3c539d8858e7888b4fc6e030130a04ecf8f9: { kind: 'timed', months: 12, maxUses: 4, label: '12-month access' },
+  a56e7ba6558054bac04cf46ca2a01b1c3b3411a2f9ccaab63e03b314c70e1c57: { kind: 'timed', months: 6, maxUses: 4, label: '6-month access' },
 };
 
 /**
