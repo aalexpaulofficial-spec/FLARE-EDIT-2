@@ -1,11 +1,11 @@
 {
-  "version": "1.0.8",
-  "notes": "FLARE EDIT 1.0.8: Privacy, Terms and License links now open in the Windows app, a redesigned first-launch screen, cleaner plan price layout, a refreshed Restore profile screen and tidier editor links.",
-  "pub_date": "2026-12-06T17:36:35.700Z",
+  "version": "1.0.9",
+  "notes": "FLARE EDIT 1.0.9: V2 – Free for 1 Year (FLARE EDIT PLUS free until 7 December 2027), refreshed plan cards in the editor with full features and locked items, and updated legal documents.",
+  "pub_date": "2026-12-07T12:33:38.552Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MURVQTJ1SVkrUFF6SkN1Q1hMbEFVOVp5ZStRdUlWSlhhSGRhTnFidEFIbDJlZnkyY0VRRFk5MEJHYW1VRHI0UzhzVFdqSDVYY0Rod0MvdVdUQXFhb0FNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NTc4NTM3CWZpbGU6RkxBUkUgRURJVF8xLjAuOF94NjQtc2V0dXAuZXhlCXZlcnNpb246MS4wLjgKbCsvZ2FnRFp0bkJIaUJBWGxMLzEzcGRDbXIySmptWHlvZ0N2ODY2dDFSN1dPNmcxWHJFZzJnOVhOZTBWbjAwU24zU0pRdGxXc1RQNks5S05HeUNtREE9PQo=",
-      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.8_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUhwY01HMkFoUVluTFB5ZFVQYWc2SGxvRThOUndCM3lHN0tDYlRJMHpFWXYyeUpJMDBqTlpXekdyeHN5WnVEUDcxUUYwYUptSnZHNUFna0kwWjBoMFFjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NjQ2NzkwCWZpbGU6RkxBUkUgRURJVF8xLjAuOV94NjQtc2V0dXAuZXhlCXZlcnNpb246MS4wLjkKOXRoMmliR3dGd3Y5RXA1K0VGY2tpL05GQXpjNWdod01zM1MvZTFLdytOSTB0a2ZldExCREk2ZWhWQ3BCWnBDdlZtbDdmdVp4eXJ4M0pPOHcrNi9GRGc9PQo=",
+      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.9_x64-setup.exe"
     }
   }
 }

@@ -1440,7 +1440,16 @@ export function Dashboard({ session, demo }) {
                   <small>{p.edition}</small>
                 </span>
                 <span className="ad-tiers__price">
-                  {p.usd ? (
+                  {promo && p.usd && p.tier <= current.tier ? (
+                    <>
+                      <b>
+                        <s className="ad-was">{fmtIn(price, cur)}</s>
+                        {cur === 'INR' ? '₹0' : '$0'}
+                      </b>
+                      <small>Free until {fmtDate(promo.ends_at)}</small>
+                      <small className="ad-tiers__alt">V2 – Free for 1 Year</small>
+                    </>
+                  ) : p.usd ? (
                     <>
                       <b>
                         {period === 'yearly' && <s className="ad-was">{fmtIn(yearlyDeal(p.id, cur).was, cur)}</s>}
@@ -1465,7 +1474,7 @@ export function Dashboard({ session, demo }) {
                 </span>
                 <span className="ad-tiers__act">
                   {isCurrent ? (
-                    <span className="ad-chip ad-chip--ok">Current</span>
+                    <span className="ad-chip ad-chip--ok">{promo ? 'Free · Current' : 'Current'}</span>
                   ) : isUp ? (
                     <button className="lp-btn lp-btn--accent lp-btn--sm" disabled={!!busy || !verified} onClick={() => buy(p.id, period, cur)}>
                       {busy === p.id ? 'Opening…' : 'Upgrade'}

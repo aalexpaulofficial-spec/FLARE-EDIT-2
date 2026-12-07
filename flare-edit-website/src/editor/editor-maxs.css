@@ -1511,3 +1511,13 @@
 .ed-app .aix-switch:disabled { opacity: 0.4; cursor: not-allowed; }
 .ed-app .aiq-body.is-off > *:not(.aiq-offnote) { opacity: 0.4; pointer-events: none; filter: grayscale(0.4); user-select: none; }
 .ed-app .aiq-offnote { margin: 0 0 8px; font-size: 11.5px; color: #8a8c8f; }
+
+/* V2 – Free for 1 Year notice in the plan picker */
+.prc .prc__head p.prc__promo { display: inline-block; margin: 10px auto 0; padding: 7px 14px; border-radius: 999px; font-size: 12.5px; color: #ffd9cf; background: linear-gradient(90deg, rgba(242, 68, 91, 0.16), rgba(255, 122, 61, 0.16)); border: 1px solid rgba(255, 122, 61, 0.35); }
+.prc .prc-card__inc { display: block; margin: 2px 0 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.02em; color: #e4e5e6; }
+.prc .prc-card li.is-locked { color: #6f7174; }
+.prc .prc-card li.is-locked svg { color: #6f7174; }
+.prc .prc-card li.is-locked small { font-size: 10.5px; color: #55575a; }
+.prc .prc-card--ultra.is-top { box-shadow: 0 0 0 1px rgba(255, 122, 61, 0.45), 0 18px 50px -18px rgba(255, 90, 40, 0.55); }
+.prc .prc-card:hover { transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) { .prc .prc-card:hover { transform: none; } }
