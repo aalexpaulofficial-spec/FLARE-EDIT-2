@@ -3123,6 +3123,7 @@ body.is-resizing * {
   z-index: 100;
   display: grid;
   place-items: center;
+  padding: 16px 0;
   background: rgba(8, 8, 8, 0.6);
   backdrop-filter: blur(8px);
   animation: fade-in 0.2s ease both;
@@ -3130,6 +3131,10 @@ body.is-resizing * {
 .modal {
   position: relative;
   width: min(440px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 28px;
   border-radius: 22px;
   background: linear-gradient(160deg, rgba(50, 50, 50, 0.95), rgba(20, 20, 20, 0.97));
