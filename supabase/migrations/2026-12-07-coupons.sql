@@ -16,7 +16,7 @@
 create table if not exists public.coupons (
   id          text primary key default ('coupon-' || substr(gen_random_uuid()::text, 1, 8)),
   code        text not null unique check (length(code) between 4 and 64),
-  code_hash   text generated always as (encode(sha256(convert_to(code, 'UTF8')), 'hex')) stored unique,
+  code_hash   text not null unique,                    -- SHA-256 of the code, filled in automatically
   kind        text not null default 'timed' check (kind in ('admin', 'timed')),
   months      integer check (months between 1 and 120),
   max_uses    integer not null default 1 check (max_uses >= 0),
@@ -27,10 +27,12 @@ create table if not exists public.coupons (
   constraint coupons_timed_needs_months check (kind = 'admin' or months is not null)
 );
 
--- Codes are matched in capitals without surrounding spaces, the same way the server reads what people type.
+-- Codes are matched in capitals without surrounding spaces, the same way the server reads what people type,
+-- and their SHA-256 (code_hash) is what the server looks up.
 create or replace function public.coupons_normalise() returns trigger language plpgsql as $$
 begin
   new.code := upper(btrim(new.code));
+  new.code_hash := encode(sha256(convert_to(new.code, 'UTF8')), 'hex');
   if new.kind = 'admin' then new.months := null; end if;
   new.updated_at := now();
   return new;
