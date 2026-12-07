@@ -6,6 +6,7 @@ import { scrollToId } from '../../lib/scroll.js';
 import { EditorMock, AdjustPanel, TimelineMock } from './Mock.jsx';
 import { WINDOWS_DOWNLOAD } from '../../data/desktop.js';
 import { isDesktop } from '../../lib/platform.js';
+import { usePromotion, promoDate } from '../../lib/promo.js';
 import { DOCS, legalHref } from '../../legal/docs.js';
 import './landing.css';
 import './sections.css';
@@ -100,10 +101,18 @@ function WindowsDownload() {
 export function LandingHero() {
   const enter = useEnterEditor();
   const stage = useScrollProgress();
+  const promo = usePromotion();
   return (
     <section className="lp-hero" id="top" aria-labelledby="lp-hero-title">
       <Silk />
       <div className="lp-wrap lp-hero__copy">
+        {promo && (
+          <button type="button" className="lp-promo-pill lp-in" style={{ '--i': 0 }} onClick={() => scrollToId('versions')}>
+            <b>V2 – Free for 1 Year</b>
+            <span>FLARE EDIT PLUS is free for everyone until {promoDate(promo.ends_at)}</span>
+            <Icon name="arrowRight" size={13} strokeWidth={2} />
+          </button>
+        )}
         <h1 id="lp-hero-title" className="lp-h1 lp-in" style={{ '--i': 0 }}>
           Turn every idea into
           <br />
@@ -172,6 +181,13 @@ export function Purpose() {
   );
 }
 
+const PROMISES = [
+  ['<path d="M12 3.5 14.4 9l5.6.5-4.3 3.7 1.3 5.5L12 15.8l-5 2.9 1.3-5.5L4 9.5 9.6 9z"/>', 'Free to start, forever', 'FLARE EDIT is free with no time limit — and FLARE EDIT PLUS is free for everyone for a whole year.'],
+  ['<rect x="4" y="5" width="16" height="12" rx="2.5"/><path d="M8.5 20h7M12 17v3"/>', 'Your footage stays yours', 'Videos, photos and audio are edited on your own device. We never upload them.'],
+  ['<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4.5V9h4.5"/>', 'No surprise charges', 'Pay once for 30 or 365 days. Nothing renews automatically — you decide.'],
+  ['<path d="M12 3.5 19 6v5.5c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>', 'No ads, no tracking', 'No analytics, no advertising, no selling your data. Just you and your story.'],
+];
+
 export function Showcase() {
   return (
     <section className="lp-sec lp-showcase" aria-labelledby="lp-showcase-title">
@@ -185,17 +201,28 @@ export function Showcase() {
           <p className="lp-p">Why FLAMESONE built FLARE EDIT — and what you can count on.</p>
         </Reveal>
 
-        <Reveal className="lp-quote" delay={100}>
-          <div className="lp-quote__body">
-            <h3>Our promise</h3>
+        <Reveal className="lp-promise" delay={100}>
+          <div className="lp-promise__lead">
+            <span className="lp-promise__kicker">Our promise</span>
+            <h3>
+              Every creator deserves to make something <em>unforgettable.</em>
+            </h3>
             <p>
-              FLARE EDIT exists so every creator can make videos that look and feel professional — without expensive software, powerful hardware or years of practice. Start free, and upgrade to PLUS, PRO or ULTRA from $7.99 a month.
+              Great stories shouldn’t wait for expensive software, a powerful computer or years of practice. FLARE EDIT puts cinematic transitions, premium titles, colour and AI tools in your hands — so the only limit is your imagination.
             </p>
-            <span className="lp-quote__by">The FLAMESONE team · Makers of FLARE EDIT</span>
+            <span className="lp-promise__by">The FLAMESONE team · Makers of FLARE EDIT</span>
           </div>
-          <figure className="lp-quote__photo">
-            <img src="/landing/founder.webp" alt="The founder of FLAMESONE standing beside a car" loading="lazy" width="1254" height="1254" style={{ objectPosition: '80% 50%' }} />
-          </figure>
+          <ul className="lp-promise__grid">
+            {PROMISES.map(([icon, title, text]) => (
+              <li key={title}>
+                <span className="lp-promise__ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: icon }} />
+                </span>
+                <b>{title}</b>
+                <span>{text}</span>
+              </li>
+            ))}
+          </ul>
         </Reveal>
       </div>
     </section>

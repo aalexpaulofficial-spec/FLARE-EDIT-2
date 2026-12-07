@@ -4,8 +4,28 @@
     {
       "name": "flare-edit-website",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "flare-edit-website", "run", "dev"],
+      "runtimeArgs": [
+        "--prefix",
+        "flare-edit-website",
+        "run",
+        "dev"
+      ],
       "port": 5173
+    },
+    {
+      "name": "flare-edit-website-alt",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "flare-edit-website",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5180",
+        "--strictPort"
+      ],
+      "port": 5180
     }
   ]
 }

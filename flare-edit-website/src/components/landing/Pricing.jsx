@@ -4,6 +4,7 @@ import { LegalLink } from '../../legal/LegalLink.jsx';
 import Icon from '../Icon.jsx';
 import { useToast } from '../Toast.jsx';
 import { VERSIONS, priceLabel, versionName } from '../../data/versions.js';
+import { usePromotion, promoDate } from '../../lib/promo.js';
 import { priceIn, fmtIn, yearlyDeal, yearlyPerMonth, payCurrency, setPayCurrency, PAY_METHODS } from '../../data/pricing.js';
 
 const OTHER = { USD: 'INR', INR: 'USD' };
@@ -17,20 +18,27 @@ const perMonthIn = (id, yearly, cur) =>
  * checkout routing are exactly the ones used before (src/data/versions.js, pricing.js):
  *   Free → /editor.html (sign-in enforced there), paid → /account.html?view=signup&buy=<id>.
  */
-function PlanCard({ v, level, period, cur }) {
+function PlanCard({ v, level, period, cur, promo }) {
   const price = priceLabel(v, period);
   const toast = useToast();
   const yearly = period === 'yearly';
   const alt = OTHER[cur];
   const deal = yearly ? yearlyDeal(v.id, cur) : null;
   const charge = fmtIn(priceIn(v.id, period, cur), cur);
+  const promoTiers = { lionz: 1, plus: 2, pro: 3, ultra: 4 };
+  const free = promo && promoTiers[v.id] > 1 && promoTiers[v.id] <= promoTiers[promo.plan_id]; // free right now through the promotion
   const start = () => {
+    if (free) {
+      toast(`Opening ${versionName(v)}…`, `Free for everyone until ${promoDate(promo.ends_at)} — sign in to start creating.`);
+      window.location.href = '/editor.html?v=plus';
+      return;
+    }
     toast(`Opening ${versionName(v)}…`, price.free ? 'Free forever — sign in to start creating.' : `${v.edition} · ${charge} ${yearly ? 'a year' : 'a month'} in ${cur} — secure checkout by Razorpay.`);
     window.location.href = price.free ? '/editor.html' : `/account.html?view=signup&buy=${v.id}&period=${period}&cur=${cur}`;
   };
 
   return (
-    <article className={`lp-plan ${v.featured ? 'is-featured' : ''}`} aria-labelledby={`plan-${v.id}`}>
+    <article className={`lp-plan ${v.featured ? 'is-featured' : ''} ${free ? 'is-promo' : ''}`} aria-labelledby={`plan-${v.id}`}>
       <div className="lp-plan__top">
         <span className="lp-plan__meter" aria-hidden="true">
           {[0, 1, 2, 3].map((i) => (
@@ -38,6 +46,7 @@ function PlanCard({ v, level, period, cur }) {
           ))}
         </span>
         {v.featured && <span className="lp-plan__badge">Best value</span>}
+        {free && <span className="lp-plan__badge lp-plan__badge--promo">Free for 1 year</span>}
       </div>
 
       <h3 className="lp-plan__name" id={`plan-${v.id}`}>
@@ -46,43 +55,60 @@ function PlanCard({ v, level, period, cur }) {
       </h3>
       <p className="lp-plan__desc">{v.desc}</p>
 
-      <div className="lp-plan__pricing">
-        <p className="lp-plan__was">
-          {deal ? (
-            <>
-              <s>{fmtIn(priceIn(v.id, 'monthly', cur), cur)}</s> a month on the monthly plan
-            </>
-          ) : (
-            ' '
-          )}
-        </p>
-        <div className="lp-plan__price">
-          <span className="lp-plan__amount">{price.free ? (cur === 'INR' ? '₹0' : '$0') : fmtIn(perMonthIn(v.id, yearly, cur), cur)}</span>
-          <span className="lp-plan__per">/ {price.per}</span>
-        </div>
-        <p className="lp-plan__bill">
-          {price.free ? 'Free forever · no card needed' : yearly ? `${fmtIn(priceIn(v.id, 'yearly', cur), cur)} billed yearly · 365 days` : 'Billed monthly · 30 days'}
-        </p>
-        <p className="lp-plan__inr">
-          {price.free ? (
-            'No time limit'
-          ) : (
-            <>
-              or <b>{fmtIn(priceIn(v.id, period, alt), alt)}</b> {yearly ? 'a year' : 'a month'} in {CUR_WORDS[alt]}
-            </>
-          )}
-        </p>
-        {!price.free && yearly && deal && (
-          <p className="lp-plan__deal">
-            <b>Save {fmtIn(deal.saved, cur)}</b> ({deal.pct}%) vs 12 months on the monthly plan
+      {free ? (
+        <div className="lp-plan__pricing">
+          <p className="lp-plan__was">
+            <s>{fmtIn(priceIn(v.id, period, cur), cur)}</s> {yearly ? 'a year' : 'a month'} — free for now
           </p>
-        )}
-        {price.free && <p className="lp-plan__deal lp-plan__deal--quiet">Upgrade any time — your projects come with you</p>}
-        {!price.free && !yearly && <p className="lp-plan__deal lp-plan__deal--quiet">Pay yearly and save {yearlyDeal(v.id, cur)?.pct}%</p>}
-      </div>
+          <div className="lp-plan__price">
+            <span className="lp-plan__amount">{cur === 'INR' ? '₹0' : '$0'}</span>
+            <span className="lp-plan__per">until {promoDate(promo.ends_at)}</span>
+          </div>
+          <p className="lp-plan__bill">Every account gets {v.suffix} free for a full year — no card needed.</p>
+          <p className="lp-plan__inr">Then {fmtIn(priceIn(v.id, 'monthly', cur), cur)} a month or {fmtIn(priceIn(v.id, 'yearly', cur), cur)} a year, only if you choose.</p>
+          <p className="lp-plan__deal lp-plan__deal--promo">
+            <b>V2 — free for 1 year.</b> We’ll remind you before it ends. Nothing is ever charged automatically.
+          </p>
+        </div>
+      ) : (
+        <div className="lp-plan__pricing">
+          <p className="lp-plan__was">
+            {deal ? (
+              <>
+                <s>{fmtIn(priceIn(v.id, 'monthly', cur), cur)}</s> a month on the monthly plan
+              </>
+            ) : (
+              ' '
+            )}
+          </p>
+          <div className="lp-plan__price">
+            <span className="lp-plan__amount">{price.free ? (cur === 'INR' ? '₹0' : '$0') : fmtIn(perMonthIn(v.id, yearly, cur), cur)}</span>
+            <span className="lp-plan__per">/ {price.per}</span>
+          </div>
+          <p className="lp-plan__bill">
+            {price.free ? 'Free forever · no card needed' : yearly ? `${fmtIn(priceIn(v.id, 'yearly', cur), cur)} billed yearly · 365 days` : 'Billed monthly · 30 days'}
+          </p>
+          <p className="lp-plan__inr">
+            {price.free ? (
+              'No time limit'
+            ) : (
+              <>
+                or <b>{fmtIn(priceIn(v.id, period, alt), alt)}</b> {yearly ? 'a year' : 'a month'} in {CUR_WORDS[alt]}
+              </>
+            )}
+          </p>
+          {!price.free && yearly && deal && (
+            <p className="lp-plan__deal">
+              <b>Save {fmtIn(deal.saved, cur)}</b> ({deal.pct}%) vs 12 months on the monthly plan
+            </p>
+          )}
+          {price.free && <p className="lp-plan__deal lp-plan__deal--quiet">Upgrade any time — your projects come with you</p>}
+          {!price.free && !yearly && <p className="lp-plan__deal lp-plan__deal--quiet">Pay yearly and save {yearlyDeal(v.id, cur)?.pct}%</p>}
+        </div>
+      )}
 
       <button className={`lp-btn ${v.featured ? 'lp-btn--accent' : 'lp-btn--dark'} lp-plan__btn`} onClick={start}>
-        {price.free ? 'Start free' : `Get ${v.suffix}`}
+        {free ? `Get ${v.suffix} free` : price.free ? 'Start free' : `Get ${v.suffix}`}
         <Icon name="arrowRight" size={15} strokeWidth={1.9} className="arrow" />
       </button>
 
@@ -99,12 +125,24 @@ function PlanCard({ v, level, period, cur }) {
             {f}
           </li>
         ))}
+        {v.locked?.map((f) => (
+          <li key={f} className="is-locked">
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="3.5" y="7" width="9" height="6.5" rx="1.6" />
+              <path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7" />
+            </svg>
+            <span>
+              {f} <small>· higher plan</small>
+            </span>
+          </li>
+        ))}
       </ul>
     </article>
   );
 }
 
 export default function Pricing() {
+  const promo = usePromotion();
   const [period, setPeriod] = useState('monthly');
   const [cur, setCur] = useState(payCurrency);
   const pickCur = (c) => (setCur(c), setPayCurrency(c));
@@ -147,7 +185,7 @@ export default function Pricing() {
         <div className="lp-plans">
           {VERSIONS.map((v, i) => (
             <Reveal key={v.id} className="lp-plans__cell" delay={i * 90}>
-              <PlanCard v={v} level={i} period={period} cur={cur} />
+              <PlanCard v={v} level={i} period={period} cur={cur} promo={promo} />
             </Reveal>
           ))}
         </div>

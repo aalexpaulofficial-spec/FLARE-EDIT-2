@@ -1,0 +1,46 @@
+/**
+ * The promotion running now (Supabase › promotions — e.g. "FLARE EDIT PLUS free for 1 year"), or null.
+ * The website shows a promotion only when Supabase confirms it is running, so it never advertises
+ * access the account system doesn't actually give. Accounts get the plan through get_my_account().
+ */
+import { useEffect, useState } from 'react';
+import { supabase, authConfigured } from './supabase.js';
+
+const TIER = { lionz: 1, plus: 2, pro: 3, ultra: 4 };
+let pending = null;
+
+export function fetchPromotion() {
+  if (pending) return pending;
+  pending = (async () => {
+    if (!authConfigured()) return null;
+    try {
+      const now = new Date().toISOString();
+      const { data, error } = await supabase()
+        .from('promotions')
+        .select('id,plan_id,title,starts_at,ends_at')
+        .eq('active', true)
+        .lte('starts_at', now)
+        .gt('ends_at', now);
+      if (error || !data?.length) return null;
+      return data.sort((a, b) => (TIER[b.plan_id] || 0) - (TIER[a.plan_id] || 0))[0];
+    } catch {
+      return null;
+    }
+  })();
+  return pending;
+}
+
+export function usePromotion() {
+  const [promo, setPromo] = useState(null);
+  useEffect(() => {
+    let live = true;
+    fetchPromotion().then((p) => live && setPromo(p));
+    return () => {
+      live = false;
+    };
+  }, []);
+  return promo;
+}
+
+/** "7 December 2027" */
+export const promoDate = (iso) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' });

@@ -220,3 +220,16 @@
 .lp-plan__deal b { font-weight: 600; color: #fff; }
 .lp-plan__deal--quiet { background: rgba(255, 255, 255, 0.03); box-shadow: inset 0 0 0 1px var(--lp-line); color: var(--lp-mute); }
 .lp-plan__deal { display: block; min-height: calc(2.9em + 18px); box-sizing: border-box; } /* same height in every card → buttons line up */
+
+/* Plan cards: promotion, locked features, ULTRA stand-out */
+.lp-plan__badge--promo { background: linear-gradient(90deg, #f2445b, #ff7a3d); box-shadow: 0 6px 18px -6px rgba(242, 68, 91, 0.8); }
+.lp-plan.is-promo { box-shadow: inset 0 0 0 1px rgba(255, 138, 61, 0.45), 0 30px 70px -40px rgba(255, 122, 61, 0.55); }
+.lp-plan__deal--promo { color: #e9e9e9; background: linear-gradient(135deg, rgba(242, 68, 91, 0.14), rgba(255, 138, 61, 0.1)); box-shadow: inset 0 0 0 1px rgba(255, 138, 61, 0.4); }
+.lp-plan__list li.is-locked { color: #7d7d7d; }
+.lp-plan__list li.is-locked svg { color: #5d5d5d; }
+.lp-plan__list li.is-locked small { color: #5d5d5d; font-size: 11.5px; }
+.lp-plan { transition: transform 0.45s var(--ease-out), box-shadow 0.45s var(--ease-out); }
+.lp-plan.is-featured { position: relative; isolation: isolate; }
+.lp-plan.is-featured::before { content: ''; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; padding: 1px; background: linear-gradient(140deg, rgba(242, 68, 91, 0.95), rgba(255, 138, 61, 0.35) 40%, transparent 70%, rgba(242, 68, 91, 0.6)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+.lp-plan.is-featured:hover { box-shadow: 0 40px 90px -40px rgba(242, 68, 91, 0.75); }
+@media (prefers-reduced-motion: reduce) { .lp-plan, .lp-plan:hover { transition: none; transform: none; } }

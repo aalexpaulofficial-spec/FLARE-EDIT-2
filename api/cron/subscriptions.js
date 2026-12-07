@@ -3,6 +3,8 @@
  *  1. Renewal reminders for paid plans expiring within 3 days (once per expiry date).
  *  2. Expires finished plans (back to Free) and emails the user. When the plan that ended was
  *     coupon access that had paused a paid plan, the paid plan's remaining time is restored instead.
+ *  3. Promotions (Supabase › promotions): a notice to everyone 7 days and 1 day before a promotion
+ *     ends, and at 7 days an email to each account that will lose the promoted plan.
  * Vercel Cron sends "Authorization: Bearer <CRON_SECRET>".
  */
 import { json, env } from '../_lib/http.js';
@@ -52,5 +54,47 @@ export async function GET(request) {
     await sendEmail({ to: r.o_email, userId: r.o_user_id, kind: 'plan_expired', template: T.planExpired({ name: r.o_full_name, planName: plans[r.o_plan_id] || 'Your plan' }) });
   }
 
-  return json({ ok: true, reminded, expired: expired.length, restored });
+  const promo = await promotionNotices(now).catch((e) => (console.error('[promotions]', e.message), { error: e.message }));
+  return json({ ok: true, reminded, expired: expired.length, restored, promo });
+}
+
+/** Notices before a promotion ends — each sent once (promotions.notified_7d_at / notified_1d_at). */
+async function promotionNotices(now) {
+  let promos;
+  try {
+    promos = await db(`promotions?active=is.true&ends_at=gt.${now.toISOString()}&select=id,plan_id,title,ends_at,notified_7d_at,notified_1d_at`);
+  } catch (e) {
+    if (/\(404\)|PGRST205|Could not find the table/.test(e.message)) return { skipped: 'no promotions table' };
+    throw e;
+  }
+  const out = [];
+  for (const pr of promos) {
+    const daysLeft = (new Date(pr.ends_at) - now) / 864e5;
+    const planName = (await db(`plans?id=eq.${pr.plan_id}&select=name`))[0]?.name || 'Your plan';
+    const step = daysLeft <= 1 && !pr.notified_1d_at ? '1d' : daysLeft <= 7 && !pr.notified_7d_at ? '7d' : null;
+    if (!step) continue;
+    // Mark first, so a retried run never sends twice.
+    await db(`promotions?id=eq.${encodeURIComponent(pr.id)}`, { method: 'PATCH', body: { [`notified_${step}_at`]: now.toISOString(), ...(step === '1d' && !pr.notified_7d_at ? { notified_7d_at: now.toISOString() } : {}) }, prefer: 'return=minimal' });
+    const when = step === '1d' ? 'tomorrow' : `on ${T.date(pr.ends_at)}`;
+    await db('notifications', {
+      method: 'POST',
+      body: { user_id: null, kind: 'plan', title: `${planName} free access ends ${when}`, body: `${pr.title} ends ${when}. Keep every ${planName} feature with a monthly or yearly plan — your projects stay as they are.`, link: '/account.html?view=dashboard#subscription' },
+      prefer: 'return=minimal',
+    });
+    let emailed = 0;
+    if (step === '7d') {
+      // Accounts without a paid plan at or above the promoted plan lose it when the promotion ends.
+      const tiers = Object.fromEntries((await db('plans?select=id,tier')).map((p) => [p.id, p.tier]));
+      const promoTier = tiers[pr.plan_id] || 0;
+      const people = await db('profiles?select=id,email,full_name,plan_id,plan_expires_at');
+      for (const u of people) {
+        const keeps = (tiers[u.plan_id] || 0) >= promoTier && (!u.plan_expires_at || new Date(u.plan_expires_at) > new Date(pr.ends_at));
+        if (keeps || !u.email) continue;
+        await sendEmail({ to: u.email, userId: u.id, kind: 'promo_ending', template: T.promoEnding({ name: u.full_name, planName, title: pr.title, endsAt: pr.ends_at }) });
+        emailed++;
+      }
+    }
+    out.push({ id: pr.id, step, emailed });
+  }
+  return out;
 }

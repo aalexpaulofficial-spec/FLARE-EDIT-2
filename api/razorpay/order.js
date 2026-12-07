@@ -5,7 +5,7 @@
  * ₹2,599 / ₹20,999 a month / a year) — anything the browser sends about price is ignored.
  */
 import { preflight, handle, json, readJson, HttpError } from '../_lib/http.js';
-import { requireUser, getPlan, getProfile, effectiveTier, db } from '../_lib/supabase.js';
+import { requireUser, getPlan, getProfile, effectiveTier, activePromotion, db } from '../_lib/supabase.js';
 import { rzp, keyId } from '../_lib/razorpay.js';
 import { PERIOD_DAYS, normPeriod, normCurrency, priceFor } from '../_lib/prices.js';
 
@@ -23,6 +23,11 @@ export const POST = handle(async (request) => {
   const profile = await getProfile(user.id);
   if (profile && profile.plan_id !== 'lionz' && !profile.plan_expires_at) throw new HttpError(409, 'Your account has permanent FLARE EDIT access — there is nothing to buy.');
   const tier = await effectiveTier(profile);
+  const promo = await activePromotion();
+  if (promo && plan.tier <= promo.tier) {
+    const until = new Date(promo.ends_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' });
+    throw new HttpError(409, `${plan.name} is free for everyone until ${until} — there is nothing to pay. Upgrade to a higher plan any time.`);
+  }
   if (plan.tier < tier) throw new HttpError(409, 'You already have a higher plan. It includes everything in this one.');
   const amount = priceFor(plan.id, period, CURRENCY);
   if (!amount) throw new HttpError(400, 'This plan has no price set.');

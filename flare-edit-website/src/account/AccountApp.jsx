@@ -1193,7 +1193,8 @@ export function Dashboard({ session, demo }) {
   const initial = (first[0] || '?').toUpperCase();
   const current = PLANS.find((p) => p.id === acc.plan_id) || PLANS[0];
   const paid = current.usd > 0;
-  const permanent = paid && !acc.plan_expires_at; // administrator access — never expires
+  const promo = acc.promo || null; // plan comes from a running promotion (e.g. PLUS free for a year)
+  const permanent = paid && !acc.plan_expires_at && !promo; // administrator access — never expires
   const verified = !!session.user.email_confirmed_at;
   const short = (p) => p.name.replace('FLARE EDIT', '').trim() || 'FREE';
   const providers = (session.user.app_metadata?.providers || [session.user.app_metadata?.provider || 'email']).map((p) => (p === 'google' ? 'Google' : 'Email & password')).join(' · ');
@@ -1252,11 +1253,11 @@ export function Dashboard({ session, demo }) {
       <dl className="ad-facts">
         <div>
           <dt>Price</dt>
-          <dd>{permanent ? 'Permanent access' : paid ? `${fmtIn(priceIn(current.id, 'monthly', cur), cur)} / month · ${fmtIn(priceIn(current.id, 'yearly', cur), cur)} / year` : 'Free forever'}</dd>
+          <dd>{promo ? `Free until ${fmtDate(promo.ends_at)}` : permanent ? 'Permanent access' : paid ? `${fmtIn(priceIn(current.id, 'monthly', cur), cur)} / month · ${fmtIn(priceIn(current.id, 'yearly', cur), cur)} / year` : 'Free forever'}</dd>
         </div>
         <div>
-          <dt>{paid ? 'Started' : 'Member since'}</dt>
-          <dd>{fmtDate(paid ? acc.plan_started_at : acc.created_at)}</dd>
+          <dt>{paid && !promo ? 'Started' : 'Member since'}</dt>
+          <dd>{fmtDate(paid && !promo ? acc.plan_started_at : acc.created_at)}</dd>
         </div>
         <div>
           <dt>Valid until</dt>
@@ -1281,7 +1282,11 @@ export function Dashboard({ session, demo }) {
           ENTER STUDIO
           <Svg d={I.arrow} size={14} />
         </a>
-        {permanent ? null : paid ? (
+        {permanent ? null : promo ? (
+          <button className="lp-btn lp-btn--dark lp-btn--sm" onClick={() => setTab('subscription')}>
+            See upgrade options
+          </button>
+        ) : paid ? (
           <button className="lp-btn lp-btn--dark lp-btn--sm" disabled={!!busy || !verified} onClick={() => buy(current.id, period, cur)}>
             {busy === current.id ? 'Opening checkout…' : `Renew ${period === 'yearly' ? 'yearly' : 'monthly'} · ${fmtIn(priceAt(current), cur)}`}
           </button>
@@ -1652,6 +1657,7 @@ export function Dashboard({ session, demo }) {
           </h1>
         </header>
         {!verified && <Notice msg={{ kind: 'warn', text: 'Verify your email address to purchase plans. Check your inbox for the link.' }} />}
+        {acc.promo && <Notice msg={{ kind: 'info', text: `V2 – Free for 1 Year: ${current.name} is free on your account until ${fmtDate(acc.promo.ends_at)}. We’ll remind you before it ends — nothing is ever charged automatically.` }} />}
         {acc.expired && <Notice msg={{ kind: 'warn', text: `Your ${PLAN_NAME[acc.paid_plan_id]} plan expired on ${fmtDate(acc.plan_expires_at)}. You’re on the Free plan — renew to get every feature back.` }} />}
         <Notice msg={flash} />
         <div className="ad-page" key={tab}>

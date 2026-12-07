@@ -11,9 +11,9 @@
  * then asks once more for acknowledgement (and never again for unchanged documents).
  */
 
-export const LEGAL_VERSION = '2026-12-04';
-export const EFFECTIVE = '4 December 2026';
-export const UPDATED = '4 December 2026';
+export const LEGAL_VERSION = '2026-12-07';
+export const EFFECTIVE = '7 December 2026';
+export const UPDATED = '7 December 2026';
 export const CONTACT = 'flamesoneofficial@gmail.com';
 export const SITE = 'https://flareedit.com';
 export const OWNER = 'FLAMESONE';
@@ -39,9 +39,9 @@ export const DOCS = [
         h: 'Your videos and projects stay on your device',
         body: [
           'Footage, images and audio you import into the editor are read and processed on your own device (in your browser or in the FLARE EDIT app). They are not uploaded to our servers. Exported videos are saved directly to your device.',
-          'Projects are not stored in the cloud. The editor keeps your current project in your device\'s memory while it is open.',
-          'Some AI-assisted tools (for example background removal and tracking) run entirely on your device using models bundled with FLARE EDIT.',
-          'Exception — cloud AI generation: if you use FLARE VISION or FLARE MOTION (FLARE EDIT ULTRA, when available), the prompt and any image or clip you choose to send are transmitted to our AI provider to produce the result (see "Who processes your data").',
+          'Projects are saved on your device (in your browser\'s storage, or in the FLARE EDIT app) — not in the cloud. Clearing your browser data or removing the app deletes them, so keep your own copies of anything important.',
+          'FLARE EDIT\'s AI tools (for example auto captions, background removal, smart reframe and object removal) run entirely on your device. Their models are served by flareedit.com, except the speech-recognition model used for auto captions, which your browser downloads from Hugging Face\'s model hub the first time you use captions. Only the model file is downloaded; your media is never sent.',
+          'FLARE VISION (image generation) and FLARE MOTION (video generation) are FLAMESONE\'s AI generation features, built on open-licence models (FLUX.1 by Black Forest Labs and Wan 2.1 by Alibaba). They are not available yet, and no data is sent anywhere for them today. Before they are switched on, this policy will name the service that runs them and what it receives, and the editor will tell you before anything is sent.',
         ],
       },
       {
@@ -84,7 +84,7 @@ export const DOCS = [
               'Google — "Continue with Google" sign-in (Google receives the sign-in request under its own privacy policy); Gmail is used to send our transactional emails; Google Fonts supplies the web fonts (your browser requests them from Google).',
               'Razorpay — payment processing (cards, UPI, net banking, wallets). Razorpay handles your payment details under its own privacy policy and RBI rules.',
               'Vercel — hosting of the website, the API and the app\'s update files.',
-              'fal.ai — runs the cloud AI generation models (FLARE VISION / FLARE MOTION) for ULTRA users, only when you use those features.',
+              'Hugging Face — serves the speech-recognition model file for auto captions (a download only; it receives standard request data such as your IP address, never your media).',
             ],
           },
           'These providers process data on our instructions or as independent controllers for their own services. Some are located outside India, so your data may be processed in other countries with appropriate safeguards.',
@@ -145,13 +145,13 @@ export const DOCS = [
         h: 'Your content',
         body: [
           'You keep all rights in the footage, audio, images and projects you use and in the videos you export. We do not claim ownership of your content and do not use it to train AI models.',
-          'You need the rights to everything you edit or publish. If you use cloud AI generation, you give us and our AI provider the limited permission needed to process what you submit and return the result.',
+          'You need the rights to everything you edit or publish. When AI generation (FLARE VISION / FLARE MOTION) becomes available and you use it, you give us and the service that runs it the limited permission needed to process what you submit and return the result.',
         ],
       },
       { h: 'Acceptable use', body: ['You must follow the Acceptable Use Policy. We may suspend or close accounts that break it or these Terms.'] },
       {
         h: 'Third-party services',
-        body: ['Sign-in, payments, hosting and AI generation rely on third parties (Supabase, Google, Razorpay, Vercel, fal.ai). Their terms also apply to your use of their services, and we are not responsible for their availability.'],
+        body: ['Sign-in, payments, email, hosting and model downloads rely on third parties (Supabase, Google, Razorpay, Vercel, Hugging Face). Their terms also apply to your use of their services, and we are not responsible for their availability.'],
       },
       {
         h: 'Availability and changes',
@@ -231,7 +231,7 @@ export const DOCS = [
       {
         h: '6. Updates and internet use',
         body: [
-          'The Windows app checks flareedit.com for updates and offers to install them; updates are verified with FLAMESONE\'s signature before installation. Sign-in, plan checks, payments and cloud AI features need an internet connection.',
+          'The Windows app checks flareedit.com for updates and offers to install them; updates are verified with FLAMESONE\'s signature before installation. Sign-in, plan checks, payments and the first download of the captions model need an internet connection.',
         ],
       },
       { h: '7. Plans and payments', body: ['Plans, renewals and refunds are governed by the Subscription & Billing Policy and the Refund & Cancellation Policy.'] },
@@ -325,12 +325,12 @@ export const DOCS = [
           {
             list: [
               'FLARE EDIT (Free) — the core editor with 720p and 1080p export. Free, no time limit.',
-              'FLARE EDIT PLUS — $7.99 for 30 days (Monthly) or $63.99 for 365 days (Yearly).',
-              'FLARE EDIT PRO — $14.99 for 30 days (Monthly) or $119.99 for 365 days (Yearly); adds 2K and 4K export.',
-              'FLARE EDIT ULTRA — $29.99 for 30 days (Monthly) or $239.99 for 365 days (Yearly); adds FLARE AI tools, including cloud AI generation when available.',
+              'FLARE EDIT PLUS — $7.99 (₹699) for 30 days or $63.99 (₹5,599) for 365 days. Free for every account until 7 December 2027 (see "Promotions").',
+              'FLARE EDIT PRO — $14.99 (₹1,299) for 30 days or $119.99 (₹10,499) for 365 days; adds 2K and 4K export.',
+              'FLARE EDIT ULTRA — $29.99 (₹2,599) for 30 days or $239.99 (₹20,999) for 365 days; unlocks every AI tool, including FLARE VISION and FLARE MOTION once they are available.',
             ],
           },
-          'Each plan includes everything in the plans below it. The pricing page always shows current features and prices. Prices are in US Dollars (USD) and [[confirm: inclusive / exclusive of applicable taxes]]. If your card or bank account is in another currency, your bank may apply its own conversion rate and fees.',
+          'Each plan includes everything in the plans below it. The pricing page always shows current features and prices. You can pay in US Dollars (USD, international cards) or in Indian Rupees (INR — UPI, cards, net banking and wallets); the amount charged is the one shown at checkout. Prices are [[confirm: inclusive / exclusive of applicable taxes]]. If your card or bank account is in another currency, your bank may apply its own conversion rate and fees.',
         ],
       },
       {
@@ -338,6 +338,13 @@ export const DOCS = [
         body: [
           'Payments are processed by Razorpay (cards, UPI, net banking and wallets as Razorpay offers). On the website, checkout runs on flareedit.com; the Windows app opens checkout in your browser and picks up the new plan automatically. Your plan activates as soon as Razorpay confirms the payment, and a receipt is emailed to you and listed under Account → Payments. You need a verified email address to buy a plan.',
           'Promotional or coupon codes, when offered, may grant a plan for free under the terms stated with the code.',
+        ],
+      },
+      {
+        h: 'Promotions',
+        body: [
+          'V2 – Free for 1 Year: from 7 December 2026 until 7 December 2027, every FLARE EDIT account gets FLARE EDIT PLUS free, with no payment and no card needed. Accounts with PRO or ULTRA keep their own plan.',
+          'The promotion ends automatically on 7 December 2027. We tell you in your dashboard and by email before it ends. Afterwards your account returns to FLARE EDIT (Free) unless you choose a paid plan; nothing is ever charged automatically and your projects are not affected.',
         ],
       },
       {
@@ -402,6 +409,7 @@ export const DOCS = [
         h: 'FLAMESONE\'s rights',
         body: [
           'FLARE EDIT, FLAMESONE, FLARE VISION, FLARE MOTION and FLARE AI, their logos, the software, its source code, user-interface designs, templates and other original assets belong to FLAMESONE. You may not copy or use them except as the EULA allows. [[Confirm: registered trademarks, if any]].',
+          'The open-licence AI models that FLARE EDIT features are built on — for example Whisper (OpenAI), FLUX.1 (Black Forest Labs) and Wan 2.1 (Alibaba) — remain the property of their owners and are used under their own licences. FLAMESONE owns the FLARE EDIT features, names and software built around them, not the underlying models.',
         ],
       },
       {

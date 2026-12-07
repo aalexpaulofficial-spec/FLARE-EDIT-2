@@ -1,6 +1,8 @@
 /**
- * FLAMESONE / FLARE EDIT email templates — dark, premium, table-based HTML that renders in Gmail,
- * Outlook and Apple Mail. Every template returns { subject, html, text }.
+ * FLARE EDIT email templates — clean dark layout (logo, one card, Help & Support footer), table-based
+ * HTML that renders in Gmail, Outlook and Apple Mail. Every template returns { subject, html, text }.
+ * The Supabase sign-in emails (verify, reset password, magic link, change email) use the same look:
+ * supabase/email-templates/*.html, pasted into Supabase › Authentication › Email Templates.
  */
 import { siteUrl } from './http.js';
 
@@ -15,66 +17,84 @@ export const date = (d) =>
 
 const FONT = "'Inter','Segoe UI',Helvetica,Arial,sans-serif";
 const W = 'color:#ffffff';
+const ACCENT = '#f2445b';
+export const SUPPORT_EMAIL = 'flamesoneofficial@gmail.com';
 
 function button(label, href) {
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 8px"><tr><td style="border-radius:999px;background:#7b4dff;background-image:linear-gradient(90deg,#3d6bff,#7b4dff 55%,#c44bd8)">
-<a href="${esc(href)}" style="display:inline-block;padding:14px 30px;font-family:${FONT};font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:999px">${esc(label)} &rarr;</a></td></tr></table>`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:26px 0 6px"><tr><td style="border-radius:999px;background:${ACCENT};background-image:linear-gradient(90deg,#f2445b,#ff7a3d)">
+<a href="${esc(href)}" style="display:inline-block;padding:13px 28px;font-family:${FONT};font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:999px">${esc(label)} &rarr;</a></td></tr></table>`;
 }
 
 function rows(pairs) {
-  const cell = (i) => (i ? 'border-top:1px solid #1c1f3d;' : '');
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:22px 0 4px;border:1px solid #23264a;border-radius:14px;background:#0c0f24">
+  const cell = (i) => (i ? 'border-top:1px solid #262626;' : '');
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:20px 0 4px;border:1px solid #2a2a2a;border-radius:14px;background:#181818">
 ${pairs
   .map(
     ([k, v], i) =>
-      `<tr><td style="padding:13px 18px;font-family:${FONT};font-size:13px;color:#8d92b8;${cell(i)}">${esc(k)}</td><td align="right" style="padding:13px 18px;font-family:${FONT};font-size:14px;font-weight:600;color:#ffffff;word-break:break-all;${cell(i)}">${esc(v)}</td></tr>`,
+      `<tr><td style="padding:12px 18px;font-family:${FONT};font-size:13px;color:#8f8f8f;${cell(i)}">${esc(k)}</td><td align="right" style="padding:12px 18px;font-family:${FONT};font-size:14px;font-weight:600;color:#ffffff;word-break:break-all;${cell(i)}">${esc(v)}</td></tr>`,
   )
   .join('\n')}
 </table>`;
 }
 
-function layout({ preheader, hero, heading, body }) {
+/**
+ * Every FLARE EDIT email: logo, one card with a thin FLARE red→orange line, and a Help & Support
+ * footer. No banners or screenshots.
+ */
+function layout({ preheader, heading, body }) {
   const site = siteUrl();
-  const top = hero
-    ? `<img src="${esc(hero)}" width="600" alt="FLARE EDIT by FLAMESONE" style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:22px 22px 0 0">`
-    : `<div style="height:6px;line-height:6px;font-size:0;background:#7b4dff;background-image:linear-gradient(90deg,#3d6bff,#7b4dff 55%,#c44bd8);border-radius:22px 22px 0 0">&nbsp;</div>`;
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>${esc(heading)}</title></head>
-<body style="margin:0;padding:0;background:#04050c">
+  const host = esc(site.replace(/^https?:\/\//, ''));
+  const plainHeading = esc(String(heading).replace(/<[^>]+>/g, ''));
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>${plainHeading}</title></head>
+<body style="margin:0;padding:0;background:#0b0b0b">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(preheader)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#04050c"><tr><td align="center" style="padding:32px 14px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#0b0b0b"><tr><td align="center" style="padding:32px 14px">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px">
-<tr><td style="padding:0 6px 18px;font-family:'Sora',${FONT};font-size:15px;font-weight:700;letter-spacing:.14em;color:#ffffff">FLAMESONE <span style="color:#5b5f8a;font-weight:400">|</span> <span style="color:#c4b5fd;font-weight:600;letter-spacing:.08em">FLARE EDIT</span></td></tr>
-<tr><td style="background:#0a0c1a;border:1px solid #1d2042;border-radius:22px">
-${top}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="padding:34px 36px 38px">
-<h1 style="margin:0 0 14px;font-family:'Sora',${FONT};font-size:26px;line-height:1.25;font-weight:700;color:#ffffff">${heading}</h1>
-<div style="font-family:${FONT};font-size:15px;line-height:1.65;color:#b7bad6">${body}</div>
+<tr><td style="padding:0 4px 20px"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+<td style="vertical-align:middle"><a href="${site}" style="text-decoration:none"><img src="${site}/brand/flare-edit-icon-180.png" width="40" height="40" alt="FLARE EDIT" style="display:block;width:40px;height:40px;border:0;border-radius:10px"></a></td>
+<td style="vertical-align:middle;padding-left:12px;font-family:${FONT};font-size:16px;line-height:1.2;font-weight:700;letter-spacing:.06em;color:#ffffff">FLARE EDIT<br><span style="font-size:11px;font-weight:500;letter-spacing:.14em;color:#8f8f8f">BY FLAMESONE</span></td>
+</tr></table></td></tr>
+<tr><td style="background:#141414;border:1px solid #262626;border-radius:20px">
+<div style="height:3px;line-height:3px;font-size:0;background:${ACCENT};background-image:linear-gradient(90deg,#f2445b,#ff7a3d);border-radius:20px 20px 0 0">&nbsp;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="padding:30px 34px 34px">
+<h1 style="margin:0 0 14px;font-family:${FONT};font-size:24px;line-height:1.3;font-weight:600;letter-spacing:-.01em;color:#ffffff">${heading}</h1>
+<div style="font-family:${FONT};font-size:15px;line-height:1.65;color:#bdbdbd">${body}</div>
 </td></tr></table>
 </td></tr>
-<tr><td style="padding:24px 10px 0;font-family:${FONT};font-size:12px;line-height:1.6;color:#5f6388;text-align:center">
-FLARE EDIT by FLAMESONE &middot; <a href="${site}" style="color:#8d92b8">${esc(site.replace(/^https?:\/\//, ''))}</a><br>
-<a href="${site}/account.html?view=dashboard" style="color:#8d92b8">Your dashboard</a> &middot; You received this because you have a FLARE EDIT account.
+<tr><td style="padding:20px 4px 0">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #262626;border-radius:14px"><tr>
+<td style="padding:14px 18px;font-family:${FONT};font-size:13px;line-height:1.55;color:#bdbdbd"><b style="color:#ffffff">Help &amp; Support</b><br>Questions about your account, plan or a payment? Write to ${SUPPORT_EMAIL}.</td>
+<td align="right" style="padding:14px 18px;white-space:nowrap"><a href="mailto:${SUPPORT_EMAIL}?subject=FLARE%20EDIT%20support" style="font-family:${FONT};font-size:13px;font-weight:600;color:#ff8a7a;text-decoration:none">Contact Support &rarr;</a></td>
+</tr></table>
+</td></tr>
+<tr><td style="padding:18px 10px 0;font-family:${FONT};font-size:12px;line-height:1.6;color:#6f6f6f;text-align:center">
+FLARE EDIT by FLAMESONE &middot; <a href="${site}" style="color:#8f8f8f">${host}</a> &middot; <a href="${site}/account.html?view=dashboard" style="color:#8f8f8f">Your dashboard</a><br>
+You received this because you have a FLARE EDIT account.
 </td></tr>
 </table></td></tr></table></body></html>`;
 }
 
+/** Plain-text footer shared by every email. */
+const TEXT_FOOT = `\n\nHelp & Support: ${SUPPORT_EMAIL}\n— FLAMESONE · FLARE EDIT`;
+
 const p = (s) => `<p style="margin:0 0 14px">${s}</p>`;
 const b = (s) => `<b style="${W}">${esc(s)}</b>`;
+const link = (href, label) => `<a href="${esc(href)}" style="color:#ff8a7a;text-decoration:none">${esc(label)}</a>`;
+const small = (t) => `<span style="font-size:13px;color:#8f8f8f">${t}</span>`;
 
 export function welcome({ name }) {
   const site = siteUrl();
   return {
-    subject: 'Welcome to FLARE EDIT — your creative studio is ready',
-    text: `Hi ${name || 'there'},\n\nWelcome to FLARE EDIT by FLAMESONE. Your account is ready and the Free plan is active.\nOpen the editor: ${site}/editor.html\nYour dashboard: ${site}/account.html?view=dashboard\n\nUpgrade to PLUS ($7.99), PRO ($14.99) or ULTRA ($29.99) a month any time — or pay yearly and save 33%.\n\n— FLAMESONE`,
+    subject: 'Welcome to FLARE EDIT — your studio is ready',
+    text: `Hi ${name || 'there'},\n\nWelcome to FLARE EDIT by FLAMESONE. Your account is ready.\nOpen the editor: ${site}/editor.html\nYour dashboard: ${site}/account.html?view=dashboard\n\nEdit in your browser or in the FLARE EDIT app for Windows. Upgrade to PLUS, PRO or ULTRA any time — monthly, or yearly and save 33%. Plans never renew automatically.${TEXT_FOOT}`,
     html: layout({
       preheader: 'Your FLARE EDIT account is ready. Start creating in seconds.',
-      hero: `${site}/email/welcome-banner.png`,
-      heading: `Welcome to FLARE EDIT, ${first(name)}.`,
+      heading: `Welcome to FLARE EDIT, ${first(name)}`,
       body:
-        p(`Your account is ready and the ${b('FLARE EDIT Free')} plan is active — timeline editing, titles, transitions, effects, audio and 1080p export, right in your browser.`) +
-        p(`When you want more creative power, upgrade to ${b('PLUS')}, ${b('PRO')} or ${b('ULTRA')} with FLARE 1.0 AI — from ${b('$7.99')} a month, or save 33% yearly.`) +
+        p('Your account is ready. Cut and arrange on the timeline, add cinematic transitions, titles, filters and music, and export — in your browser or in the FLARE EDIT app for Windows.') +
+        p(`Your footage stays on your device. When you want more, upgrade to ${b('PLUS')}, ${b('PRO')} or ${b('ULTRA')} — monthly, or yearly and save 33%. Plans never renew automatically.`) +
         button('Open FLARE EDIT', `${site}/editor.html`) +
-        p(`<span style="font-size:13px;color:#8d92b8">Manage your plan, payments and notifications in <a href="${site}/account.html?view=dashboard" style="color:#c4b5fd">your dashboard</a>.</span>`),
+        p(small(`Manage your plan, payments and notifications in ${link(`${site}/account.html?view=dashboard`, 'your dashboard')}.`)),
     }),
   };
 }
@@ -83,7 +103,7 @@ export function paymentReceipt({ name, planName, amountPaise, currency = 'INR', 
   const site = siteUrl();
   const pairs = [
     ['Receipt no.', receiptNo],
-    ['Plan', period ? `${planName} (${period === 'yearly' ? 'Yearly, 365 days' : 'Monthly, 30 days'})` : planName],
+    ['Plan', period ? `${planName} · ${period === 'yearly' ? 'Yearly (365 days)' : 'Monthly (30 days)'}` : planName],
     ['Amount paid', money(amountPaise, currency)],
     ['Payment method', method ? String(method).toUpperCase() : 'Razorpay'],
     ['Date', date(paidAt)],
@@ -92,29 +112,34 @@ export function paymentReceipt({ name, planName, amountPaise, currency = 'INR', 
   ];
   return {
     subject: `Payment received — receipt ${receiptNo}`,
-    text: `Hi ${name || 'there'},\n\nWe received your payment. Thank you!\n\n${pairs.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\nView your payments: ${site}/account.html?view=dashboard\n\n— FLAMESONE`,
+    text: `Hi ${name || 'there'},\n\nThank you — we received your payment.\n\n${pairs.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\nOne-time payment, no auto-renewal. Your payments: ${site}/account.html?view=dashboard${TEXT_FOOT}`,
     html: layout({
       preheader: `${money(amountPaise, currency)} received for ${planName}. Your receipt is inside.`,
-      heading: 'Payment successful',
-      body: p(`Hi ${first(name)}, thank you — we received your payment for ${b(planName)}. Here is your receipt.`) + rows(pairs) + button('View payment history', `${site}/account.html?view=dashboard`),
+      heading: 'Payment received',
+      body:
+        p(`Hi ${first(name)}, thank you — your payment for ${b(planName)} went through. Here is your receipt.`) +
+        rows(pairs) +
+        p(small('One-time payment, processed securely by Razorpay. Nothing renews automatically.')) +
+        button('View payment history', `${site}/account.html?view=dashboard`),
     }),
   };
 }
 
 export function planActivated({ name, planName, expiresAt, renewal }) {
   const site = siteUrl();
+  const until = expiresAt ? date(expiresAt) : 'No expiry';
   return {
     subject: renewal ? `${planName} renewed` : `${planName} is now active`,
-    text: `Hi ${name || 'there'},\n\n${planName} is ${renewal ? 'renewed' : 'active'}${expiresAt ? ` until ${date(expiresAt)}` : ''}.\nOpen the editor: ${site}/editor.html\n\n— FLAMESONE`,
+    text: `Hi ${name || 'there'},\n\n${planName} is ${renewal ? 'renewed' : 'active'} — valid until ${until}.\nOpen the editor: ${site}/editor.html${TEXT_FOOT}`,
     html: layout({
-      preheader: `${planName} is ${renewal ? 'renewed' : 'unlocked'}${expiresAt ? ` until ${date(expiresAt)}` : ''}.`,
-      heading: renewal ? `${esc(planName)} renewed` : `${esc(planName)} unlocked`,
+      preheader: `${planName} is ${renewal ? 'renewed' : 'unlocked'} — valid until ${until}.`,
+      heading: renewal ? `${esc(planName)} renewed` : `${esc(planName)} is active`,
       body:
-        p(`Hi ${first(name)}, ${renewal ? 'your plan has been renewed — the new 30 days were added on top of your remaining time' : 'every feature in your new plan is ready to use'}.`) +
+        p(`Hi ${first(name)}, ${renewal ? 'your plan is renewed — the new time was added on top of the time you had left' : 'every feature in your plan is unlocked and ready to use'}.`) +
         rows([
           ['Plan', planName],
           ['Status', renewal ? 'Renewed' : 'Active'],
-          ['Valid until', expiresAt ? date(expiresAt) : 'No expiry'],
+          ['Valid until', until],
         ]) +
         button('Start editing', `${site}/editor.html`),
     }),
@@ -124,13 +149,14 @@ export function planActivated({ name, planName, expiresAt, renewal }) {
 export function renewalReminder({ name, planName, expiresAt }) {
   const site = siteUrl();
   return {
-    subject: `${planName} expires on ${date(expiresAt)}`,
-    text: `Hi ${name || 'there'},\n\nYour ${planName} plan expires on ${date(expiresAt)}. Renew to keep every feature: ${site}/account.html?view=dashboard\n\n— FLAMESONE`,
+    subject: `${planName} ends on ${date(expiresAt)}`,
+    text: `Hi ${name || 'there'},\n\nYour ${planName} plan ends on ${date(expiresAt)}. Plans don't renew automatically, so nothing will be charged. Renew to keep every feature: ${site}/account.html?view=dashboard${TEXT_FOOT}`,
     html: layout({
       preheader: `Renew ${planName} to keep every feature.`,
-      heading: 'Your plan is about to expire',
+      heading: 'Your plan ends soon',
       body:
-        p(`Hi ${first(name)}, your ${b(planName)} plan expires on ${b(date(expiresAt))}. Renew now — the new 30 days are added on top of your remaining time.`) +
+        p(`Hi ${first(name)}, your ${b(planName)} plan ends on ${b(date(expiresAt))}. Plans don’t renew automatically, so nothing will be charged.`) +
+        p('Renew now to keep every feature — the new 30 or 365 days are added on top of the time you have left.') +
         button('Renew my plan', `${site}/account.html?view=dashboard`),
     }),
   };
@@ -139,13 +165,14 @@ export function renewalReminder({ name, planName, expiresAt }) {
 export function planExpired({ name, planName }) {
   const site = siteUrl();
   return {
-    subject: `${planName} has expired`,
-    text: `Hi ${name || 'there'},\n\nYour ${planName} plan has expired and your account is now on the Free plan. Your projects are untouched. Renew any time: ${site}/account.html?view=dashboard\n\n— FLAMESONE`,
+    subject: `${planName} has ended`,
+    text: `Hi ${name || 'there'},\n\nYour ${planName} plan has ended and your account is now on FLARE EDIT (free). Your projects are untouched. Renew any time: ${site}/account.html?view=dashboard${TEXT_FOOT}`,
     html: layout({
-      preheader: 'Your account is now on the Free plan. Renew any time.',
-      heading: 'Your plan has expired',
+      preheader: 'Your account is now on FLARE EDIT (free). Your projects are untouched.',
+      heading: 'Your plan has ended',
       body:
-        p(`Hi ${first(name)}, your ${b(planName)} plan has ended and your account is now on ${b('FLARE EDIT Free')}. Nothing else changes — renew any time to get every feature back.`) +
+        p(`Hi ${first(name)}, your ${b(planName)} plan has ended and your account is now on ${b('FLARE EDIT')} (free). Your projects are untouched.`) +
+        p('Renew any time to get every feature back.') +
         button('Renew now', `${site}/account.html?view=dashboard`),
     }),
   };
@@ -155,28 +182,49 @@ export function paymentFailed({ name, planName, amountPaise, currency = 'INR', r
   const site = siteUrl();
   return {
     subject: `Payment for ${planName} didn’t go through`,
-    text: `Hi ${name || 'there'},\n\nYour payment of ${money(amountPaise, currency)} for ${planName} failed${reason ? `: ${reason}` : ''}. If any amount was debited, your bank reverses it automatically. Try again: ${site}/account.html?view=dashboard\n\n— FLAMESONE`,
+    text: `Hi ${name || 'there'},\n\nYour payment of ${money(amountPaise, currency)} for ${planName} didn't go through${reason ? `: ${reason}` : ''}. No plan change was made. If any amount was debited, your bank or Razorpay reverses it automatically, usually within 5–7 working days. Try again: ${site}/account.html?view=dashboard${TEXT_FOOT}`,
     html: layout({
       preheader: 'No plan change was made. You can try again in a moment.',
-      heading: 'Payment failed',
+      heading: 'Payment didn’t go through',
       body:
-        p(`Hi ${first(name)}, your payment of ${b(money(amountPaise, currency))} for ${b(planName)} didn’t go through${reason ? ` — <i>${esc(reason)}</i>` : ''}.`) +
-        p('If any amount was debited, your bank reverses it automatically within 5–7 working days.') +
+        p(`Hi ${first(name)}, your payment of ${b(money(amountPaise, currency))} for ${b(planName)} didn’t go through${reason ? ` — <i>${esc(reason)}</i>` : ''}. No plan change was made.`) +
+        p('If any amount was debited, your bank or Razorpay reverses it automatically, usually within 5–7 working days.') +
         button('Try again', `${site}/account.html?view=dashboard`),
     }),
   };
 }
 
-export function productUpdate({ name, title, body, link }) {
+/** A promotion (e.g. FLARE EDIT PLUS free for a year) ends soon for an account that will lose the plan. */
+export function promoEnding({ name, planName, title, endsAt }) {
   const site = siteUrl();
-  const href = link ? (/^https?:/.test(link) ? link : site + link) : `${site}/editor.html`;
+  return {
+    subject: `Your free ${planName} access ends on ${date(endsAt)}`,
+    text: `Hi ${name || 'there'},\n\n${title} ends on ${date(endsAt)}. After that your account returns to FLARE EDIT (free) — your projects stay as they are. Keep every ${planName} feature with a monthly or yearly plan: ${site}/account.html?view=dashboard${TEXT_FOOT}`,
+    html: layout({
+      preheader: `Keep every ${planName} feature after ${date(endsAt)}.`,
+      heading: `Free ${esc(planName)} ends ${esc(date(endsAt))}`,
+      body:
+        p(`Hi ${first(name)}, ${b(title)} ends on ${b(date(endsAt))}. After that your account returns to ${b('FLARE EDIT')} (free) — your projects stay exactly as they are.`) +
+        p(`To keep every ${b(planName)} feature, choose a monthly plan, or pay yearly and save 33%. Nothing is charged unless you choose a plan.`) +
+        button(`Keep ${planName}`, `${site}/account.html?view=dashboard`),
+    }),
+  };
+}
+
+export function productUpdate({ name, title, body, link: to }) {
+  const site = siteUrl();
+  const href = to ? (/^https?:/.test(to) ? to : site + to) : `${site}/editor.html`;
   return {
     subject: title,
-    text: `Hi ${name || 'there'},\n\n${title}\n\n${body || ''}\n\n${href}\n\n— FLAMESONE`,
+    text: `Hi ${name || 'there'},\n\n${title}\n\n${body || ''}\n\n${href}\n\nYou can turn product-update emails off in Account → Settings.${TEXT_FOOT}`,
     html: layout({
       preheader: body ? String(body).slice(0, 120) : title,
       heading: esc(title),
-      body: p(`Hi ${first(name)},`) + p(esc(body || '').replace(/\n/g, '<br>')) + button('See what’s new', href),
+      body:
+        p(`Hi ${first(name)},`) +
+        p(esc(body || '').replace(/\n/g, '<br>')) +
+        button('See what’s new', href) +
+        p(small(`You can turn product-update emails off in ${link(`${site}/account.html?view=dashboard`, 'Account → Settings')}.`)),
     }),
   };
 }

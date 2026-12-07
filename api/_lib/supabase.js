@@ -63,11 +63,34 @@ export async function getPlan(planId) {
   return one(`plans?id=eq.${encodeURIComponent(planId)}&is_active=is.true&select=*`);
 }
 
-/** Effective tier: an expired paid plan counts as Free (tier 1). */
+/**
+ * The promotion running now (Supabase › promotions, e.g. FLARE EDIT PLUS free for a year), or null.
+ * → { id, plan_id, title, ends_at, tier }. Cached for a minute; a missing table means no promotion.
+ */
+let promoCache = { at: 0, value: null };
+export async function activePromotion() {
+  if (Date.now() - promoCache.at < 60e3) return promoCache.value;
+  let value = null;
+  try {
+    const now = encodeURIComponent(new Date().toISOString());
+    const rows = await db(`promotions?active=is.true&starts_at=lte.${now}&ends_at=gt.${now}&select=id,plan_id,title,ends_at`);
+    for (const r of rows) {
+      const tier = (await getPlan(r.plan_id))?.tier || 0;
+      if (!value || tier > value.tier) value = { ...r, tier };
+    }
+  } catch (e) {
+    if (!/\(404\)|PGRST205|Could not find the table/.test(e.message)) console.warn('[promotions]', e.message);
+  }
+  promoCache = { at: Date.now(), value };
+  return value;
+}
+
+/** Effective tier: an expired paid plan counts as Free (tier 1); a running promotion lifts it. */
 export async function effectiveTier(profile) {
-  if (!profile) return 1;
-  if (profile.plan_expires_at && new Date(profile.plan_expires_at) <= new Date()) return 1;
-  return (await getPlan(profile.plan_id))?.tier || 1;
+  let tier = 1;
+  if (profile && !(profile.plan_expires_at && new Date(profile.plan_expires_at) <= new Date())) tier = (await getPlan(profile.plan_id))?.tier || 1;
+  const promo = await activePromotion();
+  return promo && promo.tier > tier ? promo.tier : tier;
 }
 
 export async function notify(userId, kind, title, body, link = '/account.html?view=dashboard') {
