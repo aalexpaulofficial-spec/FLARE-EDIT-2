@@ -13,3 +13,6 @@ Thumbs.db
 .vite/
 
 .vercel
+
+# Private SQL with real coupon codes — never commit
+supabase/local/

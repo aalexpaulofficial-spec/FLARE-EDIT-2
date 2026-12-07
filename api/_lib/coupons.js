@@ -1,25 +1,29 @@
 /**
- * FLARE EDIT coupon codes — the ONLY codes the server accepts (every earlier code is revoked).
- * Only the SHA-256 of each code (trimmed, upper-case) is stored; the codes themselves never appear
- * in the repository. Every code unlocks FLARE EDIT ULTRA, which includes PLUS and PRO.
+ * FLARE EDIT coupon codes. Every code unlocks FLARE EDIT ULTRA, which includes PLUS and PRO.
  *
- *   admin     — permanent ULTRA, never expires. Only verified administrator accounts may redeem it.
- *   12 months — ULTRA for 12 months from redemption, then the account returns to its correct plan.
- *   6 months  — ULTRA for 6 months from redemption, then the account returns to its correct plan.
+ * The codes live in Supabase, table public.coupons, and are managed in the dashboard
+ * (Table Editor → coupons), with no deploy needed:
+ *   code      — what people type (stored trimmed, upper-case); renaming it keeps the usage count
+ *   kind      — 'admin' (permanent ULTRA, verified administrator accounts only) or 'timed'
+ *   months    — how long a 'timed' code gives ULTRA, counted from redemption
+ *   max_uses  — how many accounts may use the code in total (0 = closed)
+ *   active    — off = the code is refused
+ * Each account can redeem each code once. Redemptions are recorded in coupon_redemptions (with the
+ * coupon id); activation and expiry dates are in subscriptions (source = 'coupon').
  *
- * Each account can redeem each code once, and each code works for at most `maxUses` accounts in
- * total (admin 1, 12-month 4, 6-month 4); once they are taken, everyone else is refused. Redemptions are recorded in coupon_redemptions; the
- * activation and expiry dates are in subscriptions (source = 'coupon').
+ * Until the coupons table exists (supabase/migrations/2026-12-07-coupons.sql), the built-in list
+ * below is used. Once it exists, the table is the only source; the built-in list is ignored.
  */
 import crypto from 'node:crypto';
 import { db } from './supabase.js';
 
 export const COUPON_PLAN = 'ultra';
 
-export const COUPONS = {
-  f1c1d8e7e56e098cb7b7369d5b46f84b78ea157ccd3168b797e82afdf0dc331d: { kind: 'admin', months: null, maxUses: 1, label: 'Administrator access' },
-  e3df49a5b12ca1aef333fc25943d3c539d8858e7888b4fc6e030130a04ecf8f9: { kind: 'timed', months: 12, maxUses: 4, label: '12-month access' },
-  a56e7ba6558054bac04cf46ca2a01b1c3b3411a2f9ccaab63e03b314c70e1c57: { kind: 'timed', months: 6, maxUses: 4, label: '6-month access' },
+/** Fallback only (before the coupons table exists): SHA-256 of each code, never the code itself. */
+const BUILT_IN = {
+  f1c1d8e7e56e098cb7b7369d5b46f84b78ea157ccd3168b797e82afdf0dc331d: { id: 'admin', kind: 'admin', months: null, maxUses: 1 },
+  e3df49a5b12ca1aef333fc25943d3c539d8858e7888b4fc6e030130a04ecf8f9: { id: 'ultra-12m', kind: 'timed', months: 12, maxUses: 4 },
+  a56e7ba6558054bac04cf46ca2a01b1c3b3411a2f9ccaab63e03b314c70e1c57: { id: 'ultra-6m', kind: 'timed', months: 6, maxUses: 4 },
 };
 
 /**
@@ -32,26 +36,36 @@ const ADMIN_EMAIL_SHA256 = Object.freeze([
   'd55d33759332efeaa3372c1c01d42fcd491588d1ed2d8e284a9d0b8307c86ad3',
 ]);
 
-/**
- * How many accounts may use this code: the number in Supabase (table coupon_limits, editable in the
- * dashboard) wins; the built-in maxUses above is only the fallback if that row/table is missing.
- */
-export async function couponLimit(coupon) {
-  try {
-    const [row] = await db(`coupon_limits?code_hash=eq.${coupon.hash}&select=max_uses&limit=1`);
-    if (row && Number.isInteger(row.max_uses) && row.max_uses >= 0) return row.max_uses;
-  } catch (e) {
-    console.warn('[coupons] limit table unavailable, using built-in limit:', e.message);
-  }
-  return coupon.maxUses;
-}
-
 export const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 export const normCode = (code) => String(code || '').trim().toUpperCase();
-export const couponFor = (code) => {
+const labelOf = (c) => (c.kind === 'admin' ? 'Administrator access' : `${c.months}-month access`);
+const tableMissing = (e) => /\(404\)|PGRST205|Could not find the table|does not exist/.test(String(e?.message || e));
+
+/**
+ * The coupon for a typed code, or null when it doesn't exist or is switched off.
+ * → { id, hash, kind, months, maxUses, label, fromTable }
+ */
+export async function findCoupon(code) {
   const hash = sha256(normCode(code));
-  return COUPONS[hash] ? { hash, ...COUPONS[hash] } : null;
-};
+  let rows;
+  try {
+    rows = await db(`coupons?code_hash=eq.${hash}&select=id,kind,months,max_uses,active&limit=1`);
+  } catch (e) {
+    if (!tableMissing(e)) throw e; // a real database error: don't fall back to old codes
+    const b = BUILT_IN[hash];
+    return b ? { ...b, hash, label: labelOf(b), fromTable: false } : null;
+  }
+  const r = rows[0];
+  if (!r || !r.active) return null;
+  const kind = r.kind === 'admin' ? 'admin' : 'timed';
+  const months = kind === 'admin' ? null : Number(r.months);
+  if (kind === 'timed' && !(Number.isInteger(months) && months >= 1)) return null; // misconfigured row
+  const c = { id: r.id, hash, kind, months, maxUses: Math.max(0, Number(r.max_uses) || 0), fromTable: true };
+  return { ...c, label: labelOf(c) };
+}
+
+/** PostgREST filter selecting this coupon's redemptions (by id once the table exists, so renames keep the count). */
+export const redemptionFilter = (c) => (c.fromTable ? `coupon_id=eq.${encodeURIComponent(c.id)}` : `code_hash=eq.${c.hash}`);
 
 /**
  * Is this Supabase Auth user an administrator? `user` must come from requireUser(), i.e. from

@@ -3,14 +3,14 @@
  * Redeems one of the FLARE EDIT coupon codes (_lib/coupons.js). Every code unlocks ULTRA
  * (which includes PLUS and PRO); the plan the browser sends is ignored.
  *   admin code  → permanent access, administrators only
- *   timed codes → 12 or 6 months from redemption (stacked on top of ULTRA time already owned)
+ *   timed codes → their number of months from redemption (stacked on top of ULTRA time already owned)
  * Each account can use each code once, and each code only for its first `maxUses` accounts.
  */
 import { preflight, handle, json, readJson, HttpError } from './_lib/http.js';
 import { requireUser, getPlan, getProfile, rpc, db, notify } from './_lib/supabase.js';
 import { sendEmail } from './_lib/email.js';
 import * as T from './_lib/templates.js';
-import { couponFor, couponLimit, isAdmin, addMonths, COUPON_PLAN } from './_lib/coupons.js';
+import { findCoupon, redemptionFilter, isAdmin, addMonths, COUPON_PLAN } from './_lib/coupons.js';
 
 export const POST = handle(async (request) => {
   const user = await requireUser(request);
@@ -18,15 +18,16 @@ export const POST = handle(async (request) => {
   if (!String(code || '').trim()) throw new HttpError(400, 'Enter a coupon code.');
   if (!user.email_confirmed_at && !user.confirmed_at) throw new HttpError(403, 'Please verify your email address before using a coupon.');
 
-  const coupon = couponFor(code);
+  const coupon = await findCoupon(code); // Supabase › coupons (code, months, max_uses, active)
   if (!coupon) throw new HttpError(400, 'That coupon code isn’t valid.');
   if (coupon.kind === 'admin' && !isAdmin(user)) throw new HttpError(403, 'That coupon code isn’t valid.'); // don't reveal it exists
 
-  const used = await db(`coupon_redemptions?user_id=eq.${user.id}&code_hash=eq.${coupon.hash}&select=id&limit=1`);
+  const which = redemptionFilter(coupon);
+  const used = await db(`coupon_redemptions?user_id=eq.${user.id}&${which}&select=id&limit=1`);
   if (used.length) throw new HttpError(409, 'You have already used this coupon code on this account.');
   const LIMIT_MSG = 'This coupon code has reached its limit and can’t be used any more.';
-  const limit = await couponLimit(coupon); // number from Supabase › coupon_limits
-  const taken = await db(`coupon_redemptions?code_hash=eq.${coupon.hash}&select=user_id`);
+  const limit = coupon.maxUses; // Supabase › coupons.max_uses
+  const taken = await db(`coupon_redemptions?${which}&select=user_id`);
   if (new Set(taken.map((r) => r.user_id)).size >= limit) throw new HttpError(409, LIMIT_MSG);
 
   const plan = await getPlan(COUPON_PLAN);
@@ -41,16 +42,16 @@ export const POST = handle(async (request) => {
   const expires = coupon.months ? addMonths(from, coupon.months).toISOString() : null;
 
   // Record the redemption first: if the same code is sent twice at once, only the earliest row wins.
-  const [mine] = await db('coupon_redemptions', { method: 'POST', body: { user_id: user.id, plan_id: plan.id, code_hash: coupon.hash }, prefer: 'return=representation' });
+  const [mine] = await db('coupon_redemptions', { method: 'POST', body: { user_id: user.id, plan_id: plan.id, code_hash: coupon.hash, ...(coupon.fromTable ? { coupon_id: coupon.id } : {}) }, prefer: 'return=representation' });
   const drop = () => db(`coupon_redemptions?id=eq.${mine.id}`, { method: 'DELETE', prefer: 'return=minimal' });
-  const rows = await db(`coupon_redemptions?user_id=eq.${user.id}&code_hash=eq.${coupon.hash}&select=id&order=created_at.asc,id.asc`);
+  const rows = await db(`coupon_redemptions?user_id=eq.${user.id}&${which}&select=id&order=created_at.asc,id.asc`);
   if (rows[0]?.id !== mine.id) {
     await drop();
     throw new HttpError(409, 'You have already used this coupon code on this account.');
   }
   // Same for the code's total limit: count accounts in redemption order; if this one landed past
   // the limit (two people redeeming the last place at once), the later one is refused.
-  const all = await db(`coupon_redemptions?code_hash=eq.${coupon.hash}&select=id,user_id&order=created_at.asc,id.asc`);
+  const all = await db(`coupon_redemptions?${which}&select=id,user_id&order=created_at.asc,id.asc`);
   const order = [...new Set(all.map((r) => r.user_id))];
   if (order.indexOf(user.id) >= limit) {
     await drop();
