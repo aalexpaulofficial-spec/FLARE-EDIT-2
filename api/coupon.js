@@ -10,7 +10,7 @@ import { preflight, handle, json, readJson, HttpError } from './_lib/http.js';
 import { requireUser, getPlan, getProfile, rpc, db, notify } from './_lib/supabase.js';
 import { sendEmail } from './_lib/email.js';
 import * as T from './_lib/templates.js';
-import { couponFor, isAdmin, addMonths, COUPON_PLAN } from './_lib/coupons.js';
+import { couponFor, couponLimit, isAdmin, addMonths, COUPON_PLAN } from './_lib/coupons.js';
 
 export const POST = handle(async (request) => {
   const user = await requireUser(request);
@@ -25,8 +25,9 @@ export const POST = handle(async (request) => {
   const used = await db(`coupon_redemptions?user_id=eq.${user.id}&code_hash=eq.${coupon.hash}&select=id&limit=1`);
   if (used.length) throw new HttpError(409, 'You have already used this coupon code on this account.');
   const LIMIT_MSG = 'This coupon code has reached its limit and can’t be used any more.';
+  const limit = await couponLimit(coupon); // number from Supabase › coupon_limits
   const taken = await db(`coupon_redemptions?code_hash=eq.${coupon.hash}&select=user_id`);
-  if (new Set(taken.map((r) => r.user_id)).size >= coupon.maxUses) throw new HttpError(409, LIMIT_MSG);
+  if (new Set(taken.map((r) => r.user_id)).size >= limit) throw new HttpError(409, LIMIT_MSG);
 
   const plan = await getPlan(COUPON_PLAN);
   if (!plan) throw new HttpError(500, 'Plan not available.');
@@ -51,7 +52,7 @@ export const POST = handle(async (request) => {
   // the limit (two people redeeming the last place at once), the later one is refused.
   const all = await db(`coupon_redemptions?code_hash=eq.${coupon.hash}&select=id,user_id&order=created_at.asc,id.asc`);
   const order = [...new Set(all.map((r) => r.user_id))];
-  if (order.indexOf(user.id) >= coupon.maxUses) {
+  if (order.indexOf(user.id) >= limit) {
     await drop();
     throw new HttpError(409, LIMIT_MSG);
   }

@@ -32,6 +32,20 @@ const ADMIN_EMAIL_SHA256 = Object.freeze([
   'd55d33759332efeaa3372c1c01d42fcd491588d1ed2d8e284a9d0b8307c86ad3',
 ]);
 
+/**
+ * How many accounts may use this code: the number in Supabase (table coupon_limits, editable in the
+ * dashboard) wins; the built-in maxUses above is only the fallback if that row/table is missing.
+ */
+export async function couponLimit(coupon) {
+  try {
+    const [row] = await db(`coupon_limits?code_hash=eq.${coupon.hash}&select=max_uses&limit=1`);
+    if (row && Number.isInteger(row.max_uses) && row.max_uses >= 0) return row.max_uses;
+  } catch (e) {
+    console.warn('[coupons] limit table unavailable, using built-in limit:', e.message);
+  }
+  return coupon.maxUses;
+}
+
 export const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 export const normCode = (code) => String(code || '').trim().toUpperCase();
 export const couponFor = (code) => {

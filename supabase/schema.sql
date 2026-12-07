@@ -107,6 +107,7 @@ create table if not exists public.coupon_redemptions (
   created_at  timestamptz not null default now()
 );
 create index if not exists coupon_redemptions_user_idx on public.coupon_redemptions (user_id);
+-- Per-code limits (editable in the dashboard): see supabase/migrations/2026-12-06-coupon-limits.sql
 
 -- -------------------------------------------------------------------------------------
 -- 6. In-app notifications  (user_id null = announcement for everyone)
