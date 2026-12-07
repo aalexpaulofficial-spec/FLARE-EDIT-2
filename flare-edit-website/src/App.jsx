@@ -5,7 +5,7 @@ import { LandingHero, Purpose, Showcase, EditSmarter, Footer } from './component
 import { ToastProvider } from './components/Toast.jsx';
 
 /** Landing page only: set to false to bring the normal landing page back. Editor, dashboard and legal pages are unaffected. */
-const MAINTENANCE = true;
+const MAINTENANCE = false;
 
 function Maintenance() {
   return (
