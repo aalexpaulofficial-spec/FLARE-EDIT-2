@@ -4,7 +4,13 @@ import { LegalLink } from '../../legal/LegalLink.jsx';
 import Icon from '../Icon.jsx';
 import { useToast } from '../Toast.jsx';
 import { VERSIONS, priceLabel, versionName } from '../../data/versions.js';
-import { priceIn, fmtIn, yearlyDeal, payCurrency, setPayCurrency, PAY_METHODS } from '../../data/pricing.js';
+import { priceIn, fmtIn, yearlyDeal, yearlyPerMonth, payCurrency, setPayCurrency, PAY_METHODS } from '../../data/pricing.js';
+
+const OTHER = { USD: 'INR', INR: 'USD' };
+const CUR_WORDS = { USD: 'US dollars', INR: 'Indian rupees' };
+/** Headline price in a currency: the monthly price, or the yearly price spread over 12 months. */
+const perMonthIn = (id, yearly, cur) =>
+  !yearly ? priceIn(id, 'monthly', cur) : cur === 'INR' ? Math.floor(priceIn(id, 'yearly', 'INR') / 12) : yearlyPerMonth(id);
 
 /**
  * Landing "Plans" section — reference design language. Plan data, prices and the
@@ -15,9 +21,8 @@ function PlanCard({ v, level, period, cur }) {
   const price = priceLabel(v, period);
   const toast = useToast();
   const yearly = period === 'yearly';
-  const inr = priceIn(v.id, period, 'INR');
-  const deal = yearly ? yearlyDeal(v.id, 'USD') : null;
-  const dealInr = yearly ? yearlyDeal(v.id, 'INR') : null;
+  const alt = OTHER[cur];
+  const deal = yearly ? yearlyDeal(v.id, cur) : null;
   const charge = fmtIn(priceIn(v.id, period, cur), cur);
   const start = () => {
     toast(`Opening ${versionName(v)}…`, price.free ? 'Free forever — sign in to start creating.' : `${v.edition} · ${charge} ${yearly ? 'a year' : 'a month'} in ${cur} — secure checkout by Razorpay.`);
@@ -32,10 +37,7 @@ function PlanCard({ v, level, period, cur }) {
             <i key={i} className={i <= level ? 'is-on' : ''} />
           ))}
         </span>
-        <span className="lp-plan__tags">
-          {!price.free && price.save > 0 && <span className="lp-plan__save">Save {price.save}%</span>}
-          {v.featured && <span className="lp-plan__badge">Best value</span>}
-        </span>
+        {v.featured && <span className="lp-plan__badge">Best value</span>}
       </div>
 
       <h3 className="lp-plan__name" id={`plan-${v.id}`}>
@@ -44,32 +46,40 @@ function PlanCard({ v, level, period, cur }) {
       </h3>
       <p className="lp-plan__desc">{v.desc}</p>
 
-      <div className="lp-plan__price">
-        {deal && (
-          <s className="lp-plan__was" title="Monthly price — what the same 12 months cost on the monthly plan">
-            {fmtIn(priceIn(v.id, 'monthly', 'USD'), 'USD')}
-          </s>
-        )}
-        <span className="lp-plan__amount">{price.amount}</span>
-        <span className="lp-plan__per">
-          / {price.per}
-          <small>{price.free ? 'No card needed' : 'Cards · UPI'}</small>
-        </span>
-      </div>
-      <p className="lp-plan__bill">{price.free ? 'Free forever — no time limit' : price.note}</p>
-      {!price.free && (
+      <div className="lp-plan__pricing">
+        <p className="lp-plan__was">
+          {deal ? (
+            <>
+              <s>{fmtIn(priceIn(v.id, 'monthly', cur), cur)}</s> a month on the monthly plan
+            </>
+          ) : (
+            ' '
+          )}
+        </p>
+        <div className="lp-plan__price">
+          <span className="lp-plan__amount">{price.free ? (cur === 'INR' ? '₹0' : '$0') : fmtIn(perMonthIn(v.id, yearly, cur), cur)}</span>
+          <span className="lp-plan__per">/ {price.per}</span>
+        </div>
+        <p className="lp-plan__bill">
+          {price.free ? 'Free forever · no card needed' : yearly ? `${fmtIn(priceIn(v.id, 'yearly', cur), cur)} billed yearly · 365 days` : 'Billed monthly · 30 days'}
+        </p>
         <p className="lp-plan__inr">
-          or <b>{fmtIn(inr, 'INR')}</b> {yearly ? 'a year' : 'a month'} in Indian rupees
+          {price.free ? (
+            'No time limit'
+          ) : (
+            <>
+              or <b>{fmtIn(priceIn(v.id, period, alt), alt)}</b> {yearly ? 'a year' : 'a month'} in {CUR_WORDS[alt]}
+            </>
+          )}
         </p>
-      )}
-      {deal && (
-        <p className="lp-plan__deal">
-          <s>{fmtIn(deal.was, 'USD')}</s> {fmtIn(deal.now, 'USD')} a year · you save {fmtIn(deal.saved, 'USD')} ({deal.pct}%)
-          <small>
-            vs 12 months on the monthly plan · in rupees you save {fmtIn(dealInr.saved, 'INR')}
-          </small>
-        </p>
-      )}
+        {!price.free && yearly && deal && (
+          <p className="lp-plan__deal">
+            <b>Save {fmtIn(deal.saved, cur)}</b> ({deal.pct}%) vs 12 months on the monthly plan
+          </p>
+        )}
+        {price.free && <p className="lp-plan__deal lp-plan__deal--quiet">Upgrade any time — your projects come with you</p>}
+        {!price.free && !yearly && <p className="lp-plan__deal lp-plan__deal--quiet">Pay yearly and save {yearlyDeal(v.id, cur)?.pct}%</p>}
+      </div>
 
       <button className={`lp-btn ${v.featured ? 'lp-btn--accent' : 'lp-btn--dark'} lp-plan__btn`} onClick={start}>
         {price.free ? 'Start free' : `Get ${v.suffix}`}
@@ -130,7 +140,7 @@ export default function Pricing() {
             ))}
           </div>
           <span className="lp-billing__hint">
-            {period === 'yearly' ? 'Yearly: 365 days of access, paid once.' : 'Monthly: 30 days of access, paid once.'} Prices in USD with the rupee price below · {cur === 'INR' ? 'charged in INR' : 'charged in USD'} via {PAY_METHODS[cur]} · no auto-renewal.
+            {period === 'yearly' ? 'Yearly: 365 days of access, paid once.' : 'Monthly: 30 days of access, paid once.'} Prices in {cur === 'INR' ? 'rupees' : 'US dollars'} · charged in {cur} via {PAY_METHODS[cur]} · no auto-renewal.
           </span>
         </Reveal>
 

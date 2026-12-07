@@ -203,10 +203,20 @@
 .lp-plan__bill { min-height: 2.9em; line-height: 1.45; }
 
 /* Dual currency (USD primary + INR) and the genuine yearly saving */
-.lp-plan__was { align-self: flex-start; margin-right: 6px; font-size: 15px; color: var(--lp-mute); text-decoration-thickness: 1.5px; }
-.lp-plan__inr { margin: 4px 0 0; font-size: 12.5px; color: var(--lp-soft); }
 .lp-plan__inr b { color: #fff; font-weight: 600; }
-.lp-plan__deal { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; font-size: 12.5px; color: #fff; background: rgba(123, 77, 255, 0.14); box-shadow: inset 0 0 0 1px rgba(160, 130, 255, 0.28); }
-.lp-plan__deal s { color: var(--lp-mute); margin-right: 2px; }
-.lp-plan__deal small { display: block; margin-top: 2px; font-size: 11px; color: var(--lp-mute); }
 .lp-billing__cur button { padding: 9px 16px; }
+
+/* Plan card price block: old price · headline price · billing · other currency · saving */
+.lp-plan__top { gap: 10px; }
+.lp-plan__pricing { display: grid; margin-top: 18px; min-width: 0; }
+.lp-plan__was { margin: 0; min-height: 18px; font-size: 12.5px; line-height: 18px; color: var(--lp-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lp-plan__was s { margin-right: 4px; font-size: 13.5px; color: var(--lp-soft); text-decoration-thickness: 1.5px; }
+.lp-plan__price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin-top: 6px; min-width: 0; }
+.lp-plan__amount { font-size: clamp(38px, 3.2vw, 50px); white-space: nowrap; }
+.lp-plan__per { display: block; padding: 0; font-size: 14px; white-space: nowrap; }
+.lp-plan__bill { min-height: 0; margin-top: 10px; line-height: 1.45; }
+.lp-plan__inr { margin: 2px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--lp-soft); }
+.lp-plan__deal { margin: 14px 0 0; padding: 9px 12px; border-radius: 12px; font-size: 12.5px; line-height: 1.45; color: var(--lp-soft); background: rgba(242, 68, 91, 0.08); box-shadow: inset 0 0 0 1px rgba(242, 68, 91, 0.26); }
+.lp-plan__deal b { font-weight: 600; color: #fff; }
+.lp-plan__deal--quiet { background: rgba(255, 255, 255, 0.03); box-shadow: inset 0 0 0 1px var(--lp-line); color: var(--lp-mute); }
+.lp-plan__deal { display: block; min-height: calc(2.9em + 18px); box-sizing: border-box; } /* same height in every card → buttons line up */
