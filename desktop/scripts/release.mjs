@@ -7,7 +7,7 @@
 // flare-edit-website/public/desktop/, writes latest.json for tauri-plugin-updater, and updates
 // flare-edit-website/src/data/desktop.js so the website shows the download button.
 // Run it only after installing and testing that exact installer.
-import { readFileSync, writeFileSync, copyFileSync, statSync, existsSync, readdirSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, copyFileSync, statSync, existsSync } from 'node:fs';
 import { resolve, dirname, basename } from 'node:path';
 import { readSignature, trustedFrom } from './signature.mjs';
 import { fileURLToPath } from 'node:url';
@@ -40,11 +40,14 @@ if (allowUnsigned) console.warn('⚠  Publishing WITHOUT a valid publisher signa
 
 const site = resolve(here, '../../flare-edit-website');
 const name = `FLARE-EDIT_${v}_x64-setup.exe`;
-// Only the current installer is deployed (older ones stay in git history).
-for (const f of readdirSync(resolve(site, 'public/desktop'))) {
-  if (/^FLARE-EDIT_.*_x64-setup\.exe$/.test(f) && f !== name) rmSync(resolve(site, 'public/desktop', f));
+// Every released installer stays online at its own versioned URL — the Microsoft Store listing
+// points at a fixed URL and the file there must never change or disappear. Never overwrite one.
+const target = resolve(site, 'public/desktop', name);
+if (existsSync(target)) {
+  console.error(`${name} is already published. Bump the version in tauri.conf.json instead of replacing a released installer.`);
+  process.exit(1);
 }
-copyFileSync(built, resolve(site, 'public/desktop', name));
+copyFileSync(built, target);
 const mb = Math.round(statSync(built).size / 1048576);
 
 const latest = {

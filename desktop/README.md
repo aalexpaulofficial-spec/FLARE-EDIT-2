@@ -122,6 +122,11 @@ installer is downloaded. EV certificates no longer skip this.
    writes `latest.json` and turns on the website's **Download for Windows** button.
 4. Commit and deploy the website. Installed apps see the update on their next launch.
 
+Every released installer stays in `flare-edit-website/public/desktop/` at its own URL
+(`https://flareedit.com/desktop/FLARE-EDIT_<version>_x64-setup.exe`) and is never replaced — the Microsoft
+Store listing points at a fixed URL. `release.mjs` refuses to overwrite a version that is already published.
+Silent install for the Store: `/S`.
+
 ## macOS app
 
 The same app builds for macOS on GitHub's Mac runners. `.github/workflows/macos.yml` produces a
