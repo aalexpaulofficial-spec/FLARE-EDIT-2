@@ -22,7 +22,7 @@ const receiptNo = () => {
 export async function finalizePayment(orderId, paymentId) {
   const row = await one(`payments?razorpay_order_id=eq.${encodeURIComponent(orderId)}&select=*`);
   if (!row) throw new Error(`Unknown order ${orderId}`);
-  if (row.status === 'paid') return { already: true, row };
+  if (row.status === 'paid' || row.status === 'refunded') return { already: true, row };
 
   let pay = await rzp(`/payments/${encodeURIComponent(paymentId)}`);
   if (pay.order_id !== orderId) throw new Error('Payment does not belong to this order');
@@ -77,7 +77,7 @@ export async function finalizePayment(orderId, paymentId) {
 /** Record a failed payment (from the webhook) and tell the user. */
 export async function markFailed(orderId, paymentId, reason) {
   const row = await one(`payments?razorpay_order_id=eq.${encodeURIComponent(orderId)}&select=*`);
-  if (!row || row.status === 'paid') return;
+  if (!row || row.status === 'paid' || row.status === 'refunded') return;
   const wasFailed = row.status === 'failed' && row.razorpay_payment_id === paymentId;
   await db(`payments?id=eq.${row.id}&status=neq.paid`, {
     method: 'PATCH',

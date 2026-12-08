@@ -5,7 +5,7 @@ const base = () => env('SUPABASE_URL', 'VITE_SUPABASE_URL').replace(/\/$/, '');
 const key = () => env('SUPABASE_SERVICE_ROLE_KEY');
 
 /** PostgREST call. `path` like "profiles?id=eq.123". Returns parsed JSON (or null for empty bodies). */
-export async function db(path, { method = 'GET', body, prefer } = {}) {
+export async function db(path, { method = 'GET', body, prefer, signal } = {}) {
   const r = await fetch(`${base()}/rest/v1/${path}`, {
     method,
     headers: {
@@ -15,6 +15,7 @@ export async function db(path, { method = 'GET', body, prefer } = {}) {
       ...(prefer ? { Prefer: prefer } : {}),
     },
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal,
   });
   const text = await r.text();
   const data = text ? JSON.parse(text) : null;

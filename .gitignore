@@ -16,3 +16,4 @@ Thumbs.db
 
 # Private SQL with real coupon codes — never commit
 supabase/local/
+.env*
