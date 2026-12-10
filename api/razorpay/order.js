@@ -16,6 +16,7 @@ import { normPeriod, normCurrency, quote as makeQuote } from '../_lib/prices.js'
 import { findDiscount, discountProblem } from '../_lib/coupons.js';
 
 const REUSE_MS = 15 * 60e3;
+const TEST_PRICE_USERS = ['b38eea85-8ad3-4e18-93a7-f5a55322f2b2']; // TEMPORARY — see the ₹4 test below
 
 export const POST = handle(async (request) => {
   const user = await requireUser(request);
@@ -37,6 +38,14 @@ export const POST = handle(async (request) => {
   }
   const q = makeQuote(plan.id, period, currency, discount?.percentOff || 0);
   if (!q) throw new HttpError(400, 'This plan has no price set.');
+  // TEMPORARY live-payment test (remove after the test): one owner account pays ₹4 for any 1-month INR plan.
+  if (TEST_PRICE_USERS.includes(user.id) && currency === 'INR' && period === 'm1') {
+    q.total = 400;
+    q.couponOff = q.base - q.total;
+    q.tax = Math.round(q.total - q.total / 1.18);
+    q.totalSaving = q.regular - q.total;
+    q.savingPct = Math.round((1 - q.total / q.regular) * 100);
+  }
 
   const profile = await getProfile(user.id);
   const tier = await effectiveTier(profile);
