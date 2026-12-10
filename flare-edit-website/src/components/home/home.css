@@ -2022,3 +2022,151 @@ html:has(body.fh-body) {
 @media (prefers-reduced-motion: reduce) {
   .fh-tl__head { animation: none; }
 }
+
+/* =====================================================================================
+   Hero — same structure as the reference (Moviq): white pill nav over a blue sky with clouds,
+   a centred two-line headline and one short line, then a concave row of five tall cards that
+   runs edge to edge (outer cards larger and turned towards the centre, cut by the frame),
+   disappearing into white clouds. The editor preview follows after the "built for" line.
+   ===================================================================================== */
+
+/* White pill nav (always white; a soft shadow once the page scrolls) */
+.fh-nav__bar,
+.fh-nav.is-solid .fh-nav__bar {
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--ink);
+  box-shadow: 0 10px 30px -14px rgba(0, 40, 110, 0.35);
+}
+.fh-nav.is-solid .fh-nav__bar { box-shadow: 0 12px 36px -14px rgba(33, 37, 41, 0.3); }
+.fh-nav__brand { color: var(--ink); }
+.fh-nav__links button,
+.fh-nav__text { color: var(--ink); }
+.fh-nav__links button { opacity: 0.8; }
+.fh-nav__burger { background: #212529 !important; color: #fff !important; }
+.fh-nav__sheet { background: rgba(255, 255, 255, 0.98); color: var(--ink); box-shadow: 0 20px 50px -20px rgba(0, 40, 110, 0.4); }
+
+/* Sky */
+.fh-hero__frame {
+  height: auto;
+  padding-bottom: 40px;
+  background: linear-gradient(180deg, #0c55c9 0%, #1366dc 28%, #2f83ec 52%, #6aaef4 74%, #b9dafb 90%, #e8f3fe 100%);
+}
+.fh-hero__sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.fh-cloud {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #ffffff, rgba(255, 255, 255, 0.75) 45%, rgba(255, 255, 255, 0) 100%);
+  filter: blur(14px);
+  animation: fh-drift 40s ease-in-out infinite alternate;
+}
+.fh-cloud--a { width: 560px; height: 300px; top: -30px; right: -120px; }
+.fh-cloud--b { width: 300px; height: 150px; top: 170px; right: 60px; opacity: 0.85; animation-duration: 48s; }
+.fh-cloud--c { width: 260px; height: 120px; top: 70px; right: 330px; opacity: 0.45; animation-duration: 55s; }
+@keyframes fh-drift { to { transform: translateX(-50px); } }
+
+/* Copy */
+.fh-hero__copy { gap: 18px; padding: 128px 30px 0; }
+.fh-hero h1 {
+  max-width: 980px;
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 70px;
+  letter-spacing: -0.02em;
+}
+.fh-hero__sub {
+  max-width: 560px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 24px;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+/* Concave card row, edge to edge */
+.fh-arc {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  gap: 0.4%;
+  width: 116%;
+  margin: 44px 0 0 -8%;
+  padding: 0;
+  list-style: none;
+  perspective: 1600px;
+  perspective-origin: 50% 40%;
+}
+.fh-arc__card {
+  --a: calc(var(--i) * -18deg);
+  --s: calc(0.86 + var(--i) * var(--i) * 0.06);
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #cfe3fb;
+  box-shadow: 0 30px 60px -30px rgba(0, 30, 90, 0.6);
+  transform: rotateY(var(--a)) scale(var(--s));
+}
+.fh [data-in].fh-arc__card { transform: translateY(50px) rotateY(var(--a)) scale(var(--s)); }
+.fh [data-in][data-shown].fh-arc__card { transform: rotateY(var(--a)) scale(var(--s)); }
+.fh-arc__card img {
+  display: block;
+  width: 100%;
+  height: 100% !important;
+  max-width: none !important;
+  object-fit: cover;
+  transition: transform 0.9s var(--ease);
+}
+.fh-arc__card:hover img { transform: scale(1.05); }
+
+/* White clouds over the bottom of the cards */
+.fh-hero__mist {
+  position: absolute;
+  z-index: 2;
+  left: -10%;
+  right: -10%;
+  bottom: -70px;
+  height: 230px;
+  pointer-events: none;
+  background:
+    radial-gradient(30% 60% at 12% 70%, #fff 0%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(34% 64% at 50% 78%, #fff 0%, rgba(255, 255, 255, 0) 72%),
+    radial-gradient(30% 60% at 88% 70%, #fff 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.85) 62%, #fff 100%);
+  filter: blur(6px);
+}
+
+/* "Built for creators…" line, then the editor preview */
+.fh-band { padding-top: 70px; }
+.fh-band h2 { font-size: 32px; line-height: 42px; }
+.fh-marquee { margin-top: 28px; }
+.fh-marquee__item { font-size: 20px; }
+.fh-hero__app {
+  max-width: 1000px;
+  margin: 80px auto 0;
+  padding: 0 30px;
+}
+
+@media (max-width: 1199px) {
+  .fh-hero h1 { font-size: 54px; line-height: 60px; }
+  .fh-hero__app { margin-top: 64px; }
+}
+@media (max-width: 860px) {
+  .fh-hero__frame { height: auto; padding-bottom: 24px; }
+  .fh-hero__copy { padding-top: 112px; }
+  .fh-hero h1 { font-size: 38px; line-height: 44px; }
+  .fh-hero__sub { font-size: 14px; line-height: 22px; }
+  .fh-arc { margin-top: 32px; perspective: 900px; }
+  .fh-arc__card { border-radius: 12px; }
+  .fh-hero__mist { height: 140px; bottom: -50px; }
+  .fh-band h2 { font-size: 24px; line-height: 32px; }
+  .fh-hero__app { margin-top: 44px; padding: 0 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fh-cloud { animation: none; }
+}
+@media (max-width: 560px) {
+  .fh-hero h1 { font-size: 31px; line-height: 37px; }
+}

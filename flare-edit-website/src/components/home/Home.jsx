@@ -22,7 +22,6 @@ import './home.css';
 // Free-licence Unsplash photos (unsplash.com/license), hotlinked for the localhost preview.
 const UNS = (id, w = 2400) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
 const IMG = {
-  hero: UNS('1618468355232-88a329df0182'), // red poppy meadow under clouds
   look: UNS('1758922769578-68c5ba000d87', 1400), // sprinter on the track at sunrise
   ctaOne: UNS('1522778119026-d647f0596c20', 2000), // football stadium and pitch
   ctaTwo: UNS('1521737604893-d14cc237f11d', 2000), // creative team at work
@@ -210,7 +209,7 @@ function Nav() {
               <button className="fh-nav__text" onClick={() => to('/account.html?view=dashboard')}>
                 Dashboard
               </button>
-              <button className="fh-btn fh-btn--dark fh-btn--nav" onClick={enter}>
+              <button className="fh-btn fh-btn--grad fh-btn--nav" onClick={enter}>
                 <Roll>Enter Editor</Roll>
                 <ArrowDot light />
               </button>
@@ -220,7 +219,7 @@ function Nav() {
               <button className="fh-nav__text" onClick={() => to('/account.html?view=signin')}>
                 Sign In
               </button>
-              <button className="fh-btn fh-btn--dark fh-btn--nav" onClick={() => to('/account.html?view=signup')}>
+              <button className="fh-btn fh-btn--grad fh-btn--nav" onClick={() => to('/account.html?view=signup')}>
                 <Roll>Get Started</Roll>
                 <ArrowDot light />
               </button>
@@ -265,52 +264,62 @@ function Nav() {
 
 /* -------------------------------------------------------------------- hero */
 
+/* The curved row of cards under the hero headline: what people make with FLARE EDIT. */
+const ARC = [
+  [UNS('1517466787929-bc90951d0974', 700), 'Sports highlights'],
+  [UNS('1779896412277-c4fd15c7a89c', 700), 'Colour grading'],
+  [UNS('1758922769578-68c5ba000d87', 700), 'Slow motion'],
+  [UNS('1758273706019-159653a8f684', 700), 'Auto captions'],
+  [UNS('1714840961998-8d6c02ace00b', 700), 'Smart reframe'],
+];
+
 function Hero() {
-  const enter = useEnter();
-  const promo = usePromotion();
   return (
     <section className="fh-hero" id="top" aria-labelledby="fh-hero-title">
       <div className="fh-hero__frame">
-        <img className="fh-hero__bg" src={IMG.hero} alt="" />
-        <div className="fh-hero__shade" />
+        <div className="fh-hero__sky" aria-hidden="true">
+          <i className="fh-cloud fh-cloud--a" />
+          <i className="fh-cloud fh-cloud--b" />
+          <i className="fh-cloud fh-cloud--c" />
+        </div>
         <div className="fh-hero__copy">
-          <button type="button" className="fh-badge" data-in onClick={() => go('pricing')}>
-            {promo ? (
-              <>
-                V2 – Free for 1 Year <b>PLUS free until {promoDate(promo.ends_at)}</b>
-              </>
-            ) : (
-              <>
-                Cinematic editing, made simple <b>Free forever plan</b>
-              </>
-            )}
-          </button>
-          <h1 id="fh-hero-title" data-in style={{ '--d': '80ms' }}>
+          <h1 id="fh-hero-title" data-in>
             Turn Raw Clips Into
             <br />
-            Stunning Videos Instantly
+            Stunning Videos Instantly.
           </h1>
-          <div className="fh-hero__ctas" data-in style={{ '--d': '160ms' }}>
-            <button className="fh-btn fh-btn--dark" onClick={enter}>
-              <Roll>Start Editing</Roll>
-              <ArrowDot light />
-            </button>
-            <SecondAction />
-          </div>
+          <p className="fh-hero__sub" data-in style={{ '--d': '100ms' }}>
+            Cut, colour-grade, caption and export studio-quality videos in your browser or on Windows. No installs to
+            wait for, no learning curve — just drag in your clips and create.
+          </p>
         </div>
-      </div>
-      <div className="fh-hero__app" data-in style={{ '--d': '240ms' }}>
-        <div className="fh-window">
-          <div className="fh-window__bar">
-            <i />
-            <i />
-            <i />
-            <span>flareedit.com/editor</span>
-          </div>
-          <img src={IMG.editor} alt="The FLARE EDIT editor: media library, preview, colour adjustments and a multi-track timeline" width="1440" height="1010" />
-        </div>
+        <ul className="fh-arc" aria-label="Made with FLARE EDIT">
+          {ARC.map(([src, label], i) => (
+            <li key={label} className="fh-arc__card" style={{ '--i': i - 2, '--d': `${200 + Math.abs(i - 2) * 90}ms` }} data-in>
+              <img src={src} alt={label} loading={i === 2 ? 'eager' : 'lazy'} />
+            </li>
+          ))}
+        </ul>
+        <div className="fh-hero__mist" aria-hidden="true" />
       </div>
     </section>
+  );
+}
+
+/* The editor window under the "built for creators" line (as in the reference layout). */
+function EditorShot() {
+  return (
+    <div className="fh-hero__app" data-in>
+      <div className="fh-window">
+        <div className="fh-window__bar">
+          <i />
+          <i />
+          <i />
+          <span>flareedit.com/editor</span>
+        </div>
+        <img src={IMG.editor} alt="The FLARE EDIT editor: media library, preview, colour adjustments and a multi-track timeline" width="1440" height="1010" />
+      </div>
+    </div>
   );
 }
 
@@ -1094,6 +1103,7 @@ export default function Home() {
       <main>
         <Hero />
         <Band />
+        <EditorShot />
         <Steps />
         <LookDemo />
         <Tools />
