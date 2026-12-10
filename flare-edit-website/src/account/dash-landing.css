@@ -390,3 +390,25 @@ body:has(.acc-dash--loading) {
 .ad button.ad-avatar:focus-visible { outline: 2px solid #006adc; outline-offset: 3px; }
 .ad .ad-avatar--lg { font-size: 20px; }
 .ad .ad-avatar img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+
+/* Full-name editor: always dark text in a visible box with clearly coloured buttons, whatever the
+   browser does (autofill colours, Windows/Edge form styling, dark-mode form controls). */
+.ad .ad-name-form input,
+.ad .ad-name-form input:-webkit-autofill,
+.ad .ad-name-form input:-webkit-autofill:hover,
+.ad .ad-name-form input:-webkit-autofill:focus {
+  color: #212529 !important;
+  -webkit-text-fill-color: #212529 !important;
+  caret-color: #006adc;
+  background: #f4f5f7 !important;
+  box-shadow: inset 0 0 0 1px #c9ced6, 0 0 0 1000px #f4f5f7 inset !important;
+  color-scheme: light;
+}
+.ad .ad-name-form input:focus {
+  background: #fff !important;
+  box-shadow: inset 0 0 0 1.5px #006adc, 0 0 0 1000px #fff inset, 0 0 0 4px rgba(0, 106, 220, 0.12) !important;
+}
+.ad .ad-name-form input::placeholder { color: #8a929c; -webkit-text-fill-color: #8a929c; }
+.ad .ad-name-form .lp-btn--accent { color: #fff; background: linear-gradient(90deg, #006adc, #c054ff 60%, #ff387b); }
+.ad .ad-name-form .lp-btn--dark { color: #fff; background: #212529; }
+.ad .ad-name-form__err { color: #d6334a; }
