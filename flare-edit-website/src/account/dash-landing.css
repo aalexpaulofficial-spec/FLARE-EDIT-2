@@ -367,3 +367,26 @@ body:has(.acc-dash--loading) {
   box-shadow: 0 14px 30px -14px rgba(192, 84, 255, 0.85);
   color: #fff;
 }
+
+/* Profile circle (top bar + Account card): white bold initial on the brand gradient, soft ring.
+   Higher specificity than the generic ".ad button" colour that made the top-bar letter dark. */
+.ad .ad-avatar,
+.ad button.ad-avatar {
+  color: #fff;
+  font-family: 'Stack Sans Headline', 'Inter', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: 0;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  background: linear-gradient(135deg, #006adc 0%, #c054ff 60%, #ff387b 100%);
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(192, 84, 255, 0.35), 0 8px 18px -8px rgba(192, 84, 255, 0.7);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.ad button.ad-avatar:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(192, 84, 255, 0.6), 0 12px 22px -8px rgba(192, 84, 255, 0.85);
+}
+.ad button.ad-avatar:focus-visible { outline: 2px solid #006adc; outline-offset: 3px; }
+.ad .ad-avatar--lg { font-size: 20px; }
+.ad .ad-avatar img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
