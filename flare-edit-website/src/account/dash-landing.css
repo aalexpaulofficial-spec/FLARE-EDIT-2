@@ -330,3 +330,40 @@ body:has(.ad) {
   background: linear-gradient(90deg, rgba(255, 193, 7, 0.12), transparent 70%), #fff;
   box-shadow: inset 0 0 0 1px rgba(255, 193, 7, 0.4), inset 3px 0 0 #e0a800;
 }
+
+/* ---------- Loading / restore screens between the landing page and the dashboard: landing look, not the old black + red */
+html:has(.acc-dash--loading),
+body:has(.acc-dash--loading) {
+  background: #fff;
+}
+.acc-dash.acc-dash--loading {
+  background:
+    radial-gradient(70% 50% at 50% 0%, rgba(0, 106, 220, 0.1), transparent 70%),
+    radial-gradient(50% 40% at 85% 100%, rgba(192, 84, 255, 0.08), transparent 70%),
+    #fff;
+  color: #212529;
+  font-family: 'Stack Sans Headline', 'Inter', system-ui, sans-serif;
+}
+.acc-dash--loading .acc-spinner {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: conic-gradient(from 0deg, rgba(0, 106, 220, 0) 0 10%, #006adc 40%, #c054ff 75%, #ff387b 100%);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  animation: acc-spin 0.85s linear infinite;
+}
+.acc-dash--loading .acc-card--msg {
+  border-radius: 32px;
+  background: linear-gradient(180deg, #fff 0%, #f8f9fa 100%);
+  box-shadow: inset 0 0 0 1px #e9ecef, 0 30px 60px -30px rgba(33, 37, 41, 0.25);
+}
+.acc-dash--loading .acc-card--msg h1 { color: #212529; font-family: 'Stack Sans Headline', 'Inter', sans-serif; }
+.acc-dash--loading .acc-card--msg p { color: #6c7783; }
+.acc-dash--loading .acc-card--msg b { color: #212529; }
+.acc-dash--loading .acc-submit {
+  border-radius: 100px;
+  background: linear-gradient(90deg, #006adc 0%, #c054ff 61.5385%, #ff387b 100%);
+  box-shadow: 0 14px 30px -14px rgba(192, 84, 255, 0.85);
+  color: #fff;
+}
