@@ -115,11 +115,11 @@ export function paymentReceipt({ name, planName, amountPaise, currency = 'INR', 
     ['Order ID', orderId],
   ];
   return {
-    subject: `Payment received — receipt ${receiptNo}`,
+    subject: `Thank you for your payment — receipt ${receiptNo}`,
     text: `Hi ${name || 'there'},\n\nThank you — we received your payment.\n\n${pairs.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\nOne-time payment, no auto-renewal. Your payments: ${site}/account.html?view=dashboard${TEXT_FOOT}`,
     html: layout({
       preheader: `${money(amountPaise, currency)} received for ${planName}. Your receipt is inside.`,
-      heading: 'Payment received',
+      heading: 'Thank you for your payment',
       body:
         p(`Hi ${first(name)}, thank you — your payment for ${b(planName)} went through. Here is your receipt.`) +
         rows(pairs) +
@@ -132,19 +132,22 @@ export function paymentReceipt({ name, planName, amountPaise, currency = 'INR', 
 export function planActivated({ name, planName, expiresAt, renewal }) {
   const site = siteUrl();
   const until = expiresAt ? date(expiresAt) : 'No expiry';
+  const thanks = renewal ? `Thank you for renewing ${planName}` : `Thank you for purchasing ${planName}`;
   return {
-    subject: renewal ? `${planName} renewed` : `${planName} is now active`,
-    text: `Hi ${name || 'there'},\n\n${planName} is ${renewal ? 'renewed' : 'active'} — valid until ${until}.\nOpen the editor: ${site}/editor.html${TEXT_FOOT}`,
+    subject: `${thanks} 🎉`,
+    text: `Hi ${name || 'there'},\n\n${thanks}! ${renewal ? 'The new time was added on top of the time you had left.' : 'Every feature in your plan is now unlocked.'}\nValid until: ${until}\n\nOpen the editor: ${site}/editor.html\nYour dashboard: ${site}/account.html?view=dashboard\n\nThank you for supporting FLARE EDIT — we can't wait to see what you create.${TEXT_FOOT}`,
     html: layout({
-      preheader: `${planName} is ${renewal ? 'renewed' : 'unlocked'} — valid until ${until}.`,
-      heading: renewal ? `${esc(planName)} renewed` : `${esc(planName)} is active`,
+      preheader: `${planName} is ${renewal ? 'renewed' : 'unlocked'} — valid until ${until}. Thank you for your purchase!`,
+      heading: `${esc(thanks)}!`,
       body:
-        p(`Hi ${first(name)}, ${renewal ? 'your plan is renewed — the new time was added on top of the time you had left' : 'every feature in your plan is unlocked and ready to use'}.`) +
+        p(`Hi ${first(name)}, thank you for choosing FLARE EDIT. ${renewal ? 'Your plan is renewed — the new time was added on top of the time you had left.' : `Your purchase is complete and every feature in ${b(planName)} is now unlocked — on the website and in the FLARE EDIT app for Windows.`}`) +
         rows([
           ['Plan', planName],
           ['Status', renewal ? 'Renewed' : 'Active'],
           ['Valid until', until],
+          ['Renewal', 'Never automatic — we remind you before it ends'],
         ]) +
+        p('Your receipt is in a separate email. Thank you for supporting FLARE EDIT — we can’t wait to see what you create.') +
         button('Start editing', `${site}/editor.html`),
     }),
   };
