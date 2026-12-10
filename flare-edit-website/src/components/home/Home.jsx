@@ -335,7 +335,7 @@ function Arc() {
     <ul className="fh-arc" ref={ref} aria-label="Made with FLARE EDIT" data-in style={{ '--d': '220ms' }}>
       {ARC.map(([src, label]) => (
         <li key={label} className="fh-arc__card">
-          <img src={src} alt={label} loading="lazy" decoding="async" />
+          <img src={src} alt={label} decoding="async" />
         </li>
       ))}
     </ul>
