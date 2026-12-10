@@ -1,11 +1,11 @@
 {
-  "version": "1.0.11",
-  "notes": "New update window: see what changed, then Update now or Update later. It returns each time you open FLARE EDIT until you update.\nSnapshots are saved as lossless PNG at full resolution.\nExports keep the exact resolution, frame rate and bitrate you choose.\nClearer clip delete button and neatly aligned AI clip tools.\nA failed update never changes your installed version. Just try again.",
-  "pub_date": "2026-12-10T06:46:08.714Z",
+  "version": "1.0.12",
+  "notes": "New light startup screen with the FLARE EDIT artwork.\nThe loading screen between the website and your dashboard now matches the new look.\nThe verify-email screen shows your email address clearly, with a tip to check Spam or Junk.\nPlan names now match the website: FREE, PLUS, PRO and ULTRA.\nRedesigned terms and privacy screen.",
+  "pub_date": "2026-12-10T10:44:29.258Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUlxOUdTcjB4THM3UzNONy9XL1NFNUdobVFkbzFBN3BLbEovZEJqMlpYQ0xUNFZ2ZzJWcTBocWZpWUhqVFk5UW90WHBsTkloR0xYejRFTWlLVUZYSFE0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODg1MTM4CWZpbGU6RkxBUkUgRURJVF8xLjAuMTFfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4xMQpXSFg2eEFXWEQvTFdzek5oMmd0VnV3a2hObWEwUkdiMGVBQ3Q1UUZpZTRyTHVhbzZBWVdOSXJVcGFoOFl5cmUwdm9xZ2orOWxWVkcwQkJSelduVGNEdz09Cg==",
-      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.11_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUxGTEI4WjAxMW0xTFExLzh2Z2syZW1qb2RkQWZ2Vmk3VkZ0cHAzRXpYMGpVdDJOUXIwOUc0cGNKalZMRUo0bDB3N3JabVdPUHBudW9BTU5TTG0rbGdnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODk5NDI3CWZpbGU6RkxBUkUgRURJVF8xLjAuMTJfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4xMgptSUJ2cVhpN1NCck1vOWhmQnE5djd2KzZ0ZVNSTjNFdVVndnpyaFUxWHpiL0xia0pGYzlzYWNVR2wrbTByOHlhcUZrYWZaMTVpRWtKSllRb2k3azhDdz09Cg==",
+      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.12_x64-setup.exe"
     }
   }
 }
