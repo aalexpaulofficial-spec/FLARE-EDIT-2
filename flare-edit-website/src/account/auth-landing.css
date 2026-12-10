@@ -1,0 +1,375 @@
+/* ==========================================================================
+   Auth pages in the landing-page look (light "sky" design): same fonts, ink, cards and
+   brand gradient as the new landing page. Loaded after auth.css; auth views only (.acc-auth),
+   the dashboard is untouched.
+   ========================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Stack+Sans+Headline:wght@300;400;500;600;700&family=TikTok+Sans:wght@400;500&display=swap');
+
+html:has(.acc-auth),
+body:has(.acc-auth) {
+  background: #fff;
+}
+.acc-auth {
+  --a-bg: #fff;
+  --a-tile: #f8f9fa;
+  --a-field: #f8f9fa;
+  --a-line: #e9ecef;
+  --a-text: #212529;
+  --a-soft: #6c7783;
+  --a-mute: #8a939c;
+  --a-acc: #c054ff;
+  --a-mag: #006adc;
+  --a-grad: linear-gradient(90deg, #006adc 0%, #c054ff 61.5385%, #ff387b 100%);
+  font-family: 'Stack Sans Headline', 'Inter', system-ui, sans-serif;
+  background: #fff;
+  color: #212529;
+}
+.acc-auth .acc-bento {
+  background: #fff;
+}
+.acc-auth .acc-tile {
+  border-radius: 32px;
+  background: linear-gradient(#fff, #f8f9fa);
+  box-shadow: inset 0 0 0 1px #eef0f2, 0 24px 50px -36px rgba(33, 37, 41, 0.35);
+}
+.acc-auth .acc-tile h2,
+.acc-auth .acc-tile h3 {
+  font-weight: 500;
+  color: #212529;
+}
+.acc-auth .acc-tile h2 span,
+.acc-auth .acc-tile h3 span {
+  background: var(--a-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.acc-auth .acc-tile p {
+  color: #6c7783;
+  font-weight: 300;
+}
+
+/* ---- hero tile: the landing hero — poppy meadow sky, white headline, the real editor ---- */
+.acc-auth .acc-tile--hero {
+  isolation: isolate;
+  background: #9cc3e6;
+}
+.acc-hero__sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-size: cover;
+  background-position: center 45%;
+}
+.acc-hero__sky::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 30, 70, 0.3), rgba(0, 0, 0, 0) 55%);
+}
+.acc-auth .acc-tile--hero h2 {
+  color: #fff;
+  font-weight: 700;
+  text-shadow: 0 2px 18px rgba(0, 20, 50, 0.25);
+}
+.acc-auth .acc-tile--hero h2 span {
+  background: none;
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+}
+.acc-auth .acc-tile--hero > p {
+  color: rgba(255, 255, 255, 0.94);
+  font-weight: 400;
+  text-shadow: 0 1px 10px rgba(0, 20, 50, 0.35);
+}
+.acc-auth .acc-tile--hero .acc-wordmark {
+  padding: 8px 14px 8px 10px;
+  border-radius: 100px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.4);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.acc-auth .acc-tile--hero .acc-wordmark b {
+  color: #fff;
+}
+.acc-auth .acc-tile--hero .acc-wordmark span,
+.acc-auth .acc-tile--hero .acc-wordmark i {
+  color: rgba(255, 255, 255, 0.75);
+}
+.acc-auth .acc-stage__tilt {
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), 0 -30px 90px -40px rgba(0, 40, 90, 0.45);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.acc-stage__shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 20px 20px 0 0;
+}
+.acc-auth .acc-cursor--a {
+  color: #006adc;
+}
+.acc-auth .acc-cursor--a b {
+  background: #006adc;
+  color: #fff;
+  box-shadow: 0 10px 26px -8px rgba(0, 106, 220, 0.7);
+}
+.acc-auth .acc-cursor--b {
+  color: #c054ff;
+}
+.acc-auth .acc-cursor--b b {
+  background: #c054ff;
+  color: #fff;
+  box-shadow: 0 10px 26px -8px rgba(192, 84, 255, 0.7);
+}
+.acc-auth .acc-cursor--c {
+  color: #ff387b;
+}
+.acc-auth .acc-cursor--c b {
+  background: #ff387b;
+  color: #fff;
+  box-shadow: 0 10px 26px -8px rgba(255, 56, 123, 0.7);
+}
+
+/* ---- looks tile: stadium photo under a light wash ---- */
+.acc-auth .acc-tile--looks::before {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.97) 0%,
+    rgba(255, 255, 255, 0.86) 34%,
+    rgba(255, 255, 255, 0.08) 66%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+.acc-auth .acc-looks span,
+.acc-auth .acc-looks em {
+  border-color: #fff;
+  box-shadow: 0 8px 18px -8px rgba(33, 37, 41, 0.45);
+}
+.acc-auth .acc-looks span:hover {
+  border-color: #c054ff;
+}
+.acc-auth .acc-looks em {
+  color: #212529;
+  background: rgba(255, 255, 255, 0.92);
+}
+.acc-auth .acc-applied {
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: inset 0 0 0 1px #e9ecef, 0 16px 30px -14px rgba(33, 37, 41, 0.35);
+}
+.acc-auth .acc-applied b {
+  color: #212529;
+}
+.acc-auth .acc-applied small {
+  color: #6c7783;
+}
+.acc-auth .acc-applied__dot,
+.acc-auth .acc-applied__check {
+  background: var(--a-grad);
+}
+
+/* ---- workflow tile ---- */
+.acc-auth .acc-tile--flow {
+  background: linear-gradient(#fff, #f8f9fa);
+}
+.acc-auth .acc-chips span {
+  color: #212529;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #e9ecef;
+  font-family: 'TikTok Sans', 'Inter', sans-serif;
+}
+.acc-auth .acc-mini {
+  color: #212529;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #e9ecef, 0 14px 30px -22px rgba(33, 37, 41, 0.4);
+}
+.acc-auth .acc-mini__head b {
+  color: #212529;
+}
+.acc-auth .acc-mini__head small,
+.acc-auth .acc-mini__foot {
+  color: #8a939c;
+}
+.acc-auth .acc-mini__bar,
+.acc-auth .acc-mini ul {
+  color: #495057;
+}
+.acc-auth .acc-mini__strip i {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+}
+.acc-auth .acc-mini__progress {
+  background: #e9ecef !important;
+}
+.acc-auth .acc-mini__progress b {
+  background: var(--a-grad);
+}
+.acc-auth .acc-mini li::before {
+  box-shadow: inset 0 0 0 1.3px #adb5bd;
+}
+.acc-auth .acc-mini li.is-done::before {
+  background: var(--a-grad);
+  box-shadow: none;
+}
+.acc-auth .acc-mini li.is-next::before {
+  animation-name: acc-tick-light;
+}
+@keyframes acc-tick-light {
+  0%,
+  55% {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.3px #adb5bd;
+  }
+  65%,
+  100% {
+    background: #c054ff;
+    box-shadow: none;
+  }
+}
+.acc-auth .acc-mini__logo--teal {
+  color: #fff;
+  background: var(--a-grad);
+}
+.acc-auth .acc-mini__thumbs i {
+  border-color: #fff;
+}
+
+/* ---- form side ---- */
+.acc-auth .acc-wordmark {
+  font-family: 'Stack Sans Headline', 'Inter', sans-serif;
+  color: #212529;
+}
+.acc-auth .acc-wordmark span {
+  color: #6c7783;
+}
+.acc-auth .acc-auth__main {
+  background: #fff;
+}
+.acc-auth .acc-form__head h1 {
+  font-family: 'Stack Sans Headline', 'Inter', sans-serif;
+  font-weight: 500;
+  background: var(--a-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.acc-auth .acc-form__head p {
+  color: #6c7783;
+  font-weight: 300;
+}
+.acc-auth .acc-field__top {
+  color: #212529;
+  font-weight: 500;
+}
+.acc-auth .acc-field input {
+  border-radius: 14px;
+  color: #212529;
+  background: #f8f9fa;
+  box-shadow: inset 0 0 0 1px #e9ecef;
+}
+.acc-auth .acc-field input::placeholder {
+  color: #9aa3ab;
+}
+.acc-auth .acc-field input:hover {
+  box-shadow: inset 0 0 0 1px #ced4da;
+}
+.acc-auth .acc-field input:focus {
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px #006adc, 0 0 0 4px rgba(0, 106, 220, 0.12);
+}
+.acc-auth .acc-field.has-error input {
+  box-shadow: inset 0 0 0 1.5px #ff387b;
+}
+.acc-auth .acc-field__err {
+  color: #e0245e;
+}
+.acc-auth .acc-field__eye {
+  color: #6c7783;
+}
+.acc-auth .acc-submit,
+.acc-auth .acc-ghost,
+.acc-auth .acc-google {
+  border-radius: 100px;
+  font-family: 'Stack Sans Headline', 'Inter', sans-serif;
+  font-weight: 400;
+}
+.acc-auth .acc-google {
+  color: #212529;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #dee2e6;
+}
+.acc-auth .acc-google:hover:not(:disabled) {
+  background: #f8f9fa;
+  box-shadow: inset 0 0 0 1px #ced4da;
+}
+.acc-auth .acc-or {
+  color: #8a939c;
+}
+.acc-auth .acc-or::before,
+.acc-auth .acc-or::after {
+  background: #e9ecef;
+}
+.acc-auth .acc-submit {
+  color: #fff;
+  background: var(--a-grad);
+  background-size: 160% 100%;
+  background-position: 0 0;
+  box-shadow: 0 14px 30px -14px rgba(192, 84, 255, 0.7);
+}
+.acc-auth .acc-submit:hover:not(:disabled) {
+  background-position: 100% 0;
+  box-shadow: 0 16px 34px -14px rgba(255, 56, 123, 0.6);
+}
+.acc-auth .acc-ghost {
+  color: #fff;
+  background: #212529;
+  box-shadow: none;
+}
+.acc-auth .acc-ghost:hover:not(:disabled) {
+  background: #343a40;
+  box-shadow: none;
+}
+.acc-auth .acc-link {
+  color: #006adc;
+}
+.acc-auth .acc-link:hover {
+  color: #c054ff;
+}
+.acc-auth .acc-switch,
+.acc-auth .acc-check {
+  color: #6c7783;
+}
+.acc-auth .acc-check a {
+  color: #212529;
+}
+.acc-auth .acc-check__box {
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px #ced4da;
+}
+.acc-auth .acc-check input:checked + .acc-check__box {
+  background: var(--a-grad);
+  box-shadow: none;
+}
+.acc-auth .acc-meter--4 i {
+  background: var(--a-grad);
+}
+.acc-auth .acc-meter--3 i:nth-child(-n + 3) {
+  background: #006adc;
+}
+.acc-auth .acc-badge-icon {
+  color: #fff;
+  background: var(--a-grad);
+  box-shadow: 0 14px 34px -12px rgba(192, 84, 255, 0.6);
+}
+.acc-auth .acc-foot {
+  color: #8a939c;
+}
+.acc-auth .acc-foot a {
+  color: #6c7783;
+}
+.acc-auth .acc-mini li {
+  color: #495057;
+}

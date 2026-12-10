@@ -7,8 +7,8 @@ import { listProjectsOf, ownerKey, fmtAgo as agoOf, resLabel, fmtDur } from '../
 import { getAccount, checkoutPlan, redeemCouponCode, sendWelcome, restoreProfile, accountExists, watchAuth, PLAN_NAME, PLAN_TIER } from '../lib/account.js';
 import { PLAN_USD, PLAN_DAYS, PLAN_PRICES, fmtUSD, fmtMoney, yearlySaving, normPeriod, priceIn, fmtIn, yearlyDeal, payCurrency, setPayCurrency, normCurrency, PAY_METHODS } from '../data/pricing.js';
 import { VERSIONS } from '../data/versions.js';
-import { EditorMock } from '../components/landing/Mock.jsx';
 import './auth.css';
+import './auth-landing.css';
 import './dash.css';
 
 /* ------------------------------------------------------------------ */
@@ -569,12 +569,15 @@ function Reset({ go, session }) {
 /* Promo bento for the auth pages (photos: Unsplash License — see public/auth & public/landing CREDITS.txt). */
 const CURSOR = 'M2 1.5 13 6.6 7.8 8 5.9 13.4Z';
 // Portraits graded with different looks (Unsplash License — public/auth/CREDITS.txt).
+// Same photos as the landing page (free-licence Unsplash), cropped to faces.
+const UNS = (id, q = 'auto=format&fit=crop&w=1200&q=80') => `https://images.unsplash.com/photo-${id}?${q}`;
+const FACE = 'auto=format&fit=crop&crop=faces&w=160&h=160&q=70';
 const AVATARS = [
-  { src: '/auth/avatar-1.jpg', f: 'none', look: 'Natural' },
-  { src: '/auth/avatar-2.jpg', f: 'sepia(0.35) saturate(1.3) hue-rotate(-10deg)', look: 'Warm Film' },
-  { src: '/auth/avatar-3.jpg', f: 'saturate(1.35) contrast(1.08)', look: 'Vivid' },
-  { src: '/auth/avatar-4.jpg', f: 'grayscale(1) contrast(1.2)', look: 'Noir' },
-  { src: '/auth/avatar-5.jpg', f: 'saturate(1.2) hue-rotate(8deg) contrast(1.05)', look: 'Cinematic Teal' },
+  { src: UNS('1517466787929-bc90951d0974', FACE), f: 'none', look: 'Natural' },
+  { src: UNS('1785807047387-423f3e00a030', FACE), f: 'sepia(0.35) saturate(1.3) hue-rotate(-10deg)', look: 'Warm Film' },
+  { src: UNS('1644984785609-676ed703333e', FACE), f: 'saturate(1.35) contrast(1.08)', look: 'Vivid' },
+  { src: UNS('1769755013274-09bcb0ff5038', FACE), f: 'grayscale(1) contrast(1.2)', look: 'Noir' },
+  { src: UNS('1779896412277-c4fd15c7a89c', FACE), f: 'saturate(1.2) hue-rotate(8deg) contrast(1.05)', look: 'Cinematic Teal' },
 ];
 
 function Cursor({ className, label }) {
@@ -606,6 +609,7 @@ function AuthPromo() {
   return (
     <aside className="acc-auth__brand acc-bento">
       <section className="acc-tile acc-tile--hero">
+        <span className="acc-hero__sky" style={{ backgroundImage: `url(${UNS('1618468355232-88a329df0182', 'auto=format&fit=crop&w=1600&q=80')})` }} aria-hidden="true" />
         <a className="acc-wordmark" href="/">
           <img className="fe-logo" src="/brand/flare-edit-icon-64.png" alt="" width="26" height="26" />
           <b>FLAMESONE</b>
@@ -620,7 +624,7 @@ function AuthPromo() {
         <p>Cut, colour-grade and export studio-quality videos right in your browser. It’s as easy as dragging a clip.</p>
         <div className="acc-stage" ref={stage}>
           <div className="acc-stage__tilt">
-            <EditorMock />
+            <img className="acc-stage__shot" src="/hero/flare-edit-editor-v4.webp" alt="The FLARE EDIT editor" width="1440" height="1010" />
           </div>
         </div>
         <Cursor className="acc-cursor--a" label="Trim" />
@@ -629,7 +633,7 @@ function AuthPromo() {
       </section>
 
       <section className="acc-tile acc-tile--looks">
-        <span className="acc-looks__bg" style={{ backgroundImage: 'url(/auth/studio-neon-set.jpg)' }} aria-hidden="true" />
+        <span className="acc-looks__bg" style={{ backgroundImage: `url(${UNS('1522778119026-d647f0596c20')})` }} aria-hidden="true" />
         <h3>
           Create Faster
           <br />
@@ -674,7 +678,7 @@ function AuthPromo() {
               </span>
             </div>
             <div className="acc-mini__strip" aria-hidden="true">
-              {['/landing/cinematographer.jpg', '/auth/studio-neon-set.jpg', '/landing/film-crew.jpg', '/landing/filmmaker.jpg'].map((s) => (
+              {['1744060204728-f68e434a3edf', '1774289788730-dbfdc057b813', '1486425091969-f62210f08a26', '1722087642932-9b070e9a066e'].map((id) => UNS(id, 'auto=format&fit=crop&w=240&h=160&q=70')).map((s) => (
                 <i key={s} style={{ backgroundImage: `url(${s})` }} />
               ))}
             </div>

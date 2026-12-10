@@ -3,6 +3,10 @@ import Pricing from './components/landing/Pricing.jsx';
 import Features from './components/landing/Features.jsx';
 import { LandingHero, Purpose, Showcase, EditSmarter, Footer } from './components/landing/Landing.jsx';
 import { ToastProvider } from './components/Toast.jsx';
+import Home from './components/home/Home.jsx';
+
+/** true: the new light "sky" landing page (components/home). false: the previous dark landing page. */
+const NEW_LANDING = true;
 
 /** Landing page only: set to false to bring the normal landing page back. Editor, dashboard and legal pages are unaffected. */
 const MAINTENANCE = false;
@@ -35,6 +39,12 @@ function Maintenance() {
 /** FLAMESONE — FLARE EDIT landing page: Hero → Purpose → Versions → Creative Tools → Promise → CTA → Footer. */
 export default function App() {
   if (MAINTENANCE) return <Maintenance />;
+  if (NEW_LANDING)
+    return (
+      <ToastProvider>
+        <Home />
+      </ToastProvider>
+    );
   return (
     <ToastProvider>
       <Nav />
