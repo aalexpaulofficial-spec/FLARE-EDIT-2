@@ -415,7 +415,7 @@ const BAND = [
   ['eraser', 'Object remover'],
   ['split', 'Split-screen'],
   ['audio', 'Audio & music'],
-  ['expand', '4K export'],
+  ['expand', '4K, 8K & 10K export'],
 ];
 
 function Band() {
@@ -445,7 +445,7 @@ function Band() {
 const STEPS = [
   ['folder', 'Import Your Footage', 'Drop in clips, photos and music — they stay on your device, nothing is uploaded.'],
   ['wand', 'Edit, Grade & Caption', 'Cut on the timeline, add transitions, titles, colour and AI captions in minutes.'],
-  ['share', 'Export & Share', 'Render in HD (4K with PRO) and publish anywhere — no watermark, no waiting.'],
+  ['share', 'Export & Share', 'Render in HD, 2K with PRO, or 4K, 8K and 10K with ULTRA, and publish anywhere — no watermark, no waiting.'],
 ];
 
 function Steps() {
@@ -931,7 +931,7 @@ function Plan({ v, cur, i }) {
   const freeYear = v.id === 'plus'; // every new account gets PLUS free for its first year
   const start = () => {
     if (freeYear) {
-      toast('PLUS free for 1 year', 'Create your account — PLUS unlocks for 365 days, no card needed.');
+      toast('PLUS free for 1 year', 'Create your account, then claim PLUS free for 365 days from your dashboard — no card needed.');
       window.location.href = '/account.html?view=signup';
       return;
     }
@@ -966,7 +966,7 @@ function Plan({ v, cur, i }) {
               <span>/first year</span>
             </div>
             <small className="fh-plan__note">
-              Every new account gets PLUS free for 365 days — no card, nothing charged. Afterwards from {fmtIn(perMonthIn(v.id, best, cur), cur)}/month with the {months}-month plan, plus 1 extra year free.
+              Every new account can claim PLUS free for 365 days from the dashboard — no card, nothing charged. Afterwards from {fmtIn(perMonthIn(v.id, best, cur), cur)}/month with the {months}-month plan, plus 1 extra year free.
             </small>
           </>
         ) : paid ? (
@@ -1059,11 +1059,11 @@ const FAQ = {
     ['What is FLARE EDIT?', 'FLARE EDIT is a video editor by FLAMESONE. It gives you a multi-track timeline, transitions, titles, colour grading, audio tools and AI tools — in your browser or in the FLARE EDIT app for Windows.'],
     ['Do I need editing experience?', 'No. Drag clips onto the timeline, pick a look, add a title and export. When you want more control, keyframes, masks, curves and colour wheels are there.'],
     ['Do I need a powerful computer?', 'FLARE EDIT runs in a modern browser (Chrome or Edge recommended) and uses your graphics hardware for smooth playback and fast exports.'],
-    ['What can I export?', 'HD export on every plan, and 2K / 4K export with FLARE EDIT PRO and ULTRA. There is no watermark on any plan.'],
+    ['What can I export?', '720p and 1080p HD export on every plan, 2K export with FLARE EDIT PRO, and 4K, 8K and 10K export with FLARE EDIT ULTRA. There is no watermark on any plan.'],
   ],
   'Plans & Payment': [
     ['Is there a free plan?', 'Yes. FLARE EDIT (Free) is free forever with no card needed. During “V2 – Free for 1 Year”, every account also gets FLARE EDIT PLUS free until the date shown on this page.'],
-    ['How do payments work?', 'Every new account gets FLARE EDIT PLUS free for its first year — no card needed. Payments for PRO and ULTRA (or PLUS after the free year) are one-time and processed securely by Razorpay — in USD with international cards, or in INR with UPI, cards, net banking and wallets. You choose 1, 10, 20 or 48 months and pay once upfront — the longer the period, the lower the monthly price. PLUS and PRO purchases include 1 extra year free. Nothing renews automatically.'],
+    ['How do payments work?', 'Every new account can claim FLARE EDIT PLUS free for its first year from the dashboard — no card needed. Payments for PRO and ULTRA (or PLUS after the free year) are one-time and processed securely by Razorpay — in USD with international cards, or in INR with UPI, cards, net banking and wallets. You choose 1, 10, 20 or 48 months and pay once upfront — the longer the period, the lower the monthly price. PLUS and PRO purchases include 1 extra year free. Nothing renews automatically.'],
     ['Will I be charged automatically?', 'Never. Plans do not auto-renew. We remind you before a plan ends, and you choose whether to renew.'],
     ['Can I get a refund?', 'See the Refund & Cancellation Policy for the details that apply to your purchase.'],
   ],

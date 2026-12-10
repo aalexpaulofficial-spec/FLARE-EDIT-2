@@ -77,6 +77,9 @@ export async function accountExists(email) {
 /** Send the one-time welcome email (server checks it's verified and not sent before). */
 export const sendWelcome = () => api('/account/welcome').catch(() => null);
 
+/** Claim FLARE EDIT PLUS free for the first year (once per account) → { freeYearUntil }. */
+export const claimFreePlus = () => api('/account/welcome', { claim: 'plus' });
+
 /** Redeem a coupon code (checked on the server; every code unlocks ULTRA, which includes PLUS and PRO). */
 export const redeemCouponCode = (code) => api('/coupon', { code });
 

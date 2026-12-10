@@ -7,6 +7,7 @@
  * server re-computes everything (api/_lib/prices.js) for the quote and the Razorpay order, so what is
  * charged never comes from the browser.
  */
+import Celebrate from './Celebrate.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { checkoutPlan, quoteCheckout, getAccount, PLAN_NAME } from '../lib/account.js';
 import { isDesktop } from '../lib/platform.js';
@@ -141,13 +142,14 @@ export default function Checkout({ session, demo = false }) {
     setPaying(true);
     setError(null);
     if (demo) {
+      // dev preview: no Razorpay — jump straight to the thank-you screen
       setPaying(false);
-      setError({ kind: 'ok', text: `Demo: Razorpay would open for ${fmtIn(payable, cur)} (${PLAN_NAME[plan]}, ${months} months).` });
+      setDone({ receipt: 'FE-2026-0142', expiresAt: accessUntil, amount: payable, renewal: false });
       return;
     }
     try {
       const r = await checkoutPlan(plan, period, cur, coupon?.code || '');
-      setDone({ receipt: r.receipt, expiresAt: r.expiresAt });
+      setDone({ receipt: r.receipt, expiresAt: r.expiresAt, amount: payable, renewal: !!r.renewal });
     } catch (x) {
       if (!x.cancelled) setError({ kind: x.external ? 'ok' : 'error', text: x.message });
     } finally {
@@ -155,30 +157,16 @@ export default function Checkout({ session, demo = false }) {
     }
   };
 
-  if (done)
+  if (done) {
+    const first = (acc?.full_name || '').trim().split(/\s+/)[0];
+    const paidLine = `Paid ${fmtIn(done.amount, cur)} for ${PLAN_NAME[plan]} · ${months} ${months === 1 ? 'month' : 'months'}${bonusDays ? ' + 1 year free' : ''}${done.receipt ? ` · Receipt ${done.receipt}` : ''}. Your receipt is on its way to your inbox — nothing renews automatically.`;
     return (
       <div className="co">
         <Header />
-        <main className="co-done">
-          <span className="co-done__tick">
-            <Tick />
-          </span>
-          <h1>{PLAN_NAME[plan]} is active</h1>
-          <p>
-            Thank you! Your payment was verified{done.receipt ? <> — receipt <b>{done.receipt}</b></> : null}. A receipt is on its way to your inbox.
-            {done.expiresAt ? <> Your plan is valid until <b>{fmtDate(done.expiresAt)}</b>.</> : null} It is already unlocked on the website and in the FLARE EDIT app for Windows.
-          </p>
-          <div className="co-done__actions">
-            <a className="co-btn co-btn--grad" href={`/editor.html?v=${plan}`}>
-              Enter Studio
-            </a>
-            <a className="co-btn co-btn--ghost" href="/account.html?view=dashboard">
-              Go to dashboard
-            </a>
-          </div>
-        </main>
+        <Celebrate plan={plan} name={first} until={done.expiresAt || accessUntil} kind={done.renewal ? 'renewal' : 'paid'} paid={paidLine} onClose={() => (location.href = '/account.html?view=dashboard')} />
       </div>
     );
+  }
 
   const save = (p) => Math.round((1 - perMonthIn(plan, p, cur) / perMonthIn(plan, 'm1', cur)) * 100);
   const word = (n) => (n === 1 ? 'month' : 'months');

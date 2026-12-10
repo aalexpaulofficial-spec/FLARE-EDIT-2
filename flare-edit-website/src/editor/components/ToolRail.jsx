@@ -3,7 +3,7 @@ import { useUI, setUI, useProject, update, ASPECTS } from '../store.js';
 import { EDITIONS } from '../features.js';
 import { setVersion, tier, requireFeature, requireTier } from '../actions.js';
 import { planById, fmtUSD } from '../billing.js';
-import { RES } from './Modals.jsx';
+import { RES, planTag } from './Modals.jsx';
 import { BUILD } from '../../lib/buildinfo.js';
 const BUILD_LABEL = BUILD.build === 'dev' ? 'dev' : BUILD.build.slice(0, 8).replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
 
@@ -148,7 +148,7 @@ const ASPECT_LIST = [
   ['4:5', 'Portrait'],
   ['21:9', 'Cinema'],
 ];
-const RES_SHORT = { 720: '720p', 1080: '1080p', 1440: '2K', 2160: '4K' };
+const RES_SHORT = { 720: '720p', 1080: '1080p', 1440: '2K', 2160: '4K', 4320: '8K', 5760: '10K' };
 
 /** Output size for an aspect + resolution (same maths as the Export dialog). */
 export function outputSize(aspect, resId) {
@@ -221,11 +221,11 @@ function Settings({ onClose }) {
               role="radio"
               aria-checked={resolution === r.id}
               className={resolution === r.id ? 'is-on' : ''}
-              title={r.label + (r.tier > T ? ' — FLARE EDIT PRO' : '')}
-              onClick={() => (r.tier <= T || requireFeature('export4k', `${r.label} export`)) && update((d) => void (d.resolution = r.id))}
+              title={r.label + (r.tier > T ? ` — FLARE EDIT ${planTag(r.tier)}` : '')}
+              onClick={() => (r.tier <= T || requireFeature(r.feature, `${r.label} export`)) && update((d) => void (d.resolution = r.id))}
             >
               <span>{RES_SHORT[r.id]}</span>
-              {r.tier > T && <em className="stg__pro">PRO</em>}
+              {r.tier > T && <em className="stg__pro">{planTag(r.tier)}</em>}
             </button>
           ))}
         </div>

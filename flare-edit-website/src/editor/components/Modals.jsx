@@ -3,7 +3,7 @@ import { useUI, setUI, useProject, projectDuration, ASPECTS, update, dismissToas
 import { editionById, FEATURE_TIER } from '../features.js';
 import { setVersion, tier, requireFeature } from '../actions.js';
 import { engine, exportFormats } from '../engine/engine.js';
-import { exportProject, canExportOffline, encodableVideoCodecs, CODEC_LABEL, videoBitrate, memoryBudget } from '../engine/exporter.js';
+import { exportProject, canExportOffline, encodableVideoCodecs, CODEC_LABEL, videoBitrate, memoryBudget, sourceShortSide } from '../engine/exporter.js';
 import { formatTC, FPS_OPTIONS } from '../timeStore.js';
 import { gradient } from '../../lib/color.js';
 import { FxPreviewModal, TitlePreviewModal, SplitPreviewModal } from './FxLibrary.jsx';
@@ -37,12 +37,17 @@ function UpgradeModal({ modal }) {
   );
 }
 
+/** Export / project resolutions (id = short side). 2K needs PRO; 4K, 8K and 10K need ULTRA. */
 export const RES = [
   { id: '720', label: '720p HD', long: 1280, tier: 1 },
   { id: '1080', label: '1080p Full HD', long: 1920, tier: 1 },
-  { id: '1440', label: '1440p 2K', long: 2560, tier: 3 },
-  { id: '2160', label: '2160p 4K', long: 3840, tier: 3 },
+  { id: '1440', label: '1440p 2K', long: 2560, tier: 3, feature: 'export2k' },
+  { id: '2160', label: '2160p 4K', long: 3840, tier: 4, feature: 'export4k' },
+  { id: '4320', label: '4320p 8K', long: 7680, tier: 4, feature: 'export4k' },
+  { id: '5760', label: '5760p 10K', long: 10240, tier: 4, feature: 'export4k' },
 ];
+export const RES_SHORT = { 720: '720P', 1080: '1080P', 1440: '2K', 2160: '4K', 4320: '8K', 5760: '10K' };
+export const planTag = (t) => (t >= 4 ? 'ULTRA' : t >= 3 ? 'PRO' : t >= 2 ? 'PLUS' : '');
 
 const fmtDur = (s) => {
   const t = Math.max(0, Math.round(s));
@@ -54,12 +59,6 @@ const BITRATES = [
   { id: 'high', label: 'Recommended', bpp: 0.23 },
   { id: 'draft', label: 'Low (smaller file)', bpp: 0.12 },
   { id: 'max', label: 'High (best quality)', bpp: 0.4 },
-];
-const RES_SHORT = { 720: '720P', 1080: '1080P', 1440: '2K', 2160: '4K' };
-/** Shown but locked — reserved for future premium availability (not exportable; never in RES). */
-const LOCKED_RES = [
-  { id: 'locked-8k', label: '8K' },
-  { id: 'locked-10k', label: '10K' },
 ];
 
 function Chev({ open }) {
@@ -100,8 +99,16 @@ function ExportModal() {
   const [fps, setFps] = useState(() => ((p.fps || 30) >= 50 ? 60 : 30));
   const job = useRef(null);
   const [fmt, setFmt] = useState(offline ? 'mp4' : recFormats[0]?.id);
-  // Resolution = the short side of the frame (16:9 → 1280×720, 1920×1080, 2560×1440, 3840×2160).
-  const [res, setRes] = useState(() => (RES.some((x) => x.id === p.resolution) ? p.resolution : '1080'));
+  // Resolution = the short side of the frame (16:9 → 1280×720 … 3840×2160 4K, 7680×4320 8K, 10240×5760 10K).
+  // Starts at the sharpest clip's own resolution (4K footage → 4K), never below the project setting, as far
+  // as the plan allows — so footage is never scaled down unless the user picks a smaller size.
+  const need = useMemo(() => sourceShortSide(p, ASPECTS), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const srcRes = need ? RES.find((r) => Number(r.id) >= need) || RES[RES.length - 1] : null;
+  const [res, setRes] = useState(() => {
+    const allowed = RES.filter((r) => r.tier <= tier());
+    const target = Math.max(RES.some((x) => x.id === p.resolution) ? Number(p.resolution) : 1080, srcRes ? Number(srcRes.id) : 0);
+    return ([...allowed].reverse().find((r) => Number(r.id) <= target) || allowed[0]).id;
+  });
   const [hwState, setHwState] = useState('checking'); // checking · ok · unsupported
   const [quality, setQuality] = useState('high');
   const [codec, setCodec] = useState('');
@@ -358,20 +365,15 @@ function ExportModal() {
                     value={res}
                     onChange={(v) => {
                       const pick = RES.find((x) => x.id === v);
-                      if (!pick) return; // locked 8K / 10K
-                      if (pick.tier > T && !requireFeature('export4k', `${pick.label} export`)) return;
+                      if (!pick) return;
+                      if (pick.tier > T && !requireFeature(pick.feature, `${pick.label} export`)) return;
                       setRes(pick.id);
                     }}
                   >
                     {RES.map((x) => (
                       <option key={x.id} value={x.id}>
                         {RES_SHORT[x.id]}
-                        {x.tier > T ? ' — PRO' : ''}
-                      </option>
-                    ))}
-                    {LOCKED_RES.map((x) => (
-                      <option key={x.id} value={x.id} disabled title="Locked — coming later for premium plans">
-                        🔒 {x.label} — Locked (coming soon)
+                        {x.tier > T ? ` — ${planTag(x.tier)}` : ''}
                       </option>
                     ))}
                   </XpSelect>
@@ -434,6 +436,17 @@ function ExportModal() {
               {offline && hwState === 'unsupported' && (
                 <p className="xp-err">
                   This computer’s video encoder can’t export {RES_SHORT[res]} ({W}×{H}) at {fps} fps as {fmt.toUpperCase()}. Choose a lower resolution or frame rate, or another format — FLARE EDIT never lowers your settings on its own.
+                </p>
+              )}
+              {srcRes && Number(srcRes.id) > Number(res) && (
+                <p className="xp-note">
+                  Your sharpest clip is {RES_SHORT[srcRes.id]}. Exporting at {RES_SHORT[res]} scales it down — choose {RES_SHORT[srcRes.id]} to keep every detail
+                  {srcRes.tier > T ? ` (FLARE EDIT ${planTag(srcRes.tier)})` : ''}.
+                </p>
+              )}
+              {offline && hwState === 'ok' && Number(res) >= 4320 && !codecs.find((x) => x.codec === codec)?.hardware && (
+                <p className="xp-note">
+                  {RES_SHORT[res]} is encoded on the CPU as {CODEC_LABEL[codec] || codec} — it takes longer than 4K. Play it with VLC, a modern browser or the Windows Media Player app.
                 </p>
               )}
               {offline && hwState === 'ok' && (

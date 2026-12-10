@@ -75,7 +75,7 @@ export const POST = handle(async (request) => {
     to: profile?.email || user.email,
     userId: user.id,
     kind: 'plan_activated',
-    template: T.planActivated({ name: profile?.full_name, planName: plan.name, expiresAt: expires, renewal: false }),
+    template: T.planActivated({ name: profile?.full_name, planId: plan.id, planName: plan.name, expiresAt: expires, renewal: false, kind: 'code', paidLine: `Unlocked with an access code${coupon.months ? ` · ${coupon.months} ${coupon.months === 1 ? 'month' : 'months'}` : ''} · nothing was charged.` }),
   });
   return json({ ok: true, plan: plan.id, kind: coupon.kind, months: coupon.months, expiresAt: expires });
 });

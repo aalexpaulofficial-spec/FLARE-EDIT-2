@@ -12,7 +12,7 @@ import { srcHooks, needsFaces, needsMask } from './srcfx.js';
 import { renderProject } from '../splits.js';
 import {
   Output, Mp4OutputFormat, WebMOutputFormat, BufferTarget, StreamTarget, CanvasSource, AudioBufferSource,
-  getFirstEncodableVideoCodec, getFirstEncodableAudioCodec, QUALITY_HIGH,
+  getFirstEncodableVideoCodec, getFirstEncodableAudioCodec, QUALITY_HIGH, Quality,
 } from 'mediabunny';
 import { getProject, projectDuration, clipDuration, clipEnd } from '../store.js';
 import { engine } from './engine.js';
@@ -30,19 +30,34 @@ export const BPP = { draft: 0.12, high: 0.23, max: 0.4 };
 export const videoBitrate = (width, height, fps, quality = 'high') => Math.round(width * height * fps * (BPP[quality] || BPP.high));
 
 /*
- * Hardware check. A codec string at a level high enough for 4K60 is asked of this device's
+ * Rate control per codec (measured on a 10 s 4K test with motion and grain, brightness PSNR vs the editor frame):
+ * H.264 / HEVC / VP9 honour the bitrate (720p–4K 50–53 dB, 8K VP9 55 dB — visually lossless).
+ * Chrome's AV1 encoder does not: at 10K it wrote 6 Mb/s of 400 asked (37 dB, visibly soft). AV1 therefore encodes
+ * at constant quality (quantizer 0–63, lower = better; 30 → 54 dB at 10K), with the bitrate as fallback.
+ */
+const AV1_QUANTIZER = { draft: 40, high: 30, max: 22 };
+export const rateFor = (codec, bitrate, quality = 'high') => (codec === 'av1' ? new Quality({ quantizer: AV1_QUANTIZER[quality] ?? AV1_QUANTIZER.high, bitrate }) : bitrate);
+
+
+/*
+ * Hardware check. A codec string at a level high enough for the frame size (4K60, or the top level
+ * for 8K / 10K — the same level mediabunny writes into the file) is asked of this device's
  * WebCodecs encoder with the exact size, frame rate and bitrate of the chosen export, first
  * on the GPU ('prefer-hardware'), then on any encoder. Nothing is ever lowered to make it fit:
  * an unsupported combination is reported to the user instead.
+ * (H.264 / H.265 stop at about 4K; 8K needs VP9 or AV1, 10K needs AV1 — usually encoded on the CPU.)
  */
-const PROBE_CODEC = { avc: 'avc1.640034', hevc: 'hvc1.1.6.L156.B0', vp9: 'vp09.00.51.08', av1: 'av01.0.13M.08' };
+const PROBE_4K = { avc: 'avc1.640034', hevc: 'hvc1.1.6.L156.B0', vp9: 'vp09.00.51.08', av1: 'av01.0.13M.08', vp8: 'vp8' };
+const PROBE_8K = { avc: 'avc1.64003E', hevc: 'hvc1.1.6.L186.B0', vp9: 'vp09.00.62.08', av1: 'av01.0.19M.08', vp8: 'vp8' };
+const probeCodec = (codec, width, height) => (width * height > 4096 * 2176 ? PROBE_8K : PROBE_4K)[codec];
 const probeCache = new Map();
 export async function probeEncoder(codec, width, height, fps, bitrate) {
   const key = [codec, width, height, fps, bitrate].join('|');
   if (probeCache.has(key)) return probeCache.get(key);
   const run = (async () => {
-    if (typeof VideoEncoder === 'undefined' || !PROBE_CODEC[codec]) return { ok: false, hardware: false };
-    const base = { codec: PROBE_CODEC[codec], width, height, framerate: fps, bitrate };
+    const id = probeCodec(codec, width, height);
+    if (typeof VideoEncoder === 'undefined' || !id) return { ok: false, hardware: false };
+    const base = { codec: id, width, height, framerate: fps, bitrate };
     for (const hardwareAcceleration of ['prefer-hardware', 'no-preference']) {
       try {
         const r = await VideoEncoder.isConfigSupported({ ...base, hardwareAcceleration });
@@ -192,7 +207,7 @@ export async function mixAudio(duration, sampleRate = 48000) {
 /**
  * @returns {Promise<{blob: Blob, ext: string, codecs: object, frames: number, duration: number}>}
  */
-export async function exportProject({ width, height, fps = 30, container = 'mp4', quality = 'high', videoCodec, channels = 2, writable = null, from = null, to = null, audio: withAudio = true }, onProgress, signal = {}) {
+export async function exportProject({ width, height, fps = 30, container = 'mp4', quality = 'high', videoCodec, channels = 2, writable = null, from = null, to = null, audio: withAudio = true, hardware: hwPref }, onProgress, signal = {}) {
   const duration = projectDuration(getProject());
   if (duration <= 0) throw new Error('The timeline is empty.');
   // Optional range (Render Preview sections): frames [f0, f1) of the timeline, timestamps start at 0.
@@ -225,7 +240,7 @@ export async function exportProject({ width, height, fps = 30, container = 'mp4'
   }
   await engine.beginOffline(width, height);
   try {
-    const videoSource = new CanvasSource(engine.canvas, { codec: codecs.video, bitrate, keyFrameInterval: 2, latencyMode: 'quality', hardwareAcceleration: hw.hardware ? 'prefer-hardware' : 'no-preference' });
+    const videoSource = new CanvasSource(engine.canvas, { codec: codecs.video, bitrate: rateFor(codecs.video, bitrate, quality), keyFrameInterval: 2, latencyMode: 'quality', hardwareAcceleration: hwPref || (hw.hardware ? 'prefer-hardware' : 'no-preference') });
     output.addVideoTrack(videoSource, { frameRate: fps });
 
     if (withAudio) onProgress?.(0, 'Mixing audio…');
@@ -273,9 +288,25 @@ export async function exportProject({ width, height, fps = 30, container = 'mp4'
 }
 
 /**
+ * Short side (px) at which the sharpest video / photo on the timeline fills this project's frame
+ * pixel-for-pixel — e.g. 2160 for 4K footage in a 16:9 project. The export dialog starts there (as far
+ * as the plan allows), so nothing is scaled down unless the user chooses a smaller size.
+ */
+export function sourceShortSide(p, aspects) {
+  const [aw, ah] = aspects[p.aspect] || aspects['16:9'];
+  let k = 0;
+  for (const c of p.clips) {
+    if (c.kind !== 'video' && c.kind !== 'image') continue;
+    const m = p.media.find((x) => x.id === c.mediaId);
+    if (m?.width && m?.height) k = Math.max(k, Math.min(m.width / aw, m.height / ah));
+  }
+  return Math.round(k * Math.min(aw, ah));
+}
+
+/**
  * Snapshot size: the project's aspect ratio at the native resolution of the sharpest source on
- * screen at time t (a 4K clip gives a 4K PNG — never a downscaled preview), at least 1080p and at
- * most 8K (4320p short side).
+ * screen at time t (a 4K clip gives a 4K PNG, a 10K photo a 10K PNG — never a downscaled preview),
+ * at least 1080p and at most 10K (5760p short side).
  */
 export function snapshotSize(aspect, t, aspects) {
   const [aw, ah] = aspects[aspect] || aspects['16:9'];
@@ -289,7 +320,7 @@ export function snapshotSize(aspect, t, aspects) {
     // The scale at which this source covers the frame pixel-for-pixel.
     k = Math.max(k, Math.min(m.width / aw, m.height / ah));
   }
-  k = Math.min(k, 4320 / Math.min(aw, ah));
+  k = Math.min(k, 5760 / Math.min(aw, ah));
   return [Math.round((aw * k) / 2) * 2, Math.round((ah * k) / 2) * 2];
 }
 

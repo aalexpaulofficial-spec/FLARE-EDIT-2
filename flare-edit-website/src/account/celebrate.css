@@ -1,0 +1,124 @@
+/* Congratulations dialog — after claiming free PLUS, paying for a plan or redeeming an access code.
+   Used by the dashboard and the checkout (selectors don't depend on .fed). */
+/* ---------- Congratulations ---------- */
+.fed-party {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(14, 12, 34, 0.55);
+  backdrop-filter: blur(6px);
+  animation: fed-fade 0.25s ease both;
+}
+.fed-party__card {
+  position: relative;
+  width: min(520px, 100%);
+  max-height: calc(100vh - 36px);
+  overflow: auto;
+  padding: 38px 34px 28px;
+  border-radius: 32px;
+  text-align: center;
+  color: #fff;
+  background:
+    radial-gradient(90% 60% at 50% 0%, rgba(192, 84, 255, 0.55), transparent 70%),
+    radial-gradient(80% 60% at 100% 100%, rgba(255, 56, 123, 0.35), transparent 70%),
+    linear-gradient(180deg, #1b1748 0%, #120f2e 100%);
+  box-shadow: 0 40px 90px -30px rgba(80, 50, 255, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  animation: fed-pop 0.5s cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+}
+.fed-party__burst { position: absolute; left: 50%; top: 74px; width: 0; height: 0; pointer-events: none; }
+.fed-party__burst i {
+  position: absolute;
+  width: 7px;
+  height: 12px;
+  border-radius: 2px;
+  background: hsl(calc(var(--i) * 37deg + 200deg) 95% 65%);
+  transform: rotate(calc(var(--i) * 12.857deg)) translateY(0) scale(0.4);
+  opacity: 0;
+  animation: fed-confetti 1.4s cubic-bezier(0.15, 0.7, 0.3, 1) 0.2s both;
+}
+.fed-party__burst i:nth-child(3n) { width: 8px; height: 8px; border-radius: 50%; }
+.fed-party__logo { position: relative; display: block; margin: 0 auto 16px; border-radius: 18px; box-shadow: 0 12px 34px -8px rgba(192, 84, 255, 0.8); }
+.fed-party__eyebrow { display: block; font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #ffb3d1; }
+.fed-party h2 {
+  margin: 8px 0 6px;
+  font-family: var(--lp-font);
+  font-size: clamp(28px, 5vw, 36px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  background: linear-gradient(90deg, var(--c1), var(--c2) 55%, var(--c3));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.fed-party__until {
+  display: inline-block;
+  margin: 4px 0 14px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+.fed-party__lede { margin: 0 auto 20px; max-width: 400px; font-size: 15px; line-height: 1.6; color: rgba(255, 255, 255, 0.82); }
+.fed-party__perks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 16px;
+  margin: 0 0 24px;
+  padding: 18px 20px;
+  list-style: none;
+  text-align: left;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+.fed-party__perks li { display: flex; align-items: flex-start; gap: 8px; font-size: 13.5px; line-height: 1.4; color: #fff; }
+.fed-party__perks svg { flex: none; margin-top: 1px; color: #7ee2b8; }
+.fed-party__actions { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.fed-party__go {
+  display: inline-flex;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 15px 26px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #006adc 0%, #c054ff 61.5%, #ff387b 100%);
+  color: #fff;
+  font: 600 16px/1 var(--lp-font);
+  text-decoration: none;
+  box-shadow: 0 16px 34px -14px rgba(192, 84, 255, 0.9);
+  transition: transform 0.15s ease;
+}
+.fed-party__go:hover { transform: translateY(-1px); }
+.fed-party button.fed-party__close { padding: 8px 14px; border: 0; background: none; color: rgba(255, 255, 255, 0.75); font: 500 14px var(--lp-font); cursor: pointer; border-radius: 999px; }
+.fed-party button.fed-party__close:hover { color: #fff; }
+.fed-party__close:focus { outline: none; }
+.fed-party__close:focus-visible, .fed-party__go:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.fed-party__fine { display: block; margin-top: 12px; font-size: 12px; color: rgba(255, 255, 255, 0.55); }
+@media (max-width: 480px) {
+  .fed-party__card { padding: 30px 20px 22px; }
+  .fed-party__perks { grid-template-columns: 1fr; }
+}
+
+.fed-party { font-family: 'Stack Sans Headline', 'Inter', system-ui, sans-serif; --lp-font: 'Stack Sans Headline', 'Inter', system-ui, sans-serif; }
+.fed-party__card { --c1: #8fb8ff; --c2: #d9a3ff; --c3: #ff8fb5; }
+.fed-party--pro .fed-party__card { --c1: #b9a3ff; --c2: #d9a3ff; --c3: #ff9ad0; }
+.fed-party--ultra .fed-party__card { --c1: #ffb36b; --c2: #ff7ab8; --c3: #c58bff; }
+.fed-party__meta { margin: -6px 0 14px; font-size: 12.5px; color: rgba(255, 255, 255, 0.6); }
+.fed-party__meta b { color: rgba(255, 255, 255, 0.9); font-weight: 600; }
+
+@keyframes fed-fade { from { opacity: 0; } }
+@keyframes fed-pop { from { opacity: 0; transform: translateY(16px) scale(0.94); } }
+@keyframes fed-confetti {
+  0% { opacity: 0; transform: rotate(calc(var(--i) * 12.857deg)) translateY(0) scale(0.4); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(calc(var(--i) * 12.857deg + 40deg)) translateY(-170px) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fed-party, .fed-party__card, .fed-party__burst i { animation: none; }
+}

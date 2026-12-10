@@ -92,7 +92,7 @@ export async function finalizePayment(orderId, paymentId) {
       to: profile?.email,
       userId: row.user_id,
       kind: act.renewal ? 'plan_renewed' : 'plan_activated',
-      template: T.planActivated({ name, planName: plan.name, expiresAt: act.expires_at, renewal: act.renewal }),
+      template: T.planActivated({ name, planId: plan.id, planName: plan.name, expiresAt: act.expires_at, renewal: act.renewal, kind: 'paid', paidLine: T.paidLine({ planName: plan.name, period, bonusDays, amountPaise: row.amount_paise, currency: row.currency, receiptNo: receipt }) }),
     }),
   ]);
   return { already: false, row: paid, activation: act };

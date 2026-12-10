@@ -412,3 +412,89 @@ body:has(.acc-dash--loading) {
 .fed .fed-name-form .lp-btn--accent { color: #fff; background: linear-gradient(90deg, #006adc, #c054ff 60%, #ff387b); }
 .fed .fed-name-form .lp-btn--dark { color: #fff; background: #212529; }
 .fed .fed-name-form__err { color: #d6334a; }
+
+/* ---------- Claim FLARE EDIT PLUS free for 1 year ---------- */
+.fed-claim {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin: 0 0 22px;
+  padding: 26px 28px;
+  border-radius: 28px;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(120% 160% at 100% 0%, rgba(255, 56, 123, 0.55), transparent 55%),
+    radial-gradient(90% 140% at 0% 100%, rgba(0, 106, 220, 0.7), transparent 60%),
+    linear-gradient(120deg, #2f4dff 0%, #6a3dff 55%, #a23ce0 100%);
+  box-shadow: 0 28px 60px -34px rgba(70, 60, 255, 0.75), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  animation: fed-claim-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.fed-claim::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.22) 50%, transparent 65%);
+  transform: translateX(-100%);
+  animation: fed-shine 4.5s ease-in-out 1s infinite;
+  pointer-events: none;
+}
+.fed-claim__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+.fed-claim__text { flex: 1; min-width: 0; }
+.fed-claim__eyebrow {
+  display: inline-block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.82);
+}
+.fed-claim h2 {
+  margin: 0 0 6px;
+  font-family: var(--lp-font);
+  font-size: clamp(20px, 2.4vw, 26px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+.fed-claim p { margin: 0; max-width: 640px; font-size: 14.5px; line-height: 1.55; color: rgba(255, 255, 255, 0.86); }
+.fed button.fed-claim__btn {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  padding: 14px 26px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #3a2bd6;
+  font: 600 15px/1 var(--lp-font);
+  cursor: pointer;
+  box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.45);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.fed button.fed-claim__btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.5); }
+.fed-claim__btn:disabled { opacity: 0.7; cursor: default; }
+.fed-claim__btn:focus { outline: none; }
+.fed-claim__btn:focus-visible { outline: 3px solid rgba(255, 255, 255, 0.7); outline-offset: 3px; }
+@media (max-width: 720px) {
+  .fed-claim { flex-direction: column; align-items: flex-start; padding: 22px; }
+  .fed-claim__btn { width: 100%; }
+}
+
+@keyframes fed-claim-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes fed-shine { 0%, 60% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .fed-claim, .fed-claim::after { animation: none; }
+}

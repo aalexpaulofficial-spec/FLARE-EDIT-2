@@ -331,7 +331,7 @@ export async function takeSnapshot() {
   }
   snapping = true;
   try {
-    // Native resolution of the sharpest visible source (1080p floor, 8K cap), rendered at full size — lossless PNG.
+    // Native resolution of the sharpest visible source (1080p floor, 10K cap), rendered at full size — lossless PNG.
     const [W, H] = snapshotSize(p.aspect, engine.t, ASPECTS);
     const blob = await snapshotFrame(W, H);
     const tc = formatTC(engine.t).replace(/[:;.]/g, '-');

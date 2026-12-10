@@ -326,8 +326,8 @@ export const DOCS = [
             list: [
               'FLARE EDIT (Free) — the core editor with 720p and 1080p export. Free, no time limit.',
               'FLARE EDIT PLUS — per month: ₹299 / $4.99 for 1 month, ₹199 / $2.99 for 10 months, ₹149 / $1.99 for 20 months, ₹99 / $1.49 for 48 months. Includes 20 AI credits a month during the paid months.',
-              'FLARE EDIT PRO — per month: ₹599 / $8.99 for 1 month, ₹399 / $5.99 for 10 months, ₹299 / $4.99 for 20 months, ₹199 / $2.99 for 48 months; adds 2K and 4K export. Includes 60 AI credits a month during the paid months.',
-              'FLARE EDIT ULTRA — per month: ₹999 / $14.99 for 1 month, ₹799 / $11.99 for 10 months, ₹599 / $8.99 for 20 months, ₹499 / $6.99 for 48 months; unlocks every AI tool, including FLARE VISION and FLARE MOTION once they are available. Includes 200 AI credits a month.',
+              'FLARE EDIT PRO — per month: ₹599 / $8.99 for 1 month, ₹399 / $5.99 for 10 months, ₹299 / $4.99 for 20 months, ₹199 / $2.99 for 48 months; adds 2K (1440p) export. Includes 60 AI credits a month during the paid months.',
+              'FLARE EDIT ULTRA — per month: ₹999 / $14.99 for 1 month, ₹799 / $11.99 for 10 months, ₹599 / $8.99 for 20 months, ₹499 / $6.99 for 48 months; adds 4K, 8K and 10K export and unlocks every AI tool, including FLARE VISION and FLARE MOTION once they are available. Includes 200 AI credits a month.',
               'The whole period is paid once upfront (for example 48 × ₹99 = ₹4,752 for PLUS on 48 months). Every PLUS or PRO purchase also adds 1 extra year free on top of the paid months; the extra year includes every editing tool and on-device AI tool, but no AI generation credits.',
               'AI credits pay for AI image and video generation (FLARE VISION and FLARE MOTION) on our servers: 1 credit per image, 20 per 5-second 480p video, 40 per 5-second 720p video or video edit. Credits reset on the 1st of each month and do not roll over. Editing tools that run on your own device do not use credits.',
             ],
@@ -345,7 +345,7 @@ export const DOCS = [
       {
         h: 'Promotions',
         body: [
-          'PLUS free for the first year: every new FLARE EDIT account gets FLARE EDIT PLUS free for 365 days, starting when the email address is verified and the account first signs in. It is given once per account, needs no card and is never charged. When the year ends the account moves to FLARE EDIT (Free) unless a plan is bought; we remind you before it ends. The free year includes every PLUS editing tool but no AI generation credits.',
+          'PLUS free for the first year: every new FLARE EDIT account can claim FLARE EDIT PLUS free for 365 days from its dashboard (after the email address is verified); the 365 days start when it is claimed. It is given once per account, needs no card and is never charged. When the year ends the account moves to FLARE EDIT (Free) unless a plan is bought; we remind you before it ends. The free year includes every PLUS editing tool but no AI generation credits.',
           'V2 – Free for 1 Year: accounts created before the 1 / 10 / 20 / 48-month pricing started in December 2026 keep FLARE EDIT PLUS free until 7 December 2027, with no payment and no card needed. Accounts created after that start on FLARE EDIT (Free). Accounts with PRO or ULTRA keep their own plan. The free PLUS includes every PLUS editing tool but no AI generation credits.',
           'The promotion ends automatically on 7 December 2027. We tell you in your dashboard and by email 30 days, 7 days and 1 day before it ends. Afterwards your account returns to FLARE EDIT (Free) unless you choose a paid plan; nothing is ever charged automatically and your projects are not affected.',
         ],

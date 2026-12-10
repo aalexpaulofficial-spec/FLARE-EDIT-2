@@ -4,9 +4,10 @@ import { supabase, authConfigured } from '../lib/supabase.js';
 import { isDesktop, webOrigin, openExternal, desktopAuthRedirect, cancelDesktopAuth } from '../lib/platform.js';
 import { LegalLink, LegalLinks } from '../legal/LegalLink.jsx';
 import { listProjectsOf, ownerKey, fmtAgo as agoOf, resLabel, fmtDur } from '../lib/projectstore.js';
-import { getAccount, redeemCouponCode, sendWelcome, restoreProfile, accountExists, watchAuth, PLAN_NAME, PLAN_TIER } from '../lib/account.js';
+import { getAccount, redeemCouponCode, sendWelcome, claimFreePlus, restoreProfile, accountExists, watchAuth, PLAN_NAME, PLAN_TIER } from '../lib/account.js';
 import { PLAN_USD, PLAN_DAYS, fmtUSD, fmtMoney, normPeriod, priceIn, perMonthIn, dealIn, fmtIn, payCurrency, setPayCurrency, normCurrency, PAY_METHODS, BEST_PERIOD, BONUS_DAYS, checkoutUrl } from '../data/pricing.js';
 import Checkout from './Checkout.jsx';
+import Celebrate from './Celebrate.jsx';
 import { VERSIONS } from '../data/versions.js';
 import './auth.css';
 import './auth-landing.css';
@@ -999,6 +1000,8 @@ export function Dashboard({ session, demo }) {
   const [busy, setBusy] = useState(null); // plan id | 'coupon' | 'name' | 'pw'
   const [flash, setFlash] = useState(null);
   const [code, setCode] = useState('');
+  const [offer, setOffer] = useState(false); // can claim PLUS free for 1 year
+  const [party, setParty] = useState(null); // congratulations: { plan, until, kind, paid }
   const autoBuy = useRef(false);
   const sb = supabase();
   const uid = session.user.id;
@@ -1069,8 +1072,32 @@ export function Dashboard({ session, demo }) {
         buy(want, per, c);
       }
     });
-    if (session.user.email_confirmed_at && !demo) sendWelcome();
+    if (demo) setOffer(!!params().get('offer') && demo.acc.plan_id === 'free');
+    else if (session.user.email_confirmed_at) sendWelcome().then((r) => setOffer(!!r?.freeYearOffer));
   }, [load, buy, session.user.email_confirmed_at, demo]);
+
+  /** Claim FLARE EDIT PLUS free for the first year (once per account), then celebrate. */
+  const claimPlus = async () => {
+    setBusy('claim');
+    setFlash(null);
+    try {
+      let until;
+      if (demo) {
+        until = new Date(Date.now() + 365 * 864e5).toISOString();
+        setAcc((a) => ({ ...a, plan_id: 'plus', tier: PLAN_TIER.plus, plan_started_at: new Date().toISOString(), plan_expires_at: until }));
+      } else {
+        until = (await claimFreePlus()).freeYearUntil;
+        await load();
+      }
+      setOffer(false);
+      setParty({ plan: 'plus', until, kind: 'claim' });
+    } catch (e) {
+      setFlash({ kind: 'error', text: e.message });
+      if (/already/i.test(e.message)) setOffer(false);
+    } finally {
+      setBusy(null);
+    }
+  };
 
   const unread = notes.filter((n) => !reads.has(n.id));
   const markRead = async (ids) => {
@@ -1120,7 +1147,7 @@ export function Dashboard({ session, demo }) {
       const r = await redeemCouponCode(code.trim());
       setCode('');
       await load();
-      setFlash({ kind: 'ok', text: `Coupon applied — PLUS, PRO and ULTRA are unlocked ${r.expiresAt ? `until ${fmtDate(r.expiresAt)}` : 'with no expiry'}.` });
+      setParty({ plan: r.plan || 'ultra', until: r.expiresAt, kind: 'code', paid: `Unlocked with an access code${r.months ? ` · ${r.months} ${r.months === 1 ? 'month' : 'months'}` : ''} · nothing was charged.` });
     } catch (err) {
       setFlash({ kind: 'error', text: err.message });
     } finally {
@@ -1653,6 +1680,7 @@ export function Dashboard({ session, demo }) {
         {acc.promo && <Notice msg={{ kind: 'info', text: `V2 – Free for 1 Year: ${current.name} is free on your account until ${fmtDate(acc.promo.ends_at)}. We’ll remind you before it ends — nothing is ever charged automatically.` }} />}
         {acc.expired && <Notice msg={{ kind: 'warn', text: `Your ${PLAN_NAME[acc.paid_plan_id]} plan expired on ${fmtDate(acc.plan_expires_at)}. You’re on the Free plan — renew to get every feature back.` }} />}
         <Notice msg={flash} />
+        {offer && <ClaimPlus name={first} busy={busy === 'claim'} disabled={!verified} onClaim={claimPlus} />}
         <div className="fed-page" key={tab}>
           {tab === 'overview' ? overview : tab === 'subscription' ? subscription : tab === 'payments' ? paymentsPage : settings}
         </div>
@@ -1660,7 +1688,28 @@ export function Dashboard({ session, demo }) {
           <LegalLinks />
         </footer>
       </main>
+      {party && <Celebrate {...party} name={first} onClose={() => setParty(null)} />}
     </div>
+  );
+}
+
+/** Dashboard card: claim FLARE EDIT PLUS free for the first year (shown until it's claimed). */
+function ClaimPlus({ name, busy, disabled, onClaim }) {
+  return (
+    <section className="fed-claim" aria-labelledby="fed-claim-t">
+      <span className="fed-claim__icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z" /></svg>
+      </span>
+      <div className="fed-claim__text">
+        <span className="fed-claim__eyebrow">A gift for you{name ? `, ${name}` : ''}</span>
+        <h2 id="fed-claim-t">Claim FLARE EDIT PLUS — free for 1 year</h2>
+        <p>Cinematic transitions, premium animated titles, advanced effects, keyframes and colour grading — unlocked for 365 days. One click, no card, nothing is ever charged.</p>
+      </div>
+      <button className="fed-claim__btn" onClick={onClaim} disabled={busy || disabled} title={disabled ? 'Verify your email address first' : undefined}>
+        {busy ? 'Claiming…' : 'Claim free PLUS'}
+        {!busy && <span aria-hidden="true"> →</span>}
+      </button>
+    </section>
   );
 }
 

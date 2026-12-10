@@ -39,8 +39,9 @@ export const FEATURE_TIER = {
   cinematicColor: 3,
   precision: 3,
   proAudio: 3,
-  export4k: 3,
+  export2k: 3,
   // V4 — FLARE EDIT ULTRA
+  export4k: 4, // 4K, 8K and 10K export
   ai: 4,
 };
 
@@ -58,7 +59,8 @@ export const FEATURE_LABEL = {
   cinematicColor: 'Cinematic color tools',
   precision: 'Precision controls',
   proAudio: 'Professional audio tools',
-  export4k: '4K export',
+  export2k: '2K export',
+  export4k: '4K, 8K & 10K export',
   ai: 'AI creative tools',
 };
 

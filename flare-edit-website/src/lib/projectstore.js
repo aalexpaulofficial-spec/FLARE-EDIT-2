@@ -62,7 +62,7 @@ export async function deleteProjectOf(owner, id) {
   return true;
 }
 
-export const RES_LABEL = { 480: '480p', 720: '720p HD', 1080: '1080p Full HD', 1440: '1440p 2K', 2160: '2160p 4K', 4320: '8K' };
+export const RES_LABEL = { 480: '480p', 720: '720p HD', 1080: '1080p Full HD', 1440: '1440p 2K', 2160: '2160p 4K', 4320: '4320p 8K', 5760: '5760p 10K' };
 export const resLabel = (r) => RES_LABEL[r] || (r ? `${r}p` : '1080p Full HD');
 export const fmtDur = (s) => {
   s = Math.max(0, Math.round(s || 0));

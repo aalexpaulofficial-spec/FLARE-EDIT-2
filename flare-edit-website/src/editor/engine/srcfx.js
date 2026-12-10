@@ -954,7 +954,7 @@ const work = new Map(); // clipId -> { A, key }
  * `t` = media time used to key caches (video currentTime), `local` = clip-local time.
  */
 export function processSource(clip, src, sw, sh, t, local, offline) {
-  const cap = offline ? 3840 : 1920;
+  const cap = offline ? 10240 : 1920; // export / snapshot: full source detail up to 10K
   const k = Math.min(1, cap / Math.max(sw, sh));
   const W = Math.max(2, Math.round(sw * k));
   const H = Math.max(2, Math.round(sh * k));

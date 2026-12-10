@@ -19,7 +19,7 @@ export const POST = handle(async (request) => {
 
   try {
     const r = await finalizePayment(orderId, paymentId);
-    return json({ ok: true, plan: row.plan_id, receipt: r.row?.receipt_no || null, expiresAt: r.activation?.expires_at || null });
+    return json({ ok: true, plan: row.plan_id, receipt: r.row?.receipt_no || null, expiresAt: r.activation?.expires_at || null, renewal: !!r.activation?.renewal });
   } catch (e) {
     console.error('[verify]', e.message);
     throw new HttpError(402, 'We could not confirm this payment yet. If money was debited, your plan activates automatically within a few minutes.');
