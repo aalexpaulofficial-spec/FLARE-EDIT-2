@@ -4,6 +4,7 @@ import { tier, setVersion } from '../actions.js';
 import { engine } from '../engine/engine.js';
 import { useTime, usePlaying, formatTC } from '../timeStore.js';
 import '../ai-editor.css';
+import '../ai-editor-light.css';
 import CaptionControls from './CaptionControls.jsx';
 import StyleChooser from './StyleChooser.jsx';
 import { AI_ENGINES, AI_CAPS, CAP_LABEL } from '../ai/shorts/tiers.js';

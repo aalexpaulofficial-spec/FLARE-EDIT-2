@@ -1,0 +1,44 @@
+/* Hand-tuned light-theme rules for the editor (loaded after the generated editor-light.css). */
+
+/* timeline clips: keep the white frame around the filmstrip (it sits on the picture) */
+.ed-app .tl-clip:not(.is-selected) { box-shadow: inset 0 0 0 2.5px #fff, 0 0 0 1px #dee2e6, 0 6px 14px -10px rgba(33, 37, 41, 0.45); }
+.ed-app .tl-clip--image:not(.is-selected),
+.ed-app .tl-clip--video:not(.is-selected) { border-color: #fff; }
+.ed-app .tl-row:not(.tl-row--ruler) .tl-clip--text:not(.is-selected) { box-shadow: none; }
+
+/* text on the brand gradient stays white */
+:root,
+.ed-app { --fe-ink: #ffffff; }
+.lz-drop__icon { color: #fff; }
+
+/* empty preview — the landing page's hero look */
+.ed-app .vw-empty { gap: 10px; }
+.ed-app .vw-empty__icon {
+  width: 64px; height: 64px; border-radius: 20px; color: #fff;
+  background: linear-gradient(135deg, #006adc 0%, #c054ff 61.5%, #ff387b 100%);
+  box-shadow: 0 18px 36px -16px rgba(192, 84, 255, 0.75);
+}
+.ed-app .vw-empty__icon svg { width: 30px; height: 30px; }
+.ed-app .vw-empty strong {
+  margin-top: 6px; font: 500 clamp(20px, 2.3vw, 30px) / 1.12 'Stack Sans Headline', 'Inter', sans-serif;
+  letter-spacing: -0.02em; color: #212529;
+}
+.ed-app .vw-empty strong em {
+  font-style: normal;
+  background: linear-gradient(90deg, #006adc 0%, #c054ff 61.5385%, #ff387b 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.ed-app .vw-empty > span:not(.vw-empty__icon) { font-weight: 300; font-size: 14px; color: #6c7783; }
+.ed-app .vw-empty__actions { margin-top: 10px; gap: 10px; }
+.ed-app .vw-empty__btn {
+  height: 44px; padding: 0 24px; border: 0; border-radius: 100px;
+  font: 400 14px 'Stack Sans Headline', 'Inter', sans-serif; color: #fff;
+  background: linear-gradient(90deg, #006adc 0%, #c054ff 61.5385%, #ff387b 100%);
+  box-shadow: 0 14px 30px -14px rgba(192, 84, 255, 0.75);
+}
+.ed-app .vw-empty__btn--ghost { color: #fff; background: #212529; box-shadow: none; }
+.ed-app .vw-empty__btn--ghost:hover { background: #343a40; }
+
+/* timeline bar: Screenshot button next to Render */
+.ed-app .tlr-bar .tlr-render { gap: 6px; }
+.ed-app .tlr-bar .tlr-render .tlr-shot { display: inline-flex; align-items: center; cursor: pointer; border: 1px solid transparent; }

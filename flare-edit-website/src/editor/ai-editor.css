@@ -40,7 +40,7 @@
   pointer-events: none;
 }
 .tb-btn--ai.is-locked {
-  color: #ffddbf;
+  color: #ecd3ff;
   background: rgba(255, 255, 255, 0.05);
   box-shadow: inset 0 0 0 1px rgba(192, 84, 255, 0.5);
 }
@@ -87,7 +87,7 @@
   pointer-events: none;
   background:
     radial-gradient(40% 35% at 15% -5%, rgba(61, 139, 255, 0.22), transparent 70%),
-    radial-gradient(35% 30% at 88% 0%, rgba(255, 170, 95, 0.14), transparent 70%),
+    radial-gradient(35% 30% at 88% 0%, rgba(197, 108, 255, 0.14), transparent 70%),
     radial-gradient(50% 40% at 50% 115%, rgba(192, 84, 255, 0.2), transparent 70%);
 }
 .lz__head {
@@ -217,7 +217,7 @@
 }
 .lz-hint {
   font-size: 12px;
-  color: #ffd0a6;
+  color: #e2bcff;
 }
 .lz-err {
   margin: 14px 0 0;
@@ -474,7 +474,7 @@
   font-size: 11px;
   font-style: normal;
   font-weight: 600;
-  color: #ffd0a6;
+  color: #e2bcff;
 }
 
 /* ---------- compose ---------- */
@@ -608,8 +608,8 @@
   box-shadow: inset 0 0 0 1px rgba(192, 84, 255, 0.35);
 }
 .lz-chip.is-locked {
-  color: #ffddbf;
-  background: rgba(255, 170, 95, 0.08);
+  color: #ecd3ff;
+  background: rgba(197, 108, 255, 0.08);
 }
 .lz-chip em {
   font-size: 9px;
@@ -922,7 +922,7 @@
   height: 150px;
   margin-bottom: 34px;
   border-radius: 50%;
-  background: conic-gradient(from -90deg, #3d8bff, #c054ff calc(var(--p) * 45%), #ffaa5f calc(var(--p) * 100%), rgba(255, 255, 255, 0.06) 0);
+  background: conic-gradient(from -90deg, #3d8bff, #c054ff calc(var(--p) * 45%), #c56cff calc(var(--p) * 100%), rgba(255, 255, 255, 0.06) 0);
   transition: background 0.3s;
 }
 .lz-orbit::before {
@@ -1107,7 +1107,7 @@
 }
 .lz-versions b {
   font-size: 11px;
-  color: #ffd0a6;
+  color: #e2bcff;
 }
 .lz-versions span {
   overflow: hidden;
@@ -1178,14 +1178,14 @@
   border-radius: 13px;
   text-align: left;
   font-size: 12px;
-  background: rgba(255, 170, 95, 0.06);
-  box-shadow: inset 0 0 0 1px rgba(255, 170, 95, 0.22);
+  background: rgba(197, 108, 255, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(197, 108, 255, 0.22);
 }
 .lz-locked em {
   font-size: 10.5px;
   font-style: normal;
   font-weight: 600;
-  color: #ffd0a7;
+  color: #e2bcff;
 }
 .lz-quick {
   display: flex;
@@ -1433,7 +1433,7 @@
   justify-self: start;
   padding: 2px 0;
   font-size: 12px;
-  color: #ffd0a6;
+  color: #e2bcff;
   background: none;
 }
 .cc-list {
@@ -1454,7 +1454,7 @@
   border-radius: 8px;
   font-family: 'JetBrains Mono', monospace;
   font-size: 10.5px;
-  color: #ffd0a6;
+  color: #e2bcff;
   background: rgba(192, 84, 255, 0.1);
 }
 .cc-time {
@@ -1469,7 +1469,7 @@
   color: rgba(255, 255, 255, 0.45);
 }
 .cc-row__del:hover {
-  color: #ffb87a;
+  color: #cc8aff;
 }
 .cc--compact .cc-row {
   grid-template-columns: minmax(0, 1fr) 48px 48px 18px;
@@ -1988,7 +1988,7 @@
 .lz-fx5__name em {
   display: block;
   font-style: normal;
-  color: #ffd9b8;
+  color: #e8ccff;
 }
 .lz-fx5__desc {
   position: relative;
@@ -2003,7 +2003,7 @@
 .lz-fx5__desc i {
   font-style: normal;
   font: 600 10.5px 'JetBrains Mono', monospace;
-  color: #ffc99a;
+  color: #dcaeff;
 }
 .lz-fx5__foot {
   display: flex;

@@ -634,7 +634,7 @@ export default function Viewer() {
                 <path d="m10 9.5 4.5 2.5-4.5 2.5z" />
               </svg>
             </span>
-            <strong>Your preview will appear here</strong>
+            <strong>Your preview will <em>appear here</em></strong>
             <span>Import a video or image, then drag it onto the timeline.</span>
             <div className="vw-empty__actions">
               <button type="button" className="vw-empty__btn" onClick={() => {

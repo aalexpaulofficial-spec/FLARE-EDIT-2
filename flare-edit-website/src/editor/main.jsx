@@ -9,6 +9,8 @@ import './editor.css';
 import './editor-ref.css';
 import './editor-theme.css';
 import './editor-maxs.css';
+import './editor-light.css';
+import './editor-light-fixes.css';
 
 const root = createRoot(document.getElementById('root'));
 

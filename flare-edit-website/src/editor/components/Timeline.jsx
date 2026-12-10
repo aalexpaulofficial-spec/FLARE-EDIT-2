@@ -21,6 +21,7 @@ import { canUse } from '../features.js';
 import { splitById, polyLabel } from '../splits.js';
 import { DRAG_TYPE, dragState } from './Panels.jsx';
 import RenderButton from './RenderButton.jsx';
+import { takeSnapshot } from './Viewer.jsx';
 import { SEG } from '../engine/rendercache.js';
 import { gradient } from '../../lib/color.js';
 
@@ -1860,7 +1861,16 @@ export default function Timeline() {
                 <path d="M6 7h3.5M14.5 7H18" />
               </svg>
             </button>
-            <span className="tlr-render"><RenderButton /></span>
+            <span className="tlr-render">
+              <RenderButton />
+              <button type="button" className="vr-render tlr-shot" onClick={takeSnapshot} title="Screenshot — save the current frame as a PNG" aria-label="Save the current frame as a PNG screenshot">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+                  <circle cx="12" cy="13" r="3" />
+                </svg>
+                Screenshot
+              </button>
+            </span>
         </div>
         <div className="tlr-zoom">
           <button onClick={() => setZoom(zoom / 1.4)} title="Zoom out (−)" aria-label="Zoom out">
