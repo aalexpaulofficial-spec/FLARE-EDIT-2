@@ -142,12 +142,12 @@ export default function AiToolOverlay({ getRect }) {
         const [x0, y0] = map.toStage(f.x - f.w / 2, f.y - f.h / 2);
         const [x1, y1] = map.toStage(f.x + f.w / 2, f.y + f.h / 2);
         const on = picked.some(([u, v]) => Math.hypot(u - f.x, v - f.y) < f.w);
-        g.strokeStyle = on ? '#ff7a1a' : 'rgba(255,255,255,0.75)';
+        g.strokeStyle = on ? '#c054ff' : 'rgba(255,255,255,0.75)';
         g.lineWidth = on ? 2.5 : 1.5;
         g.setLineDash(on ? [] : [5, 4]);
         g.strokeRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0));
         g.setLineDash([]);
-        g.fillStyle = on ? '#ff7a1a' : 'rgba(0,0,0,0.6)';
+        g.fillStyle = on ? '#c054ff' : 'rgba(0,0,0,0.6)';
         g.font = '600 11px Inter, system-ui, sans-serif';
         const label = on ? 'Mosaic' : 'Click to add';
         const tw = g.measureText(label).width + 10;

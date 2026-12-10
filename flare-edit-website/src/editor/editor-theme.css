@@ -1,6 +1,6 @@
 /* ==========================================================================
    FLARE EDIT editor — MAXS reference workspace: reference palette (bg #1c1e1f ·
-   panels #17191a · lime #ff7a1a), Anton display + Inter text, FLARE EDIT branding.
+   panels #17191a · accent: landing brand gradient #006ADC → #C054FF → #FF387B), Stack Sans Headline (as on the landing page), FLARE EDIT branding.
    Loaded after editor.css and editor-ref.css; editor-maxs.css adds the AI/Export screens.
 
    ┌ brand · tools ───────── [ project · last edit · × ] ───── preview share EXPORT ◯ ┐
@@ -12,8 +12,8 @@ html,
 body { background: #1c1e1f; }
 /* FLARE EDIT logo warm gradient (red → orange → yellow) for the editor's accent fills. */
 :root {
-  --fe-grad: linear-gradient(100deg, #ff2d2d 0%, #ff6a1a 50%, #ffc21a 100%);
-  --fe-grad-hover: linear-gradient(100deg, #ff4a4a 0%, #ff8336 50%, #ffd04a 100%);
+  --fe-grad: linear-gradient(100deg, #006adc 0%, #9b5cff 50%, #ff387b 100%);
+  --fe-grad-hover: linear-gradient(100deg, #1a7deb 0%, #d68bff 50%, #ff5c93 100%);
 }
 
 .ed-app {
@@ -28,17 +28,17 @@ body { background: #1c1e1f; }
   --rf-text: #f4f4f5;
   --rf-text-2: #a1a3a5;
   --rf-text-3: #6b6d70;
-  --fe-ink: #0e0f0a; /* text on the warm accent */
-  --rf-purple: #ff7a1a;
-  --rf-purple-2: #ffa85c;
-  --rf-purple-3: #ffc18a;
-  --fe-acc: #ff7a1a;
-  --fe-acc-2: #ffa85c;
-  --fe-soft: #ffc18a;
+  --fe-ink: #ffffff; /* text on the warm accent */
+  --rf-purple: #c054ff;
+  --rf-purple-2: #d68bff;
+  --rf-purple-3: #e6b8ff;
+  --fe-acc: #c054ff;
+  --fe-acc-2: #d68bff;
+  --fe-soft: #e6b8ff;
   --fe-gap: 8px;
   --fe-r: 12px;
-  --font-sans: 'Inter', system-ui, sans-serif;
-  --font-display: 'Anton', 'Impact', 'Inter', sans-serif;
+  --font-sans: 'Stack Sans Headline', 'Inter', system-ui, sans-serif;
+  --font-display: 'Stack Sans Headline', 'Impact', 'Inter', sans-serif;
   --left-w: 288px;
   --right-w: 272px;
   --tl-h: clamp(250px, 42vh, 480px); /* reference: timeline ≈ a third of the workspace */
@@ -91,7 +91,7 @@ body { background: #1c1e1f; }
   text-decoration: none;
 }
 .ed-app .rb-wordmark span { display: inline-flex; align-items: center; font-weight: 600; color: #fff; white-space: nowrap; }
-.ed-app .rb-wordmark em { margin-left: 6px; padding: 2px 6px; border-radius: 999px; font-style: normal; font-size: 10px; font-weight: 600; color: #0e0f0a; background: rgba(255, 122, 26, 0.16); box-shadow: inset 0 0 0 1px rgba(255, 122, 26, 0.4); }
+.ed-app .rb-wordmark em { margin-left: 6px; padding: 2px 6px; border-radius: 999px; font-style: normal; font-size: 10px; font-weight: 600; color: #ffffff; background: rgba(192, 84, 255, 0.16); box-shadow: inset 0 0 0 1px rgba(192, 84, 255, 0.4); }
 .ed-app .rb-mark {
   display: grid;
   place-items: center;
@@ -99,7 +99,7 @@ body { background: #1c1e1f; }
   height: 28px;
   border-radius: 8px;
   background: var(--fe-grad);
-  box-shadow: 0 6px 18px -6px rgba(255, 122, 26, 0.8);
+  box-shadow: 0 6px 18px -6px rgba(192, 84, 255, 0.8);
 }
 .ed-app .rb-mark svg { width: 16px; height: 16px; }
 
@@ -232,7 +232,7 @@ body { background: #1c1e1f; }
   padding: 0 18px;
   color: #fff;
   background: var(--fe-grad);
-  box-shadow: 0 10px 26px -10px rgba(255, 122, 26, 0.8);
+  box-shadow: 0 10px 26px -10px rgba(192, 84, 255, 0.8);
 }
 .ed-app .rb-btn.rb-btn--render:hover:not(:disabled) { background: var(--fe-grad-hover); transform: translateY(-1px); }
 .ed-app .rb-btn.rb-btn--render:disabled { color: rgba(255, 255, 255, 0.6); background: #3a2226; box-shadow: none; }
@@ -246,7 +246,7 @@ body { background: #1c1e1f; }
   border-radius: 50%;
   color: #fff;
   background: linear-gradient(135deg, var(--fe-acc), var(--fe-soft));
-  box-shadow: 0 0 0 2px #151718, 0 0 0 3px rgba(255, 122, 26, 0.45);
+  box-shadow: 0 0 0 2px #151718, 0 0 0 3px rgba(192, 84, 255, 0.45);
 }
 .ed-app .rb-avatar svg { width: 16px; height: 16px; }
 .ed-app .rb-avatar:hover { filter: brightness(1.1); }
@@ -408,11 +408,11 @@ body { background: #1c1e1f; }
 .ed-app .vr-transport .vr-pill__chev { width: 10px; height: 10px; }
 /* menus open upward from the control bar */
 .ed-app .vr-transport .vr-menu { top: auto; bottom: calc(100% + 8px); }
-.ed-app .vw-empty__btn { height: 38px; padding: 0 18px; border-radius: 999px; font-family: var(--font-sans); font-weight: 500; font-size: 13px; background: var(--fe-grad); box-shadow: 0 10px 26px -10px rgba(255, 122, 26, 0.75); }
+.ed-app .vw-empty__btn { height: 38px; padding: 0 18px; border-radius: 999px; font-family: var(--font-sans); font-weight: 500; font-size: 13px; background: var(--fe-grad); box-shadow: 0 10px 26px -10px rgba(192, 84, 255, 0.75); }
 .ed-app .vw-empty__btn:hover { background: var(--fe-grad-hover); }
 .ed-app .vw-empty__btn--ghost { background: #26282a; border: 0; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07); }
 .ed-app .vw-empty__btn--ghost:hover { background: #303030; }
-.ed-app .vw-empty__icon { border-radius: 50%; color: var(--fe-soft); background: rgba(255, 122, 26, 0.1); border-color: rgba(255, 122, 26, 0.25); }
+.ed-app .vw-empty__icon { border-radius: 50%; color: var(--fe-soft); background: rgba(192, 84, 255, 0.1); border-color: rgba(192, 84, 255, 0.25); }
 .ed-app .vw-empty strong { font-weight: 500; letter-spacing: -0.01em; font-size: 16px; }
 
 /* ================= properties (inspector) ================= */
@@ -466,13 +466,13 @@ body { background: #1c1e1f; }
 .ed-app .tl-ph-line { width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 8px rgba(255, 255, 255, 0.35); }
 .ed-app .tl-ph-handle::before { width: 12px; height: 12px; left: 0; background: #fff; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.18), 0 2px 6px rgba(0, 0, 0, 0.6); }
 .ed-app .tl-clip { border-radius: 7px; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85); }
-.ed-app .tl-clip.is-selected { box-shadow: inset 0 0 0 2px var(--fe-acc), 0 0 0 1px var(--fe-acc), 0 0 18px -4px rgba(255, 122, 26, 0.7); }
+.ed-app .tl-clip.is-selected { box-shadow: inset 0 0 0 2px var(--fe-acc), 0 0 0 1px var(--fe-acc), 0 0 18px -4px rgba(192, 84, 255, 0.7); }
 
 /* ================= shared controls ================= */
 .ed-app input[type='range'] {
   background: linear-gradient(90deg, var(--fe-acc), var(--fe-acc-2)) 0 / var(--pct, 50%) 100% no-repeat, rgba(255, 255, 255, 0.1);
 }
-.ed-app input[type='range']::-webkit-slider-thumb { background: #fff; box-shadow: 0 0 0 3px rgba(255, 122, 26, 0.25); }
+.ed-app input[type='range']::-webkit-slider-thumb { background: #fff; box-shadow: 0 0 0 3px rgba(192, 84, 255, 0.25); }
 .ed-app ::-webkit-scrollbar { width: 8px; height: 8px; }
 .ed-app ::-webkit-scrollbar-thumb { border-radius: 8px; background: #2e2e2e; border: 2px solid transparent; background-clip: padding-box; }
 .ed-app ::-webkit-scrollbar-track { background: transparent; }

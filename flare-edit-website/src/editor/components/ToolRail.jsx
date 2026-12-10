@@ -83,9 +83,9 @@ const I = {
     <>
       <defs>
         <linearGradient id="feAiGrad" x1="4" y1="6" x2="20" y2="18" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#ff4d3d" />
-          <stop offset="0.55" stopColor="#ff7a1a" />
-          <stop offset="1" stopColor="#ffc845" />
+          <stop offset="0" stopColor="#006adc" />
+          <stop offset="0.55" stopColor="#c054ff" />
+          <stop offset="1" stopColor="#ff387b" />
         </linearGradient>
       </defs>
       <text x="12" y="17.6" textAnchor="middle" fontSize="15" fontWeight="900" letterSpacing="0.4" fontFamily="'Inter Tight', Inter, system-ui, sans-serif" fill="url(#feAiGrad)" stroke="none">

@@ -1,5 +1,5 @@
 /**
- * FLARE EDIT email templates — clean dark layout (logo, one card, Help & Support footer), table-based
+ * FLARE EDIT email templates — clean light layout matching the landing page (logo, one card, Help & Support footer), table-based
  * HTML that renders in Gmail, Outlook and Apple Mail. Every template returns { subject, html, text }.
  * The Supabase sign-in emails (verify, reset password, magic link, change email) use the same look:
  * supabase/email-templates/*.html, pasted into Supabase › Authentication › Email Templates.
@@ -15,60 +15,59 @@ export const money = (minor, currency = 'INR') => (!minor ? 'Free' : currency ==
 export const date = (d) =>
   d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' }) : '—';
 
-const FONT = "'Inter','Segoe UI',Helvetica,Arial,sans-serif";
-const W = 'color:#ffffff';
-const ACCENT = '#f2445b';
+const FONT = "'Stack Sans Headline','Inter','Segoe UI',Helvetica,Arial,sans-serif";
+const W = 'color:#212529';
+const ACCENT = '#c054ff';
 export const SUPPORT_EMAIL = 'flamesoneofficial@gmail.com';
 
 function button(label, href) {
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:26px 0 6px"><tr><td style="border-radius:999px;background:${ACCENT};background-image:linear-gradient(90deg,#f2445b,#ff7a3d)">
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:26px 0 6px"><tr><td style="border-radius:999px;background:${ACCENT};background-image:linear-gradient(90deg,#006adc 0%,#c054ff 61.5385%,#ff387b 100%)">
 <a href="${esc(href)}" style="display:inline-block;padding:13px 28px;font-family:${FONT};font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:999px">${esc(label)} &rarr;</a></td></tr></table>`;
 }
 
 function rows(pairs) {
-  const cell = (i) => (i ? 'border-top:1px solid #262626;' : '');
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:20px 0 4px;border:1px solid #2a2a2a;border-radius:14px;background:#181818">
+  const cell = (i) => (i ? 'border-top:1px solid #e9ecef;' : '');
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:20px 0 4px;border:1px solid #e9ecef;border-radius:14px;background:#f8f9fa">
 ${pairs
   .map(
     ([k, v], i) =>
-      `<tr><td style="padding:12px 18px;font-family:${FONT};font-size:13px;color:#8f8f8f;${cell(i)}">${esc(k)}</td><td align="right" style="padding:12px 18px;font-family:${FONT};font-size:14px;font-weight:600;color:#ffffff;word-break:break-all;${cell(i)}">${esc(v)}</td></tr>`,
+      `<tr><td style="padding:12px 18px;font-family:${FONT};font-size:13px;color:#6c7783;${cell(i)}">${esc(k)}</td><td align="right" style="padding:12px 18px;font-family:${FONT};font-size:14px;font-weight:600;color:#212529;word-break:break-all;${cell(i)}">${esc(v)}</td></tr>`,
   )
   .join('\n')}
 </table>`;
 }
 
 /**
- * Every FLARE EDIT email: logo, one card with a thin FLARE red→orange line, and a Help & Support
+ * Every FLARE EDIT email: logo, one card with a the landing page's light card and brand gradient button, and a Help & Support
  * footer. No banners or screenshots.
  */
 function layout({ preheader, heading, body }) {
   const site = siteUrl();
   const host = esc(site.replace(/^https?:\/\//, ''));
   const plainHeading = esc(String(heading).replace(/<[^>]+>/g, ''));
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>${plainHeading}</title></head>
-<body style="margin:0;padding:0;background:#0b0b0b">
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><link href="https://fonts.googleapis.com/css2?family=Stack+Sans+Headline:wght@400;500;600;700&display=swap" rel="stylesheet"><title>${plainHeading}</title></head>
+<body style="margin:0;padding:0;background:#f4f6f8">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(preheader)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#0b0b0b"><tr><td align="center" style="padding:32px 14px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f6f8"><tr><td align="center" style="padding:32px 14px">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px">
 <tr><td style="padding:0 4px 20px"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
 <td style="vertical-align:middle"><a href="${site}" style="text-decoration:none"><img src="${site}/brand/flare-edit-icon-180.png" width="40" height="40" alt="FLARE EDIT" style="display:block;width:40px;height:40px;border:0;border-radius:10px"></a></td>
-<td style="vertical-align:middle;padding-left:12px;font-family:${FONT};font-size:16px;line-height:1.2;font-weight:700;letter-spacing:.06em;color:#ffffff">FLARE EDIT<br><span style="font-size:11px;font-weight:500;letter-spacing:.14em;color:#8f8f8f">BY FLAMESONE</span></td>
+<td style="vertical-align:middle;padding-left:12px;font-family:${FONT};font-size:16px;line-height:1.2;font-weight:700;letter-spacing:.06em;color:#212529">FLARE EDIT<br><span style="font-size:11px;font-weight:500;letter-spacing:.14em;color:#6c7783">BY FLAMESONE</span></td>
 </tr></table></td></tr>
-<tr><td style="background:#141414;border:1px solid #262626;border-radius:20px">
-<div style="height:3px;line-height:3px;font-size:0;background:${ACCENT};background-image:linear-gradient(90deg,#f2445b,#ff7a3d);border-radius:20px 20px 0 0">&nbsp;</div>
+<tr><td style="background:#ffffff;border:1px solid #e9ecef;border-radius:28px;box-shadow:0 24px 50px -38px rgba(33,37,41,.35)">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="padding:30px 34px 34px">
-<h1 style="margin:0 0 14px;font-family:${FONT};font-size:24px;line-height:1.3;font-weight:600;letter-spacing:-.01em;color:#ffffff">${heading}</h1>
-<div style="font-family:${FONT};font-size:15px;line-height:1.65;color:#bdbdbd">${body}</div>
+<h1 style="margin:0 0 14px;font-family:${FONT};font-size:24px;line-height:1.3;font-weight:600;letter-spacing:-.01em;color:#212529">${heading}</h1>
+<div style="font-family:${FONT};font-size:15px;line-height:1.65;color:#495057">${body}</div>
 </td></tr></table>
 </td></tr>
 <tr><td style="padding:20px 4px 0">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #262626;border-radius:14px"><tr>
-<td style="padding:14px 18px;font-family:${FONT};font-size:13px;line-height:1.55;color:#bdbdbd"><b style="color:#ffffff">Help &amp; Support</b><br>Questions about your account, plan or a payment? Write to ${SUPPORT_EMAIL}.</td>
-<td align="right" style="padding:14px 18px;white-space:nowrap"><a href="mailto:${SUPPORT_EMAIL}?subject=FLARE%20EDIT%20support" style="font-family:${FONT};font-size:13px;font-weight:600;color:#ff8a7a;text-decoration:none">Contact Support &rarr;</a></td>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #e9ecef;border-radius:14px"><tr>
+<td style="padding:14px 18px;font-family:${FONT};font-size:13px;line-height:1.55;color:#495057"><b style="color:#212529">Help &amp; Support</b><br>Questions about your account, plan or a payment? Write to ${SUPPORT_EMAIL}.</td>
+<td align="right" style="padding:14px 18px;white-space:nowrap"><a href="mailto:${SUPPORT_EMAIL}?subject=FLARE%20EDIT%20support" style="font-family:${FONT};font-size:13px;font-weight:600;color:#006adc;text-decoration:none">Contact Support &rarr;</a></td>
 </tr></table>
 </td></tr>
-<tr><td style="padding:18px 10px 0;font-family:${FONT};font-size:12px;line-height:1.6;color:#6f6f6f;text-align:center">
-FLARE EDIT by FLAMESONE &middot; <a href="${site}" style="color:#8f8f8f">${host}</a> &middot; <a href="${site}/account.html?view=dashboard" style="color:#8f8f8f">Your dashboard</a><br>
+<tr><td style="padding:18px 10px 0;font-family:${FONT};font-size:12px;line-height:1.6;color:#8a939c;text-align:center">
+FLARE EDIT by FLAMESONE &middot; <a href="${site}" style="color:#6c7783">${host}</a> &middot; <a href="${site}/account.html?view=dashboard" style="color:#6c7783">Your dashboard</a><br>
 You received this because you have a FLARE EDIT account.
 </td></tr>
 </table></td></tr></table></body></html>`;
@@ -79,8 +78,8 @@ const TEXT_FOOT = `\n\nHelp & Support: ${SUPPORT_EMAIL}\n— FLAMESONE · FLARE 
 
 const p = (s) => `<p style="margin:0 0 14px">${s}</p>`;
 const b = (s) => `<b style="${W}">${esc(s)}</b>`;
-const link = (href, label) => `<a href="${esc(href)}" style="color:#ff8a7a;text-decoration:none">${esc(label)}</a>`;
-const small = (t) => `<span style="font-size:13px;color:#8f8f8f">${t}</span>`;
+const link = (href, label) => `<a href="${esc(href)}" style="color:#006adc;text-decoration:none">${esc(label)}</a>`;
+const small = (t) => `<span style="font-size:13px;color:#6c7783">${t}</span>`;
 
 export function welcome({ name }) {
   const site = siteUrl();
