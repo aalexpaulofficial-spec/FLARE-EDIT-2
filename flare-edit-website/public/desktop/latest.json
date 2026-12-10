@@ -1,11 +1,11 @@
 {
-  "version": "1.0.14",
-  "notes": "New plans: 1, 10, 20 or 48 months with 1 extra year free on PLUS and PRO, new checkout, monthly AI credits, dashboard tabs fixed, name editor fix",
-  "pub_date": "2026-12-10T13:08:14.345Z",
+  "version": "1.0.15",
+  "notes": "New accounts get FLARE EDIT PLUS free for their first year.\nNew checkout: pick your plan and 1, 10, 20 or 48 months.\nClear PLUS, PRO and ULTRA badges on effects, transitions and filters.\nMore timeline tracks: PLUS 4, PRO 8, ULTRA unlimited video and audio tracks.",
+  "pub_date": "2026-12-10T16:04:58.174Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MU1JNUF5Qmt0WXRpbnkyU0JMTjNKYWZxWG1kUDBweG1mQzlGMkRvWkkyM0g2WTkvNlZUUTFUMVhPb0tFb2w2QkJ1TnE3R3YvUEp0TXhPQlJSWUlZWXdNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTA3OTcwCWZpbGU6RkxBUkUgRURJVF8xLjAuMTRfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4xNApDd2ZSV1FXb3k0V0pBMEJmbEpvcnJTQUVSOVRnZ2lKckZaNHNlZkdiQ25FM09POUJPQWp5OFpua2JPMUl5a3BucW92VUg5VFEyRm51SklEUktMZExDQT09Cg==",
-      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.14_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUFlYXFHQXR1MkZ6clJ6bWpPQlZRZC83RStBdUxEbFhpZ2hQT3lBMUN2OFBWR2c5TS84ZVIyMWZ1UFB4VUhrN3lKYW9QSmRrMFo2SFVmVHRGV0JMTUFFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTE4NjM2CWZpbGU6RkxBUkUgRURJVF8xLjAuMTVfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4xNQpoM3MxSmdaRDN4SWJvREloeUsya2JtMjAyT1lEa2p6NDBabmNpYXk0R2NWa0lPSVdJQlAzY2RRMjc4VzE4N3dsRGMrZWNKSGp0eG1jcVdvRzVwa2ZBUT09Cg==",
+      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.15_x64-setup.exe"
     }
   }
 }
