@@ -25,7 +25,7 @@ const IMG = {
   look: UNS('1695808403939-39e7f6dd3e00', 1400), // cyclist at golden hour (panning shot)
   ctaOne: UNS('1522778119026-d647f0596c20', 2000), // football stadium and pitch
   ctaTwo: UNS('1521737604893-d14cc237f11d', 2000), // creative team at work
-  tabColour: UNS('1534180477871-5d6cc81f3920', 1200), // portrait in warm light
+  tabColour: UNS('1611002651516-019ca76848fa', 1200), // photographer shooting in warm light
   tabAudio: UNS('1525201548942-d8732f6617a0', 1200), // acoustic guitarist
   tabAi: UNS('1779896412277-c4fd15c7a89c', 1200), // creator editing video at his monitors
   cutout: UNS('1785807047387-423f3e00a030', 900), // speaker with a microphone
