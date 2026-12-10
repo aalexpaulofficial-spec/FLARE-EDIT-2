@@ -52,7 +52,7 @@ function layout({ preheader, heading, body }) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f6f8"><tr><td align="center" style="padding:32px 14px">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px">
 <tr><td style="padding:0 4px 20px"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-<td style="vertical-align:middle"><a href="${site}" style="text-decoration:none"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="40" height="40" align="center" valign="middle" style="width:40px;height:40px;border-radius:11px;background:#c054ff;background-image:linear-gradient(135deg,#006adc 0%,#c054ff 60%,#ff387b 100%);font-family:${FONT};font-size:23px;font-weight:800;font-style:italic;line-height:40px;color:#ffffff;text-align:center">F</td></tr></table></a></td>
+<td style="vertical-align:middle"><a href="${site}" style="text-decoration:none"><img src="https://flareedit.com/brand/flare-edit-icon-180.png" width="40" height="40" alt="FLARE EDIT" style="display:block;width:40px;height:40px;border:0;outline:none;text-decoration:none;border-radius:9px;font-family:Arial,sans-serif;font-size:11px;font-weight:700;color:#c054ff"></a></td>
 <td style="vertical-align:middle;padding-left:12px;font-family:${FONT};font-size:16px;line-height:1.2;font-weight:700;letter-spacing:.06em;color:#212529">FLARE EDIT<br><span style="font-size:11px;font-weight:500;letter-spacing:.14em;color:#6c7783">BY FLAMESONE</span></td>
 </tr></table></td></tr>
 <tr><td style="background:#ffffff;border:1px solid #e9ecef;border-radius:28px;box-shadow:0 24px 50px -38px rgba(33,37,41,.35)">
