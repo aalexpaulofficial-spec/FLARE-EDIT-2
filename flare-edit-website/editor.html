@@ -33,14 +33,10 @@
           user-select: none;
           transition: opacity 700ms ease;
         }
-        /* The images' own frame: whole picture, original proportions (object-fit: contain). */
+        /* Full window, edge to edge: the pictures cover the whole window (no white bars, any window shape). */
         .fs-stage {
           position: absolute;
-          left: 50%;
-          top: 50%;
-          width: min(100vw, calc(100vh * 1672 / 941));
-          aspect-ratio: 1672 / 941;
-          transform: translate(-50%, -50%);
+          inset: 0;
           container-type: size;
           overflow: hidden;
           transition: opacity 600ms ease;
@@ -59,6 +55,10 @@
           height: 100%;
           object-fit: cover;
         }
+        /* Splash 1 has a white margin and a rounded inner frame baked in — crop it off so both look the same. */
+        .fs-layer--1 img {
+          transform: scale(1.065);
+        }
         .fs.is-1 .fs-layer--1 {
           opacity: 1;
         }
@@ -76,7 +76,8 @@
         .fs-spin {
           position: absolute;
           left: 50%;
-          top: calc(893 / 941 * 100%);
+          top: auto;
+          bottom: 1.6%;
           width: 1.5cqw;
           height: 1.5cqw;
           transform: translate(-50%, -50%);
