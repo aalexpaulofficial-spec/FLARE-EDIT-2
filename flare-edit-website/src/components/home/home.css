@@ -2186,3 +2186,5 @@ html:has(body.fh-body) {
   }
   .fh-hero h1, .fh-hero__sub { text-shadow: 0 2px 18px rgba(0, 30, 90, 0.45); }
 }
+
+.fh-hero__sub { text-shadow: 0 1px 2px rgba(0, 30, 90, 0.55), 0 2px 16px rgba(0, 30, 90, 0.45); }
