@@ -1,11 +1,11 @@
 {
-  "version": "1.0.10",
-  "notes": "FLARE EDIT 1.0.10: plan and upgrade windows now fit your screen and scroll, so every plan button can be reached.",
-  "pub_date": "2026-12-07T16:49:40.174Z",
+  "version": "1.0.11",
+  "notes": "New update window: see what changed, then Update now or Update later. It returns each time you open FLARE EDIT until you update.\nSnapshots are saved as lossless PNG at full resolution.\nExports keep the exact resolution, frame rate and bitrate you choose.\nClearer clip delete button and neatly aligned AI clip tools.\nA failed update never changes your installed version. Just try again.",
+  "pub_date": "2026-12-10T06:46:08.714Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUt0ZEIvMGExclVWcklYV2pvYTN1RFM3aUNqV0pFeFBkZHVac0Z1ellwL0xQSnRYdlU3U29UYU9HYVFjUkIxeGlGSTVxSDNERTVKdUdGWmVRbXNUT0FzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NjYxNzI0CWZpbGU6RkxBUkUgRURJVF8xLjAuMTBfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4xMApjZ0s0SDFINmlXd1d0a2RuRkxIQmQwcVZNR0J2T0ZDVzNkTG9KVjk3S3h6c2FRaUVmQ0l2b3RHVFkrVnc0RUJEU1k4c01lRlRLYXJhbWhhdFRWOUtEUT09Cg==",
-      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.10_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUlxOUdTcjB4THM3UzNONy9XL1NFNUdobVFkbzFBN3BLbEovZEJqMlpYQ0xUNFZ2ZzJWcTBocWZpWUhqVFk5UW90WHBsTkloR0xYejRFTWlLVUZYSFE0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODg1MTM4CWZpbGU6RkxBUkUgRURJVF8xLjAuMTFfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4xMQpXSFg2eEFXWEQvTFdzek5oMmd0VnV3a2hObWEwUkdiMGVBQ3Q1UUZpZTRyTHVhbzZBWVdOSXJVcGFoOFl5cmUwdm9xZ2orOWxWVkcwQkJSelduVGNEdz09Cg==",
+      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.11_x64-setup.exe"
     }
   }
 }

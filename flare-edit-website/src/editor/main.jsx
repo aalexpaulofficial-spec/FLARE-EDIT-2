@@ -4,6 +4,7 @@ import { verifiedSession, watchAuth, getAccount, signInUrl, authConfigured } fro
 import { setAccess } from '../lib/access.js';
 import { installDesktopLinks, listenForAuthCallback, isDesktop } from '../lib/platform.js';
 import { startSplash } from '../desktop/splash.js';
+import { reloadOnStaleChunks } from '../lib/buildinfo.js';
 import '../styles/global.css';
 import './editor.css';
 import './editor-ref.css';
@@ -155,4 +156,5 @@ function watchSignOut(userId) {
 
 installDesktopLinks();
 listenForAuthCallback((r) => r.ok && location.reload());
+if (!isDesktop()) reloadOnStaleChunks(() => import('./projects.js').then((m) => m.flush()));
 boot().then(() => isDesktop() && import('../desktop/updates.js').then((m) => m.checkForUpdates()));

@@ -25,3 +25,20 @@ export async function latestWebBuild(origin = '') {
     return null;
   }
 }
+
+/**
+ * Website: after a deploy, a tab that was already open may ask for code chunks that no longer exist.
+ * Reload it once to the latest version instead of failing (beforeReload saves the open project).
+ */
+export function reloadOnStaleChunks(beforeReload) {
+  window.addEventListener('vite:preloadError', (ev) => {
+    const key = 'fe.staleReload';
+    if (Date.now() - (+sessionStorage.getItem(key) || 0) < 60000) return; // never loop
+    ev.preventDefault();
+    sessionStorage.setItem(key, String(Date.now()));
+    Promise.resolve()
+      .then(() => beforeReload?.())
+      .catch(() => {})
+      .finally(() => location.reload());
+  });
+}

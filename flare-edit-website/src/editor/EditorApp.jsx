@@ -172,6 +172,7 @@ export default function EditorApp() {
         });
       });
     if (!isDesktop() && !import.meta.env.DEV) {
+      setTimeout(checkWeb, 8000); // also right after opening (a tab restored from cache may be old)
       webUpdateIv = setInterval(checkWeb, 10 * 60 * 1000);
       window.addEventListener('focus', checkWeb);
     }

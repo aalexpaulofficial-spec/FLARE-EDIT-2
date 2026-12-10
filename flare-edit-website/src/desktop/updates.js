@@ -9,12 +9,16 @@
  *     titles, effects, filters, split screens, AI tools and fixes arrive without reinstalling.
  *     A new editor build that doesn't start is rolled back automatically.
  *
+ * "Update later" lasts until the app is closed: every launch asks again until the update is installed.
+ * A download or install that fails leaves the current version untouched; the next prompt says so.
+ *
  * Projects, sign-in, settings and subscriptions live in the WebView2 profile / the account, which
  * neither kind of update touches.
  */
+import './updates.css';
 
-const LATER_KEY = 'flare.update.later';
-const LATER_MS = 24 * 60 * 60 * 1000; // "Update later" → ask again after a day (or on the next version)
+const LATER_KEY = 'flare.update.later'; // sessionStorage: lives as long as the app window
+const FAILED_KEY = 'flare.app.failed'; // the last app update that didn't install
 const APP_SEEN_KEY = 'flare.app.version';
 const RECHECK_MS = 6 * 60 * 60 * 1000;
 
@@ -31,10 +35,13 @@ export async function updateStatus() {
 /** Ask the app-update server. Resolves to the update object or null. */
 export async function checkApp() {
   const { check } = await import('@tauri-apps/plugin-updater');
-  return check();
+  return check({ timeout: 30000 });
 }
 
-/** Download, verify and install an app update, then restart. onProgress(0..1). */
+/**
+ * Download, verify (minisign, inside the updater plugin — a bad signature is rejected before
+ * anything runs) and install an app update, then restart. onProgress(fraction, bytes, total).
+ */
 export async function installApp(update, onProgress = () => {}) {
   let total = 0;
   let got = 0;
@@ -45,11 +52,12 @@ export async function installApp(update, onProgress = () => {}) {
       if (ev.event === 'Started') total = ev.data.contentLength || 0;
       else if (ev.event === 'Progress') {
         got += ev.data.chunkLength;
-        if (total) onProgress(Math.min(1, got / total));
-      } else if (ev.event === 'Finished') onProgress(1);
+        onProgress(total ? Math.min(0.99, got / total) : 0, got, total);
+      } else if (ev.event === 'Finished') onProgress(1, got, total);
     });
   } catch (e) {
     localStorage.removeItem('flare.app.installing');
+    localStorage.setItem(FAILED_KEY, JSON.stringify({ version: update.version, at: Date.now() }));
     await note('app', update.version, 'failed', String(e?.message || e));
     throw e;
   }
@@ -75,7 +83,7 @@ export async function checkForUpdates() {
   started = true;
   // The editor loaded: confirm the active editor build (stops the automatic rollback).
   invoke('editor_update_ready').catch(() => {});
-  recordAppVersion();
+  await recordAppVersion();
   runChecks();
   setInterval(runChecks, RECHECK_MS);
 }
@@ -85,8 +93,14 @@ async function recordAppVersion() {
     const v = await (await import('@tauri-apps/api/app')).getVersion();
     const seen = localStorage.getItem(APP_SEEN_KEY);
     const pending = JSON.parse(localStorage.getItem('flare.app.installing') || 'null');
-    if (seen && seen !== v) await note('app', v, 'installed', `from ${seen}`);
-    else if (pending && pending.version !== v) await note('app', pending.version, 'failed', 'The installer did not complete — still on ' + v);
+    if (seen && seen !== v) {
+      await note('app', v, 'installed', `from ${seen}`);
+      localStorage.removeItem(FAILED_KEY);
+    } else if (pending && pending.version !== v) {
+      // Downloaded, but the installer never finished (closed, cancelled, power loss): still on v.
+      localStorage.setItem(FAILED_KEY, JSON.stringify({ version: pending.version, at: Date.now() }));
+      await note('app', pending.version, 'failed', 'The installer did not complete — still on ' + v);
+    }
     localStorage.removeItem('flare.app.installing');
     localStorage.setItem(APP_SEEN_KEY, v);
   } catch {
@@ -100,7 +114,7 @@ async function runChecks() {
   try {
     update = await checkApp();
   } catch (e) {
-    console.warn('[updates] app check failed:', e);
+    console.warn('[updates] app check failed:', e); // offline / server down: try again later
   }
   if (update) return promptApp(update);
   // 2) Editor update: download + verify quietly, then offer a reload.
@@ -112,69 +126,123 @@ async function runChecks() {
   }
 }
 
-function laterActive(version) {
-  try {
-    const later = JSON.parse(localStorage.getItem(LATER_KEY) || 'null');
-    return later && later.version === version && Date.now() - later.at < LATER_MS;
-  } catch {
-    return false;
-  }
-}
+const laterActive = (version) => sessionStorage.getItem(LATER_KEY) === version;
 
 function card(html) {
   document.getElementById('fe-update')?.remove();
   const box = document.createElement('div');
   box.id = 'fe-update';
-  box.className = 'fe-update';
+  box.className = 'fe-update fe-upd';
   box.setAttribute('role', 'dialog');
-  box.setAttribute('aria-label', 'FLARE EDIT update');
+  box.setAttribute('aria-labelledby', 'fe-upd-title');
   box.innerHTML = html;
   document.body.appendChild(box);
+  requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('is-in')));
   return box;
 }
 
-function promptApp(update) {
+/** Release notes → list items (one per line, or one per sentence for a single paragraph). */
+export function noteItems(text) {
+  const t = String(text || '').trim();
+  if (!t) return [];
+  let items = t
+    .split(/\r?\n+/)
+    .map((x) => x.replace(/^\s*[-•*]\s*/, '').trim())
+    .filter(Boolean);
+  if (items.length === 1) {
+    const body = items[0].replace(/^FLARE EDIT \d+(?:\.\d+)+\s*[:—-]\s*/i, '');
+    items = body
+      .split(/(?<=[.!])\s+(?=[A-Z])|;\s+/)
+      .map((x) => x.trim())
+      .filter(Boolean);
+  }
+  return items.slice(0, 6);
+}
+
+const LOGO = '<img class="fe-upd__logo" src="/brand/flare-edit-icon-64.png" alt="" width="40" height="40">';
+const SHIELD =
+  '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.8 2.8 3.8v3.7c0 3.2 2.2 5.6 5.2 6.7 3-1.1 5.2-3.5 5.2-6.7V3.8z"/><path d="m5.7 8 1.6 1.6 3-3.2"/></svg>';
+const mb = (n) => `${(n / 1048576).toFixed(1)} MB`;
+const notesHtml = (items, fallback) =>
+  `<div class="fe-upd__notes"><span>What’s new</span>${items.length ? `<ul>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p>${fallback}</p>`}</div>`;
+
+export function promptApp(update) {
   if (laterActive(update.version)) return;
-  const notes = String(update.body || '').trim();
+  let failed = null;
+  try {
+    failed = JSON.parse(localStorage.getItem(FAILED_KEY) || 'null');
+  } catch {
+    /* none */
+  }
+  const current = update.currentVersion || '';
   const box = card(`
-    <b class="fe-update__title">FLARE EDIT ${esc(update.version)} is available</b>
-    <p class="fe-update__text">${notes ? esc(notes) : 'A new version with the latest tools and fixes is ready.'} Your projects, account and settings stay as they are.</p>
-    <div class="fe-update__bar" hidden><i></i></div>
+    <div class="fe-upd__head">${LOGO}
+      <div><span class="fe-upd__kicker">Update available</span>
+      <b class="fe-update__title" id="fe-upd-title">FLARE EDIT ${esc(update.version)}</b></div>
+    </div>
+    <div class="fe-upd__ver">${current ? `<span>Installed ${esc(current)}</span><i aria-hidden="true">→</i>` : ''}<span class="is-new">New ${esc(update.version)}</span></div>
+    ${failed?.version === update.version ? '<p class="fe-upd__warn">The last update attempt didn’t finish. Nothing was changed — you can safely try again.</p>' : ''}
+    ${notesHtml(noteItems(update.body), 'The latest tools, improvements and fixes.')}
+    <p class="fe-update__text">Your projects, account, subscription and settings stay exactly as they are.</p>
+    <div class="fe-upd__prog" hidden><div class="fe-update__bar"><i></i></div><small>Preparing…</small></div>
+    <p class="fe-upd__safe">${SHIELD} Signed by FLAMESONE and verified before it installs</p>
     <div class="fe-update__row">
       <button type="button" class="fe-update__later">Update later</button>
       <button type="button" class="fe-update__now">Update now</button>
     </div>`);
   const now = box.querySelector('.fe-update__now');
   const later = box.querySelector('.fe-update__later');
-  const bar = box.querySelector('.fe-update__bar');
+  const prog = box.querySelector('.fe-upd__prog');
+  const fill = prog.querySelector('i');
+  const status = prog.querySelector('small');
   const text = box.querySelector('.fe-update__text');
   later.onclick = () => {
-    localStorage.setItem(LATER_KEY, JSON.stringify({ version: update.version, at: Date.now() }));
+    sessionStorage.setItem(LATER_KEY, update.version); // asks again the next time FLARE EDIT opens
     box.remove();
   };
   now.onclick = async () => {
     now.disabled = later.disabled = true;
     now.textContent = 'Downloading…';
-    bar.hidden = false;
+    prog.hidden = false;
+    box.classList.remove('is-error');
     try {
       await saveFirst();
-      await installApp(update, (f) => {
-        bar.firstElementChild.style.width = `${f * 100}%`;
-        if (f >= 1) now.textContent = 'Installing…';
+      await installApp(update, (f, got, total) => {
+        fill.style.width = `${f * 100}%`;
+        if (f >= 1) {
+          status.textContent = 'Verified — installing. FLARE EDIT restarts by itself.';
+          now.textContent = 'Installing…';
+        } else status.textContent = total ? `${Math.round(f * 100)}% · ${mb(got)} of ${mb(total)}` : `${mb(got)} downloaded`;
       });
     } catch (e) {
-      text.textContent = `The update couldn’t be installed: ${e?.message || e}. FLARE EDIT keeps working on this version — try again.`;
+      box.classList.add('is-error');
+      text.textContent = `The update couldn’t be installed: ${friendly(e)}. Nothing was changed — FLARE EDIT keeps working on ${current || 'this version'}.`;
       now.textContent = 'Try again';
       now.disabled = later.disabled = false;
-      bar.hidden = true;
+      prog.hidden = true;
+      fill.style.width = '0';
     }
   };
 }
 
-function promptReload(r) {
+/** A readable reason for a failed update. */
+export function friendly(e) {
+  const m = String(e?.message || e || '');
+  if (/signature|minisign|verif/i.test(m)) return 'the download failed its security check';
+  if (/network|connect|dns|timed? ?out|offline|request|error sending|status code/i.test(m)) return 'no connection to the update server';
+  if (/space|disk/i.test(m)) return 'not enough free disk space';
+  return m.slice(0, 140) || 'unknown error';
+}
+
+export function promptReload(r) {
   const box = card(`
-    <b class="fe-update__title">FLARE EDIT has new features</b>
-    <p class="fe-update__text">${r.notes ? esc(r.notes) : 'The latest tools and fixes are downloaded and verified.'} Reload to start using them — your project is saved first.</p>
+    <div class="fe-upd__head">${LOGO}
+      <div><span class="fe-upd__kicker">New features ready</span>
+      <b class="fe-update__title" id="fe-upd-title">FLARE EDIT has been updated</b></div>
+    </div>
+    ${notesHtml(noteItems(r.notes), 'The latest tools and fixes are downloaded and verified.')}
+    <p class="fe-update__text">Reload to start using them — your project is saved first.</p>
+    <p class="fe-upd__safe">${SHIELD} Signed by FLAMESONE and verified</p>
     <div class="fe-update__row">
       <button type="button" class="fe-update__later">Later</button>
       <button type="button" class="fe-update__now">Reload now</button>
