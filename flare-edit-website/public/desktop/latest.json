@@ -1,11 +1,11 @@
 {
-  "version": "1.0.13",
-  "notes": "The startup screen now fills the whole window.\nCleaner profile circle on your dashboard.\nThe free plan is now called FREE everywhere.\nImprovements to accounts and plans.",
-  "pub_date": "2026-12-10T11:36:15.824Z",
+  "version": "1.0.14",
+  "notes": "New plans: 1, 10, 20 or 48 months with 1 extra year free on PLUS and PRO, new checkout, monthly AI credits, dashboard tabs fixed, name editor fix",
+  "pub_date": "2026-12-10T13:08:14.345Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MU56VWJVRmxGNFNQYVVNRDk2Mi95V0tjTktMaHFlbDVpWEljcmdWbnBuNStuczV2NkdaVUtEYjBDODJQOEpJS0l0MjRUWU84VmFseTk5QzAvTDk1MlFVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTAyNTQ4CWZpbGU6RkxBUkUgRURJVF8xLjAuMTNfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4xMwpnTG9sSWF3RXVvZVA5T1R2NTFiRk5zVFAxbDlpNC9uMU92R0NUcHF6Tkk1L3hsSjV5alZhaUl1amQ0SU1BM0tRaGZpTklMeUJIdVFsWGI2RGx2dGVCUT09Cg==",
-      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.13_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MU1JNUF5Qmt0WXRpbnkyU0JMTjNKYWZxWG1kUDBweG1mQzlGMkRvWkkyM0g2WTkvNlZUUTFUMVhPb0tFb2w2QkJ1TnE3R3YvUEp0TXhPQlJSWUlZWXdNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTA3OTcwCWZpbGU6RkxBUkUgRURJVF8xLjAuMTRfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4xNApDd2ZSV1FXb3k0V0pBMEJmbEpvcnJTQUVSOVRnZ2lKckZaNHNlZkdiQ25FM09POUJPQWp5OFpua2JPMUl5a3BucW92VUg5VFEyRm51SklEUktMZExDQT09Cg==",
+      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.14_x64-setup.exe"
     }
   }
 }
