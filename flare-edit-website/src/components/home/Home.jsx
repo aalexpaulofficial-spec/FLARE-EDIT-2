@@ -33,6 +33,7 @@ const IMG = {
   reframe: UNS('1714840961998-8d6c02ace00b', 1200), // tennis serve
   looks: UNS('1774289788730-dbfdc057b813', 800), // basketball players going up for a shot
   lowerThird: UNS('1517466787929-bc90951d0974', 1200), // footballer mid-kick
+  sky: UNS('1668525389832-4632957c56e6', 2400), // deep blue sky with big white clouds
   editor: '/hero/flare-edit-editor-v4.webp', // the current editor with its sample project
 };
 
@@ -265,23 +266,20 @@ function Nav() {
 /* -------------------------------------------------------------------- hero */
 
 /* The curved row of cards under the hero headline: what people make with FLARE EDIT. */
+const ARCI = (id, crop = 'faces,center') => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&crop=${crop}&w=640&h=720&q=80`;
 const ARC = [
-  [UNS('1517466787929-bc90951d0974', 700), 'Sports highlights'],
-  [UNS('1779896412277-c4fd15c7a89c', 700), 'Colour grading'],
-  [UNS('1758922769578-68c5ba000d87', 700), 'Slow motion'],
-  [UNS('1758273706019-159653a8f684', 700), 'Auto captions'],
-  [UNS('1714840961998-8d6c02ace00b', 700), 'Smart reframe'],
+  [ARCI('1787186588733-26bdc466b4bb', 'faces'), 'Music videos'], // man with headphones under a blue sky
+  [ARCI('1588590560438-5e27fe3f6b71'), 'Colour grading'], // portrait in blue light with a VR headset
+  [ARCI('1513569143478-b38b2c0ef97f'), 'Slow motion'], // surfer on a wave at an orange sunset
+  [ARCI('1599501887769-a945a7e4fece'), 'Action shots'], // skateboarder mid-jump under a blue sky
+  [ARCI('1587050265310-1a2d98ccce5f'), 'Cinema cameras'], // videographer with a cinema camera
 ];
 
 function Hero() {
   return (
     <section className="fh-hero" id="top" aria-labelledby="fh-hero-title">
       <div className="fh-hero__frame">
-        <div className="fh-hero__sky" aria-hidden="true">
-          <i className="fh-cloud fh-cloud--a" />
-          <i className="fh-cloud fh-cloud--b" />
-          <i className="fh-cloud fh-cloud--c" />
-        </div>
+        <img className="fh-hero__sky" src={IMG.sky} alt="" aria-hidden="true" />
         <div className="fh-hero__copy">
           <h1 id="fh-hero-title" data-in>
             Turn Raw Clips Into
@@ -295,7 +293,7 @@ function Hero() {
         </div>
         <ul className="fh-arc" aria-label="Made with FLARE EDIT">
           {ARC.map(([src, label], i) => (
-            <li key={label} className="fh-arc__card" style={{ '--i': i - 2, '--d': `${200 + Math.abs(i - 2) * 90}ms` }} data-in>
+            <li key={label} className={`fh-arc__card fh-arc__card--${Math.abs(i - 2)}`} style={{ '--i': i - 2, '--d': `${200 + Math.abs(i - 2) * 90}ms` }} data-in>
               <img src={src} alt={label} loading={i === 2 ? 'eager' : 'lazy'} />
             </li>
           ))}
