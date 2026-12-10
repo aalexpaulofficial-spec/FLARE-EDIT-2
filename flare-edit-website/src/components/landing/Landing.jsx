@@ -14,7 +14,7 @@ import './sections.css';
 function useEnterEditor() {
   const toast = useToast();
   return () => {
-    toast('Opening FLARE EDIT…', 'Start free — PLUS $7.99, PRO $14.99 and ULTRA $29.99 a month, or save 33% yearly.');
+    toast('Opening FLARE EDIT…', 'Start free — PLUS from $1.49, PRO from $2.99 and ULTRA from $6.99 a month (48-month plans), with 1 extra year free on PLUS and PRO.');
     window.location.href = '/account.html?view=dashboard'; // sign in if needed, then ENTER STUDIO
   };
 }
@@ -184,7 +184,7 @@ export function Purpose() {
 const PROMISES = [
   ['<path d="M12 3.5 14.4 9l5.6.5-4.3 3.7 1.3 5.5L12 15.8l-5 2.9 1.3-5.5L4 9.5 9.6 9z"/>', 'Free to start, forever', 'FLARE EDIT is free with no time limit — and FLARE EDIT PLUS is free for everyone for a whole year.'],
   ['<rect x="4" y="5" width="16" height="12" rx="2.5"/><path d="M8.5 20h7M12 17v3"/>', 'Your footage stays yours', 'Videos, photos and audio are edited on your own device. We never upload them.'],
-  ['<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4.5V9h4.5"/>', 'No surprise charges', 'Pay once for 30 or 365 days. Nothing renews automatically — you decide.'],
+  ['<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4.5V9h4.5"/>', 'No surprise charges', 'Pay once for 1, 10, 20 or 48 months. Nothing renews automatically — you decide.'],
   ['<path d="M12 3.5 19 6v5.5c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>', 'No ads, no tracking', 'No analytics, no advertising, no selling your data. Just you and your story.'],
 ];
 

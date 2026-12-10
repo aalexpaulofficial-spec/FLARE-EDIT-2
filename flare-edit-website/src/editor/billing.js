@@ -2,15 +2,16 @@
  * FLARE EDIT plans inside the editor. Plans belong to the user's account (Supabase); purchases and
  * access codes go through the server (/api/*), which enforces the price and activates the plan.
  *   FLARE EDIT        Free (always included)
- *   PLUS $7.99 · PRO $14.99 · ULTRA $29.99 a month (30 days), or yearly (365 days) — renewing adds the time
+ *   PLUS · PRO · ULTRA for 1, 10, 20 or 48 months, bought on the checkout page — renewing adds the time
  * Nothing here can grant a plan on its own — the editor only reflects what the account owns.
  */
 import { setUI, getUI, toast } from './store.js';
-import { PLAN_USD, PLAN_DAYS, PLAN_PRICES, PERIOD_DAYS, yearlySaving, fmtUSD } from '../data/pricing.js';
-import { getAccount, checkoutPlan, redeemCouponCode, PLAN_NAME } from '../lib/account.js';
+import { PLAN_USD, PLAN_DAYS, PLAN_PRICES, PERIOD_DAYS, fmtUSD, checkoutUrl } from '../data/pricing.js';
+import { getAccount, redeemCouponCode, PLAN_NAME } from '../lib/account.js';
+import { isDesktop, openExternal, WEB_ORIGIN } from '../lib/platform.js';
 import { setAccess } from '../lib/access.js';
 
-export { fmtUSD, PLAN_DAYS, PLAN_PRICES, PERIOD_DAYS, yearlySaving };
+export { fmtUSD, PLAN_DAYS, PLAN_PRICES, PERIOD_DAYS };
 
 export const PLANS = [
   { id: 'free', tier: 1, perks: ['Cut, trim, split & arrange', 'Titles, transitions & effects', '1080p export'] },
@@ -57,21 +58,23 @@ export async function redeemCoupon(code) {
   return r;
 }
 
-/** Pay the plan price with Razorpay (server-created order, server-verified payment). */
-export async function checkout(planId, period = 'monthly', currency = 'USD') {
+/**
+ * Buy or renew: opens the checkout page (duration, coupon, order summary, Razorpay) in a new browser
+ * tab — the Windows app opens it in the default browser. The editor picks the new plan up from the
+ * account as soon as this window is focused again.
+ */
+export async function checkout(planId, period = 'm48', currency = 'USD') {
   const plan = planById(planId);
   if (!plan) throw new Error('Choose a plan first.');
   if (!plan.usd) throw new Error(`${planName(plan)} is free and already included.`);
-  try {
-    const r = await checkoutPlan(plan.id, period, currency);
-    await afterUnlock(plan, 'Payment received — thank you! Your receipt is on its way by email.');
-    return r;
-  } catch (e) {
-    if (e.cancelled) return null;
-    if (e.external) {
-      toast('Opened in your browser', e.message);
-      return null;
-    }
-    throw e;
-  }
+  const path = checkoutUrl(plan.id, period, currency);
+  if (isDesktop()) await openExternal(WEB_ORIGIN + path);
+  else window.open(path, '_blank', 'noopener');
+  const back = () => {
+    window.removeEventListener('focus', back);
+    refreshAccess().catch(() => {});
+  };
+  window.addEventListener('focus', back);
+  toast('Checkout opened', 'Finish the payment there — your plan unlocks here automatically once it’s paid.');
+  return null;
 }

@@ -5,6 +5,7 @@
  * supabase/email-templates/*.html, pasted into Supabase › Authentication › Email Templates.
  */
 import { siteUrl } from './http.js';
+import { periodLabel, daysOf } from './prices.js';
 
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -85,25 +86,29 @@ export function welcome({ name }) {
   const site = siteUrl();
   return {
     subject: 'Welcome to FLARE EDIT — your studio is ready',
-    text: `Hi ${name || 'there'},\n\nWelcome to FLARE EDIT by FLAMESONE. Your account is ready.\nOpen the editor: ${site}/editor.html\nYour dashboard: ${site}/account.html?view=dashboard\n\nEdit in your browser or in the FLARE EDIT app for Windows. Upgrade to PLUS, PRO or ULTRA any time — monthly, or yearly and save 33%. Plans never renew automatically.${TEXT_FOOT}`,
+    text: `Hi ${name || 'there'},\n\nWelcome to FLARE EDIT by FLAMESONE. Your account is ready.\nOpen the editor: ${site}/editor.html\nYour dashboard: ${site}/account.html?view=dashboard\n\nEdit in your browser or in the FLARE EDIT app for Windows. Upgrade to PLUS, PRO or ULTRA any time — for 1, 10, 20 or 48 months, paid once upfront. PLUS and PRO include a free extra year. Plans never renew automatically.${TEXT_FOOT}`,
     html: layout({
       preheader: 'Your FLARE EDIT account is ready. Start creating in seconds.',
       heading: `Welcome to FLARE EDIT, ${first(name)}`,
       body:
         p('Your account is ready. Cut and arrange on the timeline, add cinematic transitions, titles, filters and music, and export — in your browser or in the FLARE EDIT app for Windows.') +
-        p(`Your footage stays on your device. When you want more, upgrade to ${b('PLUS')}, ${b('PRO')} or ${b('ULTRA')} — monthly, or yearly and save 33%. Plans never renew automatically.`) +
+        p(`Your footage stays on your device. When you want more, upgrade to ${b('PLUS')}, ${b('PRO')} or ${b('ULTRA')} for 1, 10, 20 or 48 months — the longer, the lower the monthly price. PLUS and PRO include a free extra year. Plans never renew automatically.`) +
         button('Open FLARE EDIT', `${site}/editor.html`) +
         p(small(`Manage your plan, payments and notifications in ${link(`${site}/account.html?view=dashboard`, 'your dashboard')}.`)),
     }),
   };
 }
 
-export function paymentReceipt({ name, planName, amountPaise, currency = 'INR', period, receiptNo, paymentId, orderId, paidAt, method }) {
+export function paymentReceipt({ name, planName, amountPaise, currency = 'INR', period, receiptNo, paymentId, orderId, paidAt, method, bonusDays = 0, taxPaise = 0, couponPercent = 0, expiresAt }) {
   const site = siteUrl();
   const pairs = [
     ['Receipt no.', receiptNo],
-    ['Plan', period ? `${planName} · ${period === 'yearly' ? 'Yearly (365 days)' : 'Monthly (30 days)'}` : planName],
+    ['Plan', period ? `${planName} · ${periodLabel(period)} (${daysOf(period)} days)` : planName],
+    ...(bonusDays ? [['Free bonus', `+${bonusDays} days (1 year) on top`]] : []),
+    ...(couponPercent ? [['Coupon', `${couponPercent}% off`]] : []),
     ['Amount paid', money(amountPaise, currency)],
+    ...(taxPaise ? [['Includes GST (18%)', money(taxPaise, currency)]] : []),
+    ...(expiresAt ? [['Valid until', date(expiresAt)]] : []),
     ['Payment method', method ? String(method).toUpperCase() : 'Razorpay'],
     ['Date', date(paidAt)],
     ['Payment ID', paymentId],
@@ -155,7 +160,7 @@ export function renewalReminder({ name, planName, expiresAt }) {
       heading: 'Your plan ends soon',
       body:
         p(`Hi ${first(name)}, your ${b(planName)} plan ends on ${b(date(expiresAt))}. Plans don’t renew automatically, so nothing will be charged.`) +
-        p('Renew now to keep every feature — the new 30 or 365 days are added on top of the time you have left.') +
+        p('Renew now to keep every feature — choose 1, 10, 20 or 48 months; the new time is added on top of the time you have left. Nothing renews automatically.') +
         button('Renew my plan', `${site}/account.html?view=dashboard`),
     }),
   };
@@ -198,13 +203,13 @@ export function promoEnding({ name, planName, title, endsAt }) {
   const site = siteUrl();
   return {
     subject: `Your free ${planName} access ends on ${date(endsAt)}`,
-    text: `Hi ${name || 'there'},\n\n${title} ends on ${date(endsAt)}. After that your account returns to FLARE EDIT (free) — your projects stay as they are. Keep every ${planName} feature with a monthly or yearly plan: ${site}/account.html?view=dashboard${TEXT_FOOT}`,
+    text: `Hi ${name || 'there'},\n\n${title} ends on ${date(endsAt)}. After that your account moves to FLARE EDIT FREE — your projects stay as they are. Keep every ${planName} feature with a 1, 10, 20 or 48-month plan (nothing is charged unless you choose one): ${site}/account.html?view=dashboard${TEXT_FOOT}`,
     html: layout({
       preheader: `Keep every ${planName} feature after ${date(endsAt)}.`,
       heading: `Free ${esc(planName)} ends ${esc(date(endsAt))}`,
       body:
         p(`Hi ${first(name)}, ${b(title)} ends on ${b(date(endsAt))}. After that your account returns to ${b('FLARE EDIT')} (free) — your projects stay exactly as they are.`) +
-        p(`To keep every ${b(planName)} feature, choose a monthly plan, or pay yearly and save 33%. Nothing is charged unless you choose a plan.`) +
+        p(`To keep every ${b(planName)} feature, choose a 1, 10, 20 or 48-month plan — the 48-month plan has the lowest monthly price, and PLUS and PRO come with a free extra year. Nothing is charged unless you choose a plan.`) +
         button(`Keep ${planName}`, `${site}/account.html?view=dashboard`),
     }),
   };

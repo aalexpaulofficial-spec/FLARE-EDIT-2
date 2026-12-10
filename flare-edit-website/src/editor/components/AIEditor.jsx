@@ -440,7 +440,7 @@ function Locked() {
       </h1>
       <p className="lz-lede">FLARE 1.0 is available exclusively in FLARE EDIT ULTRA (V4). Unlock ULTRA to edit with a prompt, styles, motion graphics and word-synced captions.</p>
       <button className="lz-primary lz-locked-f1__cta" onClick={() => setVersion('ultra')}>
-        Unlock FLARE EDIT ULTRA — $29.99 a month
+        Unlock FLARE EDIT ULTRA — from $6.99 a month
       </button>
       <span className="lz-locked-f1__cur">Current edition: {String(version).toUpperCase()}</span>
     </div>

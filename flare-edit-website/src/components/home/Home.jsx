@@ -4,7 +4,7 @@ import { useToast } from '../Toast.jsx';
 import { LegalLink } from '../../legal/LegalLink.jsx';
 import { DOCS, legalHref } from '../../legal/docs.js';
 import { VERSIONS, priceLabel, versionName } from '../../data/versions.js';
-import { priceIn, fmtIn, yearlyDeal, yearlyPerMonth, payCurrency, setPayCurrency, PAY_METHODS } from '../../data/pricing.js';
+import { priceIn, fmtIn, dealIn, perMonthIn, payCurrency, setPayCurrency, PAY_METHODS, BEST_PERIOD, MONTHS, BONUS_DAYS, checkoutUrl } from '../../data/pricing.js';
 import { usePromotion, promoDate } from '../../lib/promo.js';
 import { WINDOWS_DOWNLOAD } from '../../data/desktop.js';
 import { isDesktop } from '../../lib/platform.js';
@@ -15,7 +15,7 @@ import './home.css';
  * free on the Framer Marketplace), with FLARE EDIT branding, real features, plans and prices.
  * Behaviour kept from the previous landing page: sign-in state, editor / dashboard links,
  * Windows download (src/data/desktop.js), the running promotion (Supabase › promotions) and
- * checkout routing (/account.html?view=signup&buy=<plan>&period=<p>&cur=<c>).
+ * checkout routing (/account.html?view=checkout&plan=<plan>&period=<m1|m10|m20|m48>&cur=<c>).
  */
 
 /* Photos: Unsplash License (free for commercial use). Hotlinked for the localhost preview. */
@@ -357,7 +357,7 @@ function Hero() {
               </>
             ) : (
               <>
-                Cinematic editing, made simple <b>Free forever plan</b>
+                Buy PLUS or PRO <b>get 1 extra year free</b>
               </>
             )}
           </button>
@@ -868,7 +868,7 @@ function Gallery() {
 /* ------------------------------------------------------------- comparison */
 
 const COMPARE = [
-  ['Cost', 'A free-forever plan; paid plans from $7.99 a month — no hidden fees, no auto-renewal.', 'Professional desktop suites usually mean costly licences or subscriptions.'],
+  ['Cost', 'A free-forever plan; paid plans from ₹99 / $1.49 a month — no hidden fees, no auto-renewal.', 'Professional desktop suites usually mean costly licences or subscriptions.'],
   ['Setup', 'Runs in your browser or the FLARE EDIT app for Windows — open it and start editing.', 'Large installs, frequent updates and demanding hardware requirements.'],
   ['Privacy', 'Your footage is edited on your device and never uploaded to our servers.', 'Many online editors upload your media to their cloud to process it.'],
   ['Editing', 'Timeline, colour, audio, titles and AI tools in one place — no switching apps.', 'Separate tools for editing, colour, captions and audio clean-up.'],
@@ -912,63 +912,68 @@ function Compare() {
 
 /* ---------------------------------------------------------------- pricing */
 
-const OTHER = { USD: 'INR', INR: 'USD' };
 const TIER = { free: 1, plus: 2, pro: 3, ultra: 4 };
 const PLAN_ICON = { free: 'film', plus: 'sparkle', pro: 'layers', ultra: 'aiChip' };
-const perMonthIn = (id, yearly, cur) => (!yearly ? priceIn(id, 'monthly', cur) : cur === 'INR' ? Math.floor(priceIn(id, 'yearly', 'INR') / 12) : yearlyPerMonth(id));
 
-function Plan({ v, period, cur, promo, i }) {
+/**
+ * One plan card. Paid plans show their lowest monthly price (the 48-month plan) with the regular
+ * 1-month price struck through and the genuine saving, and say plainly that the 48 months are billed
+ * once upfront. "Choose" opens the checkout, where any duration (1, 10, 20 or 48 months) can be picked.
+ */
+function Plan({ v, cur, i }) {
   const toast = useToast();
-  const price = priceLabel(v, period);
-  const yearly = period === 'yearly';
-  const free = !!promo && TIER[v.id] > 1 && TIER[v.id] <= TIER[promo.plan_id];
+  const paid = TIER[v.id] > 1;
   const hot = v.featured;
-  const charge = fmtIn(priceIn(v.id, period, cur), cur);
-  const deal = yearly && !price.free ? yearlyDeal(v.id, cur) : null;
+  const best = BEST_PERIOD;
+  const months = MONTHS[best];
+  const deal = paid ? dealIn(v.id, best, cur) : null;
+  const bonus = paid && BONUS_DAYS[v.id] > 0;
   const start = () => {
-    if (free) {
-      toast(`Opening ${versionName(v)}…`, `Free for everyone until ${promoDate(promo.ends_at)} — sign in to start creating.`);
-      window.location.href = '/editor.html?v=plus';
+    if (!paid) {
+      toast(`Opening ${versionName(v)}…`, 'Free forever — sign in to start creating.');
+      window.location.href = '/editor.html';
       return;
     }
-    toast(`Opening ${versionName(v)}…`, price.free ? 'Free forever — sign in to start creating.' : `${v.edition} · ${charge} ${yearly ? 'a year' : 'a month'} in ${cur} — secure checkout by Razorpay.`);
-    window.location.href = price.free ? '/editor.html' : `/account.html?view=signup&buy=${v.id}&period=${period}&cur=${cur}`;
+    toast(`Opening checkout…`, `${v.edition} — choose 1, 10, 20 or 48 months.`);
+    window.location.href = checkoutUrl(v.id, best, cur);
   };
   return (
-    <article className={`fh-plan ${hot ? 'is-hot' : ''} ${free ? 'is-promo' : ''}`} data-in style={{ '--d': `${i * 80}ms` }} aria-labelledby={`fh-plan-${v.id}`}>
+    <article className={`fh-plan ${hot ? 'is-hot' : ''}`} data-in style={{ '--d': `${i * 80}ms` }} aria-labelledby={`fh-plan-${v.id}`}>
       <div className="fh-plan__top">
         <div className="fh-plan__row">
           <span className="fh-plan__icon">
             <Icon name={PLAN_ICON[v.id]} size={18} strokeWidth={1.6} />
           </span>
           {hot && <span className="fh-plan__flag">★ Best value</span>}
-          {free && <span className="fh-plan__flag fh-plan__flag--promo">Free for 1 year</span>}
+          {bonus && <span className="fh-plan__flag fh-plan__flag--promo">+1 year free</span>}
         </div>
         <h3 id={`fh-plan-${v.id}`}>{v.suffix || 'FREE'}</h3>
         <p>{v.desc}</p>
-        {free ? (
+        {paid ? (
           <>
+            <div className="fh-plan__was">
+              <s>{fmtIn(perMonthIn(v.id, 'm1', cur), cur)}</s>
+              {deal && <em>Save {deal.pct}%</em>}
+            </div>
             <div className="fh-plan__price">
-              <strong>{cur === 'INR' ? '₹0' : '$0'}</strong>
-              <span>until {promoDate(promo.ends_at)}</span>
+              <strong>{fmtIn(perMonthIn(v.id, best, cur), cur)}</strong>
+              <span>/month</span>
             </div>
             <small className="fh-plan__note">
-              <s>{charge}</s> {yearly ? 'a year' : 'a month'} — then only if you choose. No card needed.
+              With the {months}-month plan: {fmtIn(priceIn(v.id, best, cur), cur)} billed once upfront{cur === 'INR' ? ' (incl. GST)' : ''}.
+              {bonus ? ' Plus 1 extra year free.' : ''} Shorter plans from 1 month. Never auto-renews.
             </small>
           </>
         ) : (
           <>
-            <div className="fh-plan__price">
-              <strong>{price.free ? (cur === 'INR' ? '₹0' : '$0') : fmtIn(perMonthIn(v.id, yearly, cur), cur)}</strong>
-              <span>/{price.free ? 'forever' : 'month'}</span>
+            <div className="fh-plan__was" aria-hidden="true">
+              <s>&nbsp;</s>
             </div>
-            <small className="fh-plan__note">
-              {price.free
-                ? 'Free forever · no card needed'
-                : yearly
-                  ? `${charge} billed yearly · save ${deal?.pct}%`
-                  : `Billed monthly · or ${fmtIn(priceIn(v.id, period, OTHER[cur]), OTHER[cur])} in ${OTHER[cur]}`}
-            </small>
+            <div className="fh-plan__price">
+              <strong>{cur === 'INR' ? '₹0' : '$0'}</strong>
+              <span>/forever</span>
+            </div>
+            <small className="fh-plan__note">Free forever · no card needed</small>
           </>
         )}
       </div>
@@ -987,15 +992,13 @@ function Plan({ v, period, cur, promo, i }) {
         ))}
       </ul>
       <button className={`fh-btn fh-btn--block ${hot ? 'fh-btn--grad' : 'fh-btn--dark'}`} onClick={start}>
-        <Roll>{free ? `Get ${v.suffix} free` : price.free ? 'Start free' : `Choose ${v.suffix}`}</Roll>
+        <Roll>{paid ? `Choose ${v.suffix}` : 'Start free'}</Roll>
       </button>
     </article>
   );
 }
 
 function Pricing() {
-  const promo = usePromotion();
-  const [period, setPeriod] = useState('monthly');
   const [cur, setCur] = useState(payCurrency);
   const pick = (c) => (setCur(c), setPayCurrency(c));
   return (
@@ -1004,22 +1007,11 @@ function Pricing() {
         <h2 id="fh-price-title" className="fh-grad">
           Flexible plans for growth
         </h2>
-        <p>Simple, honest pricing. Start free — upgrade only when you need more.</p>
+        <p>Simple, honest pricing. Start free — the longer you choose, the less you pay each month.</p>
       </header>
       <div className="fh-switches" data-in>
-        <div className="fh-switch" role="tablist" aria-label="Billing period">
-          {[
-            ['monthly', 'Monthly'],
-            ['yearly', 'Annually'],
-          ].map(([k, l]) => (
-            <button key={k} role="tab" aria-selected={period === k} className={period === k ? 'is-on' : ''} onClick={() => setPeriod(k)}>
-              {l}
-              {k === 'yearly' && <em>-33%</em>}
-            </button>
-          ))}
-        </div>
         <div className="fh-switch" role="tablist" aria-label="Currency">
-          {['USD', 'INR'].map((k) => (
+          {['INR', 'USD'].map((k) => (
             <button key={k} role="tab" aria-selected={cur === k} className={cur === k ? 'is-on' : ''} onClick={() => pick(k)} title={PAY_METHODS[k]}>
               {k === 'USD' ? 'USD $' : 'INR ₹'}
             </button>
@@ -1028,11 +1020,12 @@ function Pricing() {
       </div>
       <div className="fh-plans">
         {VERSIONS.map((v, i) => (
-          <Plan key={v.id} v={v} i={i} period={period} cur={cur} promo={promo} />
+          <Plan key={v.id} v={v} i={i} cur={cur} />
         ))}
       </div>
       <p className="fh-plans__note" data-in>
-        Secure checkout by Razorpay · {PAY_METHODS[cur]} · one-time payment for {period === 'yearly' ? '365' : '30'} days, no auto-renewal ·{' '}
+        Monthly prices shown are for the 48-month plan, paid once upfront. 1, 10 and 20-month plans are also available at checkout. PLUS and PRO
+        include 1 extra year free. Secure checkout by Razorpay · {PAY_METHODS[cur]} · no auto-renewal ·{' '}
         <LegalLink slug="billing">Billing Policy</LegalLink> · <LegalLink slug="refunds">Refund Policy</LegalLink>
       </p>
     </section>
@@ -1050,7 +1043,7 @@ const FAQ = {
   ],
   'Plans & Payment': [
     ['Is there a free plan?', 'Yes. FLARE EDIT (Free) is free forever with no card needed. During “V2 – Free for 1 Year”, every account also gets FLARE EDIT PLUS free until the date shown on this page.'],
-    ['How do payments work?', 'Payments are one-time and processed securely by Razorpay — in USD with international cards, or in INR with UPI, cards, net banking and wallets. A monthly payment gives 30 days, a yearly payment 365 days.'],
+    ['How do payments work?', 'Payments are one-time and processed securely by Razorpay — in USD with international cards, or in INR with UPI, cards, net banking and wallets. You choose 1, 10, 20 or 48 months and pay once upfront — the longer the period, the lower the monthly price. PLUS and PRO include 1 extra year free. Nothing renews automatically.'],
     ['Will I be charged automatically?', 'Never. Plans do not auto-renew. We remind you before a plan ends, and you choose whether to renew.'],
     ['Can I get a refund?', 'See the Refund & Cancellation Policy for the details that apply to your purchase.'],
   ],

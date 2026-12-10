@@ -100,16 +100,16 @@ function loadRazorpay() {
  * Buy or renew a plan: server creates the order (price from the database), Razorpay Checkout takes
  * the payment, the server verifies the signature and activates the plan. Resolves to the verify result.
  */
-export async function checkoutPlan(planId, period = 'monthly', currency = 'USD') {
-  period = period === 'yearly' ? 'yearly' : 'monthly';
+export async function checkoutPlan(planId, period = 'm48', currency = 'USD', coupon = '') {
+  period = ['m1', 'm10', 'm20', 'm48'].includes(period) ? period : period === 'yearly' ? 'm10' : 'm1';
   currency = String(currency).toUpperCase() === 'INR' ? 'INR' : 'USD';
   // Windows app: payments happen in the user's default browser on flareedit.com; the app picks the
   // new plan up from the account (it re-checks on focus and every minute).
   if (isDesktop()) {
-    await openExternal(`${WEB_ORIGIN}/account.html?view=dashboard&buy=${encodeURIComponent(planId)}&period=${period}&cur=${currency}`);
+    await openExternal(`${WEB_ORIGIN}/account.html?view=checkout&plan=${encodeURIComponent(planId)}&period=${period}&cur=${currency}`);
     throw Object.assign(new Error('Finish the payment in your browser — your plan unlocks here automatically once it’s paid.'), { external: true });
   }
-  const order = await api('/razorpay/order', { plan: planId, period, currency });
+  const order = await api('/razorpay/order', { plan: planId, period, currency, ...(coupon ? { coupon } : {}) });
   await loadRazorpay();
   return new Promise((resolve, reject) => {
     // Razorpay keeps its window open after a failed attempt so the user can retry — remember the
@@ -121,7 +121,7 @@ export async function checkoutPlan(planId, period = 'monthly', currency = 'USD')
       amount: order.amount,
       currency: order.currency,
       name: 'FLAMESONE',
-      description: `${order.plan.name} — ${order.plan.period === 'yearly' ? 'Yearly' : 'Monthly'}, ${order.plan.renewal ? 'renewal, ' : ''}${order.plan.days || 30} days`,
+      description: `${order.plan.name} — ${order.quote?.months || 1} month${order.quote?.months === 1 ? '' : 's'}${order.quote?.bonusDays ? ' + 1 year free' : ''}${order.plan.renewal ? ' (renewal)' : ''}`,
       prefill: order.prefill,
       theme: { color: '#7b4dff' },
       handler: async (resp) => {
@@ -159,3 +159,9 @@ export async function latestUnreadAnnouncement() {
     return null;
   }
 }
+
+/**
+ * Checkout summary from the server (prices, savings, GST, coupon check) — nothing is created or charged.
+ * → { quote, plan, coupon: { ok, percentOff, error } | null, blocked: string | null }
+ */
+export const quoteCheckout = (plan, period, currency, coupon = '') => api('/razorpay/order', { plan, period, currency, quote: true, ...(coupon ? { coupon } : {}) });

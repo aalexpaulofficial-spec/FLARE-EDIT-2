@@ -1,43 +1,66 @@
 /**
  * FLARE EDIT plan prices — display only. What is charged is decided on the server
- * (api/_lib/prices.js); the browser only sends { plan, period, currency }. Keep the two in sync.
- *   USD is the primary price; INR is the rupee price for Indian payment methods.
- *   Monthly = 30 days of access, Yearly = 365 days. No auto-renewal.
+ * (api/_lib/prices.js); the browser only sends { plan, period, currency, coupon }. Keep the two in sync.
+ *
+ * Every paid plan is sold for 1, 10, 20 or 48 months, paid once upfront, never renewed automatically.
+ * 1 month = 30 days. PLUS and PRO include 1 extra year free on top (on-device tools; AI credits run
+ * during the paid months). INR prices include 18% GST.
  */
 export const CURRENCY = 'USD';
-export const PERIODS = ['monthly', 'yearly'];
-export const PERIOD_DAYS = { monthly: 30, yearly: 365 };
-export const PLAN_PRICES = {
-  free: { monthly: 0, yearly: 0 },
-  plus: { monthly: 7.99, yearly: 63.99 },
-  pro: { monthly: 14.99, yearly: 119.99 },
-  ultra: { monthly: 29.99, yearly: 239.99 },
+export const PERIODS = ['m1', 'm10', 'm20', 'm48'];
+export const MONTHS = { m1: 1, m10: 10, m20: 20, m48: 48 };
+export const PERIOD_DAYS = Object.fromEntries(PERIODS.map((p) => [p, MONTHS[p] * 30]));
+export const BEST_PERIOD = 'm48';
+export const BONUS_DAYS = { plus: 365, pro: 365, ultra: 0 };
+export const GST_RATE = { INR: 0.18, USD: 0 };
+/** AI generation credits a month (FLARE VISION / FLARE MOTION) — same as api/_lib/credits.js. */
+export const AI_CREDITS = { free: 0, plus: 20, pro: 60, ultra: 200 };
+
+export const PER_MONTH = {
+  INR: {
+    free: { m1: 0, m10: 0, m20: 0, m48: 0 },
+    plus: { m1: 299, m10: 199, m20: 149, m48: 99 },
+    pro: { m1: 599, m10: 399, m20: 299, m48: 199 },
+    ultra: { m1: 999, m10: 799, m20: 599, m48: 499 },
+  },
+  USD: {
+    free: { m1: 0, m10: 0, m20: 0, m48: 0 },
+    plus: { m1: 4.99, m10: 2.99, m20: 1.99, m48: 1.49 },
+    pro: { m1: 8.99, m10: 5.99, m20: 4.99, m48: 2.99 },
+    ultra: { m1: 14.99, m10: 11.99, m20: 8.99, m48: 6.99 },
+  },
 };
-/** Rupee prices (charged in INR when the buyer pays in rupees — UPI, RuPay, net banking, wallets). */
-export const PLAN_PRICES_INR = {
-  free: { monthly: 0, yearly: 0 },
-  plus: { monthly: 699, yearly: 5599 },
-  pro: { monthly: 1299, yearly: 10499 },
-  ultra: { monthly: 2599, yearly: 20999 },
-};
+
 export const PAY_CURRENCIES = ['USD', 'INR'];
 export const normCurrency = (c) => (String(c || '').toUpperCase() === 'INR' ? 'INR' : 'USD');
-export const fmtINR = (n) => (n ? '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 }) : 'Free');
-/** Price of a plan in a currency (major units). */
-export const priceIn = (id, period = 'monthly', currency = 'USD') =>
-  (normCurrency(currency) === 'INR' ? PLAN_PRICES_INR : PLAN_PRICES)[id]?.[normPeriod(period)] ?? 0;
-export const fmtIn = (n, currency = 'USD') => (normCurrency(currency) === 'INR' ? fmtINR(n) : fmtUSD(n));
-/**
- * Genuine yearly saving against paying monthly for 12 months, in a currency:
- * { was: 12 × monthly, now: yearly, saved, pct }. Nothing else is ever shown struck through.
- */
-export function yearlyDeal(id, currency = 'USD') {
-  const m = priceIn(id, 'monthly', currency);
-  const y = priceIn(id, 'yearly', currency);
-  if (!m || !y) return null;
-  const was = Math.round(m * 12 * 100) / 100;
-  return { was, now: y, saved: Math.round((was - y) * 100) / 100, pct: Math.round((1 - y / was) * 100) };
+/** Old links say monthly / yearly → 1 month / 10 months. */
+export const normPeriod = (p) => (PERIODS.includes(p) ? p : p === 'yearly' ? 'm10' : p === 'monthly' ? 'm1' : BEST_PERIOD);
+const round2 = (n) => Math.round(n * 100) / 100;
+
+/** Price per month for a plan and period (major units). */
+export const perMonthIn = (id, period = BEST_PERIOD, currency = 'USD') => PER_MONTH[normCurrency(currency)][id]?.[normPeriod(period)] ?? 0;
+/** Full upfront charge for a plan and period (major units). */
+export const priceIn = (id, period = BEST_PERIOD, currency = 'USD') => round2(perMonthIn(id, period, currency) * MONTHS[normPeriod(period)]);
+/** The regular (1-month) price × months — the genuine "was" price. */
+export const regularIn = (id, period = BEST_PERIOD, currency = 'USD') => round2(perMonthIn(id, 'm1', currency) * MONTHS[normPeriod(period)]);
+/** Genuine saving vs paying the 1-month price every month: { was, now, saved, pct } or null. */
+export function dealIn(id, period = BEST_PERIOD, currency = 'USD') {
+  const now = priceIn(id, period, currency);
+  const was = regularIn(id, period, currency);
+  if (!now || !was || now >= was) return null;
+  return { was, now, saved: round2(was - now), pct: Math.round((1 - now / was) * 100) };
 }
+export const periodLabel = (p) => {
+  const m = MONTHS[normPeriod(p)];
+  return `${m} month${m === 1 ? '' : 's'}`;
+};
+
+export const fmtINR = (n) => (n ? '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 }) : 'Free');
+export const fmtUSD = (n) => (n ? '$' + Number(n).toFixed(2) : 'Free');
+export const fmtIn = (n, currency = 'USD') => (normCurrency(currency) === 'INR' ? fmtINR(n) : fmtUSD(n));
+/** Minor units (paise / cents) → "₹4,752" / "$71.52". */
+export const fmtMinor = (minor, currency = 'USD') => fmtIn((Number(minor) || 0) / 100, currency);
+
 /** Payment currency remembered on this device (?cur=INR on a link wins). */
 export function payCurrency() {
   try {
@@ -57,22 +80,20 @@ export function setPayCurrency(c) {
 }
 export const PAY_METHODS = { USD: 'Visa · Mastercard · Amex (international cards)', INR: 'UPI · cards · net banking · wallets' };
 
-/** Monthly price per plan (the headline price). */
-export const PLAN_USD = Object.fromEntries(Object.entries(PLAN_PRICES).map(([k, v]) => [k, v.monthly]));
-export const PLAN_DAYS = PERIOD_DAYS.monthly;
+/** Where every "Choose plan" button goes: the checkout page (sign-in first when needed). */
+export const checkoutUrl = (plan, period = BEST_PERIOD, currency = 'USD') =>
+  `/account.html?view=checkout&plan=${encodeURIComponent(plan)}&period=${normPeriod(period)}&cur=${normCurrency(currency)}`;
 
-export const normPeriod = (p) => (p === 'yearly' ? 'yearly' : 'monthly');
-export const priceOf = (id, period = 'monthly') => ({ usd: PLAN_PRICES[id]?.[normPeriod(period)] ?? 0, inr: PLAN_PRICES_INR[id]?.[normPeriod(period)] ?? 0 });
+/* ---- Compatibility for older screens (USD, 1-month = the regular price) ---- */
+export const PLAN_PRICES = Object.fromEntries(Object.entries(PER_MONTH.USD).map(([k, v]) => [k, { ...v, monthly: v.m1 }]));
+export const PLAN_USD = Object.fromEntries(Object.entries(PER_MONTH.USD).map(([k, v]) => [k, v.m1]));
+export const PLAN_DAYS = 30;
+export const priceOf = (id, period = 'm1') => ({ usd: priceIn(id, period, 'USD'), inr: priceIn(id, period, 'INR') });
 export const isFree = (id) => !PLAN_USD[id];
-export const fmtUSD = (n) => (n ? '$' + Number(n).toFixed(2) : 'Free');
-/** Yearly price spread over 12 months, e.g. 5.33 for PLUS. */
-export const yearlyPerMonth = (id) => Math.floor(((PLAN_PRICES[id]?.yearly || 0) / 12) * 100) / 100;
-/** Percent saved by paying yearly instead of 12 × monthly. */
-export const yearlySaving = (id) => {
-  const p = PLAN_PRICES[id];
-  return p?.monthly ? Math.round((1 - p.yearly / (p.monthly * 12)) * 100) : 0;
-};
+/** Lowest monthly price (48 months), e.g. 1.49 for PLUS. */
+export const lowestPerMonth = (id, currency = 'USD') => perMonthIn(id, BEST_PERIOD, currency);
+/** Biggest genuine saving in percent (48 months vs 1 month). */
+export const bestSaving = (id, currency = 'USD') => dealIn(id, BEST_PERIOD, currency)?.pct || 0;
 /** Format a stored payment amount (minor units) in its own currency — older payments were INR. */
 export const fmtMoney = (minor, currency = CURRENCY) =>
   String(currency).toUpperCase() === 'INR' ? '₹' + (minor / 100).toLocaleString('en-IN') : '$' + (minor / 100).toFixed(2);
-export const periodLabel = (p) => (normPeriod(p) === 'yearly' ? 'Yearly' : 'Monthly');

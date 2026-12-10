@@ -52,7 +52,8 @@ export function syncAiAccess() {
     .then(({ api }) => api('/ai/flare', { action: 'tools' }))
     .then((r) => {
       serverTier = Math.max(1, Math.min(4, Number(r?.tier) || 1));
-      setUI({ aiAccess: serverTier });
+      // Image / video generation: needs paid PLUS, PRO or ULTRA time with credits (decided on the server).
+      setUI({ aiAccess: serverTier, aiGen: !!r?.generation, aiCredits: r?.credits || null });
       return serverTier;
     })
     .catch(() => {

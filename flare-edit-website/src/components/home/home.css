@@ -1437,11 +1437,34 @@ html:has(body.fh-body) {
 .fh-plan.is-hot .fh-plan__note {
   color: rgba(255, 255, 255, 0.88);
 }
+/* Regular 1-month price, struck through, with the genuine saving */
+.fh-plan__was {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 22px;
+  margin-top: 14px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  color: var(--mute);
+}
+.fh-plan__was s { text-decoration-thickness: 1.5px; }
+.fh-plan__was em {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--grad);
+}
+.fh-plan.is-hot .fh-plan__was { color: rgba(255, 255, 255, 0.8); }
+.fh-plan.is-hot .fh-plan__was em { color: #7b4dff; background: #fff; }
 .fh-plan__price {
   display: flex;
   align-items: baseline;
   gap: 6px;
-  margin-top: 10px;
+  margin-top: 2px;
 }
 .fh-plan__price strong {
   font-size: 44px;

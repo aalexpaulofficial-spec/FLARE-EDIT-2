@@ -4,8 +4,9 @@ import { supabase, authConfigured } from '../lib/supabase.js';
 import { isDesktop, webOrigin, openExternal, desktopAuthRedirect, cancelDesktopAuth } from '../lib/platform.js';
 import { LegalLink, LegalLinks } from '../legal/LegalLink.jsx';
 import { listProjectsOf, ownerKey, fmtAgo as agoOf, resLabel, fmtDur } from '../lib/projectstore.js';
-import { getAccount, checkoutPlan, redeemCouponCode, sendWelcome, restoreProfile, accountExists, watchAuth, PLAN_NAME, PLAN_TIER } from '../lib/account.js';
-import { PLAN_USD, PLAN_DAYS, PLAN_PRICES, fmtUSD, fmtMoney, yearlySaving, normPeriod, priceIn, fmtIn, yearlyDeal, payCurrency, setPayCurrency, normCurrency, PAY_METHODS } from '../data/pricing.js';
+import { getAccount, redeemCouponCode, sendWelcome, restoreProfile, accountExists, watchAuth, PLAN_NAME, PLAN_TIER } from '../lib/account.js';
+import { PLAN_USD, PLAN_DAYS, fmtUSD, fmtMoney, normPeriod, priceIn, perMonthIn, dealIn, fmtIn, payCurrency, setPayCurrency, normCurrency, PAY_METHODS, BEST_PERIOD, BONUS_DAYS, checkoutUrl } from '../data/pricing.js';
+import Checkout from './Checkout.jsx';
 import { VERSIONS } from '../data/versions.js';
 import './auth.css';
 import './auth-landing.css';
@@ -369,7 +370,7 @@ function SignUp({ go, setPendingEmail, prefill = '' }) {
     <form className="acc-form" onSubmit={submit} noValidate>
       <header className="acc-form__head">
         <h1>Create Your Account</h1>
-        <p>Enter your details to start editing — free forever, upgrades from $7.99 a month.</p>
+        <p>Enter your details to start editing — free forever, upgrades from ₹99 / $1.49 a month.</p>
       </header>
       <GoogleButton label="Sign up with Google" />
       <div className="acc-or">
@@ -1040,22 +1041,14 @@ export function Dashboard({ session, demo }) {
   const [period, setPeriod] = useState(() => normPeriod(params().get('period')));
   const [cur, setCurState] = useState(payCurrency);
   const setCur = (c) => (setCurState(c), setPayCurrency(c));
+  /** Buying or renewing happens on the checkout page (duration, coupon, order summary, Razorpay). */
   const buy = useCallback(
-    async (planId, per = 'monthly', currency = 'USD') => {
+    async (planId, per = BEST_PERIOD, currency = 'USD') => {
+      if (demo) return setFlash({ kind: 'ok', text: `Demo: this opens the checkout for ${PLAN_NAME[planId]}.` });
       setBusy(planId);
-      setFlash(null);
-      try {
-        const r = await checkoutPlan(planId, per, currency);
-        await load();
-        setFlash({ kind: 'ok', text: `${PLAN_NAME[planId]} is active${r.expiresAt ? ` until ${fmtDate(r.expiresAt)}` : ''}. A receipt is on its way to your inbox.` });
-      } catch (e) {
-        if (!e.cancelled) setFlash({ kind: e.external ? 'ok' : 'error', text: e.message });
-        await load();
-      } finally {
-        setBusy(null);
-      }
+      location.href = checkoutUrl(planId, per, currency);
     },
-    [load],
+    [demo],
   );
 
   useEffect(() => {
@@ -1218,17 +1211,9 @@ export function Dashboard({ session, demo }) {
   const paidRows = payments.filter((p) => p.status === 'paid');
   const totalsBy = paidRows.reduce((m, p) => ({ ...m, [p.currency || 'INR']: (m[p.currency || 'INR'] || 0) + (p.amount_paise || 0) }), {});
   const totalPaid = Object.entries(totalsBy).map(([c, v]) => fmtMoney(v, c)).join(' + ') || fmtUSD(0).replace('Free', '$0');
-  const priceAt = (p) => priceIn(p.id, period, cur);
+  const priceAt = (p) => perMonthIn(p.id, 'm1', cur); // regular 1-month price
   const periodToggle = (
     <div className="ad-toggles">
-      <div className="prc-period ad-period" role="tablist" aria-label="Billing period">
-        {['monthly', 'yearly'].map((k) => (
-          <button key={k} type="button" role="tab" aria-selected={period === k} className={period === k ? 'is-on' : ''} onClick={() => setPeriod(k)}>
-            {k === 'monthly' ? 'Monthly' : 'Yearly'}
-            {k === 'yearly' && <em>Save {yearlySaving('ultra')}%</em>}
-          </button>
-        ))}
-      </div>
       <div className="prc-period ad-period" role="tablist" aria-label="Payment currency">
         {['USD', 'INR'].map((k) => (
           <button key={k} type="button" role="tab" aria-selected={cur === k} className={cur === k ? 'is-on' : ''} onClick={() => setCur(k)} title={PAY_METHODS[k]}>
@@ -1269,7 +1254,7 @@ export function Dashboard({ session, demo }) {
       <dl className="ad-facts">
         <div>
           <dt>Price</dt>
-          <dd>{promo ? `Free until ${fmtDate(promo.ends_at)}` : permanent ? 'Permanent access' : paid ? `${fmtIn(priceIn(current.id, 'monthly', cur), cur)} / month · ${fmtIn(priceIn(current.id, 'yearly', cur), cur)} / year` : 'Free forever'}</dd>
+          <dd>{promo ? `Free until ${fmtDate(promo.ends_at)}` : permanent ? 'Permanent access' : paid ? `From ${fmtIn(perMonthIn(current.id, BEST_PERIOD, cur), cur)} / month (48 months) · ${fmtIn(perMonthIn(current.id, 'm1', cur), cur)} for 1 month` : 'Free forever'}</dd>
         </div>
         <div>
           <dt>{paid && !promo ? 'Started' : 'Member since'}</dt>
@@ -1304,7 +1289,7 @@ export function Dashboard({ session, demo }) {
           </button>
         ) : paid ? (
           <button className="lp-btn lp-btn--dark lp-btn--sm" disabled={!!busy || !verified} onClick={() => buy(current.id, period, cur)}>
-            {busy === current.id ? 'Opening checkout…' : `Renew ${period === 'yearly' ? 'yearly' : 'monthly'} · ${fmtIn(priceAt(current), cur)}`}
+            {busy === current.id ? 'Opening checkout…' : `Renew · from ${fmtIn(perMonthIn(current.id, BEST_PERIOD, cur), cur)} / month`}
           </button>
         ) : (
           <button className="lp-btn lp-btn--dark lp-btn--sm" onClick={() => setTab('subscription')}>
@@ -1419,25 +1404,12 @@ export function Dashboard({ session, demo }) {
           <div>
             <h2 id="ad-up-h">{permanent ? 'Your plans' : upgrades.length ? 'Upgrade your plan' : 'Plans & renewal'}</h2>
             <p>
-              Prices in USD, or pay in Indian rupees · {cur === 'INR' ? 'charged in INR' : 'charged in USD'} via {PAY_METHODS[cur]} · one-time payment, no auto-renewal · renewing adds the time to what you
-              have left.
+              Choose 1, 10, 20 or 48 months at checkout — paid once, never auto-renewed. Monthly prices below are for 48 months. PLUS and PRO include 1 extra year free ·{' '}
+              {cur === 'INR' ? 'charged in INR (incl. GST)' : 'charged in USD'} via {PAY_METHODS[cur]} · renewing adds the time to what you have left.
             </p>
           </div>
           {periodToggle}
         </header>
-
-        <div className="ad-billing" role="group" aria-label="Billing period">
-          <button type="button" aria-pressed={period === 'monthly'} className={period === 'monthly' ? 'is-on' : ''} onClick={() => setPeriod('monthly')}>
-            <b>Monthly</b>
-            <span>30 days of access per payment</span>
-          </button>
-          <button type="button" aria-pressed={period === 'yearly'} className={period === 'yearly' ? 'is-on' : ''} onClick={() => setPeriod('yearly')}>
-            <b>
-              Yearly <em>Save {yearlySaving('ultra')}%</em>
-            </b>
-            <span>365 days of access per payment</span>
-          </button>
-        </div>
 
         <ul className="ad-tiers">
           {PLANS.map((p) => {
@@ -1468,18 +1440,14 @@ export function Dashboard({ session, demo }) {
                   ) : p.usd ? (
                     <>
                       <b>
-                        {period === 'yearly' && <s className="ad-was">{fmtIn(yearlyDeal(p.id, cur).was, cur)}</s>}
-                        {fmtIn(price, cur)}
-                        <small>{period === 'yearly' ? ' / year' : ' / month'}</small>
+                        <s className="ad-was">{fmtIn(perMonthIn(p.id, 'm1', cur), cur)}</s>
+                        {fmtIn(perMonthIn(p.id, BEST_PERIOD, cur), cur)}
+                        <small> / month</small>
                       </b>
                       <small>
-                        {period === 'yearly'
-                          ? `Save ${fmtIn(yearlyDeal(p.id, cur).saved, cur)} (${yearlyDeal(p.id, cur).pct}%) vs 12 × monthly`
-                          : `or ${fmtIn(priceIn(p.id, 'yearly', cur), cur)} a year`}
+                        48 months · {fmtIn(priceIn(p.id, BEST_PERIOD, cur), cur)} once · save {dealIn(p.id, BEST_PERIOD, cur)?.pct}%
                       </small>
-                      <small className="ad-tiers__alt">
-                        {cur === 'INR' ? `${fmtUSD(priceIn(p.id, period, 'USD'))} in USD` : `${fmtIn(priceIn(p.id, period, 'INR'), 'INR')} in INR`}
-                      </small>
+                      <small className="ad-tiers__alt">{BONUS_DAYS[p.id] ? '+1 year free · ' : ''}or 1 month for {fmtIn(perMonthIn(p.id, 'm1', cur), cur)}</small>
                     </>
                   ) : (
                     <>
@@ -1506,8 +1474,8 @@ export function Dashboard({ session, demo }) {
 
         <form className="ad-coupon" onSubmit={applyCode}>
           <label htmlFor="ad-coupon-code">
-            <b>Have a coupon code?</b>
-            <span>Coupons unlock FLARE EDIT ULTRA — PLUS and PRO are included.</span>
+            <b>Have an access code?</b>
+            <span>Access codes unlock FLARE EDIT ULTRA. Discount codes are entered at checkout.</span>
           </label>
           <div>
             <input id="ad-coupon-code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Enter coupon code" autoComplete="off" spellCheck={false} />
@@ -1726,7 +1694,7 @@ function buildDemo() {
 export default function AccountApp() {
   const [view, setView] = useState(() => {
     const v = params().get('view');
-    return v === 'dashboard' || AUTH_VIEWS.includes(v) ? v : 'signin';
+    return v === 'dashboard' || v === 'checkout' || AUTH_VIEWS.includes(v) ? v : 'signin';
   });
   const [session, setSession] = useState(undefined); // undefined = still loading
   const [pendingEmail, setPendingEmail] = useState('');
@@ -1765,16 +1733,25 @@ export default function AccountApp() {
       else go('dashboard');
     } else if (!session && view === 'dashboard') {
       go('signin');
+    } else if (!session && view === 'checkout' && !(import.meta.env.DEV && params().get('demo') === '1')) {
+      // Sign in (or create an account) first, then come straight back to this cart.
+      const u = new URL(location.href);
+      const back = `/account.html?view=checkout&plan=${encodeURIComponent(u.searchParams.get('plan') || 'ultra')}&period=${encodeURIComponent(u.searchParams.get('period') || 'm48')}&cur=${encodeURIComponent(u.searchParams.get('cur') || 'USD')}`;
+      u.searchParams.set('next', back);
+      history.replaceState(null, '', u);
+      go('signup');
     }
   }, [session, view, go]);
 
   useEffect(() => {
-    document.title = `${{ signin: 'Sign in', signup: 'Create account', verify: 'Verify your email', forgot: 'Reset password', reset: 'New password', dashboard: 'Dashboard' }[view]} — FLARE EDIT by FLAMESONE`;
+    document.title = `${{ signin: 'Sign in', signup: 'Create account', verify: 'Verify your email', forgot: 'Reset password', reset: 'New password', dashboard: 'Dashboard', checkout: 'Checkout' }[view]} — FLARE EDIT by FLAMESONE`;
   }, [view]);
 
   const urlError = params().get('error_description');
 
   // Local preview of the dashboard with sample data (dev server only — removed from production builds).
+  // Local preview of the checkout (dev server only): no sign-in, no server, no payment.
+  if (import.meta.env.DEV && params().get('view') === 'checkout' && params().get('demo') === '1') return <Checkout session={demoData().session} demo />;
   if (import.meta.env.DEV && params().get('view') === 'demo') return (
       <DashboardBoundary>
         <Dashboard session={demoData().session} demo={demoData()} />
@@ -1798,6 +1775,13 @@ export default function AccountApp() {
       <div className="acc-dash acc-dash--loading">
         <span className="acc-spinner" aria-label="Loading" />
       </div>
+    );
+
+  if (view === 'checkout' && session)
+    return (
+      <DashboardBoundary key={`co-${session.user.id}`}>
+        <Checkout session={session} />
+      </DashboardBoundary>
     );
 
   if (view === 'dashboard' && session)

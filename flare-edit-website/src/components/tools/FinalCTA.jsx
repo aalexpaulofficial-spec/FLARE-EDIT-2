@@ -17,7 +17,7 @@ export default function FinalCTA() {
   const toast = useToast();
 
   const start = () => {
-    toast('Opening FLARE EDIT…', 'Start free — PLUS $7.99, PRO $14.99 and ULTRA $29.99 a month, or save 33% yearly.');
+    toast('Opening FLARE EDIT…', 'Start free — PLUS from $1.49, PRO from $2.99 and ULTRA from $6.99 a month (48-month plans), with 1 extra year free on PLUS and PRO.');
     window.location.href = '/editor.html';
   };
 
@@ -72,7 +72,7 @@ export default function FinalCTA() {
               <Icon name="arrowRight" size={18} strokeWidth={1.8} className="arrow" />
             </button>
           </div>
-          <p className="cta__foot">FLARE EDIT Free &nbsp;·&nbsp; PLUS $7.99 &nbsp;·&nbsp; PRO $14.99 &nbsp;·&nbsp; ULTRA $29.99 a month &nbsp;—&nbsp; save 33% yearly, secure checkout by Razorpay.</p>
+          <p className="cta__foot">FLARE EDIT Free &nbsp;·&nbsp; PLUS from $1.49 &nbsp;·&nbsp; PRO from $2.99 &nbsp;·&nbsp; ULTRA from $6.99 a month &nbsp;—&nbsp; save 33% yearly, secure checkout by Razorpay.</p>
         </div>
       </div>
     </Reveal>

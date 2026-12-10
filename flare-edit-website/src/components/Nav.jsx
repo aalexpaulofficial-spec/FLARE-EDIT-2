@@ -70,7 +70,7 @@ export default function Nav() {
 
   const enterEditor = () => {
     setOpen(false);
-    toast('Opening FLARE EDIT…', 'Start free — PLUS $7.99, PRO $14.99 and ULTRA $29.99 a month, or save 33% yearly.');
+    toast('Opening FLARE EDIT…', 'Start free — PLUS from $1.49, PRO from $2.99 and ULTRA from $6.99 a month (48-month plans), with 1 extra year free on PLUS and PRO.');
     window.location.href = '/editor.html';
   };
   const to = (url) => {

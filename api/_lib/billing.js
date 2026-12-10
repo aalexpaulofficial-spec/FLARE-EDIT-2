@@ -6,7 +6,7 @@ import { db, one, rpc, getProfile, getPlan, notify } from './supabase.js';
 import { rzp } from './razorpay.js';
 import { sendEmail } from './email.js';
 import * as T from './templates.js';
-import { periodOf, PERIOD_DAYS } from './prices.js';
+import { periodOf, daysOf, BONUS_DAYS, GST_RATE, DAYS_PER_MONTH } from './prices.js';
 
 const receiptNo = () => {
   const d = new Date();
@@ -42,16 +42,40 @@ export async function finalizePayment(orderId, paymentId) {
   if (!updated?.length) return { already: true, row };
   const paid = updated[0];
 
+  // The order's own notes (written by our server when the order was created) say which period and coupon it was for.
+  const notes = (await rzp(`/orders/${encodeURIComponent(orderId)}`).catch(() => null))?.notes || {};
+  const period = periodOf(row.plan_id, row.amount_paise, row.currency, notes.period);
+  const paidDays = daysOf(period);
+  const isNew = !['monthly', 'yearly'].includes(period); // 2026-12 durations get the PLUS / PRO bonus year
+  const bonusDays = isNew ? BONUS_DAYS[row.plan_id] || 0 : 0;
+
   const act = await rpc('activate_plan', { p_user: row.user_id, p_plan: row.plan_id, p_source: 'payment', p_payment: row.id });
-  // activate_plan adds the plan's 30 days; a yearly order gets the rest of its 365 days here (once — not on a duplicate).
-  const period = periodOf(row.plan_id, row.amount_paise, row.currency);
-  if (period === 'yearly' && act.expires_at && !act.duplicate) {
-    const extra = (PERIOD_DAYS.yearly - PERIOD_DAYS.monthly) * 86400000;
-    const exp = new Date(new Date(act.expires_at).getTime() + extra).toISOString();
+  // activate_plan adds the plan's 30 days; the rest of the paid period and the free bonus are added here (once — not on a duplicate).
+  const extraDays = paidDays + bonusDays - DAYS_PER_MONTH;
+  if (act.expires_at && !act.duplicate && extraDays > 0) {
+    const exp = new Date(new Date(act.expires_at).getTime() + extraDays * 864e5).toISOString();
     await db(`profiles?id=eq.${row.user_id}`, { method: 'PATCH', body: { plan_expires_at: exp }, prefer: 'return=minimal' });
     await db(`subscriptions?id=eq.${act.subscription_id}`, { method: 'PATCH', body: { expires_at: exp }, prefer: 'return=minimal' });
     act.expires_at = exp;
   }
+  // AI generation credits run for the paid days only (not the bonus year), added after any credit time still left.
+  if (!act.duplicate) {
+    try {
+      const [cur] = await db(`profiles?id=eq.${row.user_id}&select=ai_credits_until`);
+      const from = Math.max(Date.now(), cur?.ai_credits_until ? new Date(cur.ai_credits_until).getTime() : 0);
+      await db(`profiles?id=eq.${row.user_id}`, { method: 'PATCH', body: { ai_credits_until: new Date(from + paidDays * 864e5).toISOString() }, prefer: 'return=minimal' });
+    } catch (e) {
+      console.warn('[ai credits] profiles.ai_credits_until missing — run supabase/migrations/2026-12-10-pricing-v3.sql', e.message);
+    }
+  }
+  // A discount code used on this order counts as redeemed now that it is paid.
+  if (notes.coupon_id && !act.duplicate) {
+    const hash = (await db(`coupons?id=eq.${encodeURIComponent(notes.coupon_id)}&select=code_hash`).catch(() => []))[0]?.code_hash || 'discount:' + notes.coupon_id;
+    await db('coupon_redemptions', { method: 'POST', body: { user_id: row.user_id, plan_id: row.plan_id, coupon_id: notes.coupon_id, code_hash: hash }, prefer: 'return=minimal' }).catch((e) =>
+      console.error('[coupon redemption]', e.message),
+    );
+  }
+  const taxPaise = GST_RATE[row.currency] ? Math.round(row.amount_paise - row.amount_paise / (1 + GST_RATE[row.currency])) : 0;
 
   const [profile, plan] = await Promise.all([getProfile(row.user_id), getPlan(row.plan_id)]);
   const name = profile?.full_name;
@@ -62,7 +86,7 @@ export async function finalizePayment(orderId, paymentId) {
       to: profile?.email,
       userId: row.user_id,
       kind: 'payment_receipt',
-      template: T.paymentReceipt({ name, planName: plan.name, amountPaise: row.amount_paise, currency: row.currency, period, receiptNo: receipt, paymentId, orderId, paidAt: paid.paid_at, method: pay.method }),
+      template: T.paymentReceipt({ name, planName: plan.name, amountPaise: row.amount_paise, currency: row.currency, period, receiptNo: receipt, paymentId, orderId, paidAt: paid.paid_at, method: pay.method, bonusDays, taxPaise, couponPercent: Number(notes.percent_off) || 0, expiresAt: act.expires_at }),
     }),
     sendEmail({
       to: profile?.email,

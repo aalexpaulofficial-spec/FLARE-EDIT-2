@@ -285,7 +285,7 @@ export const DOCS = [
     sections: [
       {
         h: 'No automatic renewal',
-        body: ['Paid plans are not subscriptions that renew by themselves. Each payment buys a fixed period (30 days for Monthly, 365 days for Yearly). Nothing is charged again unless you choose to renew.'],
+        body: ['Paid plans are not subscriptions that renew by themselves. Each payment buys a fixed period of 1, 10, 20 or 48 months (a month is 30 days), paid once upfront; PLUS and PRO purchases also include 1 extra year free. Nothing is charged again unless you choose to renew.'],
       },
       {
         h: 'Cancelling',
@@ -325,32 +325,34 @@ export const DOCS = [
           {
             list: [
               'FLARE EDIT (Free) — the core editor with 720p and 1080p export. Free, no time limit.',
-              'FLARE EDIT PLUS — $7.99 (₹699) for 30 days or $63.99 (₹5,599) for 365 days. Free for every account until 7 December 2027 (see "Promotions").',
-              'FLARE EDIT PRO — $14.99 (₹1,299) for 30 days or $119.99 (₹10,499) for 365 days; adds 2K and 4K export.',
-              'FLARE EDIT ULTRA — $29.99 (₹2,599) for 30 days or $239.99 (₹20,999) for 365 days; unlocks every AI tool, including FLARE VISION and FLARE MOTION once they are available.',
+              'FLARE EDIT PLUS — per month: ₹299 / $4.99 for 1 month, ₹199 / $2.99 for 10 months, ₹149 / $1.99 for 20 months, ₹99 / $1.49 for 48 months. Includes 20 AI credits a month during the paid months.',
+              'FLARE EDIT PRO — per month: ₹599 / $8.99 for 1 month, ₹399 / $5.99 for 10 months, ₹299 / $4.99 for 20 months, ₹199 / $2.99 for 48 months; adds 2K and 4K export. Includes 60 AI credits a month during the paid months.',
+              'FLARE EDIT ULTRA — per month: ₹999 / $14.99 for 1 month, ₹799 / $11.99 for 10 months, ₹599 / $8.99 for 20 months, ₹499 / $6.99 for 48 months; unlocks every AI tool, including FLARE VISION and FLARE MOTION once they are available. Includes 200 AI credits a month.',
+              'The whole period is paid once upfront (for example 48 × ₹99 = ₹4,752 for PLUS on 48 months). Every PLUS or PRO purchase also adds 1 extra year free on top of the paid months; the extra year includes every editing tool and on-device AI tool, but no AI generation credits.',
+              'AI credits pay for AI image and video generation (FLARE VISION and FLARE MOTION) on our servers: 1 credit per image, 20 per 5-second 480p video, 40 per 5-second 720p video or video edit. Credits reset on the 1st of each month and do not roll over. Editing tools that run on your own device do not use credits.',
             ],
           },
-          'Each plan includes everything in the plans below it. The pricing page always shows current features and prices. You can pay in US Dollars (USD, international cards) or in Indian Rupees (INR — UPI, cards, net banking and wallets); the amount charged is the one shown at checkout. Prices are [[confirm: inclusive / exclusive of applicable taxes]]. If your card or bank account is in another currency, your bank may apply its own conversion rate and fees.',
+          'Each plan includes everything in the plans below it. The pricing page always shows current features and prices. You can pay in US Dollars (USD, international cards) or in Indian Rupees (INR — UPI, cards, net banking and wallets); the amount charged is the one shown at checkout. INR prices include 18% GST; USD prices for customers outside India carry no Indian GST. If your card or bank account is in another currency, your bank may apply its own conversion rate and fees.',
         ],
       },
       {
         h: 'Paying',
         body: [
           'Payments are processed by Razorpay (cards, UPI, net banking and wallets as Razorpay offers). On the website, checkout runs on flareedit.com; the Windows app opens checkout in your browser and picks up the new plan automatically. Your plan activates as soon as Razorpay confirms the payment, and a receipt is emailed to you and listed under Account → Payments. You need a verified email address to buy a plan.',
-          'Promotional or coupon codes, when offered, may grant a plan for free under the terms stated with the code.',
+          'Promotional or coupon codes, when offered, may grant a plan for free or a discount at checkout, under the terms stated with the code. Each code can be used once per account.',
         ],
       },
       {
         h: 'Promotions',
         body: [
-          'V2 – Free for 1 Year: from 7 December 2026 until 7 December 2027, every FLARE EDIT account gets FLARE EDIT PLUS free, with no payment and no card needed. Accounts with PRO or ULTRA keep their own plan.',
-          'The promotion ends automatically on 7 December 2027. We tell you in your dashboard and by email before it ends. Afterwards your account returns to FLARE EDIT (Free) unless you choose a paid plan; nothing is ever charged automatically and your projects are not affected.',
+          'V2 – Free for 1 Year: accounts created before the 1 / 10 / 20 / 48-month pricing started in December 2026 keep FLARE EDIT PLUS free until 7 December 2027, with no payment and no card needed. Accounts created after that start on FLARE EDIT (Free). Accounts with PRO or ULTRA keep their own plan. The free PLUS includes every PLUS editing tool but no AI generation credits.',
+          'The promotion ends automatically on 7 December 2027. We tell you in your dashboard and by email 30 days, 7 days and 1 day before it ends. Afterwards your account returns to FLARE EDIT (Free) unless you choose a paid plan; nothing is ever charged automatically and your projects are not affected.',
         ],
       },
       {
         h: 'Expiry and renewal',
         body: [
-          'Plans do not renew automatically and no card is stored for future charges. We remind you by email and in your dashboard about 3 days before your plan expires. If you renew the same plan before it expires, the new period (30 or 365 days) is added on top of the time you have left. When a plan expires the account returns to the Free plan; paid features lock again, but nothing on your device is deleted.',
+          'Plans do not renew automatically and no card is stored for future charges. We remind you by email and in your dashboard about 3 days before your plan expires. If you renew the same plan before it expires, the new period (1, 10, 20 or 48 months, plus the free year for PLUS and PRO) is added on top of the time you have left. A renewal costs the price shown at checkout for the period you choose then. When a plan expires the account returns to the Free plan; paid features lock again, but nothing on your device is deleted.',
           'You can move up to a higher plan at any time. You cannot buy a lower plan while a higher one is active, because the higher plan already includes it.',
         ],
       },

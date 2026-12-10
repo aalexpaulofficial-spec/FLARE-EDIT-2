@@ -23,7 +23,7 @@ export default function Hero() {
   const toast = useToast();
 
   const enter = () => {
-    toast('Opening FLARE EDIT…', 'Start free — FLARE AI tools are included with ULTRA ($29.99 a month).');
+    toast('Opening FLARE EDIT…', 'Start free — FLARE AI tools are included with ULTRA (from $6.99 a month).');
     window.location.href = '/editor.html';
   };
 

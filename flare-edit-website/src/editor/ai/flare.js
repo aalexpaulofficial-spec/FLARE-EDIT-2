@@ -114,7 +114,8 @@ export async function runFlare(req, onProgress, signal) {
   }
   check();
   onProgress({ stage: 'submit', label: 'Sending to ' + MODEL_INFO[model].name });
-  const { job } = await call({ action: 'submit', model, mode, prompt, settings, videoUrl, refUrls });
+  const { job, credits } = await call({ action: 'submit', model, mode, prompt, settings, videoUrl, refUrls });
+  if (credits && !credits.unlimited) setUI({ aiCredits: { ...(getUI().aiCredits || {}), remaining: credits.remaining, limit: credits.limit } });
 
   let outputs = null;
   for (;;) {

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useProject, useUI, setUI, getProject, toast } from '../store.js';
-import { tier, setVersion, selectedClip, addMedia } from '../actions.js';
+import { setVersion, selectedClip, addMedia } from '../actions.js';
 import { PLAN_NAME } from '../../lib/account.js';
 import { autoCaptions, setBackground, smartReframe, sceneDetect, sceneDetectOff, autoEnhance, autoEnhanceOff } from '../ai/runtime.js';
 import { gradeFromPrompt } from '../ai/scene.js';
@@ -276,7 +276,10 @@ export default function AIPanel() {
   const clip = selectedClip();
   const t = useTime();
   const visual = clip && ['video', 'image'].includes(clip.kind);
-  const locked = tier() < 4; // FLARE VISION / FLARE MOTION generation (ULTRA)
+  // FLARE VISION / FLARE MOTION generation: PLUS, PRO or ULTRA with AI credits (the server decides).
+  const aiGen = useUI((u) => u.aiGen);
+  const credits = useUI((u) => u.aiCredits);
+  const locked = !aiGen;
   const genTab = tab === 'image' || tab === 'video';
   useUI((u) => u.aiAccess);
   const capLocked = aiToolLocked('captions');
@@ -500,13 +503,21 @@ export default function AIPanel() {
                 <path d="M8 11V7a4 4 0 0 1 8 0v4" />
               </svg>
             </span>
-            <b>{tab === 'video' ? 'Video generation' : 'Image generation'} is part of FLARE EDIT ULTRA</b>
-            <span>FLARE VISION images and FLARE MOTION video. The other AI tools below unlock with your plan.</span>
-            <button className="aix-go aix-go--sm" onClick={() => setVersion('ultra')}>
-              Unlock FLARE EDIT ULTRA
+            <b>{tab === 'video' ? 'Video generation' : 'Image generation'} needs a paid plan</b>
+            <span>
+              FLARE VISION images and FLARE MOTION video use AI credits: PLUS 20, PRO 60 and ULTRA 200 a month, during the paid months of your plan. The other AI
+              tools below unlock with your plan.
+            </span>
+            <button className="aix-go aix-go--sm" onClick={() => setVersion('plus')}>
+              See plans
             </button>
             <em>Current plan · {PLAN_NAME[version] || 'FLARE EDIT'}</em>
           </div>
+        )}
+        {!locked && genTab && credits && !credits.unlimited && (
+          <p className="aix-credits">
+            <b>{credits.remaining ?? 0}</b> of {credits.limit} AI credits left this month · image 1 · 5-s video 20 (480p) / 40 (720p)
+          </p>
         )}
         {tabBody[tab]}
       </section>

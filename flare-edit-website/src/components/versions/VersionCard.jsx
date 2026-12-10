@@ -15,7 +15,7 @@ export default function VersionCard({ version: v }) {
   // Free → straight into the editor (sign-in required there). Paid → dashboard checkout (sign-up first if needed).
   const start = () => {
     toast(`Opening ${versionName(v)}…`, price.free ? 'Free forever — sign in to start creating.' : `${v.edition} · ${price.amount} for ${price.per} — secure checkout by Razorpay.`);
-    window.location.href = price.free ? '/editor.html' : `/account.html?view=signup&buy=${v.id}`;
+    window.location.href = price.free ? '/editor.html' : `/account.html?view=checkout&plan=${v.id}&period=m48`;
   };
 
   return (

@@ -61,7 +61,7 @@ export default function Versions() {
             Choose Your <em>Creative Power.</em>
           </Reveal>
           <Reveal as="p" className="lede versions__lede" delay={160}>
-            Four editions. One creative universe. <strong>Start free · upgrades from $7.99 a month.</strong>
+            Four editions. One creative universe. <strong>Start free · upgrades from $1.49 a month.</strong>
           </Reveal>
         </header>
 
@@ -76,7 +76,7 @@ export default function Versions() {
         </div>
 
         <Reveal as="p" className="versions__footnote" delay={200}>
-          FLARE EDIT is free forever. PLUS is $7.99, PRO $14.99 and ULTRA $29.99 a month — or pay yearly and save 33%. Each edition includes everything before it.
+          FLARE EDIT is free forever. PLUS, PRO and ULTRA run for 1, 10, 20 or 48 months, paid once — from $1.49, $2.99 and $6.99 a month on 48 months. Each edition includes everything before it.
         </Reveal>
       </div>
     </section>

@@ -128,3 +128,37 @@ export async function restoreAfterCoupon(userId) {
   });
   return { plan_id: paused.plan_id, expires_at: expires };
 }
+
+/**
+ * Discount codes for the checkout (coupons.kind = 'discount'): percent_off (1–90) off the price,
+ * optionally only for some plans (coupons.plans, e.g. {pro,ultra}; empty = every paid plan).
+ * Same limits as other codes: max_uses accounts in total, once per account, active switch.
+ * → { id, hash, percentOff, plans, maxUses } or null (unknown, switched off, or the columns don't exist yet).
+ */
+export async function findDiscount(code) {
+  const c = normCode(code);
+  if (!c) return null;
+  const hash = sha256(c);
+  let rows;
+  try {
+    rows = await db(`coupons?code_hash=eq.${hash}&kind=eq.discount&select=id,percent_off,plans,max_uses,active&limit=1`);
+  } catch {
+    return null; // discount columns not added yet (supabase/migrations/2026-12-10-pricing-v3.sql)
+  }
+  const r = rows?.[0];
+  const pct = Math.floor(Number(r?.percent_off) || 0);
+  if (!r || !r.active || pct < 1 || pct > 90) return null;
+  return { id: r.id, hash, percentOff: pct, plans: Array.isArray(r.plans) && r.plans.length ? r.plans : null, maxUses: Math.max(0, Number(r.max_uses) || 0) };
+}
+
+/**
+ * Can this account use this discount code on this plan? → null when yes, otherwise the reason (for the checkout).
+ */
+export async function discountProblem(d, userId, planId) {
+  if (d.plans && !d.plans.includes(planId)) return 'This code doesn’t apply to this plan.';
+  const mine = await db(`coupon_redemptions?user_id=eq.${userId}&coupon_id=eq.${encodeURIComponent(d.id)}&select=id&limit=1`);
+  if (mine.length) return 'You have already used this code.';
+  const all = await db(`coupon_redemptions?coupon_id=eq.${encodeURIComponent(d.id)}&select=user_id`);
+  if (new Set(all.map((x) => x.user_id)).size >= d.maxUses) return 'This code has reached its limit.';
+  return null;
+}

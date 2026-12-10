@@ -66,7 +66,8 @@ export async function getPlan(planId) {
 
 /**
  * The promotion running now (Supabase › promotions, e.g. FLARE EDIT PLUS free for a year), or null.
- * → { id, plan_id, title, ends_at, tier }. Cached for a minute; a missing table means no promotion.
+ * → { id, plan_id, title, ends_at, eligible_before, tier }. Cached for a minute; a missing table means no promotion.
+ * eligible_before (optional): only accounts created before it get the promotion (new sign-ups don't).
  */
 let promoCache = { at: 0, value: null };
 export async function activePromotion() {
@@ -74,7 +75,8 @@ export async function activePromotion() {
   let value = null;
   try {
     const now = encodeURIComponent(new Date().toISOString());
-    const rows = await db(`promotions?active=is.true&starts_at=lte.${now}&ends_at=gt.${now}&select=id,plan_id,title,ends_at`);
+    const q = `promotions?active=is.true&starts_at=lte.${now}&ends_at=gt.${now}&select=id,plan_id,title,ends_at`;
+    const rows = await db(q + ',eligible_before').catch(() => db(q)); // column added by 2026-12-10-pricing-v3.sql
     for (const r of rows) {
       const tier = (await getPlan(r.plan_id))?.tier || 0;
       if (!value || tier > value.tier) value = { ...r, tier };
@@ -86,11 +88,19 @@ export async function activePromotion() {
   return value;
 }
 
-/** Effective tier: an expired paid plan counts as Free (tier 1); a running promotion lifts it. */
+/** The running promotion if this account qualifies for it (created before its eligible_before), else null. */
+export async function promotionFor(profile) {
+  const promo = await activePromotion();
+  if (!promo) return null;
+  if (promo.eligible_before && !(profile?.created_at && new Date(profile.created_at) < new Date(promo.eligible_before))) return null;
+  return promo;
+}
+
+/** Effective tier: an expired paid plan counts as Free (tier 1); a running promotion the account qualifies for lifts it. */
 export async function effectiveTier(profile) {
   let tier = 1;
   if (profile && !(profile.plan_expires_at && new Date(profile.plan_expires_at) <= new Date())) tier = (await getPlan(profile.plan_id))?.tier || 1;
-  const promo = await activePromotion();
+  const promo = await promotionFor(profile);
   return promo && promo.tier > tier ? promo.tier : tier;
 }
 

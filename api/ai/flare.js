@@ -1,5 +1,5 @@
 /**
- * POST /api/ai/flare   { action, … }   (signed-in FLARE EDIT ULTRA users only)
+ * POST /api/ai/flare   { action, … }   (signed-in users; generation needs PLUS, PRO or ULTRA credits — _lib/credits.js)
  *
  * FLARE VISION 1.0 (image generation) and FLARE MOTION 1.0 (video generation and
  * prompt-based video editing). Both run on open-licence base models on rented GPUs:
@@ -15,13 +15,14 @@
  *
  * Actions:
  *   config                                  → which models are live
- *   tools                                   → { tier, tools } the AI tools this account's plan unlocks
+ *   tools                                   → { tier, tools, generation, credits } the AI tools this account's plan unlocks
  *   upload  { name, type, size }            → { uploadUrl, fileUrl } (browser PUTs the file there)
  *   submit  { model, mode, prompt, settings, videoUrl?, refUrls? } → { job }
  *   status  { job }                         → { status: queued|running|done|failed, … }
  */
 import { preflight, handle, json, readJson, HttpError } from '../_lib/http.js';
 import { requireUser, getProfile, effectiveTier } from '../_lib/supabase.js';
+import { creditStatus, costOf, spendCredits, refundCredits } from '../_lib/credits.js';
 
 const QUEUE = 'https://queue.fal.run/';
 const STORAGE = 'https://rest.alpha.fal.ai/storage/upload/initiate?storage_type=fal-cdn-v3';
@@ -143,13 +144,15 @@ export const POST = handle(async (request) => {
   if (action === 'config') return json({ configured, provider: 'fal.ai', models: info });
 
   const user = await requireUser(request);
-  const tier = await effectiveTier(await getProfile(user.id));
+  const profile = await getProfile(user.id);
+  const tier = await effectiveTier(profile);
+  const credits = await creditStatus(user, profile);
   // Which AI tools the editor may unlock — decided here from the account's subscription.
   if (action === 'tools') {
     const tools = Object.keys(AI_TOOL_TIER).filter((id) => tier >= AI_TOOL_TIER[id]);
-    return json({ tier, tools, generation: tier >= 4 });
+    return json({ tier, tools, generation: credits.tier >= 2, credits });
   }
-  if (tier < 4) throw new HttpError(403, 'FLARE VISION and FLARE MOTION are part of FLARE EDIT ULTRA.');
+  if (credits.tier < 2) throw new HttpError(403, 'FLARE VISION and FLARE MOTION need a paid PLUS, PRO or ULTRA plan (AI credits run during the paid months).');
   if (!configured) return json({ configured: false, error: 'FLARE AI generation is not switched on yet on this server.' }, 503);
 
   if (action === 'upload') {
@@ -170,12 +173,30 @@ export const POST = handle(async (request) => {
     if (prompt.length < 3) throw new HttpError(400, 'Describe what you want to create.');
     if (prompt.length > 1500) throw new HttpError(400, 'Keep the prompt under 1,500 characters.');
     const mode = model === 'motion' && body.mode === 'edit' ? 'edit' : 'generate';
-    const { endpoint, input } = buildInput(model, mode, prompt, body.settings || {}, body);
-    const r = await fal(QUEUE + endpoint, { method: 'POST', body: JSON.stringify(input) });
-    if (!r.ok || !r.data?.request_id) throw new HttpError(502, falError(r.data));
+    const settings = { ...(body.settings || {}) };
+    const acc = credits.access;
+    if (!acc[model]) throw new HttpError(403, 'Your plan doesn’t include this model.');
+    if (model === 'motion') {
+      if (mode === 'edit' && !acc.edit) throw new HttpError(403, 'Prompt-based video editing is part of FLARE EDIT ULTRA.');
+      if (!acc.res.includes(settings.resolution)) settings.resolution = acc.res[acc.res.length - 1]; // highest the plan allows
+    }
+    const { endpoint, input } = buildInput(model, mode, prompt, settings, body);
+    const cost = costOf(model, settings);
+    let remaining;
+    try {
+      remaining = await spendCredits(user.id, cost, credits);
+    } catch (e) {
+      throw new HttpError(402, e.message);
+    }
+    const r = await fal(QUEUE + endpoint, { method: 'POST', body: JSON.stringify(input) }).catch((e) => ({ ok: false, data: { error: e.message } }));
+    if (!r.ok || !r.data?.request_id) {
+      await refundCredits(user.id, cost, credits);
+      throw new HttpError(502, falError(r.data));
+    }
     return json({
       job: { model, mode, id: r.data.request_id, statusUrl: r.data.status_url, responseUrl: r.data.response_url },
       model: info[model],
+      credits: { cost, remaining, limit: credits.limit, unlimited: credits.unlimited },
     });
   }
 
