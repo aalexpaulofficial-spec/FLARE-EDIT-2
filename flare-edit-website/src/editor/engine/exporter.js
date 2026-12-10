@@ -272,6 +272,27 @@ export async function exportProject({ width, height, fps = 30, container = 'mp4'
   };
 }
 
+/**
+ * Snapshot size: the project's aspect ratio at the native resolution of the sharpest source on
+ * screen at time t (a 4K clip gives a 4K PNG — never a downscaled preview), at least 1080p and at
+ * most 8K (4320p short side).
+ */
+export function snapshotSize(aspect, t, aspects) {
+  const [aw, ah] = aspects[aspect] || aspects['16:9'];
+  const p = getProject();
+  let k = 1080 / Math.min(aw, ah); // 1080p floor
+  for (const a of engine.activeAt(t)) {
+    const c = a.clip;
+    if (c.kind !== 'video' && c.kind !== 'image') continue;
+    const m = p.media.find((x) => x.id === c.mediaId);
+    if (!m?.width || !m?.height) continue;
+    // The scale at which this source covers the frame pixel-for-pixel.
+    k = Math.max(k, Math.min(m.width / aw, m.height / ah));
+  }
+  k = Math.min(k, 4320 / Math.min(aw, ah));
+  return [Math.round((aw * k) / 2) * 2, Math.round((ah * k) / 2) * 2];
+}
+
 /** Render the current preview frame at full project resolution as a PNG blob. */
 export async function snapshotFrame(width, height) {
   const t = engine.t;

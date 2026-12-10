@@ -9,7 +9,7 @@ import { splitById, slotAt } from '../splits.js';
 import { VISUAL_KINDS } from '../store.js';
 import { BACKGROUNDS, STOCK_PHOTOS } from '../library.js';
 import { importFiles, importStock } from '../engine/media.js';
-import { snapshotFrame } from '../engine/exporter.js';
+import { snapshotFrame, snapshotSize } from '../engine/exporter.js';
 import { ASPECTS } from '../store.js';
 import { DRAG_TYPE } from './Panels.jsx';
 
@@ -320,7 +320,7 @@ function MaskOverlay({ stage, canvas }) {
 }
 
 /* ------------------------------------------------------------------ */
-/** Save the frame under the playhead as a full-resolution PNG (1080p-class, project aspect). */
+/** Save the frame under the playhead as a lossless PNG at the native resolution of what is on screen (project aspect). */
 let snapping = false;
 export async function takeSnapshot() {
   const p = getProject();
@@ -331,10 +331,8 @@ export async function takeSnapshot() {
   }
   snapping = true;
   try {
-    const [aw, ah] = ASPECTS[p.aspect] || ASPECTS['16:9'];
-    const k = 1920 / Math.max(aw, ah);
-    const W = Math.round((aw * k) / 2) * 2;
-    const H = Math.round((ah * k) / 2) * 2;
+    // Native resolution of the sharpest visible source (1080p floor, 8K cap), rendered at full size — lossless PNG.
+    const [W, H] = snapshotSize(p.aspect, engine.t, ASPECTS);
     const blob = await snapshotFrame(W, H);
     const tc = formatTC(engine.t).replace(/[:;.]/g, '-');
     const name = `${(p.name || 'FLARE EDIT').replace(/[^\w\- ]+/g, '').trim() || 'FLARE EDIT'}_snapshot_${tc}.png`;

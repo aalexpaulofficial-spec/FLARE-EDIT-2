@@ -624,7 +624,7 @@ function ClipView({ clip, track, zoom, media, selected, joinedIn, titles, select
 
   return (
     <div
-      className={`tl-clip tl-clip--${clip.kind} ${selected ? 'is-selected' : ''} ${clip.muted ? 'is-muted' : ''} ${videoWave ? 'has-wave' : ''} ${ownAudio ? 'has-mute' : ''}`}
+      className={`tl-clip tl-clip--${clip.kind} ${selected ? 'is-selected' : ''} ${clip.muted ? 'is-muted' : ''} ${videoWave ? 'has-wave' : ''} ${ownAudio ? 'has-mute' : ''} ${w < 96 ? 'is-narrow' : ''}`}
       style={{ left: clip.start * zoom, width: w, ...bg }}
       data-clip={clip.id}
       onPointerDown={(e) => onPointerDown(e, 'move')}

@@ -110,7 +110,7 @@ function AiSec({ title, on: rawOn, onToggle, disabled, defaultOpen = false, chil
           title={disabled ? 'Select a video or image clip first' : on ? `${title} is ON — click to turn off` : `${title} is OFF — click to turn on`}
         />
         <button type="button" className="aix-sec__title" onClick={() => setOpen(!open)} aria-expanded={open}>
-          {title}
+          <span className="aix-sec__name">{title}</span>
           {tool ? <AiLock tool={tool} /> : null}
           {!locked && <em className={`aiq-state ${on ? 'is-on' : ''}`}>{on ? 'ON' : 'OFF'}</em>}
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

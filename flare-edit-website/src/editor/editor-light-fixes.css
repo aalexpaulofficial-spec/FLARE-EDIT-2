@@ -44,3 +44,55 @@
 /* timeline bar: Screenshot button next to Render */
 .ed-app .tlr-bar .tlr-render { gap: 6px; }
 .ed-app .tlr-bar .tlr-render .tlr-shot { display: inline-flex; align-items: center; cursor: pointer; border: 1px solid transparent; }
+
+/* Timeline clip: the delete (×) button sits inside the clip, clear of the selected trim handle,
+   as a clean white pill that's easy to see and press; the duration moves left so they never overlap. */
+.ed-app .tl-clip__del {
+  right: 16px;
+  top: 4px;
+  width: 20px;
+  height: 20px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  color: #212529;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(33, 37, 41, 0.18), 0 2px 6px rgba(33, 37, 41, 0.25);
+  cursor: pointer;
+  z-index: 6;
+}
+.ed-app .tl-clip__del:hover {
+  color: #fff;
+  background: linear-gradient(90deg, #006adc 0%, #c054ff 61.5385%, #ff387b 100%);
+  box-shadow: 0 2px 8px rgba(192, 84, 255, 0.45);
+}
+.ed-app .tl-clip:hover .tl-clip__dur,
+.ed-app .tl-clip.is-selected .tl-clip__dur {
+  right: 42px;
+}
+/* very short clips: no room for both — keep the × and hide the duration */
+.ed-app .tl-clip.is-narrow .tl-clip__dur { display: none; }
+
+/* AI clip tools: names left-aligned, lock badges and chevrons in one tidy column on the right */
+.ed-app .aix-sec__title {
+  justify-content: flex-start;
+  gap: 8px;
+  text-align: left;
+  min-width: 0;
+}
+.ed-app .aix-sec__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  line-height: 1.25;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.ed-app .aix-sec__title .ai-lock {
+  flex: none;
+  margin-left: 0;
+  white-space: nowrap;
+}
+.ed-app .aix-sec__title > svg {
+  flex: none;
+  margin-left: 0;
+}
