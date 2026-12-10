@@ -96,3 +96,120 @@
   flex: none;
   margin-left: 0;
 }
+
+/* ---------- Inspector rows: one-line names, values on the right, real ▲▼ steppers ---------- */
+.ed-app .fx-row__body { min-width: 0; }
+.ed-app .fx-row__sw--photo { background-size: cover; background-position: center; box-shadow: inset 0 0 0 1px rgba(33, 37, 41, 0.1); }
+.ed-app .slider__row { gap: 10px; align-items: center; }
+.ed-app .slider__label { flex: 1; min-width: 0; }
+.ed-app .slider__name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ed-app .slider__val { flex: none; font-variant-numeric: tabular-nums; }
+
+/* stepper: two stacked buttons on the right edge of a number box */
+.ed-app .num-step { display: flex; flex: none; flex-direction: column; align-self: stretch; width: 18px; margin-left: 3px; border-left: 1px solid rgb(218, 220, 225); }
+.ed-app .num-step button {
+  flex: 1; display: grid; place-items: center; width: 100%; min-width: 0; height: auto; min-height: 0; padding: 0; margin: 0;
+  border: 0; border-radius: 0; box-shadow: none; background: none; color: rgb(106, 108, 112); cursor: pointer;
+}
+.ed-app .num-step button + button { border-top: 1px solid rgb(218, 220, 225); }
+.ed-app .num-step button:hover:not(:disabled) { color: #fff; background: #c054ff; }
+.ed-app .num-step button:active:not(:disabled) { background: #9d3ddb; }
+.ed-app .num-step button:disabled { opacity: 0.4; cursor: default; }
+.ed-app .num-step svg { width: 8px; height: 5px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* mask rows: label · slider · [value unit ▲▼] · reset */
+.ed-app .inspector .mask-row { grid-template-columns: 64px minmax(0, 1fr) 78px 20px; }
+.ed-app .inspector .mask-row__box {
+  grid-column: 3; grid-row: 1; display: flex; align-items: center; height: 26px; padding-left: 4px; overflow: hidden;
+  border-radius: 7px; background: #fff; border: 1px solid rgb(218, 220, 225);
+}
+.ed-app .inspector .mask-row__box:focus-within { border-color: #c054ff; box-shadow: 0 0 0 3px rgba(192, 84, 255, 0.14); }
+.ed-app .inspector .mask-row input.mask-row__num {
+  grid-column: auto; flex: 1; width: auto; min-width: 0; height: 24px; padding: 0; border: 0; border-radius: 0;
+  background: none; box-shadow: none; outline: none; text-align: right; color: rgb(33, 35, 39); appearance: textfield; -moz-appearance: textfield;
+}
+.ed-app .mask-row input.mask-row__num::-webkit-inner-spin-button,
+.ed-app .mask-row input.mask-row__num::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.ed-app .inspector .mask-row__unit { grid-column: auto; width: auto; min-width: 9px; margin-left: 2px; font-size: 10.5px; }
+.ed-app .inspector .mask-row__reset { grid-column: 4; width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; }
+.ed-app .inspector .mask-row__reset:disabled { opacity: 0.35; }
+
+/* transform X / Y / rotation and transition length: the same box + stepper */
+.ed-app .ri-num { padding-right: 0; overflow: hidden; }
+.ed-app .ri-num > span:not(.num-step) { margin-right: 4px; }
+.ed-app .inspector .tr-row { grid-template-columns: 34px minmax(0, 1fr) 82px; }
+.ed-app .inspector .tr-dur { padding-right: 0; overflow: hidden; }
+.ed-app .inspector .tr-dur > span:not(.num-step) { margin-right: 4px; }
+/* narrow panel: value + reset on the label line, the slider gets the full width below */
+.ed-app .inspector .mask-settings { container-type: inline-size; }
+@container (max-width: 250px) {
+  .ed-app .inspector .mask-row { grid-template-columns: minmax(0, 1fr) 78px 20px; row-gap: 2px; padding-bottom: 4px; }
+  .ed-app .inspector .mask-row__label { grid-column: 1; }
+  .ed-app .inspector .mask-row__box { grid-column: 2; }
+  .ed-app .inspector .mask-row__reset { grid-column: 3; }
+  .ed-app .inspector .mask-row > input[type='range'] { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* inline title editing on the canvas */
+.ed-app .txt-edit { position: absolute; z-index: 6; display: flex; flex-direction: column; pointer-events: auto; }
+.ed-app .txt-edit textarea {
+  flex: 1; width: 100%; min-height: 0; margin: 0; padding: 6px 10px; resize: none; overflow: hidden;
+  line-height: 1.2; color: #fff; caret-color: #ff4fa3; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+  background: rgba(14, 10, 30, 0.55); border: 2px solid #c054ff; border-radius: 8px;
+  box-shadow: 0 0 0 4px rgba(192, 84, 255, 0.22), 0 12px 30px -12px rgba(0, 0, 0, 0.6); outline: none;
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+}
+.ed-app .txt-edit textarea::selection { background: rgba(192, 84, 255, 0.55); color: #fff; }
+.ed-app .txt-edit__hint {
+  position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); white-space: nowrap;
+  padding: 4px 9px; border-radius: 999px; font: 600 10.5px Inter, sans-serif; color: #fff; background: rgba(20, 16, 38, 0.86); pointer-events: none;
+}
+
+/* Timeline clip, top-right corner: [badges] [duration] [×] in one tidy row — nothing overlaps */
+.ed-app .tl-clip .tl-clip__tr {
+  position: absolute; top: 4px; right: 14px; z-index: 6;
+  display: flex; align-items: center; gap: 4px; max-width: calc(100% - 28px);
+  pointer-events: none;
+}
+.ed-app .tl-clip .tl-clip__tr > * { flex: none; }
+.ed-app .tl-clip .tl-clip__tr .tl-clip__badge,
+.ed-app .tl-clip .tl-clip__tr .tl-clip__dur {
+  position: static; display: inline-flex; align-items: center; height: 18px; margin: 0; padding: 0 6px;
+  border-radius: 999px; font: 600 10px/1 Inter, sans-serif; font-style: normal; font-variant-numeric: tabular-nums;
+  color: #fff; text-shadow: none; background: rgba(20, 16, 38, 0.72); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+}
+.ed-app .tl-clip .tl-clip__tr .tl-clip__badge { gap: 3px; color: #f1ddff; }
+.ed-app .tl-clip.is-selected .tl-clip__tr .tl-clip__dur { opacity: 1; }
+.ed-app .tl-clip .tl-clip__tr .tl-clip__del {
+  position: static; display: grid; place-items: center; width: 18px; height: 18px; margin: 0; padding: 0;
+  border-radius: 50%; font-size: 13px; line-height: 1; opacity: 1; pointer-events: auto;
+}
+.ed-app .tl-clip:not(:hover):not(.is-selected) .tl-clip__tr .tl-clip__del { display: none; }
+
+/* Media thumbnails: duration / IMG label is a readable pill on the photo (it was dark text on the picture) */
+.ed-app .side .lib-card__dur,
+.ed-app .lib-card__dur,
+.ed-app .lib-vcard__dur {
+  right: 6px; bottom: 6px; display: inline-flex; align-items: center; height: 18px; padding: 0 6px;
+  border-radius: 999px; font: 600 10px/1 Inter, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: 0.02em;
+  color: #fff; text-shadow: none; background: rgba(20, 16, 38, 0.72); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+}
+
+/* Canvas selection box: white handles (visible on any footage) and a name tag that clears the corner handle */
+.ed-app .xform__h,
+.ed-app .xform__rot { background: #fff; box-shadow: 0 0 0 1.5px #c054ff, 0 1px 4px rgba(0, 0, 0, 0.45); }
+.ed-app .xform__rot-line { background: #c054ff; }
+.ed-app .xform__label {
+  left: 10px; bottom: calc(100% + 11px); display: inline-flex; align-items: center; height: 19px; padding: 0 9px;
+  border-radius: 999px; font: 600 10.5px/1 Inter, sans-serif; letter-spacing: 0.01em; color: #fff;
+  background: linear-gradient(90deg, #006adc 0%, #c054ff 61.5%, #ff387b 100%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), 0 3px 10px -2px rgba(0, 0, 0, 0.45);
+}
+/* Stock cards: the name sits on the photo — white with a soft shadow, like the duration pill */
+.ed-app .lib-vcard__name { color: #fff; font-weight: 600; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85), 0 0 10px rgba(0, 0, 0, 0.45); }
+/* Background swatches: names never run into each other (they wrap onto two short lines, centred) */
+.ed-app .stk-colors { column-gap: 8px; row-gap: 10px; align-items: start; }
+.ed-app .stk-color { min-width: 0; }
+.ed-app .stk-color > span { display: block; margin: 0 -4px; font-size: 10px; line-height: 1.2; text-align: center; white-space: normal; overflow-wrap: normal; word-break: keep-all; }

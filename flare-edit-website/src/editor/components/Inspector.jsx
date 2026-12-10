@@ -27,9 +27,9 @@ import { VfxInspectorRow } from './VfxLibrary.jsx';
 import { effectById, transitionById, TRANSITIONS, TITLE_ANIMATIONS, FONTS, EFFECTS, MASK_SHAPES, MASK_CONTROLS, MASK_DEFAULTS, getMasks } from '../library.js';
 import { setMaskValue, resetMaskProp, resetMask, addMask, deleteMask, selectMask } from '../actions.js';
 import { canUse, editionById } from '../features.js';
-import { Section, Slider, Toggle, Seg, LockedBadge, Empty, PanelResizer } from './ui.jsx';
+import { Section, Slider, Toggle, Seg, LockedBadge, Empty, PanelResizer, Stepper } from './ui.jsx';
 import { gradient } from '../../lib/color.js';
-import { filterById } from '../engine/filters.js';
+import { filterById, filterCss } from '../engine/filters.js';
 import TitleFxPicker from './TitleFx.jsx';
 import ColorModes from './ColorModes.jsx';
 import AiTools from './AiTools.jsx';
@@ -72,6 +72,7 @@ function TrDuration({ value, max, onCommit }) {
         aria-label="Transition duration (seconds)"
       />
       <span>s</span>
+      <Stepper label="transition length" onStep={(d) => commit((Math.round((parseFloat(draft) || value) * 10) + d) / 10)} />
     </label>
   );
 }
@@ -131,10 +132,17 @@ function MaskRow({ ctl, value, onChange, onReset, isDefault }) {
     checkpoint();
     onChange(ctl.fromUi(Math.min(ctl.max, Math.max(ctl.min, n))));
   };
+  const dec = ctl.step < 1 ? 1 : 0;
+  const nudge = (d) => {
+    setDraft(null);
+    const n = Math.min(ctl.max, Math.max(ctl.min, +(shown + d * Math.max(1, ctl.step)).toFixed(dec))); // buttons move in whole units
+    if (n !== shown) onChange(ctl.fromUi(n));
+  };
   return (
     <div className="mask-row">
       <div className="mask-row__head">
         <span className="mask-row__label">{ctl.label}</span>
+        <span className="mask-row__box">
         <input
           className="mask-row__num"
           type="number"
@@ -152,6 +160,8 @@ function MaskRow({ ctl, value, onChange, onReset, isDefault }) {
           aria-label={ctl.label}
         />
         <span className="mask-row__unit">{ctl.unit}</span>
+        <Stepper onStep={nudge} label={ctl.label} />
+        </span>
         <button type="button" className="mask-row__reset" onClick={onReset} disabled={isDefault} title={`Reset ${ctl.label}`}>
           ↺
         </button>
@@ -573,6 +583,7 @@ export default function Inspector() {
               <p className="insp-hint">No filter yet — open Filters and click one.</p>
             ) : (
               <div className="fx-row">
+                <span className="fx-row__sw fx-row__sw--photo" style={{ backgroundImage: `url(${filterById(clip.filter.id).photo})`, filter: filterCss(filterById(clip.filter.id), 1) || undefined }} />
                 <div className="fx-row__body">
                   <Slider label={filterById(clip.filter.id).name} value={clip.filter.amount ?? 1} min={0} max={1} step={0.01} format={(v) => `${Math.round(v * 100)}%`} onChange={(v) => set((c) => void (c.filter.amount = v), live)} />
                 </div>

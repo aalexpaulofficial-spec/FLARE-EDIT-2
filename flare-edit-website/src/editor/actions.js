@@ -1213,3 +1213,90 @@ export function keyframeCurveAt(clip, t) {
   }
   return 'linear';
 }
+
+/** Open inline title editing on the canvas (double-click a title on the canvas or the timeline). */
+export function openTextEdit(clip) {
+  if (!clip || clip.kind !== 'text' || !clip.text) return false;
+  const t = engine.t;
+  if (t < clip.start || t >= clipEnd(clip)) engine.seek(clip.start + Math.min(1, clipDuration(clip) / 2)); // show the title while typing
+  engine.pause?.();
+  select(clip.id);
+  setUI({ textEdit: clip.id, side: 'props', inspTab: 'video' });
+  return true;
+}
+
+/**
+ * Arrow keys with a clip selected: Left / Right move it one frame earlier / later (Shift = 10 frames),
+ * Up / Down move it to the track above / below that accepts it. Titles attached to a clip move with it.
+ * Returns false when nothing is selected (the arrows then move the playhead instead).
+ */
+export function nudgeSelection(frames, tracks) {
+  const ui = getUI();
+  const p = getProject();
+  const ids = ui.multiSel?.length ? ui.multiSel : ui.selectedId ? [ui.selectedId] : [];
+  const sel = p.clips.filter((c) => ids.includes(c.id));
+  if (!sel.length) return false;
+  const isLocked = (c) => p.tracks.find((t) => t.id === c.trackId)?.locked;
+  if (sel.some(isLocked)) {
+    toast('This track is locked', 'Unlock the track to move its clips.');
+    return true;
+  }
+  const set = new Set(sel.map((c) => c.id));
+  const moving = p.clips.filter((c) => set.has(c.id) || set.has(c.parentId));
+  const movingIds = new Set(moving.map((c) => c.id));
+  const clash = (trackId, start, dur, ignore) =>
+    p.clips.some((o) => !movingIds.has(o.id) && o.id !== ignore && !o.parentId && o.trackId === trackId && start < clipEnd(o) - 1e-6 && start + dur > o.start + 1e-6);
+
+  if (frames) {
+    const fps = p.fps || 30;
+    let dt = frames / fps;
+    // never before 0; an attached title stays inside its clip
+    for (const c of sel) {
+      if (c.parentId) {
+        const par = p.clips.find((x) => x.id === c.parentId);
+        if (par && !set.has(par.id)) dt = Math.max(par.start - c.start, Math.min(clipEnd(par) - clipEnd(c), dt));
+      } else dt = Math.max(-c.start, dt);
+    }
+    if (Math.abs(dt) < 1e-6) return true;
+    const blocked = sel.some((c) => !c.parentId && clash(c.trackId, c.start + dt, clipDuration(c)));
+    if (blocked) {
+      toast('Another clip is in the way', 'Clips can’t overlap on the same track — move the neighbouring clip or use another track.');
+      return true;
+    }
+    update((d) => {
+      for (const c of d.clips) if (movingIds.has(c.id)) c.start = Math.max(0, +(c.start + dt).toFixed(6));
+    });
+    return true;
+  }
+
+  if (tracks) {
+    const c = sel.find((x) => !x.parentId);
+    if (!c || sel.length > 1) return true;
+    const i = p.tracks.findIndex((t) => t.id === c.trackId);
+    let busy = null;
+    for (let j = i + tracks; j >= 0 && j < p.tracks.length; j += tracks) {
+      const tr = p.tracks[j];
+      if (!trackAccepts(tr, c.kind) || tr.locked) continue;
+      if (clash(tr.id, c.start, clipDuration(c), c.id)) {
+        busy ||= tr; // try the next one in that direction
+        continue;
+      }
+      update((d) => {
+        for (const x of d.clips) if (movingIds.has(x.id)) x.trackId = tr.id;
+      });
+      return true;
+    }
+    if (busy) toast(`${busy.name || 'That track'} is busy here`, 'Another clip already sits at this time on that track.');
+    return true; // no free track in that direction — stay put
+  }
+  return true;
+}
+
+/** Up / Down with nothing selected: jump the playhead to the previous / next cut or clip edge. */
+export function jumpToEdit(dir) {
+  const t = timeStore.get().t;
+  const pts = [...new Set(getProject().clips.filter((c) => !c.parentId).flatMap((c) => [c.start, clipEnd(c)]))].sort((a, b) => a - b);
+  const next = dir > 0 ? pts.find((x) => x > t + 1e-3) : [...pts].reverse().find((x) => x < t - 1e-3);
+  if (next != null) engine.seek(next);
+}
+

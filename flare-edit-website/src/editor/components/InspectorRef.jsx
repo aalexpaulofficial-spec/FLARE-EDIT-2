@@ -7,6 +7,7 @@ import { useRef, useState } from 'react';
 import { checkpoint, ASPECTS, useProject } from '../store.js';
 import { setClip, setTransform, toggleKeyframe, requireFeature } from '../actions.js';
 import { kfValue } from '../engine/engine.js';
+import { Stepper } from './ui.jsx';
 
 const live = { history: false };
 
@@ -67,6 +68,7 @@ function NumField({ value, unit, onCommit, step = 1, decimals = 2 }) {
         onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
       />
       {unit && <span>{unit}</span>}
+      <Stepper label={unit === 'px' ? 'position' : 'value'} onStep={(d) => (setV(null), onCommit(+(value + d * step).toFixed(decimals)))} />
     </label>
   );
 }

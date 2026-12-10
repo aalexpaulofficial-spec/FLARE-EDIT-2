@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { checkpoint, useUI } from '../store.js';
 import { editionByTier, editionById } from '../features.js';
 import { gradient } from '../../lib/color.js';
@@ -66,7 +67,7 @@ export function Slider({ label, value, min = 0, max = 1, step = 0.01, onChange, 
               ◆
             </button>
           )}
-          {label}
+          <span className="slider__name">{label}</span>
         </span>
         <span className="slider__val">{format(value)}</span>
       </span>
@@ -83,6 +84,47 @@ export function Slider({ label, value, min = 0, max = 1, step = 0.01, onChange, 
         onChange={(e) => onChange(parseFloat(e.target.value))}
       />
     </label>
+  );
+}
+
+/**
+ * Increase / decrease buttons for a number field: click = one step, press and hold = repeat,
+ * Shift = 10 steps. `onStep(dir)` gets +1 or -1 (times 10 with Shift); the first press saves an undo point.
+ */
+export function Stepper({ onStep, disabled, label = 'value' }) {
+  const ref = useRef(onStep);
+  ref.current = onStep;
+  const timer = useRef(null);
+  const stop = () => {
+    clearTimeout(timer.current);
+    clearInterval(timer.current);
+    timer.current = null;
+  };
+  useEffect(() => stop, []);
+  const start = (dir) => (e) => {
+    if (disabled || e.button > 0) return;
+    e.preventDefault();
+    checkpoint();
+    const d = e.shiftKey ? dir * 10 : dir;
+    ref.current(d);
+    stop();
+    timer.current = setTimeout(() => (timer.current = setInterval(() => ref.current(d), 55)), 380);
+  };
+  const key = (dir) => (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    checkpoint();
+    ref.current(e.shiftKey ? dir * 10 : dir);
+  };
+  return (
+    <span className={`num-step ${disabled ? 'is-disabled' : ''}`}>
+      <button type="button" tabIndex={-1} aria-label={`Increase ${label}`} title="Increase (Shift = ×10)" disabled={disabled} onPointerDown={start(1)} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onKeyDown={key(1)}>
+        <svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1.5 5 5 1.5 8.5 5" /></svg>
+      </button>
+      <button type="button" tabIndex={-1} aria-label={`Decrease ${label}`} title="Decrease (Shift = ×10)" disabled={disabled} onPointerDown={start(-1)} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onKeyDown={key(-1)}>
+        <svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1.5 1 5 4.5 8.5 1" /></svg>
+      </button>
+    </span>
   );
 }
 

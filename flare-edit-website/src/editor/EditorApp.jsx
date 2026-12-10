@@ -10,7 +10,7 @@ import AIEditor from './components/AIEditor.jsx';
 import { restorePanelWidths } from './components/ui.jsx';
 import { getProject, getUI, setUI, undo, redo, toast, useProject } from './store.js';
 import { engine } from './engine/engine.js';
-import { splitAtPlayhead, deleteClip, duplicateClip, copyClip, pasteClip, selectAll, deleteSelection, copySelection, tier, requireFeature } from './actions.js';
+import { splitAtPlayhead, deleteClip, duplicateClip, copyClip, pasteClip, selectAll, deleteSelection, copySelection, tier, requireFeature, nudgeSelection, jumpToEdit } from './actions.js';
 import { timeStore, FPS, setFPS } from './timeStore.js';
 import { editionById } from './features.js';
 import { update } from './store.js';
@@ -105,9 +105,16 @@ function useShortcuts() {
         e.preventDefault();
         if (e.shiftKey) requireFeature('enhancedTimeline', 'Ripple delete') && deleteClip(undefined, true);
         else deleteClip();
+      } else if (k === 'arrowup' || k === 'arrowdown') {
+        // selected clip → the track above / below; nothing selected → previous / next edit point
+        e.preventDefault();
+        const dir = k === 'arrowup' ? -1 : 1;
+        if (!nudgeSelection(0, dir)) jumpToEdit(dir);
       } else if (k === 'arrowleft' || k === 'arrowright') {
         e.preventDefault();
         const dir = k === 'arrowleft' ? -1 : 1;
+        // selected clip → move it a frame (Shift = 10); Alt or nothing selected → move the playhead
+        if (!e.altKey && nudgeSelection(dir * (e.shiftKey ? 10 : 1), 0)) return;
         if (tier() >= 3) engine.step(dir * (e.shiftKey ? 10 : 1));
         else engine.seek(timeStore.get().t + dir * (e.shiftKey ? 5 : 0.5));
       } else if (e.key === '?' || (k === '/' && e.shiftKey)) {

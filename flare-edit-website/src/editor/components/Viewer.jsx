@@ -4,7 +4,7 @@ import Icon from '../../components/Icon.jsx';
 import { useProject, useUI, update, setUI, getProject, getUI, checkpoint, clipEnd, toast } from '../store.js';
 import { useTime, usePlaying, formatTC } from '../timeStore.js';
 import { PREVIEW_KEY, engine } from '../engine/engine.js';
-import { addMedia, addTitle, addGenerated, requireFeature, select, setTransform, applyEffect, applyFilter, addEffectLayer, setMaskValue, applyTransition, addSplitClip, fillSlot } from '../actions.js';
+import { addMedia, addTitle, addGenerated, requireFeature, select, setTransform, applyEffect, applyFilter, addEffectLayer, setMaskValue, applyTransition, addSplitClip, fillSlot, openTextEdit } from '../actions.js';
 import { splitById, slotAt } from '../splits.js';
 import { VISUAL_KINDS } from '../store.js';
 import { BACKGROUNDS, STOCK_PHOTOS } from '../library.js';
@@ -162,6 +162,74 @@ function beginTransform(e, clip, mode, stage, canvas) {
   window.addEventListener('pointerup', up);
 }
 
+/**
+ * Inline title editing: double-click a title on the canvas (or on the timeline) to type straight into it.
+ * Enter = done · Shift+Enter = new line · Esc = cancel. The whole edit is one undo step.
+ */
+function TextEditor({ stage, canvas }) {
+  const id = useUI((u) => u.textEdit);
+  const clip = useProject((p) => (id ? p.clips.find((c) => c.id === id) : null));
+  const ref = useRef(null);
+  const orig = useRef(null);
+  useTime();
+  useEffect(() => {
+    if (!clip) return;
+    orig.current = clip.text.content;
+    checkpoint();
+    const el = ref.current;
+    if (el) {
+      el.focus();
+      el.select();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+  useEffect(() => {
+    if (id && !clip) setUI({ textEdit: null });
+  }, [id, clip]);
+  if (!clip || !canvas.current || !stage.current) return null;
+  const d = displayRect(canvas.current, stage.current);
+  const b = engine.clipBox(clip);
+  const scale = clip.transform?.scale ?? 1;
+  const fs = Math.max(13, Math.min(120, (clip.text.size || 96) * (engine.H / 1080) * scale * d.scale));
+  const lines = Math.max(1, String(clip.text.content).split('\n').length);
+  const w = Math.max(180, b.w * d.scale + 24);
+  const h = Math.max(fs * 1.3 * lines + 16, b.h * d.scale + 12);
+  const write = (v) => update((p) => {
+    const c = p.clips.find((x) => x.id === clip.id);
+    if (c?.text) c.text.content = v;
+  }, { history: false });
+  const close = () => {
+    // an empty title would be invisible — keep the previous text instead
+    if (!String(getProject().clips.find((x) => x.id === clip.id)?.text?.content ?? '').trim() && orig.current) write(orig.current);
+    setUI({ textEdit: null });
+  };
+  return (
+    <div className="txt-edit" style={{ left: d.left + b.x * d.scale - w / 2, top: d.top + b.y * d.scale - h / 2, width: w, height: h, transform: `rotate(${b.rot}deg)` }} onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
+      <textarea
+        ref={ref}
+        value={clip.text.content}
+        spellCheck={false}
+        aria-label="Title text"
+        style={{ fontFamily: `'${clip.text.font || 'Inter'}', Inter, sans-serif`, fontWeight: clip.text.weight || 700, fontSize: fs, textAlign: clip.text.align || 'center' }}
+        onChange={(e) => write(e.target.value)}
+        onBlur={close}
+        onKeyDown={(e) => {
+          e.stopPropagation();
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            write(orig.current ?? clip.text.content);
+            close();
+          } else if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            close();
+          }
+        }}
+      />
+      <span className="txt-edit__hint">Enter = done · Shift+Enter = new line · Esc = cancel</span>
+    </div>
+  );
+}
+
 function SelectionBox({ stage, canvas }) {
   const selectedId = useUI((u) => u.selectedId);
   const clip = useProject((p) => p.clips.find((c) => c.id === selectedId));
@@ -177,7 +245,8 @@ function SelectionBox({ stage, canvas }) {
       document.removeEventListener('fullscreenchange', on);
     };
   }, [stage]);
-  if (!clip || clip.kind === 'audio' || clip.kind === 'effect' || clip.kind === 'mograph' || clip.kind === 'split' || !canvas.current || !stage.current) return null;
+  const editing = useUI((u) => u.textEdit);
+  if (!clip || editing === clip.id || clip.kind === 'audio' || clip.kind === 'effect' || clip.kind === 'mograph' || clip.kind === 'split' || !canvas.current || !stage.current) return null;
   if (t < clip.start || t >= clipEnd(clip)) return null;
   const track = getProject().tracks.find((tr) => tr.id === clip.trackId);
   if (track?.hidden) return null;
@@ -191,7 +260,11 @@ function SelectionBox({ stage, canvas }) {
       className={`xform ${track?.locked ? 'is-locked' : ''}`}
       style={{ left: d.left + b.x * d.scale - w / 2, top: d.top + b.y * d.scale - h / 2, width: w, height: h, transform: `rotate(${b.rot}deg)` }}
       onPointerDown={start('move')}
-      onDoubleClick={(e) => e.stopPropagation()}
+      onDoubleClick={(e) => {
+        e.stopPropagation();
+        openTextEdit(clip);
+      }}
+      title={clip.kind === 'text' ? 'Double-click to edit the text' : undefined}
     >
       <span className="xform__label">{clip.kind === 'text' ? 'Title' : clip.name || 'Clip'} · {Math.round(clip.transform.scale * 100)}%</span>
       {['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'].map((p) => (
@@ -621,7 +694,13 @@ export default function Viewer() {
         }}
         onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget) && setDropFx(false)}
         onDrop={onDrop}
-        onDoubleClick={(e) => !e.target.closest('.xform') && engine.toggle()}
+        onDoubleClick={(e) => {
+          if (e.target.closest('.xform, .txt-edit')) return;
+          const { x, y } = toCanvas(e);
+          const hit = engine.hitTest(x, y);
+          if (hit?.kind === 'text' && openTextEdit(hit)) return;
+          engine.toggle();
+        }}
       >
         <canvas ref={canvas} className={`viewer__canvas ${empty ? 'is-empty' : ''}`} />
         {empty && (
@@ -650,6 +729,7 @@ export default function Viewer() {
         )}
         {(guides || grid) && <SafeGuides canvas={canvas} stage={stage} safe={guides} grid={grid} />}
         {!playing && <SelectionBox stage={stage} canvas={canvas} />}
+        {!playing && <TextEditor stage={stage} canvas={canvas} />}
         {!playing && <MaskOverlay stage={stage} canvas={canvas} />}
         {!playing && <AiToolOverlay getRect={() => (canvas.current && stage.current ? displayRect(canvas.current, stage.current) : null)} />}
       </div>

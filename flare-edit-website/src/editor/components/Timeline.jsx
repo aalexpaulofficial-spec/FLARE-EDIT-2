@@ -10,7 +10,7 @@ import { loadImg } from './FxLibrary.jsx';
 import { renderTransition } from '../engine/fxpack.js';
 import {
   select, addMedia, addTitle, addGenerated, applyEffect, applyFilter, applyTransition, addSplitClip, addMask, insertTrack, renameTrack, deleteTrack, splitAtPlayhead, splitAt, deleteClip, duplicateClip, detachAudio, copyClip, pasteClip, hasClipboard, deleteSelection, addTrack, setTrack, requireFeature, tier, setClip,
-  clampTitles, canHostTitle, videoLayerFor, addEffectLayer, seek,
+  clampTitles, canHostTitle, videoLayerFor, addEffectLayer, seek, openTextEdit,
   keyframeTimes, keyframeCurveAt, selectAllKeyframes, deleteKeyframeAt, deleteAllKeyframes, copyKeyframeAt, pasteKeyframe, hasKeyframeClipboard, setKeyframeCurve,
 } from '../actions.js';
 import { VISUAL_KINDS } from '../store.js';
@@ -628,6 +628,7 @@ function ClipView({ clip, track, zoom, media, selected, joinedIn, titles, select
       style={{ left: clip.start * zoom, width: w, ...bg }}
       data-clip={clip.id}
       onPointerDown={(e) => onPointerDown(e, 'move')}
+      onDoubleClick={(e) => clip.kind === 'text' && (e.stopPropagation(), openTextEdit(clip))}
       onContextMenu={(e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -675,7 +676,7 @@ function ClipView({ clip, track, zoom, media, selected, joinedIn, titles, select
           </svg>
         </button>
       )}
-      {(clip.kind === 'video' || clip.kind === 'image' || clip.kind === 'audio' || clip.kind === 'split' || clip.kind === 'text') && w > 64 && <span className="tl-clip__dur">{formatShort(dur)}</span>}
+      {(clip.kind === 'audio' || clip.kind === 'text') && w > 64 && <span className="tl-clip__dur">{formatShort(dur)}</span>}
       <span className="tl-clip__sheen" />
       {(clip.kind === 'text' || clip.kind === 'effect' || clip.kind === 'mograph') && (
         <span className={`tlr-tile tlr-tile--${clip.kind}`} aria-hidden="true">
@@ -704,12 +705,6 @@ function ClipView({ clip, track, zoom, media, selected, joinedIn, titles, select
         )}
         {clip.kind === 'audio' || clip.kind === 'video' || clip.kind === 'image' ? (clip.name || '').replace(/\.[a-z0-9]{2,4}$/i, '') : clip.kind === 'text' ? clip.text?.content.replace(/\n/g, ' ') : clip.kind === 'effect' ? `Filter : ${clip.name}` : clip.kind === 'mograph' ? `Motion : ${clip.name}` : clip.name}
       </span>
-      <span className="tl-clip__badges">
-        {clip.speed !== 1 && <i>{clip.speed}×</i>}
-        {clip.rect && <i>▦</i>}
-        {clip.ai?.bg && <i>✦ BG</i>}
-        {getMasks(clip).length > 0 && <i title="Masked">◑ {getMasks(clip).length}</i>}
-      </span>
       {/* Effects applied to this clip, shown by name */}
       {clip.effects.length > 0 && clip.kind !== 'audio' && (
         <span className="tl-fx-row">
@@ -736,17 +731,29 @@ function ClipView({ clip, track, zoom, media, selected, joinedIn, titles, select
           ))}
         </span>
       )}
-      <button
-        className="tl-clip__del"
-        title="Delete clip (Del)"
-        onPointerDown={(e) => e.stopPropagation()}
-        onClick={(e) => {
-          e.stopPropagation();
-          deleteClip(clip.id);
-        }}
-      >
-        ×
-      </button>
+      {/* top-right: badges · duration · delete, in one row so they never overlap */}
+      <span className="tl-clip__tr">
+        {clip.speed !== 1 && <i className="tl-clip__badge">{clip.speed}×</i>}
+        {clip.rect && <i className="tl-clip__badge">▦</i>}
+        {clip.ai?.bg && <i className="tl-clip__badge">✦ BG</i>}
+        {getMasks(clip).length > 0 && (
+          <i className="tl-clip__badge" title={`${getMasks(clip).length} mask${getMasks(clip).length > 1 ? 's' : ''}`}>
+            ◑ {getMasks(clip).length}
+          </i>
+        )}
+        {(clip.kind === 'video' || clip.kind === 'image' || clip.kind === 'split') && w > 64 && <span className="tl-clip__dur">{formatShort(dur)}</span>}
+        <button
+          className="tl-clip__del"
+          title="Delete clip (Del)"
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            deleteClip(clip.id);
+          }}
+        >
+          ×
+        </button>
+      </span>
       {clip.transitionIn && !joinedIn && <EdgeTransition clip={clip} edge="in" zoom={zoom} media={media} />}
       {clip.transitionOut && <EdgeTransition clip={clip} edge="out" zoom={zoom} media={media} />}
       {kfTimes.map((t) => (
