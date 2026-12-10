@@ -1,11 +1,11 @@
 {
-  "version": "1.0.12",
-  "notes": "New light startup screen with the FLARE EDIT artwork.\nThe loading screen between the website and your dashboard now matches the new look.\nThe verify-email screen shows your email address clearly, with a tip to check Spam or Junk.\nPlan names now match the website: FREE, PLUS, PRO and ULTRA.\nRedesigned terms and privacy screen.",
-  "pub_date": "2026-12-10T10:44:29.258Z",
+  "version": "1.0.13",
+  "notes": "The startup screen now fills the whole window.\nCleaner profile circle on your dashboard.\nThe free plan is now called FREE everywhere.\nImprovements to accounts and plans.",
+  "pub_date": "2026-12-10T11:36:15.824Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUxGTEI4WjAxMW0xTFExLzh2Z2syZW1qb2RkQWZ2Vmk3VkZ0cHAzRXpYMGpVdDJOUXIwOUc0cGNKalZMRUo0bDB3N3JabVdPUHBudW9BTU5TTG0rbGdnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODk5NDI3CWZpbGU6RkxBUkUgRURJVF8xLjAuMTJfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4xMgptSUJ2cVhpN1NCck1vOWhmQnE5djd2KzZ0ZVNSTjNFdVVndnpyaFUxWHpiL0xia0pGYzlzYWNVR2wrbTByOHlhcUZrYWZaMTVpRWtKSllRb2k3azhDdz09Cg==",
-      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.12_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MU56VWJVRmxGNFNQYVVNRDk2Mi95V0tjTktMaHFlbDVpWEljcmdWbnBuNStuczV2NkdaVUtEYjBDODJQOEpJS0l0MjRUWU84VmFseTk5QzAvTDk1MlFVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTAyNTQ4CWZpbGU6RkxBUkUgRURJVF8xLjAuMTNfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4xMwpnTG9sSWF3RXVvZVA5T1R2NTFiRk5zVFAxbDlpNC9uMU92R0NUcHF6Tkk1L3hsSjV5alZhaUl1amQ0SU1BM0tRaGZpTklMeUJIdVFsWGI2RGx2dGVCUT09Cg==",
+      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.13_x64-setup.exe"
     }
   }
 }
