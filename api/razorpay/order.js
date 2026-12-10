@@ -13,10 +13,10 @@ import { preflight, handle, json, readJson, HttpError } from '../_lib/http.js';
 import { requireUser, getPlan, getProfile, effectiveTier, promotionFor, db } from '../_lib/supabase.js';
 import { rzp, keyId } from '../_lib/razorpay.js';
 import { normPeriod, normCurrency, quote as makeQuote } from '../_lib/prices.js';
-import { findDiscount, discountProblem } from '../_lib/coupons.js';
+import { findDiscount, discountProblem, normCode, sha256 } from '../_lib/coupons.js';
 
 const REUSE_MS = 15 * 60e3;
-const TEST_PRICE_USERS = ['b38eea85-8ad3-4e18-93a7-f5a55322f2b2']; // TEMPORARY — see the ₹4 test below
+const TEST_CODE_SHA256 = 'fc8b515a735636149493a781564e51656e3c73429fbe1328ee4ea7b774eb8874'; // TEMPORARY ₹4 live-payment test code — remove after the test
 
 export const POST = handle(async (request) => {
   const user = await requireUser(request);
@@ -31,15 +31,16 @@ export const POST = handle(async (request) => {
   let discount = null;
   let couponError = null;
   const code = String(body.coupon || '').trim();
-  if (code) {
+  const testCode = !!code && sha256(normCode(code)) === TEST_CODE_SHA256;
+  if (code && !testCode) {
     discount = await findDiscount(code);
     couponError = discount ? await discountProblem(discount, user.id, plan.id) : 'That code isn’t valid.';
     if (couponError) discount = null;
   }
   const q = makeQuote(plan.id, period, currency, discount?.percentOff || 0);
   if (!q) throw new HttpError(400, 'This plan has no price set.');
-  // TEMPORARY live-payment test (remove after the test): one owner account pays ₹4 for any 1-month INR plan.
-  if (TEST_PRICE_USERS.includes(user.id) && currency === 'INR' && period === 'm1') {
+  // TEMPORARY live-payment test (remove after the test): the test code makes any INR plan cost ₹4.
+  if (testCode && currency === 'INR') {
     q.total = 400;
     q.couponOff = q.base - q.total;
     q.tax = Math.round(q.total - q.total / 1.18);
@@ -60,13 +61,14 @@ export const POST = handle(async (request) => {
           : null;
 
   if (body.quote) {
-    return json({ quote: q, plan: { id: plan.id, name: plan.name, tier: plan.tier }, coupon: code ? { ok: !!discount, percentOff: discount?.percentOff || 0, error: couponError } : null, blocked });
+    return json({ quote: q, plan: { id: plan.id, name: plan.name, tier: plan.tier }, coupon: code ? (testCode ? { ok: currency === 'INR', percentOff: 99, error: currency === 'INR' ? null : 'This test code works in INR only.' } : { ok: !!discount, percentOff: discount?.percentOff || 0, error: couponError }) : null, blocked });
   }
   if (!user.email_confirmed_at && !user.confirmed_at) throw new HttpError(403, 'Please verify your email address before purchasing a plan.');
   if (blocked) throw new HttpError(409, blocked);
-  if (code && !discount) throw new HttpError(400, couponError);
+  if (code && !discount && !testCode) throw new HttpError(400, couponError);
+  if (testCode && currency !== 'INR') throw new HttpError(400, 'This test code works in INR only.');
 
-  const notes = { user_id: user.id, plan_id: plan.id, period, months: String(q.months), product: 'FLARE EDIT', ...(discount ? { coupon_id: discount.id, percent_off: String(discount.percentOff) } : {}) };
+  const notes = { user_id: user.id, plan_id: plan.id, period, months: String(q.months), product: 'FLARE EDIT', ...(testCode ? { test: '1' } : {}), ...(discount ? { coupon_id: discount.id, percent_off: String(discount.percentOff) } : {}) };
 
   // Reuse an open order for exactly the same purchase (double clicks, a second tab).
   const since = new Date(Date.now() - REUSE_MS).toISOString();
