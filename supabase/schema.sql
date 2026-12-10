@@ -27,16 +27,19 @@ create table if not exists public.plans (
   currency       text        not null default 'INR',
   validity_days  integer     check (validity_days is null or validity_days > 0), -- null = never expires
   is_active      boolean     not null default true,
-  created_at     timestamptz not null default now()
+  created_at     timestamptz not null default now(),
+  landing_name   text        -- as on the landing page: FREE / PLUS / PRO / ULTRA
 );
+alter table public.plans add column if not exists landing_name text;
 
-insert into public.plans (id, name, tier, price_paise, currency, validity_days) values
-  ('lionz', 'FLARE EDIT',       1,  0,    'USD', null),
-  ('plus',  'FLARE EDIT PLUS',  2,  799,  'USD', 30),
-  ('pro',   'FLARE EDIT PRO',   3,  1499, 'USD', 30),
-  ('ultra', 'FLARE EDIT ULTRA', 4,  2999, 'USD', 30)
+-- id is the internal code (lionz = FREE) — never change it; admins read name / landing_name.
+insert into public.plans (id, name, landing_name, tier, price_paise, currency, validity_days) values
+  ('lionz', 'FLARE EDIT FREE',  'FREE',  1,  0,    'USD', null),
+  ('plus',  'FLARE EDIT PLUS',  'PLUS',  2,  799,  'USD', 30),
+  ('pro',   'FLARE EDIT PRO',   'PRO',   3,  1499, 'USD', 30),
+  ('ultra', 'FLARE EDIT ULTRA', 'ULTRA', 4,  2999, 'USD', 30)
 on conflict (id) do update set
-  name = excluded.name, tier = excluded.tier, price_paise = excluded.price_paise,
+  name = excluded.name, landing_name = excluded.landing_name, tier = excluded.tier, price_paise = excluded.price_paise,
   currency = excluded.currency, validity_days = excluded.validity_days, is_active = true;
 
 -- -------------------------------------------------------------------------------------

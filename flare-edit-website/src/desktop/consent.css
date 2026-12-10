@@ -1,0 +1,82 @@
+/* FLARE EDIT for Windows — privacy & terms notice, in the landing-page design.
+   Doubled class (.fe-consent.fe-c2) so it wins over the older rules in editor-maxs.css / editor-light.css. */
+.fe-consent.fe-c2 {
+  --c2-ink: #212529; --c2-mute: #6c7783; --c2-line: #e9ecef; --c2-soft: #f8f9fa;
+  --c2-grad: linear-gradient(90deg, #006adc 0%, #c054ff 61.5385%, #ff387b 100%);
+  --c2-font: 'Stack Sans Headline', 'Inter', system-ui, sans-serif;
+  --c2-ui: 'TikTok Sans', 'Inter', system-ui, sans-serif;
+  background: radial-gradient(80% 60% at 50% 0%, rgba(0, 106, 220, 0.18), transparent 65%), rgba(12, 14, 18, 0.72);
+  font-family: var(--c2-font);
+}
+.fe-consent.fe-c2 .fe-consent__box {
+  width: min(860px, 100%); border-radius: 32px; color: var(--c2-ink);
+  background: linear-gradient(180deg, #ffffff 0%, #f8f9fa 100%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.6), 0 50px 120px -40px rgba(0, 0, 0, 0.75);
+}
+.fe-consent.fe-c2 .fe-consent__box::before { height: 4px; background: var(--c2-grad); opacity: 1; }
+.fe-consent.fe-c2 .fe-consent__head { gap: 16px; padding: 30px 34px 4px; }
+.fe-consent.fe-c2 .fe-consent__head img { border-radius: 13px; box-shadow: 0 10px 26px -10px rgba(192, 84, 255, 0.55); }
+.fe-consent.fe-c2 .fe-consent__kicker {
+  font: 500 12px/1.2 var(--c2-ui); letter-spacing: 0.08em;
+  background: var(--c2-grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.fe-consent.fe-c2 h1 { margin-top: 4px; font: 400 30px/1.12 var(--c2-font); letter-spacing: -0.03em; color: var(--c2-ink); }
+.fe-consent.fe-c2 .fe-consent__body { padding: 12px 34px 22px; scrollbar-color: rgba(33, 37, 41, 0.18) transparent; }
+.fe-consent.fe-c2 .fe-consent__lead { margin-bottom: 18px; font: 300 15px/1.6 var(--c2-font); color: var(--c2-mute); }
+.fe-consent.fe-c2 .fe-consent__list { gap: 12px; margin-bottom: 22px; }
+.fe-consent.fe-c2 .fe-consent__list li {
+  gap: 14px; padding: 16px 18px; border-radius: 20px; background: #fff;
+  box-shadow: inset 0 0 0 1px var(--c2-line); font: 300 13.5px/1.55 var(--c2-font);
+}
+.fe-consent.fe-c2 .fe-consent__list li:hover { background: #fff; box-shadow: inset 0 0 0 1px #dfe3e8, 0 10px 24px -18px rgba(33, 37, 41, 0.35); }
+.fe-consent.fe-c2 .fe-consent__ico {
+  width: 38px; height: 38px; border-radius: 12px; color: #6b4dff;
+  background: linear-gradient(135deg, rgba(0, 106, 220, 0.1), rgba(192, 84, 255, 0.12)); box-shadow: none;
+}
+.fe-consent.fe-c2 .fe-consent__list b { font: 500 15px/1.3 var(--c2-font); letter-spacing: -0.01em; color: var(--c2-ink); }
+.fe-consent.fe-c2 .fe-consent__list span { color: var(--c2-mute); }
+.fe-consent.fe-c2 .fe-consent__docs-h { margin-bottom: 10px; font: 500 12px/1.2 var(--c2-ui); letter-spacing: 0.08em; color: var(--c2-mute); }
+.fe-consent.fe-c2 .fe-consent__docs { gap: 10px; }
+.fe-consent.fe-c2 .fe-consent__docs button {
+  height: 48px; padding: 0 16px; border-radius: 100px; background: #fff;
+  box-shadow: inset 0 0 0 1px var(--c2-line); color: var(--c2-ink); font: 400 14px var(--c2-font);
+}
+.fe-consent.fe-c2 .fe-consent__docs button svg { color: #6b4dff; }
+.fe-consent.fe-c2 .fe-consent__docs button i { color: var(--c2-mute); }
+.fe-consent.fe-c2 .fe-consent__docs button:hover { background: var(--c2-soft); box-shadow: inset 0 0 0 1px #c9b8ff; color: var(--c2-ink); }
+.fe-consent.fe-c2 .fe-consent__docs button:hover i { color: #6b4dff; }
+.fe-consent.fe-c2 .fe-consent__docs button:focus-visible { outline: 2px solid #006adc; }
+
+.fe-consent.fe-c2 .fe-consent__foot { padding: 18px 34px 24px; background: #fff; border-top: 1px solid var(--c2-line); }
+.fe-consent.fe-c2 .fe-consent__check { font: 300 14px/1.5 var(--c2-font); color: #495057; }
+.fe-consent.fe-c2 .fe-consent__box-ui { width: 22px; height: 22px; border-radius: 7px; background: #fff; box-shadow: inset 0 0 0 1.5px #adb5bd; }
+.fe-consent.fe-c2 .fe-consent__check input { width: 22px; height: 22px; }
+.fe-consent.fe-c2 .fe-consent__check:hover .fe-consent__box-ui { box-shadow: inset 0 0 0 1.5px #6b4dff; }
+.fe-consent.fe-c2 .fe-consent__check input:checked + .fe-consent__box-ui {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 10.3 3 3 6-6.3'/%3E%3C/svg%3E") center / 100% no-repeat, var(--c2-grad);
+  box-shadow: 0 6px 16px -6px rgba(192, 84, 255, 0.8);
+}
+.fe-consent.fe-c2 .fe-consent__check input:focus-visible + .fe-consent__box-ui { outline: 2px solid #006adc; }
+.fe-consent.fe-c2 .fe-consent__actions { gap: 10px; }
+.fe-consent.fe-c2 .fe-consent__actions button { height: 48px; padding: 0 24px; border-radius: 100px; font: 400 15px var(--c2-font); }
+.fe-consent.fe-c2 .fe-consent__quit { background: #fff; color: var(--c2-ink); box-shadow: inset 0 0 0 1px #dee2e6; }
+.fe-consent.fe-c2 .fe-consent__quit:hover { background: var(--c2-soft); color: var(--c2-ink); }
+.fe-consent.fe-c2 .fe-consent__ok {
+  display: inline-flex; align-items: center; gap: 10px; padding: 0 8px 0 24px; border: 0;
+  background: var(--c2-grad); background-size: 160% 100%; color: #fff; box-shadow: none; opacity: 1;
+}
+.fe-consent.fe-c2 .fe-consent__ok .fe-c2-dot {
+  display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: rgba(255, 255, 255, 0.25);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fe-consent.fe-c2 .fe-consent__ok:hover:not(:disabled) { background-position: 100% 0; transform: translateY(-1px); box-shadow: 0 14px 30px -14px rgba(192, 84, 255, 0.85); }
+.fe-consent.fe-c2 .fe-consent__ok:hover:not(:disabled) .fe-c2-dot { transform: rotate(45deg); }
+/* Until the box is ticked: a calm grey button, clearly not clickable (no washed-out pink). */
+.fe-consent.fe-c2 .fe-consent__ok:disabled { background: #e9ecef; color: #9aa3ad; cursor: not-allowed; }
+.fe-consent.fe-c2 .fe-consent__ok:disabled .fe-c2-dot { background: #dee2e6; }
+
+@media (max-width: 720px) {
+  .fe-consent.fe-c2 .fe-consent__list { grid-template-columns: 1fr; }
+  .fe-consent.fe-c2 .fe-consent__docs { grid-template-columns: 1fr; }
+  .fe-consent.fe-c2 .fe-consent__head, .fe-consent.fe-c2 .fe-consent__body, .fe-consent.fe-c2 .fe-consent__foot { padding-left: 20px; padding-right: 20px; }
+}

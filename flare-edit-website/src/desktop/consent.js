@@ -10,6 +10,7 @@
  */
 import { LEGAL_VERSION, UPDATED } from '../legal/docs.js';
 import { openLegal } from '../lib/platform.js';
+import './consent.css';
 
 const KEY = 'flare.legal';
 
@@ -53,7 +54,7 @@ export function ensureConsent() {
   if (!needsConsent()) return Promise.resolve(acceptedRecord());
   return new Promise((resolve) => {
     const host = document.createElement('div');
-    host.className = 'fe-consent';
+    host.className = 'fe-consent fe-c2';
     host.setAttribute('role', 'dialog');
     host.setAttribute('aria-modal', 'true');
     host.setAttribute('aria-labelledby', 'fe-consent-title');
@@ -77,7 +78,7 @@ export function ensureConsent() {
           <label class="fe-consent__check"><input type="checkbox" /><span class="fe-consent__box-ui" aria-hidden="true"></span><span>I have read the Privacy Policy and agree to the Terms &amp; Conditions and License Agreement.</span></label>
           <div class="fe-consent__actions">
             <button type="button" class="fe-consent__quit">Quit FLARE EDIT</button>
-            <button type="button" class="fe-consent__ok" disabled>Continue</button>
+            <button type="button" class="fe-consent__ok" disabled><span>Continue</span><span class="fe-c2-dot" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 11 5M6 5h5v5"/></svg></span></button>
           </div>
         </footer>
       </div>`;
