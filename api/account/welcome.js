@@ -21,7 +21,7 @@ export const POST = handle(async (request) => {
   });
   if (!claimed?.length) return json({ ok: true, already: true });
 
-  await notify(user.id, 'account', 'Welcome to FLARE EDIT', 'Your account is ready and the Free plan is active. Upgrade any time from $7.99 a month.', '/editor.html');
+  await notify(user.id, 'account', 'Welcome to FLARE EDIT', 'Your account is ready and the Free plan is active. Upgrade any time from ₹99 / $1.49 a month.', '/editor.html');
   const r = await sendEmail({ to: profile.email || user.email, userId: user.id, kind: 'welcome', template: T.welcome({ name: profile.full_name }) });
   return json({ ok: true, email: r.status });
 });
