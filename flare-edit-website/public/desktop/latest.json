@@ -1,11 +1,11 @@
 {
-  "version": "1.0.15",
-  "notes": "New accounts get FLARE EDIT PLUS free for their first year.\nNew checkout: pick your plan and 1, 10, 20 or 48 months.\nClear PLUS, PRO and ULTRA badges on effects, transitions and filters.\nMore timeline tracks: PLUS 4, PRO 8, ULTRA unlimited video and audio tracks.",
-  "pub_date": "2026-12-10T16:04:58.174Z",
+  "version": "1.0.16",
+  "notes": "Editor polish: tidy Filter row, ▲▼ number steppers, double-click a title to edit its text, arrow keys move the selected clip, readable labels on thumbnails and the export screen.",
+  "pub_date": "2026-12-10T20:04:03.879Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUFlYXFHQXR1MkZ6clJ6bWpPQlZRZC83RStBdUxEbFhpZ2hQT3lBMUN2OFBWR2c5TS84ZVIyMWZ1UFB4VUhrN3lKYW9QSmRrMFo2SFVmVHRGV0JMTUFFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTE4NjM2CWZpbGU6RkxBUkUgRURJVF8xLjAuMTVfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4xNQpoM3MxSmdaRDN4SWJvREloeUsya2JtMjAyT1lEa2p6NDBabmNpYXk0R2NWa0lPSVdJQlAzY2RRMjc4VzE4N3dsRGMrZWNKSGp0eG1jcVdvRzVwa2ZBUT09Cg==",
-      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.15_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MU5La2NvRzhBdWxDVG1ZRlI2ZzlXTEdLaXlsNW9YVTZ0QjluSEcvTHdGdXJVQkg2N2pWdFBUV2tXKzJsT2V4Z1hHQWwvektTN1B0Y25FRlJUUjVFRVFJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTMyOTc0CWZpbGU6RkxBUkUgRURJVF8xLjAuMTZfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4xNgpBZ1lpVGFTV211NGFpU0JBRUJYRmkrQVlXbmNmaWh2RGJ4WkJjazdoS2NIbXBrTklTUlROa2dwMEdIeDlNWm1IU0gzTk1Na0ZnVkFncWdFOFhrRVpEdz09Cg==",
+      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.16_x64-setup.exe"
     }
   }
 }
