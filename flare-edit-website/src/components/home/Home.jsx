@@ -22,7 +22,7 @@ import './home.css';
 // Free-licence Unsplash photos (unsplash.com/license), hotlinked for the localhost preview.
 const UNS = (id, w = 2400) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
 const IMG = {
-  look: UNS('1758922769578-68c5ba000d87', 1400), // sprinter on the track at sunrise
+  look: UNS('1695808403939-39e7f6dd3e00', 1400), // cyclist at golden hour (panning shot)
   ctaOne: UNS('1522778119026-d647f0596c20', 2000), // football stadium and pitch
   ctaTwo: UNS('1521737604893-d14cc237f11d', 2000), // creative team at work
   tabColour: UNS('1534180477871-5d6cc81f3920', 1200), // portrait in warm light
