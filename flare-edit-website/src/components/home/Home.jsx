@@ -265,7 +265,7 @@ function Nav() {
 
 /* -------------------------------------------------------------------- hero */
 
-/* The curved row of cards under the hero headline: what people make with FLARE EDIT. */
+/* The curved, endlessly looping row of cards under the hero headline. */
 const ARCI = (id, crop = 'faces,center') => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&crop=${crop}&w=640&h=720&q=80`;
 const ARC = [
   [ARCI('1787186588733-26bdc466b4bb', 'faces'), 'Music videos'], // man with headphones under a blue sky
@@ -273,16 +273,95 @@ const ARC = [
   [ARCI('1513569143478-b38b2c0ef97f'), 'Slow motion'], // surfer on a wave at an orange sunset
   [ARCI('1599501887769-a945a7e4fece'), 'Action shots'], // skateboarder mid-jump under a blue sky
   [ARCI('1587050265310-1a2d98ccce5f'), 'Cinema cameras'], // videographer with a cinema camera
+  [ARCI('1724157578095-7753db2752cf'), 'Tech reviews'], // man in a VR headset against a blue sky
+  [ARCI('1464375117522-1311d6a5b81f'), 'Live concerts'], // guitarist on stage
+  [ARCI('1586300984661-2b9da5de557d'), 'Skate edits'], // skater holding his board under a cloudy sky
+  [ARCI('1689082511794-8145fb959503'), 'Portraits'], // young man under a blue sky
+  [ARCI('1614660762109-bb0157fcbd7d'), 'Sports'], // runner among orange autumn trees
 ];
+
+/**
+ * Concave carousel: the cards glide right-to-left forever. Each card's size and angle come from
+ * where it is: smallest and flat in the middle, larger and turned towards the centre at the edges,
+ * so the row always looks like the inside of a curved wall. Pauses on hover; still for reduced motion.
+ */
+function Arc() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const ul = ref.current;
+    if (!ul) return undefined;
+    const cards = [...ul.children];
+    const n = cards.length;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let off = 0;
+    let last = performance.now();
+    let raf = 0;
+    let paused = false;
+    const frame = (now) => {
+      const dt = Math.min(64, now - last);
+      last = now;
+      const W = ul.clientWidth;
+      const step = cards[0].offsetWidth * 1.29; // distance between card centres, in "loop" space
+      const total = step * n;
+      if (!paused && !still) off = (off + dt * W * 0.000045) % total;
+      for (let i = 0; i < n; i++) {
+        let x = (((i * step - off) % total) + total) % total; // 0 … total
+        x -= total / 2; // centred
+        const u = x / (W / 2); // −1 … 1 across the frame
+        const t = Math.min(Math.abs(u), 1.4);
+        const X = Math.sign(u) * (W / 2) * t * (0.92 + 0.1 * t); // spread a little towards the edges
+        const sx = 1 + 0.32 * t * t;
+        const sy = 1 + 0.66 * t * t;
+        const a = -Math.sign(u) * Math.min(t, 1.2) * 22;
+        const c = cards[i];
+        c.style.transform = `translate(-50%, -50%) translateX(${X.toFixed(1)}px) perspective(900px) rotateY(${a.toFixed(2)}deg) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+        c.style.zIndex = String(Math.round(t * 10));
+        c.style.visibility = t > 1.35 ? 'hidden' : 'visible';
+      }
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+    const stop = () => (paused = true);
+    const go = () => (paused = false);
+    ul.addEventListener('mouseenter', stop);
+    ul.addEventListener('mouseleave', go);
+    return () => {
+      cancelAnimationFrame(raf);
+      ul.removeEventListener('mouseenter', stop);
+      ul.removeEventListener('mouseleave', go);
+    };
+  }, []);
+  return (
+    <ul className="fh-arc" ref={ref} aria-label="Made with FLARE EDIT" data-in style={{ '--d': '220ms' }}>
+      {ARC.map(([src, label]) => (
+        <li key={label} className="fh-arc__card">
+          <img src={src} alt={label} loading="lazy" decoding="async" />
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 function Hero() {
   const enter = useEnter();
+  const promo = usePromotion();
   return (
     <section className="fh-hero" id="top" aria-labelledby="fh-hero-title">
       <div className="fh-hero__frame">
         <img className="fh-hero__sky" src={IMG.sky} alt="" aria-hidden="true" />
         <div className="fh-hero__copy">
-          <h1 id="fh-hero-title" data-in>
+          <button type="button" className="fh-badge" data-in onClick={() => go('pricing')}>
+            {promo ? (
+              <>
+                V2 – Free for 1 Year <b>PLUS free until {promoDate(promo.ends_at)}</b>
+              </>
+            ) : (
+              <>
+                Cinematic editing, made simple <b>Free forever plan</b>
+              </>
+            )}
+          </button>
+          <h1 id="fh-hero-title" data-in style={{ '--d': '60ms' }}>
             Turn Raw Clips Into
             <br />
             Stunning Videos Instantly.
@@ -299,13 +378,7 @@ function Hero() {
             <SecondAction />
           </div>
         </div>
-        <ul className="fh-arc" aria-label="Made with FLARE EDIT">
-          {ARC.map(([src, label], i) => (
-            <li key={label} className={`fh-arc__card fh-arc__card--${Math.abs(i - 2)}`} style={{ '--i': i - 2, '--d': `${200 + Math.abs(i - 2) * 90}ms` }} data-in>
-              <img src={src} alt={label} loading={i === 2 ? 'eager' : 'lazy'} />
-            </li>
-          ))}
-        </ul>
+        <Arc />
         <div className="fh-hero__mist" aria-hidden="true" />
       </div>
     </section>

@@ -2083,44 +2083,36 @@ html:has(body.fh-body) {
   color: rgba(255, 255, 255, 0.9);
 }
 
-/* Concave wall of five cards: the centre card is the smallest and furthest away; each card out
-   is larger and turned towards the centre, so its outer edge is taller than its inner edge. */
+/* Concave looping carousel (positions, sizes and angles are set per frame by <Arc /> in Home.jsx) */
 .fh-arc {
   position: relative;
   z-index: 1;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 1.4%;
-  width: 104%;
-  margin: 40px 0 0 -2%;
-  padding: 0;
+  width: 100%;
+  height: 0;
+  padding: 0 0 26% 0;
+  margin: 34px 0 0;
   list-style: none;
 }
 .fh-arc__card {
-  --a: calc(var(--i) * -12deg);
-  position: relative;
-  flex: none;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 15.5%;
+  aspect-ratio: 1 / 1.03;
   border-radius: 10px;
   overflow: hidden;
   background: #cfe3fb;
   box-shadow: 0 24px 50px -26px rgba(0, 30, 90, 0.55);
-  transform: perspective(900px) rotateY(var(--a));
+  transform: translate(-50%, -50%);
+  will-change: transform;
 }
-.fh-arc__card--0 { width: 16%; aspect-ratio: 1 / 1.02; }
-.fh-arc__card--1 { width: 18.6%; aspect-ratio: 1 / 1.07; --a: calc(var(--i) * -16deg); }
-.fh-arc__card--2 { width: 20.5%; aspect-ratio: 1 / 1.26; --a: calc(var(--i) * -10deg); }
-.fh [data-in].fh-arc__card { transform: translateY(50px) perspective(900px) rotateY(var(--a)); }
-.fh [data-in][data-shown].fh-arc__card { transform: perspective(900px) rotateY(var(--a)); }
 .fh-arc__card img {
   display: block;
   width: 100%;
   height: 100% !important;
   max-width: none !important;
   object-fit: cover;
-  transition: transform 0.9s var(--ease);
 }
-.fh-arc__card:hover img { transform: scale(1.05); }
 
 /* White clouds over the bottom of the cards */
 .fh-hero__mist {
@@ -2208,4 +2200,8 @@ html:has(body.fh-body) {
     height: 64%;
     background: linear-gradient(180deg, rgba(10, 72, 190, 0.7) 0%, rgba(10, 72, 190, 0.5) 60%, rgba(10, 72, 190, 0) 100%);
   }
+}
+@media (max-width: 860px) {
+  .fh-arc { padding-bottom: 46%; margin-top: 26px; }
+  .fh-arc__card { width: 27%; border-radius: 8px; }
 }
