@@ -876,16 +876,16 @@ function ProfileName({ value, onSave }) {
 
   if (!editing)
     return (
-      <span className="ad-name">
-        <span className="ad-name__text">{value || 'Not set'}</span>
-        <button type="button" className="ad-textbtn" onClick={open} aria-label="Edit full name">
+      <span className="fed-name">
+        <span className="fed-name__text">{value || 'Not set'}</span>
+        <button type="button" className="fed-textbtn" onClick={open} aria-label="Edit full name">
           <span>Edit</span>
         </button>
       </span>
     );
   return (
-    <form className="ad-name-form" onSubmit={submit} noValidate>
-      <span className="ad-inline">
+    <form className="fed-name-form" onSubmit={submit} noValidate>
+      <span className="fed-inline">
         <input
           value={draft}
           onChange={(e) => {
@@ -899,18 +899,18 @@ function ProfileName({ value, onSave }) {
           disabled={saving}
           aria-label="Full name"
           aria-invalid={!!error}
-          aria-describedby={error ? 'ad-name-err' : undefined}
+          aria-describedby={error ? 'fed-name-err' : undefined}
           placeholder="Your full name"
         />
-        <button type="submit" className="lp-btn lp-btn--accent ad-btn-xs" disabled={saving}>
+        <button type="submit" className="lp-btn lp-btn--accent fed-btn-xs" disabled={saving}>
           <span>{saving ? 'Saving…' : 'Save'}</span>
         </button>
-        <button type="button" className="lp-btn lp-btn--dark ad-btn-xs" onClick={cancel} disabled={saving}>
+        <button type="button" className="lp-btn lp-btn--dark fed-btn-xs" onClick={cancel} disabled={saving}>
           <span>Cancel</span>
         </button>
       </span>
       {error && (
-        <span id="ad-name-err" className="ad-name-form__err" role="alert">
+        <span id="fed-name-err" className="fed-name-form__err" role="alert">
           {error}
         </span>
       )}
@@ -934,7 +934,7 @@ class DashboardBoundary extends Component {
     if (!this.state.failed) return this.props.children;
     return (
       <div className="acc-dash acc-dash--loading">
-        <div className="ad-crash" role="alert">
+        <div className="fed-crash" role="alert">
           <b>Something went wrong showing your dashboard.</b>
           <span>Your account and data are safe.</span>
           <button type="button" className="lp-btn lp-btn--accent lp-btn--sm" onClick={() => location.reload()}>
@@ -956,21 +956,21 @@ function ProjectsCard({ userId, version }) {
   }, [userId]);
   const open = (id) => `/editor.html?v=${version === 'lionz' ? 'free' : version}&project=${encodeURIComponent(id)}`;
   return (
-    <section className="ad-card ad-projects" aria-labelledby="ad-prj-h">
-      <div className="ad-cardhead">
-        <h2 id="ad-prj-h">Your projects</h2>
+    <section className="fed-card fed-projects" aria-labelledby="fed-prj-h">
+      <div className="fed-cardhead">
+        <h2 id="fed-prj-h">Your projects</h2>
         <a className="lp-btn lp-btn--accent lp-btn--sm" href={`/editor.html?v=${version === 'lionz' ? 'free' : version}&new=1`}>
           + New project
         </a>
       </div>
       {list === null ? (
-        <p className="ad-empty">Loading…</p>
+        <p className="fed-empty">Loading…</p>
       ) : list.length ? (
-        <ul className="ad-prj">
+        <ul className="fed-prj">
           {list.slice(0, 8).map((p) => (
             <li key={p.id}>
               <a href={open(p.id)} title={`Continue “${p.name}”`}>
-                <span className="ad-prj__thumb">
+                <span className="fed-prj__thumb">
                   {p.thumb ? <img src={p.thumb} alt="" /> : null}
                   <em>{fmtDur(p.duration)}</em>
                 </span>
@@ -983,7 +983,7 @@ function ProjectsCard({ userId, version }) {
           ))}
         </ul>
       ) : (
-        <p className="ad-empty">Projects you edit in FLARE EDIT are saved automatically on this device and show up here.</p>
+        <p className="fed-empty">Projects you edit in FLARE EDIT are saved automatically on this device and show up here.</p>
       )}
     </section>
   );
@@ -1213,8 +1213,8 @@ export function Dashboard({ session, demo }) {
   const totalPaid = Object.entries(totalsBy).map(([c, v]) => fmtMoney(v, c)).join(' + ') || fmtUSD(0).replace('Free', '$0');
   const priceAt = (p) => perMonthIn(p.id, 'm1', cur); // regular 1-month price
   const periodToggle = (
-    <div className="ad-toggles">
-      <div className="prc-period ad-period" role="tablist" aria-label="Payment currency">
+    <div className="fed-toggles">
+      <div className="prc-period fed-period" role="tablist" aria-label="Payment currency">
         {['USD', 'INR'].map((k) => (
           <button key={k} type="button" role="tab" aria-selected={cur === k} className={cur === k ? 'is-on' : ''} onClick={() => setCur(k)} title={PAY_METHODS[k]}>
             {k === 'USD' ? 'USD $' : 'INR ₹'}
@@ -1242,16 +1242,16 @@ export function Dashboard({ session, demo }) {
 
   /* ---------- shared pieces (plain JSX, not components, so inputs keep focus) ---------- */
   const planCard = (
-    <section className="ad-card ad-plan" aria-labelledby="ad-plan-h">
-      <div className="ad-plan__head">
-        <span className="ad-eyebrow">Current plan</span>
-        <span className="ad-chip ad-chip--ok">Active</span>
+    <section className="fed-card fed-plan" aria-labelledby="fed-plan-h">
+      <div className="fed-plan__head">
+        <span className="fed-eyebrow">Current plan</span>
+        <span className="fed-chip fed-chip--ok">Active</span>
       </div>
-      <h2 id="ad-plan-h" className="ad-plan__name">
+      <h2 id="fed-plan-h" className="fed-plan__name">
         {current.name}
       </h2>
-      <p className="ad-plan__ed">{current.edition}</p>
-      <dl className="ad-facts">
+      <p className="fed-plan__ed">{current.edition}</p>
+      <dl className="fed-facts">
         <div>
           <dt>Price</dt>
           <dd>{promo ? `Free until ${fmtDate(promo.ends_at)}` : permanent ? 'Permanent access' : paid ? `From ${fmtIn(perMonthIn(current.id, BEST_PERIOD, cur), cur)} / month (48 months) · ${fmtIn(perMonthIn(current.id, 'm1', cur), cur)} for 1 month` : 'Free forever'}</dd>
@@ -1266,7 +1266,7 @@ export function Dashboard({ session, demo }) {
         </div>
       </dl>
       {validity && (
-        <div className="ad-validity">
+        <div className="fed-validity">
           <div>
             <span>
               <b>{validity.days}</b> {validity.days === 1 ? 'day' : 'days'} left
@@ -1278,7 +1278,7 @@ export function Dashboard({ session, demo }) {
           </i>
         </div>
       )}
-      <div className="ad-actions">
+      <div className="fed-actions">
         <a className="lp-btn lp-btn--accent lp-btn--sm" href={`/editor.html?v=${current.id}`} aria-label={`Enter Studio — open the ${current.name} editor`}>
           ENTER STUDIO
           <Svg d={I.arrow} size={14} />
@@ -1301,12 +1301,12 @@ export function Dashboard({ session, demo }) {
   );
 
   const profileRows = (
-    <dl className="ad-kv">
+    <dl className="fed-kv">
       <div>
         <dt>Email</dt>
         <dd>
-          <span className="ad-trunc">{acc.email}</span>
-          {verified ? <span className="ad-chip ad-chip--ok">Verified</span> : <span className="ad-chip ad-chip--warn">Unverified</span>}
+          <span className="fed-trunc">{acc.email}</span>
+          {verified ? <span className="fed-chip fed-chip--ok">Verified</span> : <span className="fed-chip fed-chip--warn">Unverified</span>}
         </dd>
       </div>
       <div>
@@ -1321,7 +1321,7 @@ export function Dashboard({ session, demo }) {
   );
 
   const notesList = notes.length ? (
-    <ul className="ad-notes">
+    <ul className="fed-notes">
       {notes.map((n) => (
         <li key={n.id} className={reads.has(n.id) ? '' : 'is-unread'}>
           <a
@@ -1331,36 +1331,36 @@ export function Dashboard({ session, demo }) {
               if (!n.link || n.link.startsWith('/account.html') || n.link.startsWith('#')) e.preventDefault();
             }}
           >
-            <span className="ad-notes__kind">{n.user_id ? n.kind : n.kind === 'feature' ? 'New feature' : 'Announcement'}</span>
+            <span className="fed-notes__kind">{n.user_id ? n.kind : n.kind === 'feature' ? 'New feature' : 'Announcement'}</span>
             <b>{n.title}</b>
-            {n.body && <span className="ad-notes__body">{n.body}</span>}
+            {n.body && <span className="fed-notes__body">{n.body}</span>}
             <time dateTime={n.created_at}>{fmtDateTime(n.created_at)}</time>
           </a>
         </li>
       ))}
     </ul>
   ) : (
-    <p className="ad-empty">You’re all caught up.</p>
+    <p className="fed-empty">You’re all caught up.</p>
   );
 
   /* ---------- pages ---------- */
   const overview = (
     <>
-      <div className="ad-grid">
+      <div className="fed-grid">
         {planCard}
-        <section className="ad-card ad-me" aria-labelledby="ad-me-h">
-          <span className="ad-eyebrow" id="ad-me-h">
+        <section className="fed-card fed-me" aria-labelledby="fed-me-h">
+          <span className="fed-eyebrow" id="fed-me-h">
             Account
           </span>
-          <div className="ad-id">
-            <span className="ad-avatar ad-avatar--lg">{acc.avatar_url ? <img src={acc.avatar_url} alt="" referrerPolicy="no-referrer" /> : initial}</span>
+          <div className="fed-id">
+            <span className="fed-avatar fed-avatar--lg">{acc.avatar_url ? <img src={acc.avatar_url} alt="" referrerPolicy="no-referrer" /> : initial}</span>
             <span>
               <b>{displayName}</b>
               <small>{short(current)} plan</small>
             </span>
           </div>
           {profileRows}
-          <button className="ad-textbtn" onClick={() => setTab('settings')}>
+          <button className="fed-textbtn" onClick={() => setTab('settings')}>
             Manage settings <Svg d={I.arrow} size={13} />
           </button>
         </section>
@@ -1368,29 +1368,29 @@ export function Dashboard({ session, demo }) {
 
       <ProjectsCard userId={session.user.id} version={current.id} />
 
-      <section className="ad-card" aria-labelledby="ad-act-h">
-        <div className="ad-cardhead">
-          <h2 id="ad-act-h">Recent activity</h2>
+      <section className="fed-card" aria-labelledby="fed-act-h">
+        <div className="fed-cardhead">
+          <h2 id="fed-act-h">Recent activity</h2>
         </div>
         {recent.length ? (
-          <ul className="ad-list">
+          <ul className="fed-list">
             {recent.map((r) => (
               <li key={r.id}>
                 <button onClick={r.go}>
-                  <span className="ad-ico">
+                  <span className="fed-ico">
                     <Svg d={r.icon} size={15} />
                   </span>
-                  <span className="ad-list__txt">
+                  <span className="fed-list__txt">
                     <b>{r.title}</b>
                     <small>{fmtDateTime(r.at)}</small>
                   </span>
-                  {r.meta && <span className={`ad-list__meta ${r.meta === 'New' ? 'is-new' : ''}`}>{r.meta}</span>}
+                  {r.meta && <span className={`fed-list__meta ${r.meta === 'New' ? 'is-new' : ''}`}>{r.meta}</span>}
                 </button>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="ad-empty">Your payments and account updates will appear here.</p>
+          <p className="fed-empty">Your payments and account updates will appear here.</p>
         )}
       </section>
     </>
@@ -1399,10 +1399,10 @@ export function Dashboard({ session, demo }) {
   const subscription = (
     <>
       {planCard}
-      <section className="ad-card ad-pricing" aria-labelledby="ad-up-h">
-        <header className="ad-pricing__head">
+      <section className="fed-card fed-pricing" aria-labelledby="fed-up-h">
+        <header className="fed-pricing__head">
           <div>
-            <h2 id="ad-up-h">{permanent ? 'Your plans' : upgrades.length ? 'Upgrade your plan' : 'Plans & renewal'}</h2>
+            <h2 id="fed-up-h">{permanent ? 'Your plans' : upgrades.length ? 'Upgrade your plan' : 'Plans & renewal'}</h2>
             <p>
               Choose 1, 10, 20 or 48 months at checkout — paid once, never auto-renewed. Monthly prices below are for 48 months. PLUS and PRO include 1 extra year free ·{' '}
               {cur === 'INR' ? 'charged in INR (incl. GST)' : 'charged in USD'} via {PAY_METHODS[cur]} · renewing adds the time to what you have left.
@@ -1411,43 +1411,43 @@ export function Dashboard({ session, demo }) {
           {periodToggle}
         </header>
 
-        <ul className="ad-tiers">
+        <ul className="fed-tiers">
           {PLANS.map((p) => {
             const isCurrent = p.id === current.id;
             const isUp = !permanent && p.tier > current.tier && p.usd > 0;
             const price = priceAt(p);
             return (
               <li key={p.id} className={`${isCurrent ? 'is-current' : ''} ${p.id === 'ultra' ? 'is-top' : ''}`}>
-                <span className="ad-plans__meter" aria-hidden="true">
+                <span className="fed-plans__meter" aria-hidden="true">
                   {[1, 2, 3, 4].map((t) => (
                     <i key={t} className={t <= p.tier ? 'is-on' : ''} />
                   ))}
                 </span>
-                <span className="ad-tiers__name">
+                <span className="fed-tiers__name">
                   <b>{p.name}</b>
                   <small>{p.edition}</small>
                 </span>
-                <span className="ad-tiers__price">
+                <span className="fed-tiers__price">
                   {promo && p.usd && p.tier <= current.tier ? (
                     <>
                       <b>
-                        <s className="ad-was">{fmtIn(price, cur)}</s>
+                        <s className="fed-was">{fmtIn(price, cur)}</s>
                         {cur === 'INR' ? '₹0' : '$0'}
                       </b>
                       <small>Free until {fmtDate(promo.ends_at)}</small>
-                      <small className="ad-tiers__alt">V2 – Free for 1 Year</small>
+                      <small className="fed-tiers__alt">V2 – Free for 1 Year</small>
                     </>
                   ) : p.usd ? (
                     <>
                       <b>
-                        <s className="ad-was">{fmtIn(perMonthIn(p.id, 'm1', cur), cur)}</s>
+                        <s className="fed-was">{fmtIn(perMonthIn(p.id, 'm1', cur), cur)}</s>
                         {fmtIn(perMonthIn(p.id, BEST_PERIOD, cur), cur)}
                         <small> / month</small>
                       </b>
                       <small>
                         48 months · {fmtIn(priceIn(p.id, BEST_PERIOD, cur), cur)} once · save {dealIn(p.id, BEST_PERIOD, cur)?.pct}%
                       </small>
-                      <small className="ad-tiers__alt">{BONUS_DAYS[p.id] ? '+1 year free · ' : ''}or 1 month for {fmtIn(perMonthIn(p.id, 'm1', cur), cur)}</small>
+                      <small className="fed-tiers__alt">{BONUS_DAYS[p.id] ? '+1 year free · ' : ''}or 1 month for {fmtIn(perMonthIn(p.id, 'm1', cur), cur)}</small>
                     </>
                   ) : (
                     <>
@@ -1456,15 +1456,15 @@ export function Dashboard({ session, demo }) {
                     </>
                   )}
                 </span>
-                <span className="ad-tiers__act">
+                <span className="fed-tiers__act">
                   {isCurrent ? (
-                    <span className="ad-chip ad-chip--ok">{promo ? 'Free · Current' : 'Current'}</span>
+                    <span className="fed-chip fed-chip--ok">{promo ? 'Free · Current' : 'Current'}</span>
                   ) : isUp ? (
                     <button className="lp-btn lp-btn--accent lp-btn--sm" disabled={!!busy || !verified} onClick={() => buy(p.id, period, cur)}>
                       {busy === p.id ? 'Opening…' : 'Upgrade'}
                     </button>
                   ) : (
-                    <span className="ad-chip">Included</span>
+                    <span className="fed-chip">Included</span>
                   )}
                 </span>
               </li>
@@ -1472,13 +1472,13 @@ export function Dashboard({ session, demo }) {
           })}
         </ul>
 
-        <form className="ad-coupon" onSubmit={applyCode}>
-          <label htmlFor="ad-coupon-code">
+        <form className="fed-coupon" onSubmit={applyCode}>
+          <label htmlFor="fed-coupon-code">
             <b>Have an access code?</b>
             <span>Access codes unlock FLARE EDIT ULTRA. Discount codes are entered at checkout.</span>
           </label>
           <div>
-            <input id="ad-coupon-code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Enter coupon code" autoComplete="off" spellCheck={false} />
+            <input id="fed-coupon-code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Enter coupon code" autoComplete="off" spellCheck={false} />
             <button className="lp-btn lp-btn--dark lp-btn--sm" disabled={busy === 'coupon' || !code.trim() || !verified}>
               {busy === 'coupon' ? 'Checking…' : 'Apply'}
             </button>
@@ -1489,16 +1489,16 @@ export function Dashboard({ session, demo }) {
   );
 
   const paymentsPage = (
-    <section className="ad-card" aria-labelledby="ad-pay-h">
-      <div className="ad-cardhead">
-        <h2 id="ad-pay-h">Payment history</h2>
+    <section className="fed-card" aria-labelledby="fed-pay-h">
+      <div className="fed-cardhead">
+        <h2 id="fed-pay-h">Payment history</h2>
         <p>
           {paidRows.length} successful · {totalPaid} total · secured by Razorpay
         </p>
       </div>
       {payments.length ? (
-        <div className="ad-table-wrap">
-          <table className="ad-table">
+        <div className="fed-table-wrap">
+          <table className="fed-table">
             <thead>
               <tr>
                 <th>Date</th>
@@ -1522,7 +1522,7 @@ export function Dashboard({ session, demo }) {
                   <td data-l="Status">
                     <StatusPill status={p.status} />
                   </td>
-                  <td data-l="Receipt" className="ad-mono" title={p.razorpay_payment_id || p.failure_reason || ''}>
+                  <td data-l="Receipt" className="fed-mono" title={p.razorpay_payment_id || p.failure_reason || ''}>
                     {p.receipt_no || (p.status === 'failed' ? p.failure_reason || '—' : '—')}
                   </td>
                 </tr>
@@ -1531,20 +1531,20 @@ export function Dashboard({ session, demo }) {
           </table>
         </div>
       ) : (
-        <p className="ad-empty">No payments yet. Upgrades and renewals will appear here with their receipts.</p>
+        <p className="fed-empty">No payments yet. Upgrades and renewals will appear here with their receipts.</p>
       )}
     </section>
   );
 
   const settings = (
-    <section className="ad-card ad-settings">
-      <div className="ad-set">
-        <div className="ad-set__label">
+    <section className="fed-card fed-settings">
+      <div className="fed-set">
+        <div className="fed-set__label">
           <h2>Profile</h2>
           <p>Your name and sign-in details.</p>
         </div>
-        <div className="ad-set__body">
-          <dl className="ad-kv">
+        <div className="fed-set__body">
+          <dl className="fed-kv">
             <div>
               <dt>Full name</dt>
               <dd>
@@ -1555,29 +1555,29 @@ export function Dashboard({ session, demo }) {
           {profileRows}
         </div>
       </div>
-      <div className="ad-set">
-        <div className="ad-set__label">
+      <div className="fed-set">
+        <div className="fed-set__label">
           <h2>Email preferences</h2>
           <p>Choose what we send to {acc.email}.</p>
         </div>
-        <div className="ad-set__body">
-          <div className="ad-pref">
+        <div className="fed-set__body">
+          <div className="fed-pref">
             <span>
               <b>Product updates</b>
               <small>New features and announcements. Receipts are always sent.</small>
             </span>
-            <button className={`ad-switch ${acc.email_updates ? 'is-on' : ''}`} role="switch" aria-checked={!!acc.email_updates} aria-label="Product updates by email" onClick={toggleUpdates}>
+            <button className={`fed-switch ${acc.email_updates ? 'is-on' : ''}`} role="switch" aria-checked={!!acc.email_updates} aria-label="Product updates by email" onClick={toggleUpdates}>
               <i />
             </button>
           </div>
         </div>
       </div>
-      <div className="ad-set">
-        <div className="ad-set__label">
+      <div className="fed-set">
+        <div className="fed-set__label">
           <h2>Security</h2>
           <p>Password and session.</p>
         </div>
-        <div className="ad-set__body ad-actions">
+        <div className="fed-set__body fed-actions">
           <button className="lp-btn lp-btn--dark lp-btn--sm" onClick={changePassword} disabled={busy === 'pw'}>
             {busy === 'pw' ? 'Sending link…' : 'Change password'}
           </button>
@@ -1597,32 +1597,32 @@ export function Dashboard({ session, demo }) {
   }[tab];
 
   return (
-    <div className="ad">
-      <header className="ad-nav">
-        <div className="ad-nav__bar">
-          <a className="ad-brand" href="/">
+    <div className="fed">
+      <header className="fed-nav">
+        <div className="fed-nav__bar">
+          <a className="fed-brand" href="/">
             <img className="fe-logo" src="/brand/flare-edit-icon-64.png" alt="" width="24" height="24" />
             FLARE EDIT
           </a>
-          <nav className="ad-tabs" aria-label="Account">
+          <nav className="fed-tabs" aria-label="Account">
             {TABS.map(([id, label]) => (
               <button key={id} className={tab === id ? 'is-on' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
                 {label}
               </button>
             ))}
           </nav>
-          <div className="ad-nav__end">
-            <div className="ad-bell" ref={bellRef}>
-              <button className={`ad-iconbtn ${bell ? 'is-on' : ''}`} onClick={() => setBell((b) => !b)} aria-haspopup="dialog" aria-expanded={bell} aria-label={`Notifications, ${unread.length} unread`}>
+          <div className="fed-nav__end">
+            <div className="fed-bell" ref={bellRef}>
+              <button className={`fed-iconbtn ${bell ? 'is-on' : ''}`} onClick={() => setBell((b) => !b)} aria-haspopup="dialog" aria-expanded={bell} aria-label={`Notifications, ${unread.length} unread`}>
                 <Svg d={I.bell} size={17} />
                 {unread.length > 0 && <b>{unread.length}</b>}
               </button>
               {bell && (
-                <div className="ad-pop" role="dialog" aria-label="Notifications">
-                  <div className="ad-pop__head">
+                <div className="fed-pop" role="dialog" aria-label="Notifications">
+                  <div className="fed-pop__head">
                     <b>Notifications</b>
                     {unread.length > 0 && (
-                      <button className="ad-textbtn" onClick={() => markRead(unread.map((n) => n.id))}>
+                      <button className="fed-textbtn" onClick={() => markRead(unread.map((n) => n.id))}>
                         Mark all read
                       </button>
                     )}
@@ -1631,18 +1631,18 @@ export function Dashboard({ session, demo }) {
                 </div>
               )}
             </div>
-            <a className="lp-btn lp-btn--accent ad-nav__cta" href={`/editor.html?v=${current.id}`} aria-label="Enter Studio — open the editor">
+            <a className="lp-btn lp-btn--accent fed-nav__cta" href={`/editor.html?v=${current.id}`} aria-label="Enter Studio — open the editor">
               ENTER STUDIO
             </a>
-            <button className="ad-avatar" onClick={() => setTab('settings')} aria-label="Settings" title={displayName}>
+            <button className="fed-avatar" onClick={() => setTab('settings')} aria-label="Settings" title={displayName}>
               {acc.avatar_url ? <img src={acc.avatar_url} alt="" referrerPolicy="no-referrer" /> : initial}
             </button>
           </div>
         </div>
       </header>
 
-      <main className="ad-main">
-        <header className="ad-head">
+      <main className="fed-main">
+        <header className="fed-head">
           <h1 className="lp-h2">
             {head[0]}
             <br />
@@ -1653,10 +1653,10 @@ export function Dashboard({ session, demo }) {
         {acc.promo && <Notice msg={{ kind: 'info', text: `V2 – Free for 1 Year: ${current.name} is free on your account until ${fmtDate(acc.promo.ends_at)}. We’ll remind you before it ends — nothing is ever charged automatically.` }} />}
         {acc.expired && <Notice msg={{ kind: 'warn', text: `Your ${PLAN_NAME[acc.paid_plan_id]} plan expired on ${fmtDate(acc.plan_expires_at)}. You’re on the Free plan — renew to get every feature back.` }} />}
         <Notice msg={flash} />
-        <div className="ad-page" key={tab}>
+        <div className="fed-page" key={tab}>
           {tab === 'overview' ? overview : tab === 'subscription' ? subscription : tab === 'payments' ? paymentsPage : settings}
         </div>
-        <footer className="ad-legal">
+        <footer className="fed-legal">
           <LegalLinks />
         </footer>
       </main>

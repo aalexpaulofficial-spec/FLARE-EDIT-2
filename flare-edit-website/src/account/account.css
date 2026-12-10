@@ -529,13 +529,13 @@ body {
   font-size: 12.5px;
 }
 .acc-foot--legal a,
-.ad-legal a,
+.fed-legal a,
 .acc-check a {
   color: inherit;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-.ad-legal {
+.fed-legal {
   margin: 36px 0 8px;
   padding-top: 18px;
   border-top: 1px solid rgba(255, 255, 255, 0.07);
@@ -543,7 +543,7 @@ body {
   line-height: 2;
   color: #8a8a8a;
 }
-.ad-legal a:hover,
+.fed-legal a:hover,
 .acc-foot--legal a:hover {
   color: #fff;
 }
