@@ -2060,7 +2060,7 @@ html:has(body.fh-body) {
   object-fit: cover;
   object-position: center 30%;
   transform: scaleX(-1);
-  filter: blur(3px) brightness(1.14) saturate(1.12);
+  filter: blur(1.5px) brightness(1.14) saturate(1.12);
   inset: -8px;
   width: calc(100% + 16px);
   height: calc(100% + 16px) !important;

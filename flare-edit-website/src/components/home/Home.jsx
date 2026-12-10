@@ -33,7 +33,7 @@ const IMG = {
   reframe: UNS('1714840961998-8d6c02ace00b', 1200), // tennis serve
   looks: UNS('1774289788730-dbfdc057b813', 800), // basketball players going up for a shot
   lowerThird: UNS('1517466787929-bc90951d0974', 1200), // footballer mid-kick
-  sky: UNS('1600804145194-c89e4d43f14f', 2400), // deep blue sky with big white clouds
+  sky: UNS('1419833173245-f59e1b93f9ee', 3000), // deep blue sky, sun rays behind big white clouds
   editor: '/hero/flare-edit-editor-v4.webp', // the current editor with its sample project
 };
 
