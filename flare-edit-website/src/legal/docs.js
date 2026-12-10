@@ -345,6 +345,7 @@ export const DOCS = [
       {
         h: 'Promotions',
         body: [
+          'PLUS free for the first year: every new FLARE EDIT account gets FLARE EDIT PLUS free for 365 days, starting when the email address is verified and the account first signs in. It is given once per account, needs no card and is never charged. When the year ends the account moves to FLARE EDIT (Free) unless a plan is bought; we remind you before it ends. The free year includes every PLUS editing tool but no AI generation credits.',
           'V2 – Free for 1 Year: accounts created before the 1 / 10 / 20 / 48-month pricing started in December 2026 keep FLARE EDIT PLUS free until 7 December 2027, with no payment and no card needed. Accounts created after that start on FLARE EDIT (Free). Accounts with PRO or ULTRA keep their own plan. The free PLUS includes every PLUS editing tool but no AI generation credits.',
           'The promotion ends automatically on 7 December 2027. We tell you in your dashboard and by email 30 days, 7 days and 1 day before it ends. Afterwards your account returns to FLARE EDIT (Free) unless you choose a paid plan; nothing is ever charged automatically and your projects are not affected.',
         ],

@@ -180,44 +180,29 @@ export default function Checkout({ session, demo = false }) {
       </div>
     );
 
+  const save = (p) => Math.round((1 - perMonthIn(plan, p, cur) / perMonthIn(plan, 'm1', cur)) * 100);
+  const word = (n) => (n === 1 ? 'month' : 'months');
+
   return (
-    <div className="co">
-      <Header />
+    <div className={`co co--${plan}`}>
+      <Header step={2} />
       <main className="co-main">
-        <h1 className="co-title">Your cart</h1>
+        <div className="co-intro">
+          <p className="co-eyebrow">Checkout</p>
+          <h1 className="co-title">
+            Build your <span>{PLAN_NAME[plan]}</span> plan
+          </h1>
+          <p className="co-lede">Pick a plan and how long you want it. One payment, no auto-renewal — {bonusDays ? 'plus 1 extra year free on top.' : 'every creative tool unlocked.'}</p>
+        </div>
+
         <div className="co-grid">
           {/* ------------------------------------------------------------ left */}
-          <section className="co-cart" aria-label="Your cart">
-            <div className="co-card">
-              <div className="co-card__head">
-                <div>
-                  <h2>{PLAN_NAME[plan]}</h2>
-                  <p>{v.edition}</p>
-                </div>
-                <div className="co-seg" role="tablist" aria-label="Plan">
-                  {PAID.map((p) => (
-                    <button key={p} type="button" role="tab" aria-selected={plan === p} className={plan === p ? 'is-on' : ''} onClick={() => setPlan(p)}>
-                      {p.toUpperCase()}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="co-row">
-                <label className="co-field">
-                  <span>Subscription period</span>
-                  <select value={period} onChange={(e) => setPeriod(e.target.value)}>
-                    {PERIODS.map((p) => {
-                      const off = Math.round((1 - perMonthIn(plan, p, cur) / perMonthIn(plan, 'm1', cur)) * 100);
-                      return (
-                        <option key={p} value={p}>
-                          {MONTHS[p]} {MONTHS[p] === 1 ? 'month' : 'months'}
-                          {off > 0 ? ` — save ${off}%` : ''}
-                        </option>
-                      );
-                    })}
-                  </select>
-                </label>
+          <section className="co-cart" aria-label="Your plan">
+            {/* 1 — plan */}
+            <div className="co-step">
+              <div className="co-step__head">
+                <span className="co-step__n">1</span>
+                <h2>Choose your plan</h2>
                 <div className="co-seg co-seg--cur" role="tablist" aria-label="Currency">
                   {['INR', 'USD'].map((c) => (
                     <button key={c} type="button" role="tab" aria-selected={cur === c} className={cur === c ? 'is-on' : ''} onClick={() => setCur(c)} title={PAY_METHODS[c]}>
@@ -226,48 +211,72 @@ export default function Checkout({ session, demo = false }) {
                   ))}
                 </div>
               </div>
-
-              <div className="co-price">
-                <div className="co-price__main">
-                  {t.periodOff > 0 && <s>{fmtIn(perMonthIn(plan, 'm1', cur), cur)}</s>}
-                  <strong>{fmtIn(perMonthIn(plan, period, cur), cur)}</strong>
-                  <span>/month</span>
-                  {t.periodOff > 0 && <em className="co-save">Save {Math.round((t.periodOff / t.regular) * 100)}%</em>}
-                </div>
-                <p>
-                  {fmtIn(t.base, cur)} billed once for {months} {months === 1 ? 'month' : 'months'}
-                  {cur === 'INR' ? ' (incl. 18% GST)' : ''}.
-                  {bonusDays ? (
-                    <>
-                      {' '}
-                      <b>+1 year free</b> on top — {months + 12} months of {v.suffix} in total.
-                    </>
-                  ) : null}
-                </p>
-                <p className="co-terms">
-                  Renewal: nothing renews automatically and no card is saved. When your plan is about to end we’ll remind you; if you choose to continue, you pay the
-                  price shown for the period you pick then (today {fmtIn(perMonthIn(plan, 'm1', cur), cur)}/month for 1 month, down to {fmtIn(best.base / 48, cur)}/month for 48 months).
-                </p>
+              <div className="co-plans" role="radiogroup" aria-label="Plan">
+                {PAID.map((p) => {
+                  const pv = VERSIONS.find((x) => x.id === p);
+                  return (
+                    <button key={p} type="button" role="radio" aria-checked={plan === p} className={`co-plan co-plan--${p} ${plan === p ? 'is-on' : ''}`} onClick={() => setPlan(p)}>
+                      <span className="co-plan__bar" aria-hidden="true" />
+                      <span className="co-plan__radio" aria-hidden="true">{plan === p && <Tick />}</span>
+                      <b>{p.toUpperCase()}</b>
+                      <small>{pv.edition}</small>
+                      <span className="co-plan__from">
+                        from <strong>{fmtIn(perMonthIn(p, BEST_PERIOD, cur), cur)}</strong>/mo
+                      </span>
+                      {BONUS_DAYS[p] ? <em className="co-plan__tag">+1 year free</em> : <em className="co-plan__tag co-plan__tag--ai">All AI tools</em>}
+                    </button>
+                  );
+                })}
               </div>
-
-              {period !== BEST_PERIOD && (
-                <div className="co-banner">
-                  <div>
-                    <b>Unlock the biggest savings</b>
-                    <span>
-                      48 months for {fmtIn(perMonthIn(plan, BEST_PERIOD, cur), cur)}/month — save {Math.round((1 - perMonthIn(plan, BEST_PERIOD, cur) / perMonthIn(plan, 'm1', cur)) * 100)}% on{' '}
-                      {v.suffix}.
-                    </span>
-                  </div>
-                  <button type="button" className="co-btn co-btn--light" onClick={() => setPeriod(BEST_PERIOD)}>
-                    Switch to 48 months
-                  </button>
-                </div>
-              )}
             </div>
 
-            <div className="co-card">
-              <h3 className="co-sub">Included in {PLAN_NAME[plan]}</h3>
+            {/* 2 — duration */}
+            <div className="co-step">
+              <div className="co-step__head">
+                <span className="co-step__n">2</span>
+                <h2>Choose how long</h2>
+                <span className="co-step__hint">Longer plans cost less per month</span>
+              </div>
+              <div className="co-periods" role="radiogroup" aria-label="Duration">
+                {PERIODS.map((p) => {
+                  const off = save(p);
+                  return (
+                    <button key={p} type="button" role="radio" aria-checked={period === p} className={`co-period ${period === p ? 'is-on' : ''}`} onClick={() => setPeriod(p)}>
+                      {p === BEST_PERIOD && <em className="co-period__best">Best value</em>}
+                      <span className="co-period__len">
+                        {MONTHS[p]} <small>{word(MONTHS[p])}</small>
+                      </span>
+                      <span className="co-period__pm">
+                        {fmtIn(perMonthIn(plan, p, cur), cur)}
+                        <small>/mo</small>
+                      </span>
+                      <span className="co-period__total">{fmtIn(priceIn(plan, p, cur), cur)} once</span>
+                      <span className={`co-period__save ${off > 0 ? '' : 'is-none'}`}>{off > 0 ? `Save ${off}%` : 'Regular price'}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              {period !== BEST_PERIOD && (
+                <button type="button" className="co-nudge" onClick={() => setPeriod(BEST_PERIOD)}>
+                  <span>
+                    <b>Tip:</b> 48 months is {fmtIn(perMonthIn(plan, BEST_PERIOD, cur), cur)}/month — save {save(BEST_PERIOD)}% on {v.suffix}.
+                  </span>
+                  <span className="co-nudge__go">Switch →</span>
+                </button>
+              )}
+              <p className="co-terms">
+                Nothing renews automatically and no card is saved. Before your plan ends we remind you; if you continue, you pay the price shown then for the period you pick.
+              </p>
+            </div>
+
+            {/* 3 — included */}
+            <div className="co-step co-step--soft">
+              <div className="co-step__head">
+                <span className="co-step__n">
+                  <Tick />
+                </span>
+                <h2>Included in {PLAN_NAME[plan]}</h2>
+              </div>
               <ul className="co-benefits">
                 {v.features.map((f) => (
                   <li key={f}>
@@ -277,7 +286,7 @@ export default function Checkout({ session, demo = false }) {
                 ))}
               </ul>
               <p className="co-small">
-                {v.includes}. AI generation credits ({AI_CREDITS[plan]} a month) run during the paid {months} {months === 1 ? 'month' : 'months'}
+                {v.includes}. AI generation credits ({AI_CREDITS[plan]} a month) run during the paid {months} {word(months)}
                 {bonusDays ? '; the free extra year includes every editing tool and on-device AI tool' : ''}. Your footage always stays on your device.
               </p>
             </div>
@@ -285,14 +294,22 @@ export default function Checkout({ session, demo = false }) {
 
           {/* ----------------------------------------------------------- right */}
           <aside className="co-sum" aria-label="Order summary">
-            <div className="co-card co-card--sum">
-              <h2>Order summary</h2>
+            <div className="co-ticket">
+              <div className="co-ticket__top">
+                <span className="co-ticket__label">Order summary</span>
+                <h2>{PLAN_NAME[plan]}</h2>
+                <p>
+                  {months} {word(months)}
+                  {bonusDays ? ' + 1 year free' : ''} · {cur === 'INR' ? 'Indian rupees' : 'US dollars'}
+                </p>
+              </div>
+
               <dl className="co-lines">
                 <div>
                   <dt>
-                    {PLAN_NAME[plan]}
+                    Regular price
                     <small>
-                      {months} {months === 1 ? 'month' : 'months'} · {fmtIn(perMonthIn(plan, 'm1', cur), cur)}/month regular
+                      {months} × {fmtIn(perMonthIn(plan, 'm1', cur), cur)}
                     </small>
                   </dt>
                   <dd>{fmtIn(t.regular, cur)}</dd>
@@ -306,7 +323,7 @@ export default function Checkout({ session, demo = false }) {
                 {coupon && (
                   <div className="is-off">
                     <dt>
-                      Coupon {coupon.code.toUpperCase()} <small>{coupon.percentOff}% off</small>
+                      Code {coupon.code.toUpperCase()} <small>{coupon.percentOff}% off</small>
                     </dt>
                     <dd>−{fmtIn(t.couponOff, cur)}</dd>
                   </div>
@@ -320,13 +337,25 @@ export default function Checkout({ session, demo = false }) {
                   </div>
                 )}
                 <div className="co-lines__tax">
-                  <dt>{cur === 'INR' ? 'GST (18%, included)' : 'Taxes'}</dt>
-                  <dd>{cur === 'INR' ? fmtIn(t.tax, cur) : 'None (export of service)'}</dd>
+                  <dt>{cur === 'INR' ? 'GST 18% (included)' : 'Taxes'}</dt>
+                  <dd>{cur === 'INR' ? fmtIn(t.tax, cur) : 'None'}</dd>
                 </div>
               </dl>
 
+              <div className="co-ticket__cut" aria-hidden="true" />
+
+              <div className="co-total">
+                <span>Total to pay</span>
+                <strong>{fmtIn(payable, cur)}</strong>
+              </div>
+              {t.saved > 0 && (
+                <p className="co-saved">
+                  You save <b>{fmtIn(t.saved, cur)}</b> ({t.pct}%){bonusDays ? ' + 1 year free' : ''}
+                </p>
+              )}
+
               <form className="co-coupon" onSubmit={applyCode}>
-                <label htmlFor="co-code">Have a coupon code?</label>
+                <label htmlFor="co-code">Discount code</label>
                 <div>
                   <input id="co-code" value={codeInput} onChange={(e) => setCodeInput(e.target.value)} placeholder="Enter code" autoComplete="off" spellCheck={false} />
                   {coupon ? (
@@ -342,20 +371,6 @@ export default function Checkout({ session, demo = false }) {
                 {couponMsg && <p className={`co-msg co-msg--${couponMsg.kind}`}>{couponMsg.text}</p>}
               </form>
 
-              {t.saved > 0 && (
-                <p className="co-saved">
-                  You save <b>{fmtIn(t.saved, cur)}</b> ({t.pct}%){bonusDays ? ' + 1 year free' : ''}
-                </p>
-              )}
-              <div className="co-total">
-                <span>Total to pay</span>
-                <strong>{fmtIn(payable, cur)}</strong>
-              </div>
-              <p className="co-small">
-                Access until <b>{fmtDate(accessUntil)}</b>
-                {bonusDays ? <> (paid months until {fmtDate(paidUntil)}, then 1 year free)</> : null}. If you already have time on this plan, the new time is added on top.
-              </p>
-
               {!verified && <p className="co-msg co-msg--error">Please verify your email address first — check your inbox (and the spam folder).</p>}
               {blocked && <p className="co-msg co-msg--error">{blocked}</p>}
               {!blocked && lower && <p className="co-msg co-msg--error">You already have a higher plan — it includes everything in {PLAN_NAME[plan]}.</p>}
@@ -363,11 +378,21 @@ export default function Checkout({ session, demo = false }) {
 
               <button type="button" className="co-btn co-btn--grad co-btn--block" disabled={paying || !verified || !!blocked || lower} onClick={pay}>
                 <Lock />
-                {paying ? 'Opening secure payment…' : isDesktop() ? 'Continue to payment in your browser' : 'Continue to payment'}
+                {paying ? 'Opening secure payment…' : isDesktop() ? `Pay ${fmtIn(payable, cur)} in your browser` : `Pay ${fmtIn(payable, cur)}`}
               </button>
-              <p className="co-small co-small--center">
-                Secure payment by Razorpay · {PAY_METHODS[cur]} · one payment, never auto-renewed
-                <br />
+
+              <ul className="co-facts">
+                <li>
+                  <Tick /> Access until <b>{fmtDate(accessUntil)}</b>
+                </li>
+                <li>
+                  <Tick /> One payment — never auto-renewed
+                </li>
+                <li>
+                  <Tick /> Secured by Razorpay · {PAY_METHODS[cur]}
+                </li>
+              </ul>
+              <p className="co-legal">
                 <LegalLink slug="billing">Billing Policy</LegalLink> · <LegalLink slug="refunds">Refund Policy</LegalLink> · <LegalLink slug="terms">Terms</LegalLink>
               </p>
             </div>
@@ -378,13 +403,24 @@ export default function Checkout({ session, demo = false }) {
   );
 }
 
-function Header() {
+function Header({ step = 0 }) {
+  const steps = ['Plan', 'Duration', 'Payment'];
   return (
     <header className="co-head">
       <a className="co-brand" href="/">
         <img src="/brand/flare-edit-icon-180.png" alt="" width="28" height="28" />
         <span>FLARE EDIT</span>
       </a>
+      {step > 0 && (
+        <ol className="co-steps" aria-label="Checkout steps">
+          {steps.map((x, i) => (
+            <li key={x} className={i < step ? 'is-done' : i === step ? 'is-on' : ''}>
+              <span>{i + 1}</span>
+              {x}
+            </li>
+          ))}
+        </ol>
+      )}
       <span className="co-secure">
         <Lock /> Secure checkout
       </span>

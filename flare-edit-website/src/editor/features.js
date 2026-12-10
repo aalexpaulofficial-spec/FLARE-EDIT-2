@@ -62,7 +62,10 @@ export const FEATURE_LABEL = {
   ai: 'AI creative tools',
 };
 
-/** Max video layers per edition (PRO unlocks multi-layer compositing). */
-export const MAX_VIDEO_TRACKS = { 1: 4, 2: 4, 3: 8, 4: 8 };
+/** Max video / audio tracks on the timeline per edition: FREE 2, PLUS 4, PRO 8, ULTRA unlimited. */
+export const MAX_VIDEO_TRACKS = { 1: 2, 2: 4, 3: 8, 4: Infinity };
+export const MAX_AUDIO_TRACKS = { 1: 2, 2: 4, 3: 8, 4: Infinity };
+/** Track limit for a kind ('video' | 'audio'; titles are not limited) on a tier. */
+export const trackLimit = (kind, t) => (kind === 'video' ? MAX_VIDEO_TRACKS : kind === 'audio' ? MAX_AUDIO_TRACKS : null)?.[t] ?? Infinity;
 
 export const canUse = (tier, feature) => tier >= (FEATURE_TIER[feature] ?? 1);

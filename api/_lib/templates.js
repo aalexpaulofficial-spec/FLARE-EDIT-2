@@ -82,17 +82,21 @@ const b = (s) => `<b style="${W}">${esc(s)}</b>`;
 const link = (href, label) => `<a href="${esc(href)}" style="color:#006adc;text-decoration:none">${esc(label)}</a>`;
 const small = (t) => `<span style="font-size:13px;color:#6c7783">${t}</span>`;
 
-export function welcome({ name }) {
+export function welcome({ name, freeYearUntil = null }) {
   const site = siteUrl();
+  const gift = freeYearUntil
+    ? `Your gift: ${b('FLARE EDIT PLUS is free for your first year')} — every PLUS feature is unlocked until ${b(date(freeYearUntil))}. No card, nothing to pay, and nothing is ever charged automatically.`
+    : '';
   return {
-    subject: 'Welcome to FLARE EDIT — your studio is ready',
-    text: `Hi ${name || 'there'},\n\nWelcome to FLARE EDIT by FLAMESONE. Your account is ready.\nOpen the editor: ${site}/editor.html\nYour dashboard: ${site}/account.html?view=dashboard\n\nEdit in your browser or in the FLARE EDIT app for Windows. Upgrade to PLUS, PRO or ULTRA any time — for 1, 10, 20 or 48 months, paid once upfront. PLUS and PRO include a free extra year. Plans never renew automatically.${TEXT_FOOT}`,
+    subject: freeYearUntil ? 'Welcome to FLARE EDIT — PLUS is free for your first year' : 'Welcome to FLARE EDIT — your studio is ready',
+    text: `Hi ${name || 'there'},\n\nWelcome to FLARE EDIT by FLAMESONE. Your account is ready.${freeYearUntil ? `\nFLARE EDIT PLUS is free for your first year — unlocked until ${date(freeYearUntil)}. Nothing is charged.` : ''}\nOpen the editor: ${site}/editor.html\nYour dashboard: ${site}/account.html?view=dashboard\n\nEdit in your browser or in the FLARE EDIT app for Windows. PRO and ULTRA are available for 1, 10, 20 or 48 months, paid once upfront. Plans never renew automatically.${TEXT_FOOT}`,
     html: layout({
-      preheader: 'Your FLARE EDIT account is ready. Start creating in seconds.',
+      preheader: freeYearUntil ? 'Your account is ready — and FLARE EDIT PLUS is free for your first year.' : 'Your FLARE EDIT account is ready. Start creating in seconds.',
       heading: `Welcome to FLARE EDIT, ${first(name)}`,
       body:
         p('Your account is ready. Cut and arrange on the timeline, add cinematic transitions, titles, filters and music, and export — in your browser or in the FLARE EDIT app for Windows.') +
-        p(`Your footage stays on your device. When you want more, upgrade to ${b('PLUS')}, ${b('PRO')} or ${b('ULTRA')} for 1, 10, 20 or 48 months — the longer, the lower the monthly price. PLUS and PRO include a free extra year. Plans never renew automatically.`) +
+        (gift ? p(gift) : '') +
+        p(`Your footage stays on your device. When you want more, ${b('PRO')} and ${b('ULTRA')} are available for 1, 10, 20 or 48 months — the longer, the lower the monthly price. Plans never renew automatically.`) +
         button('Open FLARE EDIT', `${site}/editor.html`) +
         p(small(`Manage your plan, payments and notifications in ${link(`${site}/account.html?view=dashboard`, 'your dashboard')}.`)),
     }),

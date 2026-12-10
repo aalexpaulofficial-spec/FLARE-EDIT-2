@@ -3572,8 +3572,24 @@ body.is-resizing * {
 .plan-tag--plus { background: linear-gradient(90deg, #3d6bff, #8a6bff); }
 .plan-tag--pro { background: linear-gradient(90deg, #7b4dff, #b49cff); }
 .plan-tag--ultra { background: linear-gradient(90deg, #7b4dff, #c44bd8, #ff7fc8); }
-.plan-tag.is-locked { background: rgba(10, 10, 16, 0.78); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28), 0 1px 4px rgba(0, 0, 0, 0.45); }
-.fxc__thumb:has(.plan-tag.is-locked) canvas { filter: brightness(0.82) saturate(0.9); }
+/* Readable on any thumbnail and either theme: solid plan colour, white text, padlock when locked. */
+.fxc__thumb .plan-tag,
+.plan-tag {
+  gap: 4px;
+  padding: 3px 8px 3px 7px;
+  font-size: 9.5px;
+  line-height: 1;
+  letter-spacing: 0.8px;
+  color: #fff !important;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.9), 0 2px 8px rgba(0, 0, 0, 0.35) !important;
+}
+.plan-tag--plus { background: linear-gradient(90deg, #2f6bff, #6a5cff) !important; }
+.plan-tag--pro { background: linear-gradient(90deg, #6a3dff, #9b6bff) !important; }
+.plan-tag--ultra { background: linear-gradient(90deg, #8a3dff, #d13fb8, #ff4f9a) !important; }
+.plan-tag svg { width: 10px; height: 10px; }
+.fxc__thumb:has(.plan-tag.is-locked) canvas,
+.fxc__thumb:has(.plan-tag.is-locked) img { filter: brightness(0.86) saturate(0.85); }
 
 /* AI tools — LOCKED badge per plan (ai/tiers.js) */
 .ai-lock {

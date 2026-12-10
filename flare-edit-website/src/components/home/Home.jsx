@@ -357,7 +357,7 @@ function Hero() {
               </>
             ) : (
               <>
-                Buy PLUS or PRO <b>get 1 extra year free</b>
+                New accounts <b>get PLUS free for 1 year</b>
               </>
             )}
           </button>
@@ -928,7 +928,13 @@ function Plan({ v, cur, i }) {
   const months = MONTHS[best];
   const deal = paid ? dealIn(v.id, best, cur) : null;
   const bonus = paid && BONUS_DAYS[v.id] > 0;
+  const freeYear = v.id === 'plus'; // every new account gets PLUS free for its first year
   const start = () => {
+    if (freeYear) {
+      toast('PLUS free for 1 year', 'Create your account — PLUS unlocks for 365 days, no card needed.');
+      window.location.href = '/account.html?view=signup';
+      return;
+    }
     if (!paid) {
       toast(`Opening ${versionName(v)}…`, 'Free forever — sign in to start creating.');
       window.location.href = '/editor.html';
@@ -945,11 +951,25 @@ function Plan({ v, cur, i }) {
             <Icon name={PLAN_ICON[v.id]} size={18} strokeWidth={1.6} />
           </span>
           {hot && <span className="fh-plan__flag">★ Best value</span>}
-          {bonus && <span className="fh-plan__flag fh-plan__flag--promo">+1 year free</span>}
+          {freeYear ? <span className="fh-plan__flag fh-plan__flag--promo">Free for 1 year</span> : bonus && <span className="fh-plan__flag fh-plan__flag--promo">+1 year free</span>}
         </div>
         <h3 id={`fh-plan-${v.id}`}>{v.suffix || 'FREE'}</h3>
         <p>{v.desc}</p>
-        {paid ? (
+        {freeYear ? (
+          <>
+            <div className="fh-plan__was">
+              <s>{fmtIn(perMonthIn(v.id, 'm1', cur), cur)}/month</s>
+              <em>1st year free</em>
+            </div>
+            <div className="fh-plan__price">
+              <strong>{cur === 'INR' ? '₹0' : '$0'}</strong>
+              <span>/first year</span>
+            </div>
+            <small className="fh-plan__note">
+              Every new account gets PLUS free for 365 days — no card, nothing charged. Afterwards from {fmtIn(perMonthIn(v.id, best, cur), cur)}/month with the {months}-month plan, plus 1 extra year free.
+            </small>
+          </>
+        ) : paid ? (
           <>
             <div className="fh-plan__was">
               <s>{fmtIn(perMonthIn(v.id, 'm1', cur), cur)}</s>
@@ -992,7 +1012,7 @@ function Plan({ v, cur, i }) {
         ))}
       </ul>
       <button className={`fh-btn fh-btn--block ${hot ? 'fh-btn--grad' : 'fh-btn--dark'}`} onClick={start}>
-        <Roll>{paid ? `Choose ${v.suffix}` : 'Start free'}</Roll>
+        <Roll>{freeYear ? 'Get PLUS free' : paid ? `Choose ${v.suffix}` : 'Start free'}</Roll>
       </button>
     </article>
   );
@@ -1043,7 +1063,7 @@ const FAQ = {
   ],
   'Plans & Payment': [
     ['Is there a free plan?', 'Yes. FLARE EDIT (Free) is free forever with no card needed. During “V2 – Free for 1 Year”, every account also gets FLARE EDIT PLUS free until the date shown on this page.'],
-    ['How do payments work?', 'Payments are one-time and processed securely by Razorpay — in USD with international cards, or in INR with UPI, cards, net banking and wallets. You choose 1, 10, 20 or 48 months and pay once upfront — the longer the period, the lower the monthly price. PLUS and PRO include 1 extra year free. Nothing renews automatically.'],
+    ['How do payments work?', 'Every new account gets FLARE EDIT PLUS free for its first year — no card needed. Payments for PRO and ULTRA (or PLUS after the free year) are one-time and processed securely by Razorpay — in USD with international cards, or in INR with UPI, cards, net banking and wallets. You choose 1, 10, 20 or 48 months and pay once upfront — the longer the period, the lower the monthly price. PLUS and PRO purchases include 1 extra year free. Nothing renews automatically.'],
     ['Will I be charged automatically?', 'Never. Plans do not auto-renew. We remind you before a plan ends, and you choose whether to renew.'],
     ['Can I get a refund?', 'See the Refund & Cancellation Policy for the details that apply to your purchase.'],
   ],

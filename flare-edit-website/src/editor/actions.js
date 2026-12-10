@@ -4,7 +4,7 @@ import {
 } from './store.js';
 import { timeStore } from './timeStore.js';
 import { engine } from './engine/engine.js';
-import { FEATURE_TIER, FEATURE_LABEL, MAX_VIDEO_TRACKS, editionById, editionByTier, editionSlug, canUse } from './features.js';
+import { FEATURE_TIER, FEATURE_LABEL, MAX_VIDEO_TRACKS, trackLimit, editionById, editionByTier, editionSlug, canUse } from './features.js';
 import { effectById, transitionById, TITLE_TEMPLATES, SPLIT_LAYOUTS, MASK_DEFAULTS, getMasks } from './library.js';
 import { splitById, polyBox, emptySlot } from './splits.js';
 import { filterById } from './engine/filters.js';
@@ -23,6 +23,20 @@ export function requireFeature(feature, label) {
   setUI({ modal: { type: 'upgrade', feature, label: label || FEATURE_LABEL[feature] || feature, edition: need.id } });
   return false;
 }
+/**
+ * Room for one more video / audio track on this plan? If not, offer the next plan up
+ * (FREE 2 → PLUS 4 → PRO 8 → ULTRA unlimited). Titles tracks are never limited.
+ */
+function roomForTrack(kind, project) {
+  const t = tier();
+  const max = trackLimit(kind, t);
+  const count = project.tracks.filter((x) => x.kind === kind).length;
+  if (count < max) return true;
+  const word = kind === 'video' ? 'video' : 'audio';
+  requireTier(t + 1, `More than ${max} ${word} tracks — ${editionByTier(t + 1)?.short || 'ULTRA'} gives you ${Number.isFinite(trackLimit(kind, t + 1)) ? trackLimit(kind, t + 1) : 'unlimited'}`);
+  return false;
+}
+
 export function requireTier(t, label) {
   if (tier() >= t) return true;
   const need = editionByTier(t);
@@ -473,7 +487,7 @@ export function applySplitTemplate(templateId, at) {
   const used = new Set(picks.map((c) => c.id));
   const after = (c) => (c.start >= start ? 0 : 1);
   const extra = p.clips.filter((c) => foot(c) && !used.has(c.id)).sort((a, b) => after(a) - after(b) || a.start - b.start);
-  const maxTracks = MAX_VIDEO_TRACKS[tier()] || 4;
+  const maxTracks = trackLimit('video', tier());
   let missing = 0;
   update((d) => {
     const busy = (trackId, selfId) => d.clips.some((c) => c.trackId === trackId && !c.parentId && c.id !== selfId && c.start < start + dur - 1e-6 && clipEnd(c) > start + 1e-6);
@@ -524,15 +538,7 @@ export function applySplitTemplate(templateId, at) {
  */
 export function insertTrack(kind, where = 'top') {
   const p = getProject();
-  if (kind === 'video') {
-    const count = p.tracks.filter((t) => t.kind === 'video').length;
-    const max = MAX_VIDEO_TRACKS[tier()];
-    if (count >= max) {
-      if (tier() < 3) requireFeature('multiLayer', `More than ${max} video layers`);
-      else toast(`Maximum of ${max} video tracks`);
-      return null;
-    }
-  }
+  if ((kind === 'video' || kind === 'audio') && !roomForTrack(kind, p)) return null;
   const id = uid(kind === 'audio' ? 'a' : 'v');
   update((d) => {
     const t = { id, kind, name: '', muted: false, hidden: false, locked: false, ...(kind === 'audio' ? { volume: 1 } : {}) };
@@ -583,13 +589,9 @@ export function deleteTrack(id) {
 
 export function addTrack(kind) {
   const p = getProject();
+  if ((kind === 'video' || kind === 'audio') && !roomForTrack(kind, p)) return;
   if (kind === 'video') {
     const count = p.tracks.filter((t) => t.kind === 'video').length;
-    const max = MAX_VIDEO_TRACKS[tier()];
-    if (count >= max) {
-      if (tier() < 3) return requireFeature('multiLayer', `More than ${max} video layers`);
-      return toast(`Maximum of ${max} video layers`);
-    }
     update((d) => {
       const n = count + 1;
       const idx = d.tracks.findIndex((t) => t.kind === 'video');
