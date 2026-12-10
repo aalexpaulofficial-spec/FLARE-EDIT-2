@@ -213,3 +213,13 @@
 .ed-app .stk-colors { column-gap: 8px; row-gap: 10px; align-items: start; }
 .ed-app .stk-color { min-width: 0; }
 .ed-app .stk-color > span { display: block; margin: 0 -4px; font-size: 10px; line-height: 1.2; text-align: center; white-space: normal; overflow-wrap: normal; word-break: keep-all; }
+
+/* Export success: the card sits on a frame of the video — white text on a dark wash so it reads on any picture */
+.xp-done { color: #fff; background: #111; }
+.xp-done::before { background: linear-gradient(180deg, rgba(8, 6, 20, 0.45) 0%, rgba(8, 6, 20, 0.62) 55%, rgba(8, 6, 20, 0.78) 100%); }
+.xp-done__title { color: #fff; text-shadow: 0 4px 24px rgba(0, 0, 0, 0.55); }
+.xp-done__sub, .xp-done__note { color: rgba(255, 255, 255, 0.86); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); }
+.xp-done .xp-btn--dark { color: #17191a; background: #fff; box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.5); }
+.xp-done .xp-btn--dark:hover { background: #f1ecff; }
+.xp-done__x { color: #fff; background: rgba(0, 0, 0, 0.45); }
+.xp-done__sub { max-width: min(92%, 640px); text-wrap: balance; }
