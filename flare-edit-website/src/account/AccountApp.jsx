@@ -455,6 +455,7 @@ function Verify({ go, email }) {
           We sent a verification link to <b>{email || 'your inbox'}</b>. {isDesktop() ? 'Open it to activate your account — FLARE EDIT signs you in here and opens your dashboard automatically.' : 'Open it to activate your account — you’ll land straight in your dashboard.'}
         </p>
       </header>
+      <SpamHint />
       <Notice msg={msg} />
       {email && (
         <button
@@ -481,6 +482,15 @@ function Verify({ go, email }) {
   );
 }
 
+/** Shown wherever we email a link: mail from a new sender often lands in spam or promotions. */
+function SpamHint() {
+  return (
+    <p className="acc-spam-hint" role="note">
+      <b>Didn’t get the email?</b> It can take a minute. Check your <b>Spam</b> or <b>Junk</b> folder (and Promotions in Gmail), and mark it as “Not spam” so the next one reaches your inbox.
+    </p>
+  );
+}
+
 function Forgot({ go }) {
   const [email, setEmail] = useState('');
   const [err, setErr] = useState(null);
@@ -503,6 +513,7 @@ function Forgot({ go }) {
       </header>
       <Field label="Email" type="email" value={email} onChange={setEmail} error={err} autoComplete="email" placeholder="you@example.com" autoFocus />
       <Notice msg={msg} />
+      {msg?.kind === 'ok' && <SpamHint />}
       <button className="acc-submit" disabled={busy}>
         {busy ? 'Sending…' : 'Send reset link'}
         <Svg d={I.arrow} />
