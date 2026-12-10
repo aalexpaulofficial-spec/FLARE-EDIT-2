@@ -381,3 +381,15 @@ body:has(.acc-auth) {
 @media (max-height: 840px) {
   .acc-auth .acc-chips { display: none; }
 }
+
+/* Email address and other bold words in the light auth screens (account.css still had white from the old dark design). */
+.acc-auth .acc-form__head b {
+  color: #212529;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.acc-auth .acc-form--center .acc-form__head p {
+  max-width: 420px;
+  margin-inline: auto;
+  text-wrap: balance;
+}
