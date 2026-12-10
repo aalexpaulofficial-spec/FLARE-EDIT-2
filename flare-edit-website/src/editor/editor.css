@@ -3593,7 +3593,7 @@ body.is-resizing * {
   vertical-align: middle;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }
-.ai-lock.plan-tag--lionz { background: #555; }
+.ai-lock.plan-tag--free { background: #555; }
 .aix-sec.is-locked .aix-switch { opacity: 0.45; }
 .aix-sec__body.aiq-locked > *:not(.aiq-locknote) { opacity: 0.45; filter: saturate(0.6); }
 .aiq-locknote { opacity: 1 !important; }

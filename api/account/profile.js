@@ -39,7 +39,7 @@ export const POST = handle(async (request) => {
       full_name: fullName,
       email: user.email,
       avatar_url: meta.avatar_url || null,
-      plan_id: sub?.plan_id || 'lionz',
+      ...(sub?.plan_id ? { plan_id: sub.plan_id } : {}), // no paid plan → the column's default (the free plan)
       plan_started_at: sub?.starts_at || now,
       plan_expires_at: sub?.expires_at || null,
       welcome_email_sent_at: now,

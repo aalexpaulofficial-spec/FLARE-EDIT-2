@@ -97,7 +97,7 @@ export function addMonths(from, months) {
 export async function restoreAfterCoupon(userId) {
   const [profile] = await db(`profiles?id=eq.${userId}&select=id,plan_id,plan_expires_at`);
   if (!profile) return null;
-  const stillRunning = profile.plan_id !== 'lionz' && (!profile.plan_expires_at || new Date(profile.plan_expires_at) > new Date());
+  const stillRunning = profile.plan_id !== 'free' && profile.plan_id !== 'lionz' && (!profile.plan_expires_at || new Date(profile.plan_expires_at) > new Date());
   if (stillRunning) return null;
 
   const subs = await db(`subscriptions?user_id=eq.${userId}&select=id,plan_id,source,status,starts_at,expires_at,created_at&order=created_at.desc&limit=25`);

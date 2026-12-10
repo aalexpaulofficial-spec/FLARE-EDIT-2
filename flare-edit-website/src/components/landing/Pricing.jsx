@@ -25,7 +25,7 @@ function PlanCard({ v, level, period, cur, promo }) {
   const alt = OTHER[cur];
   const deal = yearly ? yearlyDeal(v.id, cur) : null;
   const charge = fmtIn(priceIn(v.id, period, cur), cur);
-  const promoTiers = { lionz: 1, plus: 2, pro: 3, ultra: 4 };
+  const promoTiers = { free: 1, plus: 2, pro: 3, ultra: 4 };
   const free = promo && promoTiers[v.id] > 1 && promoTiers[v.id] <= promoTiers[promo.plan_id]; // free right now through the promotion
   const start = () => {
     if (free) {

@@ -3,16 +3,16 @@ import { useId } from 'react';
 /**
  * Abstract "silk" artwork for a pricing plan card — layered, glossy flowing ribbons drawn as SVG,
  * so it is razor-sharp at any size and weighs nothing. Each plan has its own palette and shape.
- *   lionz (free FLARE EDIT plan) → deep blue / cyan · plus → indigo / periwinkle · pro → violet / lavender · ultra → red + purple
+ *   free (FLARE EDIT plan) → deep blue / cyan · plus → indigo / periwinkle · pro → violet / lavender · ultra → red + purple
  */
 const PALETTES = {
-  lionz: { bg: ['#050a1f', '#0b1640'], ribbons: [['#0d2a8a', '#2f6bff', '#7fe3ff'], ['#0a1f66', '#3d7bff', '#b8f1ff'], ['#081a52', '#1f56e0', '#5be0ff']] },
+  free: { bg: ['#050a1f', '#0b1640'], ribbons: [['#0d2a8a', '#2f6bff', '#7fe3ff'], ['#0a1f66', '#3d7bff', '#b8f1ff'], ['#081a52', '#1f56e0', '#5be0ff']] },
   plus: { bg: ['#07081f', '#141444'], ribbons: [['#1d1f7a', '#4b5bff', '#b9c4ff'], ['#191a66', '#6a6bff', '#d6dcff'], ['#120f52', '#3d4bea', '#9aa8ff']] },
   pro: { bg: ['#0c0620', '#1d0d44'], ribbons: [['#3a1592', '#7b4dff', '#e2d2ff'], ['#2a0f74', '#9a6bff', '#f1e6ff'], ['#24105e', '#6a3df0', '#c8b0ff']] },
   ultra: { bg: ['#12040c', '#2a0a26'], ribbons: [['#6e0f2a', '#ff3b4d', '#ffc2c8'], ['#3d1492', '#a04dff', '#f0d6ff'], ['#7a0f3a', '#ff4f7a', '#ffd0e0']] },
 };
 const SHAPES = {
-  lionz: [[0.62, 0.5, 0.9, 0.0], [0.42, 0.35, 1.2, 1.4], [0.8, 0.28, 0.8, 2.6]],
+  free: [[0.62, 0.5, 0.9, 0.0], [0.42, 0.35, 1.2, 1.4], [0.8, 0.28, 0.8, 2.6]],
   plus: [[0.55, 0.42, 1.1, 0.7], [0.36, 0.3, 0.9, 2.2], [0.78, 0.34, 1.3, 3.3]],
   pro: [[0.5, 0.46, 0.8, 1.1], [0.7, 0.32, 1.25, 0.2], [0.32, 0.26, 1.0, 2.9]],
   ultra: [[0.6, 0.52, 1.0, 0.4], [0.4, 0.36, 1.15, 1.9], [0.78, 0.3, 0.85, 3.0]],
@@ -39,10 +39,11 @@ function ribbon(y0, amp, freq, phase, W = 400, H = 220) {
   return { d, crest: line(top.slice()) };
 }
 
-export default function PlanArt({ plan = 'lionz', className = '' }) {
+export default function PlanArt({ plan: planIn = 'free', className = '' }) {
+  const plan = planIn === 'lionz' ? 'free' : planIn;
   const uid = useId().replace(/:/g, '');
-  const pal = PALETTES[plan] || PALETTES.lionz;
-  const shapes = SHAPES[plan] || SHAPES.lionz;
+  const pal = PALETTES[plan] || PALETTES.free;
+  const shapes = SHAPES[plan] || SHAPES.free;
   return (
     <svg className={`plan-art ${className}`} viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>

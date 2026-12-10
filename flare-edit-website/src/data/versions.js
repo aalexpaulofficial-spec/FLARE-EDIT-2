@@ -3,7 +3,7 @@ import { priceOf, fmtUSD, PLAN_PRICES, yearlyPerMonth, yearlySaving, normPeriod 
 
 export const VERSIONS = [
   {
-    id: 'lionz',
+    id: 'free',
     number: '01',
     base: 'FLARE EDIT',
     suffix: '',

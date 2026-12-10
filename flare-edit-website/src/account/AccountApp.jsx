@@ -1294,7 +1294,7 @@ export function Dashboard({ session, demo }) {
         </div>
       )}
       <div className="ad-actions">
-        <a className="lp-btn lp-btn--accent lp-btn--sm" href={`/editor.html?v=${current.id === 'lionz' ? 'free' : current.id}`} aria-label={`Enter Studio — open the ${current.name} editor`}>
+        <a className="lp-btn lp-btn--accent lp-btn--sm" href={`/editor.html?v=${current.id}`} aria-label={`Enter Studio — open the ${current.name} editor`}>
           ENTER STUDIO
           <Svg d={I.arrow} size={14} />
         </a>
@@ -1663,7 +1663,7 @@ export function Dashboard({ session, demo }) {
                 </div>
               )}
             </div>
-            <a className="lp-btn lp-btn--accent ad-nav__cta" href={`/editor.html?v=${current.id === 'lionz' ? 'free' : current.id}`} aria-label="Enter Studio — open the editor">
+            <a className="lp-btn lp-btn--accent ad-nav__cta" href={`/editor.html?v=${current.id}`} aria-label="Enter Studio — open the editor">
               ENTER STUDIO
             </a>
             <button className="ad-avatar" onClick={() => setTab('settings')} aria-label="Settings" title={displayName}>
@@ -1704,12 +1704,12 @@ const demoData = () => (DEMO ||= buildDemo());
 function buildDemo() {
   const d = (days) => new Date(Date.now() - days * 864e5).toISOString();
   const plan = params().get('plan') || 'pro';
-  const paidPlan = plan !== 'lionz';
+  const paidPlan = plan !== 'free' && plan !== 'lionz';
   return {
     session: { user: { id: 'demo', email_confirmed_at: d(40), app_metadata: { providers: ['google'] } } },
     acc: { id: 'demo', full_name: 'Demo Creator', email: 'creator@example.com', plan_id: plan, tier: PLAN_TIER[plan], plan_started_at: paidPlan ? d(12) : null, plan_expires_at: paidPlan ? d(12 - PLAN_DAYS) : null, expired: false, created_at: d(60), email_updates: true },
     payments: [
-      { id: 1, plan_id: plan === 'lionz' ? 'plus' : plan, amount_paise: 300, status: 'paid', receipt_no: 'FE-2026-0142', method: 'upi', created_at: d(12), paid_at: d(12) },
+      { id: 1, plan_id: plan === 'free' || plan === 'lionz' ? 'plus' : plan, amount_paise: 300, status: 'paid', receipt_no: 'FE-2026-0142', method: 'upi', created_at: d(12), paid_at: d(12) },
       { id: 2, plan_id: 'plus', amount_paise: 300, status: 'failed', failure_reason: 'Payment cancelled', method: 'card', created_at: d(3) },
       { id: 3, plan_id: 'plus', amount_paise: 300, status: 'paid', receipt_no: 'FE-2026-0097', method: 'upi', created_at: d(48), paid_at: d(48) },
     ],

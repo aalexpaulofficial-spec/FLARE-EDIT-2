@@ -913,8 +913,8 @@ function Compare() {
 /* ---------------------------------------------------------------- pricing */
 
 const OTHER = { USD: 'INR', INR: 'USD' };
-const TIER = { lionz: 1, plus: 2, pro: 3, ultra: 4 };
-const PLAN_ICON = { lionz: 'film', plus: 'sparkle', pro: 'layers', ultra: 'aiChip' };
+const TIER = { free: 1, plus: 2, pro: 3, ultra: 4 };
+const PLAN_ICON = { free: 'film', plus: 'sparkle', pro: 'layers', ultra: 'aiChip' };
 const perMonthIn = (id, yearly, cur) => (!yearly ? priceIn(id, 'monthly', cur) : cur === 'INR' ? Math.floor(priceIn(id, 'yearly', 'INR') / 12) : yearlyPerMonth(id));
 
 function Plan({ v, period, cur, promo, i }) {

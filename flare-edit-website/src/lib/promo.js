@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react';
 import { supabase, authConfigured } from './supabase.js';
 
-const TIER = { lionz: 1, plus: 2, pro: 3, ultra: 4 };
+const TIER = { free: 1, lionz: 1, plus: 2, pro: 3, ultra: 4 };
 let pending = null;
 
 export function fetchPromotion() {
@@ -22,6 +22,7 @@ export function fetchPromotion() {
         .lte('starts_at', now)
         .gt('ends_at', now);
       if (error || !data?.length) return null;
+      for (const p of data) if (p.plan_id === 'lionz') p.plan_id = 'free';
       return data.sort((a, b) => (TIER[b.plan_id] || 0) - (TIER[a.plan_id] || 0))[0];
     } catch {
       return null;

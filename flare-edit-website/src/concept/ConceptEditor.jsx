@@ -4,7 +4,7 @@ import { SceneG, PAL, waveBars } from '../components/Scene.jsx';
 import { gradient, rgba, svgId } from '../lib/color.js';
 import { priceOf, fmtUSD } from '../data/pricing.js';
 
-const PLAN_OF = { V1: 'lionz', V2: 'plus', V3: 'pro', V4: 'ultra' };
+const PLAN_OF = { V1: 'free', V2: 'plus', V3: 'pro', V4: 'ultra' };
 
 /*
  * FLARE EDIT by FLAMESONE — desktop editor UI concept.

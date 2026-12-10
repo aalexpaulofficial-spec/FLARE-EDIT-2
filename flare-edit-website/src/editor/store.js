@@ -32,9 +32,9 @@ function ownedTierNow() {
 function startVersion(owned) {
   const want = editionById(urlVersion);
   if (urlVersion && want.tier <= owned) return want.id;
-  return (EDITION_IDS[owned - 1] || 'lionz');
+  return (EDITION_IDS[owned - 1] || 'free');
 }
-const EDITION_IDS = ['lionz', 'plus', 'pro', 'ultra'];
+const EDITION_IDS = ['free', 'plus', 'pro', 'ultra'];
 
 /* ------------------------------------------------------------------ */
 /* Initial state                                                      */

@@ -6,8 +6,10 @@ import { supabase, authConfigured, verifiedSession, watchAuth } from './supabase
 import { apiBase, apiFetch, isDesktop, openExternal, WEB_ORIGIN } from './platform.js';
 
 const API = apiBase((import.meta.env.VITE_BILLING_API || '/api').replace(/\/$/, ''));
-export const PLAN_TIER = { lionz: 1, plus: 2, pro: 3, ultra: 4 };
-export const PLAN_NAME = { lionz: 'FLARE EDIT', plus: 'FLARE EDIT PLUS', pro: 'FLARE EDIT PRO', ultra: 'FLARE EDIT ULTRA' };
+/** The free plan's id is "free" (it was "lionz" before 2026-12-10; older rows and apps may still say lionz). */
+export const normPlanId = (id) => (id === 'lionz' ? 'free' : id);
+export const PLAN_TIER = { free: 1, lionz: 1, plus: 2, pro: 3, ultra: 4 };
+export const PLAN_NAME = { free: 'FLARE EDIT', lionz: 'FLARE EDIT', plus: 'FLARE EDIT PLUS', pro: 'FLARE EDIT PRO', ultra: 'FLARE EDIT ULTRA' };
 
 export { authConfigured, verifiedSession, watchAuth };
 
@@ -21,12 +23,16 @@ export async function getSession() {
 export async function getAccount() {
   const { data, error } = await supabase().rpc('get_my_account');
   if (error) throw new Error(error.message);
+  if (data) {
+    data.plan_id = normPlanId(data.plan_id);
+    if (data.paid_plan_id) data.paid_plan_id = normPlanId(data.paid_plan_id);
+  }
   // A plan just ran out: if it was coupon access that paused a paid plan, the server resumes that plan.
-  if (data?.expired && data.paid_plan_id && data.paid_plan_id !== 'lionz') {
+  if (data?.expired && data.paid_plan_id && data.paid_plan_id !== 'free') {
     const r = await api('/account/restore').catch(() => null);
     if (r?.restored) {
       const again = await supabase().rpc('get_my_account');
-      if (!again.error) return again.data;
+      if (!again.error && again.data) return { ...again.data, plan_id: normPlanId(again.data.plan_id), paid_plan_id: again.data.paid_plan_id && normPlanId(again.data.paid_plan_id) };
     }
   }
   return data;

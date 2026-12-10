@@ -8,14 +8,14 @@ export const CURRENCY = 'USD';
 export const PERIODS = ['monthly', 'yearly'];
 export const PERIOD_DAYS = { monthly: 30, yearly: 365 };
 export const PLAN_PRICES = {
-  lionz: { monthly: 0, yearly: 0 },
+  free: { monthly: 0, yearly: 0 },
   plus: { monthly: 7.99, yearly: 63.99 },
   pro: { monthly: 14.99, yearly: 119.99 },
   ultra: { monthly: 29.99, yearly: 239.99 },
 };
 /** Rupee prices (charged in INR when the buyer pays in rupees — UPI, RuPay, net banking, wallets). */
 export const PLAN_PRICES_INR = {
-  lionz: { monthly: 0, yearly: 0 },
+  free: { monthly: 0, yearly: 0 },
   plus: { monthly: 699, yearly: 5599 },
   pro: { monthly: 1299, yearly: 10499 },
   ultra: { monthly: 2599, yearly: 20999 },

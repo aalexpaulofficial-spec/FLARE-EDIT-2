@@ -28,7 +28,7 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
     0 40px 80px -30px rgba(var(--tint), 0.45);
 }
-.pcard--lionz { --acc: #7fe3ff; --tint: 47, 107, 255; }
+.pcard--free { --acc: #7fe3ff; --tint: 47, 107, 255; }
 .pcard--plus { --acc: #aab6ff; --tint: 75, 91, 255; }
 .pcard--pro { --acc: #cdb6ff; --tint: 123, 77, 255; }
 .pcard--ultra { --acc: #ff6b7a; --tint: 255, 59, 77; }
