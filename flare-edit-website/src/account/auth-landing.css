@@ -373,3 +373,11 @@ body:has(.acc-auth) {
 .acc-auth .acc-mini li {
   color: #495057;
 }
+
+/* workflow tile: keep both mini cards fully inside the tile on shorter screens */
+@media (max-height: 920px) {
+  .acc-auth .acc-mini__foot { display: none; }
+}
+@media (max-height: 840px) {
+  .acc-auth .acc-chips { display: none; }
+}

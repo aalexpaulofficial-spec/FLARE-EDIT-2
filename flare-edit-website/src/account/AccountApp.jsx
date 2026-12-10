@@ -10,6 +10,7 @@ import { VERSIONS } from '../data/versions.js';
 import './auth.css';
 import './auth-landing.css';
 import './dash.css';
+import './dash-landing.css';
 
 /* ------------------------------------------------------------------ */
 /* URL state                                                           */

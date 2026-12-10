@@ -1,0 +1,301 @@
+/* ==========================================================================
+   Account dashboard in the landing-page look (light "sky" design): Stack Sans Headline,
+   ink #212529, white → #F8F9FA cards (radius 32), dark pill nav, brand gradient
+   #006ADC → #C054FF → #FF387B. Loaded after dash.css; dashboard (.ad) only.
+   ========================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Stack+Sans+Headline:wght@300;400;500;600;700&family=TikTok+Sans:wght@400;500&display=swap');
+
+html:has(.ad),
+body:has(.ad) {
+  background: #fff;
+}
+.ad {
+  --lp-bg: #fff;
+  --lp-card: #f8f9fa;
+  --lp-card-2: #fff;
+  --lp-line: #e9ecef;
+  --lp-text: #212529;
+  --lp-mute: #6c7783;
+  --lp-soft: #495057;
+  --acc: #c054ff;
+  --acc-2: #ad3df0;
+  --grad: linear-gradient(90deg, #006adc 0%, #c054ff 61.5385%, #ff387b 100%);
+  --lp-font: 'Stack Sans Headline', 'Inter', system-ui, sans-serif;
+  background:
+    radial-gradient(60% 40% at 50% 0%, rgba(0, 106, 220, 0.07), transparent 70%),
+    #fff;
+  color: #212529;
+}
+
+/* headings */
+.ad .lp-h2 {
+  font-weight: 500;
+  color: #212529;
+}
+.ad .lp-h2 .lp-mute,
+.ad-head .lp-mute {
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* buttons — the landing pills */
+.ad .lp-btn {
+  font-weight: 400;
+}
+.ad .lp-btn--accent {
+  color: #fff;
+  background: var(--grad);
+  background-size: 160% 100%;
+  background-position: 0 0;
+  box-shadow: 0 12px 28px -14px rgba(192, 84, 255, 0.75);
+}
+.ad .lp-btn--accent:hover:not(:disabled) {
+  background: var(--grad);
+  background-size: 160% 100%;
+  background-position: 100% 0;
+}
+.ad .lp-btn--dark {
+  color: #fff;
+  background: #212529;
+  box-shadow: none;
+}
+.ad .lp-btn--dark:hover:not(:disabled) {
+  background: #343a40;
+}
+
+/* nav — the landing's dark glass pill */
+.ad-nav__bar {
+  background: rgba(33, 37, 41, 0.82);
+  box-shadow: 0 18px 40px -22px rgba(33, 37, 41, 0.7);
+}
+.ad-brand {
+  color: #fff;
+}
+.ad-tabs button {
+  color: rgba(255, 255, 255, 0.75);
+}
+.ad-tabs button.is-on {
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+}
+.ad-iconbtn {
+  color: rgba(255, 255, 255, 0.8);
+}
+.ad-iconbtn:hover,
+.ad-iconbtn.is-on {
+  background: rgba(255, 255, 255, 0.14);
+}
+.ad-iconbtn b {
+  background: #ff387b;
+}
+.ad-avatar {
+  color: #fff;
+  background: var(--grad);
+  box-shadow: none;
+}
+.ad-me .ad-avatar,
+.ad-avatar--lg {
+  color: #fff;
+  background: var(--grad);
+}
+
+/* notifications popover */
+.ad-pop {
+  background: #fff;
+  box-shadow: 0 0 0 1px #e9ecef, 0 30px 60px -24px rgba(33, 37, 41, 0.35);
+}
+.ad-notes a {
+  color: #212529;
+}
+.ad-notes a:hover {
+  background: #f8f9fa;
+}
+.ad-notes li.is-unread a::before {
+  background: var(--grad);
+}
+
+/* cards */
+.ad-card {
+  border-radius: 32px;
+  background: linear-gradient(#fff, #f8f9fa);
+  box-shadow: inset 0 0 0 1px #eef0f2, 0 24px 50px -38px rgba(33, 37, 41, 0.35);
+}
+.ad-cardhead h2,
+.ad-set__label h2,
+.ad-pricing__head h2 {
+  font-weight: 500;
+  color: #212529;
+}
+.ad-chip {
+  color: #495057;
+  background: #f1f3f5;
+}
+.ad-chip--ok {
+  color: #0b7a55;
+  background: rgba(18, 184, 134, 0.12);
+}
+.ad-chip--warn {
+  color: #b25e00;
+  background: rgba(255, 146, 43, 0.14);
+}
+.ad-textbtn {
+  color: #006adc;
+}
+.ad-textbtn:hover {
+  color: #c054ff;
+}
+
+/* plan card */
+.ad-plan::before {
+  background: radial-gradient(closest-side, rgba(192, 84, 255, 0.14), transparent);
+}
+.ad-plan__name {
+  font-weight: 600;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.ad-facts > div {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #e9ecef;
+}
+.ad-facts dd {
+  color: #212529;
+}
+.ad-validity b {
+  color: #212529;
+}
+.ad-validity i {
+  background: #e9ecef;
+}
+.ad-validity s {
+  background: var(--grad);
+}
+
+/* inputs */
+.ad-inline input,
+.ad-code select,
+.ad-code input,
+.ad-coupon input {
+  color: #212529;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #dee2e6;
+}
+.ad-code select option {
+  background: #fff;
+}
+.ad-inline input:focus,
+.ad-code select:focus,
+.ad-code input:focus,
+.ad-coupon input:focus {
+  box-shadow: inset 0 0 0 1.5px #006adc, 0 0 0 4px rgba(0, 106, 220, 0.12);
+}
+
+/* activity */
+.ad-list button {
+  color: #212529;
+}
+.ad-list button:hover {
+  background: #f1f3f5;
+}
+.ad-ico {
+  color: #fff;
+  background: var(--grad);
+}
+.ad-list__meta.is-new {
+  color: #fff;
+  background: var(--grad);
+}
+
+/* subscription */
+.ad-plans li.is-current .ad-plans__txt b,
+.ad-plans__txt b,
+.ad-tiers__name b,
+.ad-tiers li.is-top .ad-tiers__name b,
+.ad-tiers__price > b,
+.ad-billing b,
+.ad-coupon label b {
+  color: #212529;
+}
+.ad-plans__meter i {
+  background: #e9ecef;
+}
+.ad-plans__meter i.is-on {
+  background: var(--grad);
+}
+.ad-tiers li.is-current {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #e9ecef;
+}
+.ad-billing > button {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #e9ecef;
+}
+.ad-billing > button:hover:not(.is-on) {
+  background: #f8f9fa;
+}
+.ad-billing > button.is-on {
+  background: rgba(192, 84, 255, 0.06);
+  box-shadow: inset 0 0 0 1.5px #c054ff;
+}
+.ad-billing em,
+.prc-period em {
+  background: var(--grad);
+}
+.prc-period {
+  background: #f1f3f5;
+  box-shadow: none;
+}
+.prc-period button {
+  color: #6c7783;
+}
+.prc-period button:hover {
+  color: #212529;
+}
+.prc-period button.is-on {
+  color: #fff;
+  background: var(--grad);
+}
+
+/* settings */
+.ad-switch {
+  background: #dee2e6;
+  box-shadow: none;
+}
+.ad-switch.is-on {
+  background: var(--grad);
+}
+.ad button:focus-visible,
+.ad a:focus-visible,
+.ad select:focus-visible {
+  outline-color: #006adc;
+}
+
+/* projects */
+.ad-prj__thumb {
+  background: repeating-linear-gradient(45deg, #f1f3f5 0 10px, #e9ecef 10px 20px);
+}
+.ad-prj a:hover .ad-prj__thumb {
+  box-shadow: inset 0 0 0 1.5px #c054ff;
+}
+
+/* error card */
+.ad-crash {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #e9ecef;
+}
+.ad-crash b {
+  color: #212529;
+}
+.ad-crash span {
+  color: #6c7783;
+}
+
+/* payment status pills — readable on white */
+.ad .acc-status--paid { color: #0b7a55; background: rgba(18, 184, 134, 0.12); }
+.ad .acc-status--failed { color: #c2185b; background: rgba(255, 56, 123, 0.12); }
+.ad .acc-status--created { color: #b25e00; background: rgba(255, 146, 43, 0.14); }
+.ad .acc-status--refunded { color: #1f5fbf; background: rgba(0, 106, 220, 0.1); }
