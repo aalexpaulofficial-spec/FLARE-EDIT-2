@@ -276,6 +276,7 @@ const ARC = [
 ];
 
 function Hero() {
+  const enter = useEnter();
   return (
     <section className="fh-hero" id="top" aria-labelledby="fh-hero-title">
       <div className="fh-hero__frame">
@@ -290,6 +291,13 @@ function Hero() {
             Cut, colour-grade, caption and export studio-quality videos in your browser or on Windows. No installs to
             wait for, no learning curve — just drag in your clips and create.
           </p>
+          <div className="fh-hero__ctas" data-in style={{ '--d': '160ms' }}>
+            <button className="fh-btn fh-btn--dark" onClick={enter}>
+              <Roll>Start Editing</Roll>
+              <ArrowDot light />
+            </button>
+            <SecondAction />
+          </div>
         </div>
         <ul className="fh-arc" aria-label="Made with FLARE EDIT">
           {ARC.map(([src, label], i) => (
