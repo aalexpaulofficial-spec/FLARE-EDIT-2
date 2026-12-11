@@ -1,11 +1,11 @@
 {
-  "version": "1.0.19",
-  "notes": "56 new split, strobe, warp and spin transitions; 20 glow & neon titles; AI Translation for captions (AI > Captions); 54 photo templates, 26 romantic/anime/light transitions and 33 frames & overlays; full-screen player bar auto-hides; Split Screen buttons tidied",
-  "pub_date": "2026-12-11T06:34:20.999Z",
+  "version": "1.0.20",
+  "notes": "Plans rebalanced: each paid plan unlocks more titles, transitions, effects, filters and split screens; Project Settings resolution options tidied into a grid",
+  "pub_date": "2026-12-11T06:51:22.382Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MVBaUkRycDgxS0lsYXlXY1ZKaGlFVUNkMVRsanFacUZyTWx5VUt1cjhDU0EwS2IzNC9LWG8zanU5c2VGdnpTM00zMzhTaGkzQzdYdHczSmRTTmplcXc0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTcwNzcwCWZpbGU6RkxBUkUgRURJVF8xLjAuMTlfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4xOQphM25YRFRSWnBMY2FIQzVSWWJYOUJmVGlMYW1QREd2cTJNRWpRaVZNWW5iTUt6OEtBdEtCdXBNUzdmZ0s2UGIzMXlUUnM0ZURFdlhIUXUvY0VhNU1BUT09Cg==",
-      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.19_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUg5a1VKdU1OZTJDQmlJeFkvd3VIZE8yMUtDL0J6UXplbFpDTldPZUg5U09QTjYrWjJMUlVBWjIwQ1k2NzRmZGZycml3aHMrU1d5YzZtU09xSzJ5eEEwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTcxODUzCWZpbGU6RkxBUkUgRURJVF8xLjAuMjBfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4yMApueDZ3L0k3SXdlaEU2dStZbzE5bkNpYmszeEQzNlQ1ZjZXTzdNUFQzaHcrN2RjUXNZZXp1YlMzdGIranNtVnF4Ti9PWE9vSFVsZ25uejJ0My83L0pCUT09Cg==",
+      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.20_x64-setup.exe"
     }
   }
 }
