@@ -4,6 +4,7 @@
 //! flareedit.com, bundled inside the app and served from the local `tauri.localhost` origin —
 //! no remote page is ever loaded into the app window. Native pieces live here:
 //! - single instance: launching again (or opening a `flareedit://` link) focuses the open window;
+//! - durable sign-in storage (auth_store.rs): the session survives abrupt closes such as updates;
 //! - sign-in callback (auth.rs): Google sign-in and email confirmation finish in the browser and
 //!   come back over a one-time loopback listener (http://127.0.0.1:<port>/auth-callback, RFC 8252);
 //! - deep links: `flareedit://` links focus / reach the app;
@@ -13,6 +14,7 @@
 //! - editor_update.rs: signed, verified editor updates without reinstalling, with automatic rollback.
 
 mod auth;
+mod auth_store;
 mod editor_update;
 
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
@@ -69,6 +71,9 @@ pub fn run() {
             auth::auth_listen,
             auth::auth_take,
             auth::auth_cancel,
+            auth_store::auth_store_get,
+            auth_store::auth_store_set,
+            auth_store::auth_store_remove,
             open_legal,
             editor_update::editor_update_status,
             editor_update::editor_update_check,

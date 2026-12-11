@@ -9,11 +9,52 @@ const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 export const authConfigured = () => !!(URL && KEY);
 
+/**
+ * Desktop app: keep the session in a file as well as localStorage. WebView2 writes localStorage to disk
+ * a few seconds late, and an app update closes FLARE EDIT abruptly — a token refreshed just before
+ * "Update now" would be lost and the user signed out. The file copy (desktop/src-tauri/src/auth_store.rs)
+ * is flushed before each write returns. If the native commands are missing (an older app running a newer
+ * editor build), it quietly falls back to localStorage alone.
+ */
+const isDesktopApp = () => typeof window !== 'undefined' && !!window.__TAURI_INTERNALS__;
+const desktopStorage = () => {
+  const call = async (cmd, args) => (await import('@tauri-apps/api/core')).invoke(cmd, args);
+  const ls = window.localStorage;
+  return {
+    async getItem(key) {
+      try {
+        const saved = await call('auth_store_get', { key });
+        if (saved != null) return saved;
+        const old = ls.getItem(key); // sessions saved before the file copy existed
+        if (old != null) await call('auth_store_set', { key, value: old }).catch(() => {});
+        return old;
+      } catch {
+        return ls.getItem(key);
+      }
+    },
+    async setItem(key, value) {
+      ls.setItem(key, value);
+      await call('auth_store_set', { key, value }).catch(() => {});
+    },
+    async removeItem(key) {
+      ls.removeItem(key);
+      await call('auth_store_remove', { key }).catch(() => {});
+    },
+  };
+};
+
 let client;
 export function supabase() {
   if (!authConfigured()) throw new Error('Sign-in is not configured yet (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY).');
   client ||= createClient(URL, KEY, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce', storageKey: 'flare.auth' },
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+      flowType: 'pkce',
+      storageKey: 'flare.auth',
+      ...(isDesktopApp() ? { storage: desktopStorage() } : {}),
+    },
   });
   return client;
 }
