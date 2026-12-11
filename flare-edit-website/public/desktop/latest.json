@@ -1,11 +1,11 @@
 {
-  "version": "1.0.25",
-  "notes": "New cinematic sample project: a BMW short film that shows every editing category",
-  "pub_date": "2026-12-11T15:12:39.614Z",
+  "version": "1.0.26",
+  "notes": "Stock library now has BMW videos and photos; the sample project is the cinematic BMW film",
+  "pub_date": "2026-12-11T16:51:47.177Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUhIM2RIN0ZVZm4rREt2aWM1cEt2MHBjYkFsU29kWUpmdzdEaTVaWmJjTWdOTGFRZCt3WVhFZk9EKzFiMzZlMWI2TXNVdHZyUU9sNjdRZTlYTzFwWEEwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDAxOTEzCWZpbGU6RkxBUkUgRURJVF8xLjAuMjVfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4yNQpna3oxOC9RRHZzM1EwcmJ4N1NqVngwcC8vdU80WTBiMmFaNnNLUll1YXczUnFXVUpWQVdERmNjeEFzakY2aDhFcFBMVDRFMVNpTjJucmdBNXVab2ZDQT09Cg==",
-      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.25_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MU8rVC9Oa0N6dHZSWHRVRkhEeHhnUlI2dGcvL2lUVWpzSWt6UjFwZzZYaWpENmxQa2R4dlBVVy9MVVMrVWd0TXY0YkM5THhiNndmM29JWklDeXR5SXdNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDA3ODkwCWZpbGU6RkxBUkUgRURJVF8xLjAuMjZfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4yNgpwYVZRKzdJODJnd2FsMllnS2xRa2d4VDc5QzczeFJrN1gxRkFsMWFZbDNxWFFDei9CT2kxV0hTQmU1Y2RnTngxVTAwR2FoZXl6UEIvVGpkNytCWjlBdz09Cg==",
+      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.26_x64-setup.exe"
     }
   }
 }
