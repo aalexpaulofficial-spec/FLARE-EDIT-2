@@ -1244,3 +1244,6 @@ export const COMPOSERS2 = {
   'arc-whoosh-sfx': arcWhoosh,
 };
 Object.assign(FX_COMPOSERS, COMPOSERS2);
+
+// Shared with fxpack3.js / fxpack4.js
+export { ring, helix, projection, dynamicFlip, filmStrip, nineGrid, slides, bgBlur, bgSolid, fcard, U, black, flash, pset, cross, lerp, TAU };

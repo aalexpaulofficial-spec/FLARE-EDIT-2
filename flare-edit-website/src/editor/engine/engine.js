@@ -7,6 +7,8 @@ import { renderProject, splitById, polyLabel, polyBox, slotMotion } from '../spl
 import { effectById, lutById, getMasks, transitionById } from '../library.js';
 import { composeEffect, renderTransition } from './fxpack.js';
 import './fxpack2.js'; // registers the extended transitions / effects
+import './fxpack3.js'; // photo templates
+import './fxpack4.js'; // romantic / anime / light transitions, frames & overlays
 import './flarepack.js'; // FLARE EDIT Originals: the expanded transitions / effects
 import './artpack.js'; // themed art transitions (festive, sports, manga, VFX, paper, credits …)
 import { gradeFilter, colorValues } from './colorgrade.js';

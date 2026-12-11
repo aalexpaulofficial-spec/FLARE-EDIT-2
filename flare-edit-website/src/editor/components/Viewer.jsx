@@ -51,6 +51,48 @@ export function toggleFullscreen() {
   }
 }
 
+/**
+ * Full screen player bar (Filmora-style): the seek bar + controls float over the picture,
+ * fade out after a short idle, and come back when the mouse moves to the bottom of the screen
+ * (they stay while the pointer is on them).
+ */
+function useFsBar(fs, section) {
+  const [on, setOn] = useState(true);
+  useEffect(() => {
+    if (!fs) {
+      setOn(true);
+      return undefined;
+    }
+    let timer = 0;
+    const el = section.current;
+    const hideSoon = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => setOn(false), 2200);
+    };
+    const onMove = (e) => {
+      const r = el?.getBoundingClientRect();
+      const nearBottom = r ? e.clientY > r.bottom - Math.max(120, r.height * 0.16) : false;
+      const overBar = e.target?.closest?.('.transport, .vr-scrub');
+      if (nearBottom || overBar) {
+        setOn(true);
+        if (overBar) clearTimeout(timer);
+        else hideSoon();
+      } else hideSoon();
+    };
+    const onLeave = () => hideSoon();
+    setOn(true);
+    hideSoon();
+    el?.addEventListener('pointermove', onMove);
+    el?.addEventListener('pointerleave', onLeave);
+    return () => {
+      clearTimeout(timer);
+      el?.removeEventListener('pointermove', onMove);
+      el?.removeEventListener('pointerleave', onLeave);
+    };
+  }, [fs, section]);
+  return on;
+}
+
 function useFullscreen() {
   const [fs, setFs] = useState(false);
   useEffect(() => {
@@ -583,6 +625,7 @@ export default function Viewer() {
   const section = useRef(null);
   const playing = usePlaying();
   const fs = useFullscreen();
+  const barOn = useFsBar(fs, section);
   const aspect = useProject((p) => p.aspect);
   const empty = useProject((p) => p.clips.length === 0);
   const [vol, setVol] = useState(1);
@@ -718,7 +761,7 @@ export default function Viewer() {
   };
 
   return (
-    <section className={`viewer ${fs ? 'is-fullscreen' : ''}`} ref={section}>
+    <section className={`viewer ${fs ? 'is-fullscreen' : ''} ${fs && !barOn ? 'is-bar-hidden' : ''}`} ref={section}>
       <div
         className={`viewer__stage ${dropFx ? 'is-drop' : ''}`}
         ref={stage}

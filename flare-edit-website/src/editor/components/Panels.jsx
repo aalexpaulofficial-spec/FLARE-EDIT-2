@@ -537,6 +537,13 @@ const EFFECT_EXTRA = (() => {
   ];
 })();
 
+// Photo templates (fxpack/fxpack2/fxpack3) and frames & overlays, listed above the FLARE originals.
+const PHOTO_TEMPLATE_IDS = EFFECTS.filter((e) => e.cat === "Templates" && e.compose && !e.hidden && !e.group && e.pack !== "frame")
+  .sort((a, b) => (a.lib ? a.order ?? 0 : 1e3) - (b.lib ? b.order ?? 0 : 1e3))
+  .map((e) => e.id);
+const FRAME_IDS = EFFECTS.filter((e) => e.pack === "frame").map((e) => e.id);
+const EFFECT_GROUPS = [["Photo Templates", PHOTO_TEMPLATE_IDS], ["Frames & Overlays", FRAME_IDS], ...EFFECT_REF_GROUPS].filter(([, ids]) => ids.length);
+
 function EffectsPanel() {
   const sel = useUI((u) => u.selectedId);
   return (
@@ -549,7 +556,7 @@ function EffectsPanel() {
       </p>
       <LibrarySections
         kind="effects"
-        groups={EFFECT_REF_GROUPS}
+        groups={EFFECT_GROUPS}
         all={EFFECTS}
         extra={EFFECT_EXTRA}
         renderCard={(e, i) => (
@@ -563,6 +570,11 @@ function EffectsPanel() {
 /* ------------------------------------------------------------------ */
 /* Transitions                                                        */
 /* ------------------------------------------------------------------ */
+// Extra transition sections above the FLARE originals: the new themed packs and the earlier studio picks.
+const TR_PACKS = ["Valentine & Romance", "Anime Energy", "Light Leaks & Flash"].map((g) => [g, TRANSITIONS.filter((x) => x.pack === g).map((x) => x.id)]);
+const STUDIO_PICKS = TRANSITIONS.filter((x) => x.fx && !x.group && !x.pack && !x.hidden && (x.cat === "Library" || x.cat === "Templates")).map((x) => x.id);
+const TRANSITION_GROUPS = [...TR_PACKS, ["Studio Picks", STUDIO_PICKS], ...TRANSITION_REF_GROUPS].filter(([, ids]) => ids.length);
+
 function TransitionsPanel() {
   const sel = useUI((u) => u.selectedId);
   const edge = "in";
@@ -572,7 +584,7 @@ function TransitionsPanel() {
       <PanelHead title="Transitions" />
       <LibrarySections
         kind="transitions"
-        groups={TRANSITION_REF_GROUPS}
+        groups={TRANSITION_GROUPS}
         all={TRANSITIONS}
         renderCard={(tr, i) => (
           <FxCard

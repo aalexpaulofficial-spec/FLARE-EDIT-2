@@ -456,3 +456,43 @@
 .ed-app .tl-clip--effect .tl-clip__label { color: #fff; font-weight: 600; text-shadow: 0 1px 1px rgba(80, 40, 0, 0.35); }
 .ed-app .tl-clip--effect .tlr-tile { color: #fff; background: none; }
 .ed-app .tl-clip--effect .tl-clip__dur { color: rgba(255, 255, 255, 0.85); }
+
+/* Full screen (Filmora-style): picture fills the screen; seek bar + controls float at the bottom,
+   fade out after a short idle and come back when the mouse goes to the bottom edge. */
+.ed-app .viewer.is-fullscreen {
+  grid-template-rows: 0 minmax(0, 1fr) 0 0;
+  margin: 0;
+  border-radius: 0;
+}
+.ed-app .viewer.is-fullscreen .viewer__stage {
+  grid-row: 1 / -1;
+}
+.ed-app .viewer.is-fullscreen .vr-scrub,
+.ed-app .viewer.is-fullscreen .transport {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.ed-app .viewer.is-fullscreen .transport {
+  bottom: 0;
+  height: 46px;
+  background: rgba(14, 14, 14, 0.86);
+  backdrop-filter: blur(8px);
+}
+.ed-app .viewer.is-fullscreen .vr-scrub {
+  bottom: 46px;
+  height: 30px;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(14, 14, 14, 0.86));
+}
+.ed-app .viewer.is-fullscreen.is-bar-hidden .vr-scrub,
+.ed-app .viewer.is-fullscreen.is-bar-hidden .transport {
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+}
+.ed-app .viewer.is-fullscreen.is-bar-hidden,
+.ed-app .viewer.is-fullscreen.is-bar-hidden * {
+  cursor: none !important;
+}

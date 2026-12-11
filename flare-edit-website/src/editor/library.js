@@ -1,5 +1,6 @@
 import { VFX } from './engine/vfx/index.js';
 import { FLARE_TRANSITIONS, FLARE_EFFECTS, FLARE_TITLES, DEMO_POOL } from './flarelib.js';
+import { PHOTO_TEMPLATES, FRAME_OVERLAYS, EXTRA_TRANSITIONS } from './photolib.js';
 export { DEMO_POOL };
 /*
  * Creative library: effects, transitions, cinematic LUTs, title templates,
@@ -83,6 +84,10 @@ export const EFFECTS = [
 const VFX_SW = [['#ff8a3d', '#ffd36b'], ['#8668e9', '#ff9cf0'], ['#2de2ff', '#2f6bff'], ['#ff3d7f', '#ffb3d9'], ['#34d36e', '#c6ff3d']];
 // FLARE EDIT Originals (flarelib.js → engine/flarepack.js): six categories × 30 effects.
 FLARE_EFFECTS.forEach((e) => EFFECTS.push({ id: e.id, name: e.name, tier: 1, cat: 'Templates', group: e.cat, compose: e.id, demo: e.demo, thumbT: 1.6, swatch: ['#ff6a1a', '#ffd23f'] }));
+// Photo templates (photolib.js → engine/fxpack3.js)
+const PT_DEMO = ['/stock/people-friends.jpg', '/stock/people-fashion.jpg', '/stock/people-street.jpg', '/stock/people-skate.jpg', '/stock/people-smile.jpg', '/stock/lake-shore.jpg', '/stock/golden-cliff.jpg'];
+PHOTO_TEMPLATES.forEach(([name, id, thumbT], i) => EFFECTS.push({ id, name, tier: 1, cat: 'Templates', pack: 'photo', swatch: ['#2a2d35', '#8668e9'], compose: id, demo: PT_DEMO[i % PT_DEMO.length], thumbT }));
+FRAME_OVERLAYS.forEach(([name, id, thumbT], i) => EFFECTS.push({ id, name, tier: 1, cat: 'Templates', pack: 'frame', swatch: ['#ff6fa8', '#ffd36b'], compose: id, demo: PT_DEMO[i % PT_DEMO.length], thumbT }));
 VFX.forEach((v, i) => EFFECTS.push({ id: `vfx:${v.name}`, name: v.name, n: v.n, tier: 1, cat: 'Viral', desc: v.desc, vfx: v.name, opts: v.opts, swatch: VFX_SW[i % VFX_SW.length] }));
 export const effectById = (id) => EFFECTS.find((e) => e.id === id);
 
@@ -168,6 +173,8 @@ export const TRANSITIONS = [
 ];
 // FLARE EDIT Originals (flarelib.js → engine/flarepack.js): eight categories × 30 transitions.
 FLARE_TRANSITIONS.forEach((t) => TRANSITIONS.push({ id: t.id, name: t.name, tier: 1, fx: true, cat: 'Library', group: t.cat, demo: t.demo, ...(t.sfx ? { sfx: t.sfx } : {}), thumbP: t.kind === 'art' ? (t.thumbP ?? 0.5) : t.kind === 'dip' ? 0.3 : t.kind === 'light' ? (['flash', 'bloom', 'burn'].includes(t.style) ? 0.3 : 0.42) : t.kind === 'glitch' ? 0.42 : 0.45 }));
+// Romantic / anime / light transitions (photolib.js → engine/fxpack4.js)
+EXTRA_TRANSITIONS.forEach(([name, id, pack, thumbP, sfx]) => TRANSITIONS.push({ id, name, tier: 1, fx: true, cat: 'Library', pack, thumbP, ...(sfx ? { sfx } : {}) }));
 /** Demo shots used by the library thumbnails and the preview window. */
 export const FX_DEMO = ['/stock/people-skate.jpg', '/stock/people-smile.jpg', '/stock/people-fashion.jpg', '/stock/people-street.jpg'];
 export const transitionById = (id) => TRANSITIONS.find((t) => t.id === id);

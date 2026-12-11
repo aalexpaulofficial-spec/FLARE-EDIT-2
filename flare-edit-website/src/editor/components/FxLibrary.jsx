@@ -6,6 +6,8 @@ import { splitById, polyBox, polyLabel, slotMotion } from '../splits.js';
 import { effectById, transitionById, TITLE_TEMPLATES, TITLE_ANIMATIONS, FONTS, FX_DEMO, DEMO_POOL } from '../library.js';
 import { FX_COMPOSERS, renderTransition, drawCover } from '../engine/fxpack.js';
 import '../engine/fxpack2.js';
+import '../engine/fxpack3.js';
+import '../engine/fxpack4.js';
 import '../engine/flarepack.js';
 import '../engine/artpack.js';
 import { PlanTag } from './ui.jsx';
