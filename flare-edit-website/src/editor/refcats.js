@@ -38,12 +38,12 @@ const isCat = (c) => (x) => x.cat === c;
 export const TRANSITION_REF_ORDER = [
   'Flare Signature', 'Silk Fades', 'Lens Rush', 'Glide Moves', 'Slideshow Moves', 'Opening Credits', 'End Credits',
   'Depth Flip', 'Celluloid Burn', "Painter's Stroke", 'Motion Shapes', 'Velocity', 'Sound Hits', 'Golden Luxe',
-  'Winter Wonder', 'Festival of Colour', 'Split Stage', 'Warp Drive', 'Heartline', 'Light Play', 'Game Day',
+  'Winter Wonder', 'Colour Burst', 'Split Stage', 'Warp Drive', 'Heartline', 'Light Play', 'Game Day',
   'Manga Action', 'Camera Roll', 'Signal Break', 'Paper Craft', 'Stardust', 'Blockbuster FX', 'Liquid Flow',
   'Street Spray', 'Gallery Art', 'Four Seasons', 'Countdown Night',
 ];
-const PREMIUM_T = ['Ember Edge Right', 'Energy Blade', 'Rangoli Bloom', 'Glitter Swoosh', 'Zoom Flash Ember', 'Speed Line Burst', 'Bloom Dissolve', 'Glass Shatter', 'Gold Star Flight', 'Crystal Dissolve', 'Glow Circle Open', 'Spiral Tiles', 'Paper Tear Right', 'Chroma Wave Soft', 'Card Shuffle Right', 'Ember Leak', 'Echo Rings', 'Rocket Zoom'];
-const ART_CATS = ['Slideshow Moves', 'Opening Credits', 'End Credits', 'Sound Hits', 'Winter Wonder', 'Festival of Colour', 'Heartline', 'Game Day', 'Manga Action', 'Camera Roll', 'Paper Craft', 'Stardust', 'Blockbuster FX', 'Street Spray', "Painter's Stroke", 'Four Seasons', 'Countdown Night'];
+const PREMIUM_T = ['Ember Edge Right', 'Energy Blade', 'Kaleido Bloom', 'Glitter Swoosh', 'Zoom Flash Ember', 'Speed Line Burst', 'Bloom Dissolve', 'Glass Shatter', 'Gold Star Flight', 'Crystal Dissolve', 'Glow Circle Open', 'Spiral Tiles', 'Paper Tear Right', 'Chroma Wave Soft', 'Card Shuffle Right', 'Ember Leak', 'Echo Rings', 'Rocket Zoom'];
+const ART_CATS = ['Slideshow Moves', 'Opening Credits', 'End Credits', 'Sound Hits', 'Winter Wonder', 'Colour Burst', 'Heartline', 'Game Day', 'Manga Action', 'Camera Roll', 'Paper Craft', 'Stardust', 'Blockbuster FX', 'Street Spray', "Painter's Stroke", 'Four Seasons', 'Countdown Night'];
 const T_RULES = [
   ['Flare Signature', (x) => PREMIUM_T.includes(x.name), PREMIUM_T],
   ...ART_CATS.map((c) => [c, isCat(c)]),
@@ -71,7 +71,7 @@ const T_RULES = [
 /* Effects — reference #46–79                                        */
 /* ---------------------------------------------------------------- */
 export const EFFECT_REF_ORDER = [
-  'Hot Right Now', 'Festival of Colour', 'Year in Review', 'Essentials', 'Camera Moves', 'Shake & Impact', 'Frames & Mirrors', 'Depth & Lens',
+  'Hot Right Now', 'Colour Burst', 'Year in Review', 'Essentials', 'Camera Moves', 'Shake & Impact', 'Frames & Mirrors', 'Depth & Lens',
   'Winter Sparkle', 'Strobe & Flicker', 'Pet Moments', 'Openers', 'Closers', 'Energy Glow', 'Body FX',
 ];
 const TRENDING_E = ['Teal Night', 'Golden Hour Glow', 'Super 8 Memory', 'VHS Home Tape', 'Letterbox Cinema', 'Dream Haze', 'Twin Leaks', 'Tilt Shift', 'Kaleido 8 Spin', 'Risograph', 'Duotone Sunset', 'Night Vision'];
@@ -137,7 +137,7 @@ const PHOTOS = {
     'Sound Hits': ['skate-air', 'concert-blue', 'stadium-night', 'neon-crossing', 'moto-04'],
     'Golden Luxe': ['fireworks-gold', 'golden-cliff', 'wedding-vineyard', 'xmas-bokeh'],
     'Winter Wonder': ['xmas-tree', 'snow-cabin', 'xmas-bokeh', 'snow-road'],
-    'Festival of Colour': ['concert-stage', 'fireworks-gold', 'people-friends', 'fireworks-night'],
+    'Colour Burst': ['concert-stage', 'fireworks-gold', 'people-friends', 'fireworks-night'],
     'Split Stage': ['dancer-studio', 'people-friends', 'concert-blue', 'stadium-night'],
     'Warp Drive': ['neon-crossing', 'concert-stage', 'surf-city'],
     Heartline: ['wedding-hill', 'wedding-vineyard', 'blossom-branch', 'portrait-pink'],

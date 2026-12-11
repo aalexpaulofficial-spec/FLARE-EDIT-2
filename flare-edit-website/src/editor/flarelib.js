@@ -230,7 +230,7 @@ const LIGHTS = [
 // Library still frame per style: the moment that shows the look best (not a white flash / full cover).
 const ART_THUMB = { energy: 0.3, speedlines: 0.3, rec: 0.3, stripes: 0.36, pitch: 0.36, celfire: 0.36, smoke: 0.36, wrap: 0.38, clash: 0.3, rays: 0.74, rangoli: 0.74, letterbox: 0.25, leak: 0.35, shutter: 0.22, ball: 0.25, powder: 0.3, star: 0.42 };
 const ART = (cat, list) =>
-  list.forEach(([name, style, o = {}]) => addT(cat, `art-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, name, { kind: 'art', style, thumbP: ART_THUMB[style] ?? 0.5, ...o }));
+  list.forEach(([name, style, { id, ...o } = {}]) => addT(cat, id || `art-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, name, { kind: 'art', style, thumbP: ART_THUMB[style] ?? 0.5, ...o })); // `id` keeps a renamed item's original id
 const RANGOLI = {
   classic: ['#c2185b', '#ff9800', '#ffeb3b', '#00a8a8', '#7b1fa2'],
   marigold: ['#e65100', '#ffb300', '#fff176', '#d84315', '#6d4c41'],
@@ -270,21 +270,21 @@ ART('Countdown Night', [
   ['Glitter Frame', 'glitter', { shape: 'border', color: '#ffcf4a', dark: true }],
   ['Gold Star Paper', 'wrap', { pat: 'gold' }],
 ]);
-ART('Festival of Colour', [
-  ['Rangoli Bloom', 'rangoli', { pal: RANGOLI.classic }],
-  ['Diya Rangoli', 'rangoli', { pal: RANGOLI.marigold, diya: true }],
-  ['Peacock Rangoli', 'rangoli', { pal: RANGOLI.peacock }],
-  ['Lotus Rangoli', 'rangoli', { pal: RANGOLI.lotus, spin: -2 }],
-  ['Rangoli Kaleidoscope', 'rangoli', { pal: RANGOLI.classic, mode: 'kaleido' }],
+ART('Colour Burst', [
+  ['Kaleido Bloom', 'rangoli', { pal: RANGOLI.classic, id: 'art-rangoli-bloom' }],
+  ['Amber Kaleido Bloom', 'rangoli', { pal: RANGOLI.marigold, id: 'art-diya-rangoli' }],
+  ['Peacock Kaleido', 'rangoli', { pal: RANGOLI.peacock, id: 'art-peacock-rangoli' }],
+  ['Lotus Kaleido', 'rangoli', { pal: RANGOLI.lotus, spin: -2, id: 'art-lotus-rangoli' }],
+  ['Prism Kaleidoscope', 'rangoli', { pal: RANGOLI.classic, mode: 'kaleido', id: 'art-rangoli-kaleidoscope' }],
   ['Colour Powder Burst', 'powder'],
   ['Powder Splash', 'powder', { mode: 'center' }],
-  ['Pink Gulal Cloud', 'powderfield', { color: '#ff2d8a' }],
-  ['Saffron Powder', 'powderfield', { color: '#ff8a00', cx: 0.3, cy: 0.6 }],
+  ['Pink Powder Cloud', 'powderfield', { color: '#ff2d8a', id: 'art-pink-gulal-cloud' }],
+  ['Orange Powder Cloud', 'powderfield', { color: '#ff8a00', cx: 0.3, cy: 0.6, id: 'art-saffron-powder' }],
   ['Green Powder Wave', 'powderfield', { color: '#18c964', cx: 0.75, cy: 0.4 }],
-  ['Marigold Petal Rain', 'flora', { sprite: 'petal', colors: ['#ff9800', '#ffc107', '#ff5722'] }],
-  ['Festival Sparklers', 'fireworks', { colors: ['#ffd36b', '#ff8a2a', '#fff3c4'] }],
-  ['Lamp Light Bokeh', 'bokeh', { colors: ['#ffb347', '#ffcf4a', '#ff7a1a'] }],
-  ['Festival Confetti', 'confetti', { colors: ['#ff2d8a', '#ffd400', '#18c964', '#2f7bff', '#ff7a00'] }],
+  ['Orange Petal Rain', 'flora', { sprite: 'petal', colors: ['#ff9800', '#ffc107', '#ff5722'], id: 'art-marigold-petal-rain' }],
+  ['Party Sparklers', 'fireworks', { colors: ['#ffd36b', '#ff8a2a', '#fff3c4'], id: 'art-festival-sparklers' }],
+  ['Warm Light Bokeh', 'bokeh', { colors: ['#ffb347', '#ffcf4a', '#ff7a1a'], id: 'art-lamp-light-bokeh' }],
+  ['Party Confetti', 'confetti', { id: 'art-festival-confetti', colors: ['#ff2d8a', '#ffd400', '#18c964', '#2f7bff', '#ff7a00'] }],
 ]);
 ART('Game Day', [
   ['Ball Fly-Through', 'ball'],
