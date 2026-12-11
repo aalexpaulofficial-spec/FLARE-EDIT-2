@@ -1,3 +1,4 @@
+import { GLOW_TITLES } from './engine/glowtitles.js';
 /*
  * FLARE EDIT Originals — the expanded Transitions, Effects and Titles libraries.
  * Pure data: every item is a spec drawn by engine/flarepack.js (transitions + effects) and
@@ -967,6 +968,9 @@ const ENDC = [
   ['Subscribe Outro', 'pill', 'pop', 'Sora', 800, 'SUBSCRIBE FOR MORE', 'NEW VIDEOS EVERY WEEK', '#ff2a2a'],
 ];
 ENDC.forEach(([n, deco, anim, font, weight, content, sub, accent]) => addTi('End Credits', n, { layout: 'center', deco, anim, font, weight, upper: content === content.toUpperCase(), italic: font === 'Instrument Serif', track: weight <= 400 ? 0.2 : 0.08, content, sub, color: '#ffffff', accent, size: 100 }));
+// Glow & neon titles (engine/glowtitles.js)
+GLOW_TITLES.forEach(([n, glow, content, sub, font, weight, italic, color, accent, upper]) => addTi('Glow Titles', n, { layout: 'center', glow, content, sub, font, weight, italic, color, accent, upper, size: 100 }));
+TITLE_BG['Glow Titles'] = ['neon-crossing', 'studio-neon-set', 'concert-blue', 'neon-moto', 'fireworks-night', 'concert-stage'];
 TITLE_BG['Opening Titles'] = ['mountain-mist', 'concert-stage', 'coast-aerial', 'desert-road', 'golden-cliff', 'neon-crossing', 'wedding-vineyard', 'forest-river'];
 TITLE_BG['End Credits'] = ['golden-cliff', 'lake-shore', 'fireworks-night', 'wedding-hill', 'mountain-mist', 'snow-road'];
 

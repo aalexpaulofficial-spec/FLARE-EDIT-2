@@ -9,6 +9,7 @@ import { mediaFiles } from '../engine/media.js';
 import { timeStore } from '../timeStore.js';
 import { DRAG_TYPE, dragState } from './Panels.jsx';
 import { AiClipTools, AiLock } from './AiTools.jsx';
+import AiTranslate from './AiTranslate.jsx';
 import { aiToolLocked, requireAiTool, syncAiAccess } from '../ai/tiers.js';
 import { useTime } from '../timeStore.js';
 
@@ -443,6 +444,7 @@ export default function AIPanel() {
           <Wand />
           {capLocked ? <>Generate captions <AiLock tool="captions" /></> : 'Generate captions'}
         </button>
+        <AiTranslate disabled={disabled} />
       </div>
     ),
     grade: (

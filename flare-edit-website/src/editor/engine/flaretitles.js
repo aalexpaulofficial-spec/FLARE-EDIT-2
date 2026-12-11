@@ -5,6 +5,7 @@
  * size, position, text colour and accent colour. Shared by preview, thumbnails and export.
  */
 import { FLARE_TITLES } from '../flarelib.js';
+import { drawGlowTitle } from './glowtitles.js';
 
 const BY_ID = new Map(FLARE_TITLES.map((t) => [t.id, t.style]));
 export const isFlareTitle = (design) => BY_ID.has(design);
@@ -150,6 +151,7 @@ function drawIcon(l, kind, x, y, r, col) {
 export function drawFlareTitle(l, tx, local, dur, R, W, H) {
   const st = BY_ID.get(tx.design);
   if (!st) return false;
+  if (st.glow) return drawGlowTitle(l, tx, st, local, dur, R, W, H);
   const lines = String(tx.content ?? st.content).split('\n');
   let title = lines[0] ?? '';
   let sub = lines.slice(1).join(' ');

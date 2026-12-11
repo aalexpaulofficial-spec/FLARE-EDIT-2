@@ -383,7 +383,7 @@ async function loadASR(onProgress) {
   return asr;
 }
 
-async function audio16k(file, from, to) {
+export async function audio16k(file, from, to) {
   const buf = await decodeAudio(file);
   const start = Math.max(0, from);
   const end = Math.min(buf.duration, to);

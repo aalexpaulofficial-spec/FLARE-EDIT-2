@@ -91,8 +91,9 @@ const E_RULES = [
 /* ---------------------------------------------------------------- */
 /* Titles — reference #80–89 (Title Effects)                         */
 /* ---------------------------------------------------------------- */
-export const TITLE_REF_ORDER = ['Motion Titles', 'Lower Thirds', 'Opening Titles', 'End Credits', 'Social Labels', 'Broadcast Desk', 'Captions', 'Callouts', 'Slideshow Stories'];
+export const TITLE_REF_ORDER = ['Glow & Neon', 'Motion Titles', 'Lower Thirds', 'Opening Titles', 'End Credits', 'Social Labels', 'Broadcast Desk', 'Captions', 'Callouts', 'Slideshow Stories'];
 const TI_RULES = [
+  ['Glow & Neon', isCat('Glow Titles')],
   ['Opening Titles', isCat('Opening Titles')],
   ['End Credits', isCat('End Credits')],
   ['Social Labels', has(/Social Handle|Podcast Guest|Like|Level Up/)],

@@ -8,6 +8,7 @@ import { FX_COMPOSERS, renderTransition, drawCover } from '../engine/fxpack.js';
 import '../engine/fxpack2.js';
 import '../engine/fxpack3.js';
 import '../engine/fxpack4.js';
+import '../engine/fxpack5.js';
 import '../engine/flarepack.js';
 import '../engine/artpack.js';
 import { PlanTag } from './ui.jsx';

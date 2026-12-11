@@ -496,3 +496,18 @@
 .ed-app .viewer.is-fullscreen.is-bar-hidden * {
   cursor: none !important;
 }
+
+/* AI Translation (AI panel > Captions) */
+.ed-app .aix-translate { margin-top: 14px; display: grid; gap: 10px; }
+.ed-app .aix-tr__hero { display: grid; gap: 4px; padding: 14px; border-radius: 10px; color: #fff; background: radial-gradient(120% 140% at 100% 0%, rgba(45, 226, 255, 0.35), transparent 55%), linear-gradient(135deg, #1b1d29, #2a2153); }
+.ed-app .aix-tr__hero b { font-size: 14px; }
+.ed-app .aix-tr__hero span { font-size: 11.5px; line-height: 1.4; opacity: 0.85; }
+.ed-app .aix-tr__field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ed-app .aix-tr__field span { font-size: 11px; color: #77797c; }
+.ed-app .aix-tr__field select { width: 100%; height: 32px; border-radius: 7px; padding: 0 8px; border: 1px solid rgba(127, 129, 133, 0.35); background: transparent; color: inherit; font: inherit; font-size: 12px; }
+.ed-app .aix-tr__langs { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: stretch; gap: 4px; }
+.ed-app .aix-tr__langs .aix-tr__swap { justify-self: center; height: 26px; }
+.ed-app .aix-tr__langs .aix-tr__swap svg { transform: rotate(90deg); }
+.ed-app .aix-tr__swap { width: 30px; height: 32px; display: grid; place-items: center; border-radius: 7px; border: 1px solid rgba(127, 129, 133, 0.35); background: transparent; color: inherit; cursor: pointer; }
+.ed-app .aix-tr__swap:disabled { opacity: 0.4; cursor: default; }
+.ed-app .aix-tr__swap svg { width: 16px; height: 16px; }

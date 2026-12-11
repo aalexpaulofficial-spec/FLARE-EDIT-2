@@ -571,7 +571,7 @@ function EffectsPanel() {
 /* Transitions                                                        */
 /* ------------------------------------------------------------------ */
 // Extra transition sections above the FLARE originals: the new themed packs and the earlier studio picks.
-const TR_PACKS = ["Valentine & Romance", "Anime Energy", "Light Leaks & Flash"].map((g) => [g, TRANSITIONS.filter((x) => x.pack === g).map((x) => x.id)]);
+const TR_PACKS = ["Split & Strobe", "Warp & Spin", "Valentine & Romance", "Anime Energy", "Light Leaks & Flash"].map((g) => [g, TRANSITIONS.filter((x) => x.pack === g).map((x) => x.id)]);
 const STUDIO_PICKS = TRANSITIONS.filter((x) => x.fx && !x.group && !x.pack && !x.hidden && (x.cat === "Library" || x.cat === "Templates")).map((x) => x.id);
 const TRANSITION_GROUPS = [...TR_PACKS, ["Studio Picks", STUDIO_PICKS], ...TRANSITION_REF_GROUPS].filter(([, ids]) => ids.length);
 
