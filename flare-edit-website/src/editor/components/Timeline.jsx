@@ -625,9 +625,25 @@ function ClipView({ clip, track, zoom, media, selected, joinedIn, titles, select
     window.addEventListener('pointerup', onUp);
   };
 
+  const narrow = w < 96;
+  const nameText =
+    clip.kind === 'audio' || clip.kind === 'video' || clip.kind === 'image'
+      ? (clip.name || '').replace(/\.[a-z0-9]{2,4}$/i, '')
+      : clip.kind === 'text'
+        ? clip.text?.content.replace(/\n/g, ' ')
+        : clip.kind === 'effect'
+          ? `Filter : ${clip.name}`
+          : clip.kind === 'mograph'
+            ? `Motion : ${clip.name}`
+            : clip.name;
+  // Short clips (a whoosh, a 1-second title…) are too narrow to show their name, length and ×, so a
+  // small card floats above them on hover / when selected with all three.
+  const peekDur = dur < 10 ? `${dur.toFixed(1)}s` : formatShort(dur);
+
   return (
+    <>
     <div
-      className={`tl-clip tl-clip--${clip.kind} ${selected ? 'is-selected' : ''} ${clip.muted ? 'is-muted' : ''} ${videoWave ? 'has-wave' : ''} ${ownAudio ? 'has-mute' : ''} ${w < 96 ? 'is-narrow' : ''}`}
+      className={`tl-clip tl-clip--${clip.kind} ${selected ? 'is-selected' : ''} ${clip.muted ? 'is-muted' : ''} ${videoWave ? 'has-wave' : ''} ${ownAudio ? 'has-mute' : ''} ${narrow ? 'is-narrow' : ''} ${w < 44 ? 'is-tiny' : ''}`}
       style={{ left: clip.start * zoom, width: w, ...bg }}
       data-clip={clip.id}
       onPointerDown={(e) => onPointerDown(e, 'move')}
@@ -706,7 +722,7 @@ function ClipView({ clip, track, zoom, media, selected, joinedIn, titles, select
             </svg>
           </i>
         )}
-        {clip.kind === 'audio' || clip.kind === 'video' || clip.kind === 'image' ? (clip.name || '').replace(/\.[a-z0-9]{2,4}$/i, '') : clip.kind === 'text' ? clip.text?.content.replace(/\n/g, ' ') : clip.kind === 'effect' ? `Filter : ${clip.name}` : clip.kind === 'mograph' ? `Motion : ${clip.name}` : clip.name}
+        <span className="tl-clip__name">{nameText}</span>
       </span>
       {/* Effects applied to this clip, shown by name */}
       {clip.effects.length > 0 && clip.kind !== 'audio' && (
@@ -801,6 +817,29 @@ function ClipView({ clip, track, zoom, media, selected, joinedIn, titles, select
       <span className="tl-handle tl-handle--l" onPointerDown={(e) => onPointerDown(e, 'left')} />
       <span className="tl-handle tl-handle--r" onPointerDown={(e) => onPointerDown(e, 'right')} />
     </div>
+    {narrow && (
+      <span
+        className={`tl-peek tl-peek--${clip.kind} ${selected ? 'is-on' : ''}`}
+        style={{ left: clip.start * zoom }}
+        onPointerDown={(e) => e.stopPropagation()}
+      >
+        <b className="tl-peek__name">{nameText}</b>
+        <i className="tl-peek__dur">{peekDur}</i>
+        <button
+          type="button"
+          className="tl-peek__del"
+          title="Delete clip (Del)"
+          aria-label={`Delete ${nameText}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            deleteClip(clip.id);
+          }}
+        >
+          ×
+        </button>
+      </span>
+    )}
+    </>
   );
 }
 

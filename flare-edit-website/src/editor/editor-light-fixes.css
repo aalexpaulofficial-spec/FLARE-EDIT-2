@@ -519,3 +519,73 @@
 .ed-app .stg__seg.stg__seg--res { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
 .ed-app .stg__seg.stg__seg--res button { min-width: 0; height: 34px; padding: 0 4px; gap: 5px; white-space: nowrap; }
 .ed-app .stg__seg.stg__seg--res button > span { font-size: 12.5px; }
+
+/* ===== Timeline clips: audio colour, readable names, × and timing on every clip ===== */
+/* Audio: a clear teal clip with a white waveform (it used to be grey on the grey track). */
+.ed-app .tl-row:not(.tl-row--ruler) .tl-clip--audio {
+  background: linear-gradient(180deg, #23c4a4, #139a80) !important;
+  box-shadow: inset 0 0 0 1px rgba(6, 84, 69, 0.22), 0 2px 6px -3px rgba(6, 84, 69, 0.5);
+}
+.ed-app .tl-clip--audio .tl-clip__wave { background: #ffffff; opacity: 0.92; }
+.ed-app .tl-clip--audio .tl-clip__label,
+.ed-app .tl-clip--audio .tlr-atile,
+.ed-app .tl-clip--audio .tl-clip__dur { color: rgba(255, 255, 255, 0.96); font-weight: 600; }
+.ed-app .tl-clip--audio.is-muted { filter: grayscale(0.7); }
+.ed-app .tl-clip--audio.is-muted .tl-clip__wave { opacity: 0.4; }
+
+/* Names shorten with "…" instead of being cut off mid-letter. */
+.ed-app .tl-clip__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Narrow clips: give the whole width to the name (no space kept for a duration that isn't shown). */
+.ed-app .tl-clip.is-narrow .tl-clip__label { right: 0 !important; padding-left: 4px; gap: 3px; }
+.ed-app .tl-clip.is-narrow .tlr-atile,
+.ed-app .tl-clip.is-narrow .tlr-tile { display: none; }
+.ed-app .tl-clip.is-tiny .tl-clip__label { display: none; }
+/* Their name · length · × live in the floating card instead, so the in-clip × can't cover them. */
+.ed-app .tl-clip.is-narrow .tl-clip__tr .tl-clip__del { display: none !important; }
+
+/* Floating card above a narrow clip (hover or selected): name · exact length · × */
+.ed-app .tl-peek {
+  position: absolute;
+  top: -20px;
+  z-index: 40;
+  display: none;
+  align-items: center;
+  gap: 7px;
+  height: 24px;
+  padding: 0 3px 0 8px;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #16171d;
+  box-shadow: 0 8px 20px -8px rgba(20, 22, 26, 0.4), 0 0 0 1px rgba(20, 22, 26, 0.09);
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.ed-app .tl-clip.is-narrow:hover + .tl-peek,
+.ed-app .tl-peek.is-on,
+.ed-app .tl-peek:hover { display: flex; }
+body.is-dragging .ed-app .tl-peek,
+.ed-app.is-dragging .tl-peek { display: none !important; }
+.ed-app .tl-peek::before { content: ''; width: 8px; height: 8px; flex: none; border-radius: 50%; background: #2f6bff; }
+.ed-app .tl-peek--audio::before { background: #18ad90; }
+.ed-app .tl-peek--text::before { background: #8b4dff; }
+.ed-app .tl-peek--effect::before { background: #ff9a1f; }
+.ed-app .tl-peek--mograph::before { background: #ff3d8b; }
+.ed-app .tl-peek__name { max-width: 190px; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.ed-app .tl-peek__dur { font-style: normal; color: #6b6e78; font-variant-numeric: tabular-nums; }
+.ed-app .tl-peek__del {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: #f1f2f5;
+  color: #4a4d57;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+.ed-app .tl-peek__del:hover { background: #ff3d5a; color: #ffffff; }
