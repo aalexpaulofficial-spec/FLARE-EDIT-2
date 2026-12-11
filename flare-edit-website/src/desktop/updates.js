@@ -68,6 +68,41 @@ export async function installApp(update, onProgress = () => {}) {
   await relaunch();
 }
 
+/**
+ * Download + verify an app update in the background (the signature is checked inside download()),
+ * so the card can offer "Restart & update" straight away. Resolves true when the bytes are ready.
+ */
+let bgDownload = null; // version being downloaded quietly
+export async function downloadAppQuietly(update) {
+  bgDownload = update.version;
+  await note('app', update.version, 'downloading', `background, from ${update.currentVersion || ''}`);
+  try {
+    await update.download();
+    await note('app', update.version, 'downloaded', 'verified, waiting for restart');
+    return true;
+  } catch (e) {
+    await note('app', update.version, 'failed', `background download: ${String(e?.message || e)}`);
+    return false;
+  } finally {
+    bgDownload = null;
+  }
+}
+
+/** Install an update that was already downloaded and verified, then restart. */
+export async function installDownloaded(update) {
+  localStorage.setItem('flare.app.installing', JSON.stringify({ version: update.version, at: Date.now() }));
+  try {
+    await update.install();
+  } catch (e) {
+    localStorage.removeItem('flare.app.installing');
+    localStorage.setItem(FAILED_KEY, JSON.stringify({ version: update.version, at: Date.now() }));
+    await note('app', update.version, 'failed', String(e?.message || e));
+    throw e;
+  }
+  const { relaunch } = await import('@tauri-apps/plugin-process');
+  await relaunch();
+}
+
 /** Look for (and, with apply, install) a newer compatible editor build. */
 export async function checkEditor(apply = false) {
   return invoke('editor_update_check', { apply });
@@ -131,7 +166,7 @@ async function recordAppVersion() {
 
 async function runChecks() {
   lastCheck = Date.now();
-  if (document.getElementById('fe-update')) return; // a card is already up
+  if (document.getElementById('fe-update') || bgDownload) return; // a card is up / a download is running
   // 1) App (native) update first — it includes the newest editor too.
   let update = null;
   try {
@@ -139,7 +174,13 @@ async function runChecks() {
   } catch (e) {
     console.warn('[updates] app check failed:', e); // offline / server down: try again later
   }
-  if (update) return whenIdle(() => promptApp(update));
+  if (update) {
+    if (laterActive(update.version)) return;
+    // Download it automatically in the background; the card then only needs a restart.
+    // If that download fails, the card falls back to "Update now" (download on click).
+    const ready = await downloadAppQuietly(update);
+    return whenIdle(() => promptApp(update, { ready }));
+  }
   // 2) Editor update: download + verify quietly, then offer a reload.
   try {
     const r = await checkEditor(true);
@@ -189,7 +230,7 @@ const mb = (n) => `${(n / 1048576).toFixed(1)} MB`;
 const notesHtml = (items, fallback) =>
   `<div class="fe-upd__notes"><span>What’s new</span>${items.length ? `<ul>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p>${fallback}</p>`}</div>`;
 
-export function promptApp(update) {
+export function promptApp(update, { ready = false } = {}) {
   if (laterActive(update.version)) return;
   let failed = null;
   try {
@@ -200,18 +241,18 @@ export function promptApp(update) {
   const current = update.currentVersion || '';
   const box = card(`
     <div class="fe-upd__head">${LOGO}
-      <div><span class="fe-upd__kicker">Update available</span>
+      <div><span class="fe-upd__kicker">${ready ? 'Update downloaded · ready to install' : 'Update available'}</span>
       <b class="fe-update__title" id="fe-upd-title">FLARE EDIT ${esc(update.version)}</b></div>
     </div>
     <div class="fe-upd__ver">${current ? `<span>Installed ${esc(current)}</span><i aria-hidden="true">→</i>` : ''}<span class="is-new">New ${esc(update.version)}</span></div>
     ${failed?.version === update.version ? '<p class="fe-upd__warn">The last update attempt didn’t finish. Nothing was changed — you can safely try again.</p>' : ''}
     ${notesHtml(noteItems(update.body), 'The latest tools, improvements and fixes.')}
-    <p class="fe-update__text">${editing() ? 'Your open project is saved first and reopens after the update. ' : ''}Your projects, account, subscription and settings stay exactly as they are.</p>
+    <p class="fe-update__text">${ready ? 'Already downloaded in the background — it installs in a few seconds. ' : ''}${editing() ? 'Your open project is saved first and reopens after the update. ' : ''}Your projects, account, subscription and settings stay exactly as they are.</p>
     <div class="fe-upd__prog" hidden><div class="fe-update__bar"><i></i></div><small>Preparing…</small></div>
-    <p class="fe-upd__safe">${SHIELD} Signed by FLAMESONE and verified before it installs</p>
+    <p class="fe-upd__safe">${SHIELD} Signed by FLAMESONE and ${ready ? 'already verified' : 'verified before it installs'}</p>
     <div class="fe-update__row">
       <button type="button" class="fe-update__later">Update later</button>
-      <button type="button" class="fe-update__now">Update now</button>
+      <button type="button" class="fe-update__now">${ready ? 'Restart &amp; update' : 'Update now'}</button>
     </div>`);
   const now = box.querySelector('.fe-update__now');
   const later = box.querySelector('.fe-update__later');
@@ -225,9 +266,24 @@ export function promptApp(update) {
   };
   now.onclick = async () => {
     now.disabled = later.disabled = true;
+    box.classList.remove('is-error');
+    if (ready) {
+      // Downloaded and verified already: save, install, restart.
+      now.textContent = 'Installing…';
+      prog.hidden = false;
+      fill.style.width = '100%';
+      status.textContent = 'Installing — FLARE EDIT restarts by itself.';
+      try {
+        await saveFirst();
+        await installDownloaded(update);
+        return;
+      } catch {
+        ready = false; // fall back to a fresh download below
+      }
+    }
     now.textContent = 'Downloading…';
     prog.hidden = false;
-    box.classList.remove('is-error');
+    fill.style.width = '0';
     try {
       await saveFirst();
       await installApp(update, (f, got, total) => {
