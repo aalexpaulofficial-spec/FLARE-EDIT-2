@@ -76,7 +76,9 @@ async function boot() {
   // Windows app launch (the page showing the splash): signed-in users start on their dashboard,
   // and open the editor from there with ENTER STUDIO.
   if (splash) {
-    await leaveTo('/account.html?view=dashboard');
+    // Just updated while editing? Go straight back to that project.
+    const resume = isDesktop() ? await import('../desktop/resume.js').then((m) => m.takeResumeProject()).catch(() => null) : null;
+    await leaveTo(resume ? `/editor.html?project=${encodeURIComponent(resume)}` : '/account.html?view=dashboard');
     return;
   }
   try {

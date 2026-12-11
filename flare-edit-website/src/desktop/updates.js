@@ -20,7 +20,9 @@ import './updates.css';
 const LATER_KEY = 'flare.update.later'; // sessionStorage: lives as long as the app window
 const FAILED_KEY = 'flare.app.failed'; // the last app update that didn't install
 const APP_SEEN_KEY = 'flare.app.version';
-const RECHECK_MS = 6 * 60 * 60 * 1000;
+const RECHECK_MS = 30 * 60 * 1000; // also while someone is editing
+const FOCUS_RECHECK_MS = 10 * 60 * 1000; // coming back to the window after a while checks again
+let lastCheck = 0;
 
 const invoke = async (cmd, args) => (await import('@tauri-apps/api/core')).invoke(cmd, args);
 const note = (kind, build, result, detail = '') => invoke('editor_update_note', { kind, build, result, detail }).catch(() => {});
@@ -86,6 +88,25 @@ export async function checkForUpdates() {
   await recordAppVersion();
   runChecks();
   setInterval(runChecks, RECHECK_MS);
+  const again = () => document.visibilityState === 'visible' && Date.now() - lastCheck > FOCUS_RECHECK_MS && runChecks();
+  window.addEventListener('focus', again);
+  document.addEventListener('visibilitychange', again);
+}
+
+/** True while the editor is exporting or running an AI job — an update card then waits until it ends. */
+async function editorBusy() {
+  if (!location.pathname.endsWith('editor.html')) return false;
+  try {
+    const [{ getUI }, { engine }] = await Promise.all([import('../editor/store.js'), import('../editor/engine/engine.js')]);
+    return !!(getUI().busy || engine.exportState || engine.offline);
+  } catch {
+    return false;
+  }
+}
+/** Show a card once the editor isn't in the middle of an export / AI job. */
+async function whenIdle(show) {
+  while (await editorBusy()) await new Promise((r) => setTimeout(r, 15000));
+  show();
 }
 
 async function recordAppVersion() {
@@ -109,6 +130,8 @@ async function recordAppVersion() {
 }
 
 async function runChecks() {
+  lastCheck = Date.now();
+  if (document.getElementById('fe-update')) return; // a card is already up
   // 1) App (native) update first — it includes the newest editor too.
   let update = null;
   try {
@@ -116,11 +139,11 @@ async function runChecks() {
   } catch (e) {
     console.warn('[updates] app check failed:', e); // offline / server down: try again later
   }
-  if (update) return promptApp(update);
+  if (update) return whenIdle(() => promptApp(update));
   // 2) Editor update: download + verify quietly, then offer a reload.
   try {
     const r = await checkEditor(true);
-    if (r?.installed) promptReload(r);
+    if (r?.installed) whenIdle(() => promptReload(r));
   } catch (e) {
     console.warn('[updates] editor update failed:', e);
   }
@@ -183,7 +206,7 @@ export function promptApp(update) {
     <div class="fe-upd__ver">${current ? `<span>Installed ${esc(current)}</span><i aria-hidden="true">→</i>` : ''}<span class="is-new">New ${esc(update.version)}</span></div>
     ${failed?.version === update.version ? '<p class="fe-upd__warn">The last update attempt didn’t finish. Nothing was changed — you can safely try again.</p>' : ''}
     ${notesHtml(noteItems(update.body), 'The latest tools, improvements and fixes.')}
-    <p class="fe-update__text">Your projects, account, subscription and settings stay exactly as they are.</p>
+    <p class="fe-update__text">${editing() ? 'Your open project is saved first and reopens after the update. ' : ''}Your projects, account, subscription and settings stay exactly as they are.</p>
     <div class="fe-upd__prog" hidden><div class="fe-update__bar"><i></i></div><small>Preparing…</small></div>
     <p class="fe-upd__safe">${SHIELD} Signed by FLAMESONE and verified before it installs</p>
     <div class="fe-update__row">
@@ -254,10 +277,18 @@ export function promptReload(r) {
   };
 }
 
-/** Save the open project before an update restarts or reloads the editor. */
+const editing = () => location.pathname.endsWith('editor.html') && new URLSearchParams(location.search).has('project');
+
+/**
+ * Save the open project before an update restarts or reloads the editor, and remember it so the app
+ * reopens it after an app update.
+ */
 async function saveFirst() {
+  if (!location.pathname.endsWith('editor.html')) return;
   try {
-    if (location.pathname.endsWith('editor.html')) await (await import('../editor/projects.js')).flush();
+    const p = await import('../editor/projects.js');
+    await p.flush();
+    await (await import('./resume.js')).rememberProject(p.currentProjectId());
   } catch {
     /* nothing open */
   }
