@@ -29,7 +29,7 @@ import { setMaskValue, resetMaskProp, resetMask, addMask, deleteMask, selectMask
 import { canUse, editionById } from '../features.js';
 import { Section, Slider, Toggle, Seg, LockedBadge, Empty, PanelResizer, Stepper } from './ui.jsx';
 import { gradient } from '../../lib/color.js';
-import { filterById, filterCss } from '../engine/filters.js';
+import { filterById, filterCss, FILTERS } from '../engine/filters.js';
 import TitleFxPicker from './TitleFx.jsx';
 import ColorModes from './ColorModes.jsx';
 import AiTools from './AiTools.jsx';
@@ -359,7 +359,35 @@ export default function Inspector() {
         {tab === 'video' && clip.kind === 'audio' && <TabEmpty>This is an audio clip. Adjust its volume, fades and EQ in the Audio tab.</TabEmpty>}
         {tab === 'video' && (
           <>
-        {clip.kind === 'effect' && clip.fx && (
+        {clip.kind === 'effect' && clip.fx?.type === 'filter' && (
+          <Section title="FILTER LAYER">
+            <label className="select-row">
+              Filter
+              <select
+                value={clip.filter?.id || ''}
+                onChange={(e) => {
+                  const def = filterById(e.target.value);
+                  if (!def || !requireTier(def.tier || 1, `${def.name} filter`)) return;
+                  set((c) => {
+                    c.filter = { id: def.id, amount: c.filter?.amount ?? 1 };
+                    c.name = def.name;
+                  });
+                }}
+              >
+                {FILTERS.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.name}
+                    {(f.tier || 1) > T ? ' 🔒' : ''}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Slider label="Strength" value={clip.filter?.amount ?? 1} min={0} max={1} step={0.01} format={(v) => `${Math.round(v * 100)}%`} onChange={(v) => set((c) => void (c.filter = { ...(c.filter || {}), amount: v }), live)} />
+            <Slider label="Opacity" value={clip.transform.opacity} min={0} max={1} step={0.01} format={(v) => `${Math.round(v * 100)}%`} onChange={(v) => set((c) => void (c.transform.opacity = v), live)} />
+            <p className="insp-hint">Colours everything below it while it plays. Drag it on the timeline to move it, drag its ends to trim.</p>
+          </Section>
+        )}
+        {clip.kind === 'effect' && clip.fx && clip.fx.type !== 'filter' && (
           <Section title="EFFECT LAYER">
             <label className="select-row">
               Effect

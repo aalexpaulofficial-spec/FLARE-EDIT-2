@@ -421,3 +421,38 @@
   border-color: rgba(255, 255, 255, 0.35);
   border-top-color: #fff;
 }
+
+/* ---------- Title clips on the timeline: solid violet block, white name + duration (readable on the light timeline) ---------- */
+.ed-app .tl-row:not(.tl-row--ruler) .tl-clip--text {
+  background: linear-gradient(180deg, #8a4cf2 0%, #6a2fd8 100%) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px rgba(60, 20, 120, 0.25);
+}
+.ed-app .tl-clip--text::before { display: none; }
+.ed-app .tl-clip--text .tl-clip__label,
+.ed-app .tl-clip--text.is-selected .tl-clip__label {
+  top: 5px;
+  bottom: auto;
+  height: 16px;
+  line-height: 16px;
+  padding-left: 24px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #fff;
+  text-shadow: 0 1px 1px rgba(40, 10, 90, 0.35);
+}
+.ed-app .tl-clip--text .tlr-tile { top: 7px; bottom: auto; left: 8px; color: #fff; }
+.ed-app .tl-clip--text .tl-clip__dur { color: rgba(255, 255, 255, 0.85); }
+.ed-app .tl-row:not(.tl-row--ruler) .tl-clip--text.is-selected {
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 2px #c054ff, 0 2px 8px rgba(122, 47, 214, 0.35);
+}
+
+/* ---------- Effect & filter layers on the timeline: warm amber block, white name ---------- */
+.ed-app .tl-row:not(.tl-row--ruler) .tl-clip--effect {
+  background: linear-gradient(180deg, #e0901f 0%, #b96c0c 100%) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+.ed-app .tl-clip--effect .tl-clip__label { color: #fff; font-weight: 600; text-shadow: 0 1px 1px rgba(80, 40, 0, 0.35); }
+.ed-app .tl-clip--effect .tlr-tile { color: #fff; background: none; }
+.ed-app .tl-clip--effect .tl-clip__dur { color: rgba(255, 255, 255, 0.85); }

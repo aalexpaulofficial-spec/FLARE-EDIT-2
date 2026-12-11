@@ -4,7 +4,7 @@ import Icon from '../../components/Icon.jsx';
 import { useProject, useUI, update, setUI, getProject, getUI, checkpoint, clipEnd, toast } from '../store.js';
 import { useTime, usePlaying, formatTC } from '../timeStore.js';
 import { PREVIEW_KEY, engine } from '../engine/engine.js';
-import { addMedia, addTitle, addGenerated, requireFeature, select, setTransform, applyEffect, applyFilter, addEffectLayer, setMaskValue, applyTransition, addSplitClip, fillSlot, openTextEdit } from '../actions.js';
+import { addMedia, addTitle, addGenerated, requireFeature, select, setTransform, applyEffect, applyFilter, addEffectLayer, setMaskValue, applyTransition, addSplitClip, fillSlot, openTextEdit, addFilterLayer } from '../actions.js';
 import { splitById, slotAt } from '../splits.js';
 import { VISUAL_KINDS } from '../store.js';
 import { BACKGROUNDS, STOCK_PHOTOS } from '../library.js';
@@ -420,12 +420,30 @@ export async function takeSnapshot() {
     return;
   }
   snapping = true;
+  engine.pause();
+  const tc = formatTC(engine.t).replace(/[:;.]/g, '-');
+  const name = `${(p.name || 'FLARE EDIT').replace(/[^\w\- ]+/g, '').trim() || 'FLARE EDIT'}_snapshot_${tc}.png`;
   try {
+    // Ask where to save first (needs the click's user gesture), then render the frame.
+    let handle = null;
+    if (typeof window.showSaveFilePicker === 'function') {
+      try {
+        handle = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: 'PNG image', accept: { 'image/png': ['.png'] } }] });
+      } catch (e) {
+        if (e?.name === 'AbortError') return; // cancelled — nothing saved
+        handle = null; // picker unavailable here → normal download below
+      }
+    }
     // Native resolution of the sharpest visible source (1080p floor, 10K cap), rendered at full size — lossless PNG.
     const [W, H] = snapshotSize(p.aspect, engine.t, ASPECTS);
     const blob = await snapshotFrame(W, H);
-    const tc = formatTC(engine.t).replace(/[:;.]/g, '-');
-    const name = `${(p.name || 'FLARE EDIT').replace(/[^\w\- ]+/g, '').trim() || 'FLARE EDIT'}_snapshot_${tc}.png`;
+    if (handle) {
+      const w = await handle.createWritable();
+      await w.write(blob);
+      await w.close();
+      toast('Snapshot saved', `${handle.name} · ${W}×${H}`);
+      return;
+    }
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -678,7 +696,7 @@ export default function Viewer() {
       const target = hit?.parentId ? getProject().clips.find((c) => c.id === hit.parentId) : hit;
       if (target && VISUAL_KINDS.has(target.kind) && target.kind !== 'text') {
         if (applyFilter(target.id, d.id)) select(target.id);
-      } else toast('Drop the filter onto a clip', 'Drop it on the picture in the player, or onto a clip on the timeline.');
+      } else addFilterLayer(d.id); // no footage under the cursor → filter clip at the playhead
     } else if (d.type === 'effect') {
       const { x, y } = toCanvas(e);
       const target = engine.hitTest(x, y);

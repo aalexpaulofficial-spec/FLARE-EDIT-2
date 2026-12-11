@@ -1484,7 +1484,35 @@ class Engine {
     return def && k > 0 ? { def, k } : null;
   }
 
+  /** Filter clip on the timeline: the filter look applied to everything drawn below it. */
+  drawFilterLayer(clip, local, dur, index) {
+    const def = clip.off?.filter ? null : filterById(clip.filter?.id);
+    const k = clip.filter?.amount ?? 1;
+    if (!def || k <= 0) return;
+    const W = this.W;
+    const H = this.H;
+    const L = this.layer(index % 6);
+    const l = L.getContext('2d');
+    l.setTransform(1, 0, 0, 1, 0, 0);
+    l.globalAlpha = 1;
+    l.globalCompositeOperation = 'source-over';
+    l.clearRect(0, 0, W, H);
+    l.filter = filterCss(def, k);
+    l.drawImage(this.canvas, 0, 0);
+    l.filter = 'none';
+    paintFilter(l, L, def, k, { x: 0, y: 0, w: W, h: H }, Math.floor(local * 24));
+    let alpha = clamp(kfValue(clip.keyframes?.opacity, local, clip.transform?.opacity ?? 1), 0, 1);
+    if (clip.transitionIn && local < clip.transitionIn.duration) alpha *= ease(clamp(local / clip.transitionIn.duration, 0, 1));
+    if (clip.transitionOut && dur - local < clip.transitionOut.duration) alpha *= ease(clamp((dur - local) / clip.transitionOut.duration, 0, 1));
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(L, 0, 0);
+    ctx.restore();
+  }
+
   drawEffectLayer(clip, local, dur, index) {
+    if (clip.fx?.type === 'filter') return this.drawFilterLayer(clip, local, dur, index);
     const def = effectById(clip.fx?.type);
     if (!def) return;
     const W = this.W;

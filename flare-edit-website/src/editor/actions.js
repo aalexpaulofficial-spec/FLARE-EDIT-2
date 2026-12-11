@@ -198,6 +198,26 @@ export function addEffectLayer(effectId, { trackId, start, dur = 4 } = {}) {
   return id;
 }
 
+/** A filter as its own clip on the timeline (Filmora-style): it colours everything below it while it plays. */
+export function addFilterLayer(filterId, { trackId, start, dur = 4 } = {}) {
+  const def = filterById(filterId);
+  if (!def) return;
+  if (!requireTier(def.tier || 1, `${def.name} filter`)) return;
+  const at = Math.max(0, start ?? timeStore.get().t);
+  let id;
+  let made = null;
+  update((p) => {
+    const { track, created, dur: d } = videoLayerFor(p, trackId, at, dur);
+    const clip = makeClip('effect', { name: def.name, out: d, trackId: track.id, start: at, fx: { type: 'filter', amount: 1 }, filter: { id: def.id, amount: 1 } });
+    p.clips.push(clip);
+    id = clip.id;
+    made = { name: track.name, created };
+  });
+  select(id);
+  toast(`${def.name} filter added on ${made.name}`, 'It colours everything below it while it plays — drag to move, drag the ends to trim.');
+  return id;
+}
+
 /** Keep a clip's titles inside its time range (after trims). */
 function clampChildren(p, parent) {
   const s = parent.start;
@@ -1060,8 +1080,16 @@ export function applyFilter(clipId, filterId, { quiet = false } = {}) {
   if ((def.tier || 1) > tier() && (quiet || !requireTier(def.tier, `${def.name} filter`))) return false;
   const c = getProject().clips.find((x) => x.id === clipId);
   if (!c) {
-    toast('Select a clip first', 'Click a video or image clip on the timeline, then choose a filter.');
-    return false;
+    if (quiet) return false;
+    return !!addFilterLayer(filterId); // nothing selected → the filter becomes its own clip at the playhead
+  }
+  if (c.kind === 'effect' && c.fx?.type === 'filter') {
+    // a filter clip is selected → swap its look
+    setClip(clipId, (x) => {
+      x.filter = { id: def.id, amount: x.filter?.amount ?? 1 };
+      x.name = def.name;
+    });
+    return true;
   }
   if (!FILTERABLE.has(c.kind)) {
     toast('Filters apply to video and image clips', 'Select a clip in a video track, or drop the filter onto one.');

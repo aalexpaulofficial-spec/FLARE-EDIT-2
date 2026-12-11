@@ -9,7 +9,7 @@ import { engine } from '../engine/engine.js';
 import { loadImg } from './FxLibrary.jsx';
 import { renderTransition } from '../engine/fxpack.js';
 import {
-  select, addMedia, addTitle, addGenerated, applyEffect, applyFilter, applyTransition, addSplitClip, addMask, insertTrack, renameTrack, deleteTrack, splitAtPlayhead, splitAt, deleteClip, duplicateClip, detachAudio, copyClip, pasteClip, hasClipboard, deleteSelection, addTrack, setTrack, requireFeature, tier, setClip,
+  select, addMedia, addTitle, addGenerated, applyEffect, applyFilter, addFilterLayer, applyTransition, addSplitClip, addMask, insertTrack, renameTrack, deleteTrack, splitAtPlayhead, splitAt, deleteClip, duplicateClip, detachAudio, copyClip, pasteClip, hasClipboard, deleteSelection, addTrack, setTrack, requireFeature, tier, setClip,
   clampTitles, canHostTitle, videoLayerFor, addEffectLayer, seek, openTextEdit,
   keyframeTimes, keyframeCurveAt, selectAllKeyframes, deleteKeyframeAt, deleteAllKeyframes, copyKeyframeAt, pasteKeyframe, hasKeyframeClipboard, setKeyframeCurve,
 } from '../actions.js';
@@ -19,6 +19,7 @@ import { importFiles } from '../engine/media.js';
 import KeyframePanel, { KeyframeHead, kfPanelHeight } from './KeyframePanel.jsx';
 import { vfxCards, loadVfxCards } from '../engine/vfx/index.js';
 import { canUse } from '../features.js';
+import { filterById } from '../engine/filters.js';
 import { splitById, polyLabel } from '../splits.js';
 import { DRAG_TYPE, dragState } from './Panels.jsx';
 import RenderButton from './RenderButton.jsx';
@@ -75,6 +76,7 @@ function dragInfo(payload) {
   if (payload.type === 'background') return { kind: 'generated', dur: 5, label: BACKGROUNDS.find((b) => b.id === payload.id)?.name };
   if (payload.type === 'transition') return { kind: 'transition', dur: payload.duration || 0.8, label: transitionById(payload.id)?.name };
   if (payload.type === 'effect') return { kind: 'effect', label: effectById(payload.id)?.name };
+  if (payload.type === 'filter') return { kind: 'effect', label: filterById(payload.id)?.name };
   if (payload.type === 'split') return { kind: 'split', dur: 5, label: splitById(payload.id)?.name || 'Split screen' };
   return null;
 }
@@ -1517,11 +1519,11 @@ export default function Timeline() {
       return;
     }
     if (d.type === 'filter') {
-      // Filters attach to the clip they're dropped on.
+      // Onto a video/image clip → that clip's filter. Anywhere else → a filter clip on a video track.
       const c = clipAt(track.id, t);
       if (c && VISUAL_KINDS.has(c.kind) && c.kind !== 'text') {
         if (applyFilter(c.id, d.id)) select(c.id);
-      } else toast('Drop the filter onto a clip', 'Filters colour a video or image clip — drop it right on the clip.');
+      } else addFilterLayer(d.id, { trackId: track.id, start: t }); // empty space → its own filter clip
       return;
     }
     if (d.type === 'effect') {
