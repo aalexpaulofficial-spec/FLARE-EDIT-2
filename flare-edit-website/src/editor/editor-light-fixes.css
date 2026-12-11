@@ -364,3 +364,43 @@
 .kfm .kfm__dia { background: linear-gradient(90deg, #006adc, #c054ff 61.5%, #ff387b); }
 .ed-app .tl-clip.is-selected .tl-handle::after { border-color: #fff; }
 .ed-app .kfp-graph__empty { position: absolute; left: 50%; top: 50%; z-index: 1; transform: translate(-50%, -50%); max-width: 90%; padding: 6px 12px; border-radius: 999px; font: 500 11.5px Inter, sans-serif; text-align: center; color: #7a2fd6; background: rgba(244, 239, 253, 0.95); box-shadow: inset 0 0 0 1px rgba(192, 84, 255, 0.25); pointer-events: none; }
+
+/* ---------- AI tools: LOCKED · PLUS/PRO/ULTRA pill — white text on the plan colour, lock the right way up ---------- */
+.ed-app .ai-lock {
+  gap: 4px;
+  padding: 2px 7px 2px 6px;
+  color: #fff;
+  text-shadow: 0 1px 1px rgba(20, 16, 38, 0.25);
+  box-shadow: 0 1px 3px rgba(20, 16, 38, 0.18);
+}
+/* the section chevron rule (.aix-sec__title svg: 14px, rotated) must not hit the lock icon */
+.ed-app .aix-sec__title .ai-lock svg,
+.ed-app .aix-sec.is-open .aix-sec__title .ai-lock svg {
+  width: 9px;
+  height: 9px;
+  color: currentColor;
+  transform: none;
+  transition: none;
+  margin: 0;
+}
+/* tool names break between words only (no "OBJEC / T") */
+.ed-app .aix-sec__name {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+/* locked tool: name on the first line, the LOCKED pill under it, chevron centred on the right */
+.ed-app .aix-sec__title:has(> .ai-lock) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'name chev' 'lock chev';
+  align-items: center;
+  row-gap: 4px;
+  column-gap: 8px;
+  height: auto;
+  min-height: 44px;
+  padding: 7px 0;
+}
+.ed-app .aix-sec__title:has(> .ai-lock) > .aix-sec__name { grid-area: name; }
+.ed-app .aix-sec__title:has(> .ai-lock) > .ai-lock { grid-area: lock; justify-self: start; }
+.ed-app .aix-sec__title:has(> .ai-lock) > svg { grid-area: chev; }

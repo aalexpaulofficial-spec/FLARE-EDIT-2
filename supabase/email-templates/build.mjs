@@ -19,6 +19,8 @@ const b = (s) => `<b style="color:#ffffff">${s}</b>`;
 const button = (label) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:26px 0 4px"><tr><td align="center" bgcolor="#c054ff" style="border-radius:999px;background:#c054ff;background-image:linear-gradient(90deg,#006adc 0%,#c054ff 61.5%,#ff387b 100%)">
 <a href="{{ .ConfirmationURL }}" target="_blank" style="display:block;padding:16px 26px;font-family:${F};font-size:16px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:999px">${label} &rarr;</a></td></tr></table>`;
 const footNote = 'You received this because this email address was used on FLARE EDIT.';
+// Logo copy in the project's public "email-assets" bucket: the Supabase dashboard preview only loads images from *.supabase.co.
+const LOGO = 'https://oceiogqooyhgubborjys.supabase.co/storage/v1/object/public/email-assets/flare-edit-logo.png';
 
 const T = {
   'confirm-signup': {
@@ -56,6 +58,6 @@ const T = {
 };
 
 for (const [name, t] of Object.entries(T)) {
-  fs.writeFileSync(path.join(here, `${name}.html`), emailLayout({ ...t, dashLink: false, footNote }).replace(/\r?\n/g, '\r\n'));
+  fs.writeFileSync(path.join(here, `${name}.html`), emailLayout({ ...t, dashLink: false, footNote }).replace('https://flareedit.com/brand/flare-edit-icon-180.png', LOGO).replace(/\r?\n/g, '\r\n'));
   console.log('wrote', `${name}.html`);
 }

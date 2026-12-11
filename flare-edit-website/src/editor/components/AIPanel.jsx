@@ -154,7 +154,7 @@ function Section({ title, on, onToggle, dot, children, defaultOpen = true, tool 
           <i className={`aix-dot ${dot ? 'is-on' : ''}`} aria-hidden="true" />
         )}
         <button type="button" className="aix-sec__title" onClick={() => setOpen(!open)} aria-expanded={open}>
-          {title}
+          <span className="aix-sec__name">{title}</span>
           {tool && <AiLock tool={tool} />}
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M4 10l4-4 4 4" />
