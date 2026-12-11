@@ -638,7 +638,7 @@ function AuthPromo() {
         <p>Cut, colour-grade and export studio-quality videos right in your browser. It’s as easy as dragging a clip.</p>
         <div className="acc-stage" ref={stage}>
           <div className="acc-stage__tilt">
-            <img className="acc-stage__shot" src="/hero/flare-edit-editor-v4.webp" alt="The FLARE EDIT editor" width="1440" height="1010" />
+            <img className="acc-stage__shot" src="/hero/flare-edit-editor-v5.webp" alt="The FLARE EDIT editor" width="1440" height="1010" />
           </div>
         </div>
         <Cursor className="acc-cursor--a" label="Trim" />

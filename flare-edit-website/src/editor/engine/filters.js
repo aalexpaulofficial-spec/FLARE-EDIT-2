@@ -16,7 +16,7 @@ export const FILTER_CATS = [
   ['Black & White', ['editing-desk', 'cinema-camera', 'portrait-blazer', 'classic-car']],
   ['Cinematic', ['film-crew', 'neon-crossing', 'desert-road', 'mountain-mist', 'surf-city', 'snow-road']],
   ['Portrait', ['portrait-blazer', 'portrait-leather', 'portrait-pink', 'people-smile', 'hero-portrait']],
-  ['Creative', ['neon-moto', 'stadium-night', 'studio-neon-set', 'concert-blue', 'people-fashion', 'mountain-mist']],
+  ['Creative', ['car-02', 'stadium-night', 'studio-neon-set', 'concert-blue', 'people-fashion', 'mountain-mist']],
 ];
 
 // p: b brightness · c contrast · s saturate (multipliers, 1 = none) · h hue° · sep sepia · g grayscale · inv invert (0–1)

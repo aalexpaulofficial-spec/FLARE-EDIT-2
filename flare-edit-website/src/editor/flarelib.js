@@ -10,11 +10,10 @@ import { GLOW_TITLES } from './engine/glowtitles.js';
 /** Library preview photos: 640px copies in /public/fx-demo (Unsplash License — see fx-demo/CREDITS.txt). */
 const P = (n) => `/fx-demo/${n}.jpg`;
 export const DEMO_POOL = [
-  'people-fashion', 'lake-shore', 'moto-01', 'portrait-pink', 'golden-cliff', 'studio-neon-set', 'people-street', 'forest-river',
-  'cinematographer', 'moto-04', 'people-smile', 'coast-aerial', 'hero-portrait', 'clapperboard', 'mountain-mist', 'moto-07',
-  'blossom-branch', 'classic-car', 'portrait-leather', 'film-crew', 'people-skate', 'moto-02', 'editing-desk', 'portrait-blazer',
-  'moto-09', 'people-friends', 'cinema-camera', 'moto-05', 'filmmaker', 'moto-11', 'film-crew-soundstage', 'moto-03',
-  'moto-06', 'moto-08', 'moto-10',
+  'people-fashion', 'lake-shore', 'car-04', 'portrait-pink', 'golden-cliff', 'studio-neon-set', 'people-street', 'forest-river',
+  'cinematographer', 'car-03', 'people-smile', 'coast-aerial', 'hero-portrait', 'clapperboard', 'mountain-mist', 'car-07',
+  'blossom-branch', 'classic-car', 'portrait-leather', 'film-crew', 'people-skate', 'car-05', 'editing-desk', 'portrait-blazer',
+  'car-02', 'people-friends', 'cinema-camera', 'car-06', 'filmmaker', 'car-01', 'film-crew-soundstage',
 ].map(P);
 const DEMO = DEMO_POOL;
 
@@ -464,12 +463,12 @@ const fx = [];
 const addE = (cat, name, ops, extra = {}) => fx.push({ id: `fl-e-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, name, cat, ops, ...extra });
 /** Themed backdrops for the title thumbnails, per category. */
 const TITLE_BG = {
-  Cinematic: ['lake-shore', 'mountain-mist', 'golden-cliff', 'coast-aerial', 'film-crew', 'forest-river', 'cinematographer', 'moto-03'],
+  Cinematic: ['lake-shore', 'mountain-mist', 'golden-cliff', 'coast-aerial', 'film-crew', 'forest-river', 'cinematographer', 'car-06'],
   'Lower Thirds': ['hero-portrait', 'portrait-blazer', 'people-smile', 'filmmaker', 'portrait-leather', 'people-street', 'editing-desk', 'people-friends'],
   Minimal: ['mountain-mist', 'lake-shore', 'coast-aerial', 'blossom-lake', 'golden-cliff', 'forest-river'],
-  'Bold Impact': ['moto-01', 'moto-04', 'moto-07', 'people-skate', 'moto-09', 'moto-02', 'moto-11', 'moto-05'],
+  'Bold Impact': ['car-04', 'car-03', 'car-07', 'people-skate', 'car-02', 'car-05', 'car-01', 'car-06'],
   Elegant: ['wedding-vineyard', 'people-fashion', 'portrait-pink', 'golden-cliff', 'portrait-leather', 'lake-shore'],
-  'Neon & Tech': ['studio-neon-set', 'cinema-camera', 'editing-desk', 'classic-car', 'clapperboard', 'people-street', 'film-crew-soundstage', 'moto-10'],
+  'Neon & Tech': ['studio-neon-set', 'cinema-camera', 'editing-desk', 'classic-car', 'clapperboard', 'people-street', 'film-crew-soundstage', 'car-02'],
 };
 
 // 1 · Colour Moods
@@ -970,7 +969,7 @@ const ENDC = [
 ENDC.forEach(([n, deco, anim, font, weight, content, sub, accent]) => addTi('End Credits', n, { layout: 'center', deco, anim, font, weight, upper: content === content.toUpperCase(), italic: font === 'Instrument Serif', track: weight <= 400 ? 0.2 : 0.08, content, sub, color: '#ffffff', accent, size: 100 }));
 // Glow & neon titles (engine/glowtitles.js)
 GLOW_TITLES.forEach(([n, glow, content, sub, font, weight, italic, color, accent, upper]) => addTi('Glow Titles', n, { layout: 'center', glow, content, sub, font, weight, italic, color, accent, upper, size: 100 }));
-TITLE_BG['Glow Titles'] = ['neon-crossing', 'studio-neon-set', 'concert-blue', 'neon-moto', 'fireworks-night', 'concert-stage'];
+TITLE_BG['Glow Titles'] = ['neon-crossing', 'studio-neon-set', 'concert-blue', 'car-02', 'fireworks-night', 'concert-stage'];
 TITLE_BG['Opening Titles'] = ['mountain-mist', 'concert-stage', 'coast-aerial', 'desert-road', 'golden-cliff', 'neon-crossing', 'wedding-vineyard', 'forest-river'];
 TITLE_BG['End Credits'] = ['golden-cliff', 'lake-shore', 'fireworks-night', 'wedding-hill', 'mountain-mist', 'snow-road'];
 

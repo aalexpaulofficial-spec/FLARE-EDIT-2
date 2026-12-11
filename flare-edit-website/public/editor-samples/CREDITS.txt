@@ -1,23 +1,5 @@
 FLARE EDIT — editor sample project media
 
-Photos — Unsplash License (https://unsplash.com/license), free for commercial use:
-  moto-01.jpg  Alina Rubo            https://unsplash.com/photos/0UPXpeKTCtc
-  moto-02.jpg  Jonathan Ikemura      https://unsplash.com/photos/w1Y1W-1hIgQ
-  moto-03.jpg  Trent Haaland         https://unsplash.com/photos/fjcD7xDLyhk
-  moto-04.jpg  Irvin Aloise          https://unsplash.com/photos/N19zEQUvrog
-  moto-05.jpg  Freddie (@fredinand)  https://unsplash.com/photos/ecV40eg4bLQ
-  moto-06.jpg  Tucker Scott          https://unsplash.com/photos/g9dGtzw2cfU
-  moto-07.jpg  Gabriel Sanchez       https://unsplash.com/photos/jqlXLIj3aS8
-  moto-08.jpg  Josiah Ness           https://unsplash.com/photos/V9t5yn7R8Rs
-  moto-09.jpg  Nick Fewings          https://unsplash.com/photos/1Fsb2C7hxQ0
-  moto-10.jpg  Erik Mclean           https://unsplash.com/photos/JTvW7aAo7sE
-  moto-11.jpg  viklundvisuals        https://unsplash.com/photos/DRZSodn4PO4
-
-Videos — Pexels License (https://www.pexels.com/license/), free to use and modify:
-  ride-01.mp4  Tom Fisk              https://www.pexels.com/video/motocross-race-on-dirt-track-12941383/
-  ride-02.mp4  Tom Fisk              https://www.pexels.com/video/people-riding-motocross-9132992/
-  ride-03.mp4  Harvey Tan Villarino  https://www.pexels.com/video/motocross-racer-tackling-dirt-track-curves-32399067/
-
 Cinematic car sample (BMW) — Pexels License (https://www.pexels.com/license/), free to use and modify.
 Trimmed and re-encoded (1080p, 30 fps, no audio) for the editor sample project:
   car-01.mp4  K                        https://www.pexels.com/video/close-up-of-vintage-car-emblem-31220642/

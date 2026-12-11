@@ -34,7 +34,7 @@ const IMG = {
   looks: UNS('1774289788730-dbfdc057b813', 800), // basketball players going up for a shot
   lowerThird: UNS('1517466787929-bc90951d0974', 1200), // footballer mid-kick
   sky: UNS('1601345459799-245d61f56121', 3000), // blue sky with thin wispy cirrus clouds
-  editor: '/hero/flare-edit-editor-v4.webp', // the current editor with its sample project
+  editor: '/hero/flare-edit-editor-v5.webp', // the current editor with its sample project
 };
 
 /* ------------------------------------------------------------------ helpers */
