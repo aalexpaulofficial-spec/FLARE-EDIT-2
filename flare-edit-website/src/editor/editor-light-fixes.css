@@ -223,3 +223,31 @@
 .xp-done .xp-btn--dark:hover { background: #f1ecff; }
 .xp-done__x { color: #fff; background: rgba(0, 0, 0, 0.45); }
 .xp-done__sub { max-width: min(92%, 640px); text-wrap: balance; }
+
+/* "You've been signed out" overlay: the same dark FLARE EDIT card as the sign-in pages and emails */
+.fe-gate-over .fe-gate {
+  color: #fff;
+  background: radial-gradient(60% 50% at 15% 0%, rgba(0, 106, 220, 0.25), transparent 70%),
+    radial-gradient(55% 50% at 90% 100%, rgba(255, 56, 123, 0.2), transparent 70%), rgba(7, 4, 13, 0.9);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.fe-gate-over .fe-gate__box {
+  position: relative; width: 100%; max-width: 460px; gap: 12px; padding: 40px 34px 34px; border-radius: 24px;
+  background: radial-gradient(90% 60% at 50% 0%, rgba(192, 84, 255, 0.22), transparent 70%), #161238;
+  border: 1px solid rgba(255, 255, 255, 0.09); box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(192, 84, 255, 0.12);
+}
+.fe-gate-over .fe-gate__box::before {
+  content: ''; position: absolute; left: 24px; right: 24px; top: 0; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, #006adc, #c054ff 61.5%, #ff387b);
+}
+.fe-gate-over .fe-gate__logo { width: 64px; height: 64px; filter: drop-shadow(0 10px 24px rgba(192, 84, 255, 0.45)); }
+.fe-gate-over .fe-gate h1 {
+  font-size: 28px; line-height: 1.1; color: transparent;
+  background: linear-gradient(90deg, #fff 0%, #e2c6ff 55%, #ffb3d1 100%); -webkit-background-clip: text; background-clip: text;
+}
+.fe-gate-over .fe-gate p { max-width: 380px; font-size: 14px; color: #d4d0ec; }
+.fe-gate-over .fe-gate .fe-gate__btn {
+  height: 42px; margin-top: 8px; padding: 0 26px; border-radius: 999px; font-size: 14px;
+  background: linear-gradient(90deg, #006adc 0%, #c054ff 61.5%, #ff387b 100%); box-shadow: 0 10px 26px -10px rgba(192, 84, 255, 0.8);
+}
+.fe-gate-over .fe-gate .fe-gate__btn:hover { filter: brightness(1.08); }
