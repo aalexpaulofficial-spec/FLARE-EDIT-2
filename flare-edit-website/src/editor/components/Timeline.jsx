@@ -16,6 +16,7 @@ import {
 import { VISUAL_KINDS } from '../store.js';
 import { BACKGROUNDS, GEN_PALETTES, TITLE_TEMPLATES, effectById, transitionById, getMasks } from '../library.js';
 import { importFiles } from '../engine/media.js';
+import KeyframePanel, { KeyframeHead, kfPanelHeight } from './KeyframePanel.jsx';
 import { vfxCards, loadVfxCards } from '../engine/vfx/index.js';
 import { canUse } from '../features.js';
 import { splitById, polyLabel } from '../splits.js';
@@ -427,6 +428,7 @@ function ClipView({ clip, track, zoom, media, selected, joinedIn, titles, select
   const w = Math.max(6, dur * zoom);
   const local = useTime() - clip.start;
   const kfTimes = keyframeTimes(clip);
+  const kfOpen = useUI((u) => u.kfPanel === clip.id);
   const kfSel = useUI((u) => u.kfSel);
 
   // Filmora: a video clip carries its own sound as a waveform band under the filmstrip until it's detached.
@@ -742,6 +744,23 @@ function ClipView({ clip, track, zoom, media, selected, joinedIn, titles, select
           </i>
         )}
         {(clip.kind === 'video' || clip.kind === 'image' || clip.kind === 'split') && w > 64 && <span className="tl-clip__dur">{formatShort(dur)}</span>}
+        {kfTimes.length > 0 && (
+          <button
+            type="button"
+            className={`tl-clip__kfbtn ${kfOpen ? 'is-on' : ''}`}
+            title={kfOpen ? 'Close the keyframe panel' : 'Open the keyframe panel — edit keyframes and curves'}
+            aria-label="Keyframe panel"
+            aria-pressed={kfOpen}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              select(clip.id);
+              setUI({ kfPanel: kfOpen ? null : clip.id });
+            }}
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4.2" y="4.2" width="7.6" height="7.6" rx="1.2" transform="rotate(45 8 8)" /></svg>
+          </button>
+        )}
         <button
           className="tl-clip__del"
           title="Delete clip (Del)"
@@ -1347,6 +1366,8 @@ export default function Timeline() {
   const snapGuide = useUI((u) => u.snapGuide);
   const selectedId = useUI((u) => u.selectedId);
   const multiSel = useUI((u) => u.multiSel);
+  const kfPanelId = useUI((u) => u.kfPanel);
+  const kfClip = kfPanelId ? p.clips.find((c) => c.id === kfPanelId && Object.values(c.keyframes || {}).some((a) => a?.length)) : null;
   const tlHeight = useUI((u) => u.tlHeight);
   useUI((u) => u.version);
   const scroller = useRef(null);
@@ -2017,6 +2038,16 @@ export default function Timeline() {
                   {hv?.mode === 'newtrack' && hv.clipId && <ClipTarget clipId={hv.clipId} zoom={zoom} />}
                 </div>
               </div>,
+              kfClip && kfClip.trackId === t.id && (
+                <div key={`${t.id}-kf`} className="tl-row tl-row--kf" style={{ height: kfPanelHeight(kfClip) }}>
+                  <div className="tl-head tlr-head tl-head--kf">
+                    <KeyframeHead clip={kfClip} />
+                  </div>
+                  <div className="tl-lane tl-lane--kf" style={{ width }}>
+                    <KeyframePanel clipId={kfClip.id} zoom={zoom} />
+                  </div>
+                </div>
+              ),
             ];
           })}
 

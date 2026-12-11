@@ -251,3 +251,115 @@
   background: linear-gradient(90deg, #006adc 0%, #c054ff 61.5%, #ff387b 100%); box-shadow: 0 10px 26px -10px rgba(192, 84, 255, 0.8);
 }
 .fe-gate-over .fe-gate .fe-gate__btn:hover { filter: brightness(1.08); }
+
+/* ---------- Keyframe panel (opens under the track from the ◆ button on a clip) ---------- */
+.ed-app .tl-clip .tl-clip__tr .tl-clip__kfbtn {
+  position: static; display: grid; place-items: center; width: 18px; height: 18px; padding: 0; margin: 0; border: 0;
+  border-radius: 6px; cursor: pointer; pointer-events: auto; color: #fff;
+  background: rgba(20, 16, 38, 0.72); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+.ed-app .tl-clip .tl-clip__tr .tl-clip__kfbtn svg { width: 12px; height: 12px; fill: currentColor; }
+.ed-app .tl-clip .tl-clip__tr .tl-clip__kfbtn:hover,
+.ed-app .tl-clip .tl-clip__tr .tl-clip__kfbtn.is-on { background: linear-gradient(90deg, #006adc 0%, #c054ff 61.5%, #ff387b 100%); }
+
+.ed-app .tl-row--kf { margin-bottom: 6px; }
+.ed-app .tl-head.tlr-head.tl-head--kf { display: block; grid-template-columns: none; padding: 0; align-content: start; }
+.ed-app .kfp-head { width: 100%; padding: 5px 8px 0 10px; }
+.ed-app .kfp-head__group { height: 26px; display: flex; align-items: center; font: 700 11.5px Inter, sans-serif; color: rgb(33, 35, 39); }
+.ed-app .kfp-head__prop {
+  display: block; width: 100%; height: 24px; padding: 0 8px; margin: 0; border: 0; border-radius: 6px; text-align: left;
+  font: 500 11.5px Inter, sans-serif; color: rgb(106, 108, 112); background: none; cursor: pointer;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.ed-app .kfp-head__prop:hover { color: rgb(33, 35, 39); background: rgba(192, 84, 255, 0.06); }
+.ed-app .kfp-head__prop.is-on { color: #7a2fd6; font-weight: 600; background: rgba(192, 84, 255, 0.1); }
+.ed-app .kfp-head__graph { height: 34px; display: flex; align-items: center; padding-left: 8px; font: 700 12px Inter, sans-serif; color: rgb(33, 35, 39); }
+
+.ed-app .kfp {
+  position: absolute; top: 4px; bottom: 2px; min-width: 300px; z-index: 3;
+  background: #fff; border: 1px solid rgb(225, 227, 232); border-radius: 10px;
+  box-shadow: 0 10px 26px -16px rgba(33, 37, 41, 0.4);
+}
+.ed-app .kfp-group__bar { height: 26px; border-radius: 9px 9px 0 0; background: rgb(247, 245, 252); border-bottom: 1px solid rgb(236, 232, 245); }
+.ed-app .kfp-group + .kfp-group .kfp-group__bar { border-radius: 0; border-top: 1px solid rgb(236, 232, 245); }
+.ed-app .kfp-row { position: relative; height: 24px; cursor: pointer; }
+.ed-app .kfp-row.is-on { background: rgba(192, 84, 255, 0.06); }
+.ed-app .kfp-row__line { position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgb(236, 238, 242); }
+.ed-app .kfp-dia {
+  position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; padding: 0; z-index: 1;
+  border: 1.6px solid rgb(120, 123, 130); border-radius: 2px; background: #fff; transform: rotate(45deg); cursor: pointer;
+}
+.ed-app .kfp-dia:hover { border-color: #c054ff; }
+.ed-app .kfp-dia.is-on { background: #c054ff; border-color: #c054ff; box-shadow: 0 0 0 3px rgba(192, 84, 255, 0.22); }
+
+.ed-app .kfp-bar {
+  display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 6px 0 10px;
+  background: rgb(247, 245, 252); border-top: 1px solid rgb(236, 232, 245); border-bottom: 1px solid rgb(236, 232, 245);
+}
+.ed-app .kfp-bar__name { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 700 12px Inter, sans-serif; color: rgb(33, 35, 39); }
+.ed-app .kfp-bar__curves { display: flex; gap: 2px; margin-left: auto; padding: 2px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px rgb(230, 226, 240); }
+.ed-app .kfp-bar button {
+  display: grid; place-items: center; width: 26px; height: 24px; padding: 0; margin: 0; border: 0; border-radius: 6px;
+  color: rgb(106, 108, 112); background: none; cursor: pointer;
+}
+.ed-app .kfp-bar button svg { width: 15px; height: 15px; }
+.ed-app .kfp-bar button:hover:not(:disabled) { color: #7a2fd6; background: rgb(240, 234, 252); }
+.ed-app .kfp-bar__curves button.is-on { color: #fff; background: linear-gradient(90deg, #006adc 0%, #c054ff 61.5%, #ff387b 100%); }
+.ed-app .kfp-bar button:disabled { opacity: 0.35; cursor: default; }
+.ed-app .kfp-bar__nav { display: flex; align-items: center; gap: 1px; }
+.ed-app .kfp-bar__nav button { width: 22px; }
+.ed-app .kfp-bar__add svg path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.ed-app .kfp-bar__add.is-on { color: #c054ff; }
+.ed-app .kfp-bar__add.is-on svg path { fill: #c054ff; stroke: #c054ff; }
+.ed-app .kfp-bar .kfp-bar__x { width: 22px; height: 22px; border-radius: 50%; font-size: 15px; line-height: 1; }
+
+.ed-app .kfp-graph { position: relative; border-radius: 0 0 9px 9px; background: linear-gradient(180deg, #fff, rgb(251, 250, 255)); }
+.ed-app .kfp-graph svg { display: block; overflow: visible; cursor: crosshair; }
+.ed-app .kfp-graph__grid { stroke: rgb(238, 240, 243); stroke-width: 1; }
+.ed-app .kfp-graph__fill { fill: rgba(192, 84, 255, 0.08); }
+.ed-app .kfp-graph__line { fill: none; stroke: #c054ff; stroke-width: 2; stroke-linejoin: round; }
+.ed-app .kfp-graph__ph { stroke: #ff387b; stroke-width: 1.5; }
+.ed-app .kfp-pt { cursor: grab; }
+.ed-app .kfp-pt rect { fill: #fff; stroke: #7a2fd6; stroke-width: 2; }
+.ed-app .kfp-pt:hover rect { fill: rgb(240, 234, 252); }
+.ed-app .kfp-pt.is-on rect { fill: #c054ff; stroke: #fff; filter: drop-shadow(0 0 3px rgba(192, 84, 255, 0.7)); }
+.ed-app .kfp-graph__hi,
+.ed-app .kfp-graph__lo { position: absolute; left: 6px; z-index: 1; font: 600 10px ui-monospace, Consolas, monospace; color: rgb(150, 152, 158); pointer-events: none; }
+.ed-app .kfp-graph__hi { top: 3px; }
+.ed-app .kfp-graph__lo { bottom: 3px; }
+
+/* ---------- Selected clip: one clean 2px border (Filmora-style), slim trim handles ---------- */
+.ed-app .tl-clip.is-selected,
+.ed-app .tl-clip--video.is-selected,
+.ed-app .tl-clip--image.is-selected,
+.ed-app .tl-clip--audio.is-selected { border: 2px solid #c054ff; border-radius: 6px; box-shadow: 0 6px 16px -10px rgba(122, 47, 214, 0.65); }
+.ed-app .tl-clip.is-selected::after { box-shadow: none; }
+.ed-app .tl-clip.is-selected .tl-handle { width: 8px; background: #c054ff; opacity: 1; }
+.ed-app .tl-clip.is-selected .tl-handle:hover { background: linear-gradient(180deg, #c054ff, #ff387b); }
+
+/* keyframe diamonds on the clip: white with a dark edge (visible on the picture), purple when current / selected */
+.ed-app .tl-kf { background: #fff; box-shadow: 0 0 0 1px rgba(20, 16, 38, 0.55), 0 1px 3px rgba(0, 0, 0, 0.4); }
+.ed-app .tl-kf.is-live { border: 0; }
+.ed-app .tl-kf.is-live:hover { background: #fff; }
+.ed-app .tl-kf.is-on { background: #c054ff; box-shadow: 0 0 0 1.5px #fff, 0 0 8px rgba(192, 84, 255, 0.8); }
+.ed-app .tl-kf.is-sel { background: linear-gradient(90deg, #006adc, #c054ff 61.5%, #ff387b); box-shadow: 0 0 0 1.5px #fff, 0 0 8px rgba(192, 84, 255, 0.7); }
+
+/* ---------- Timeline menus (clip, track, keyframe): white cards, purple hover ---------- */
+.tkm { padding: 6px; border-radius: 12px; background: #fff; border: 1px solid rgb(228, 230, 235); box-shadow: 0 18px 44px -18px rgba(33, 37, 41, 0.45), 0 2px 6px rgba(33, 37, 41, 0.06); }
+.tkm__item { border-radius: 8px; color: rgb(52, 54, 58); }
+.tkm__item:hover:not(:disabled),
+.kfm .tkm__item:hover:not(:disabled):not(.is-danger),
+.kfm .kfm__subbtn.is-open { background: rgb(244, 239, 253); color: #7a2fd6; }
+.tkm__item:hover:not(:disabled) svg { color: #7a2fd6; }
+.tkm__item.is-current { color: #7a2fd6; font-weight: 600; background: rgba(192, 84, 255, 0.08); }
+.tkm__item.is-current svg { color: #7a2fd6; }
+.tkm__item.is-danger { color: rgb(214, 51, 108); }
+.tkm__item.is-danger svg { color: rgb(214, 51, 108); }
+.tkm__item.is-danger:hover:not(:disabled) { color: rgb(214, 51, 108); background: rgba(255, 56, 123, 0.08); }
+.tkm__item.is-danger:hover:not(:disabled) svg { color: rgb(214, 51, 108); }
+.tkm__item:disabled { opacity: 0.45; }
+.tkm__head { color: rgb(33, 35, 39); }
+.tkm__sep { background: rgb(238, 239, 243); }
+.kfm .kfm__tick { background: #c054ff; }
+.kfm .kfm__dia { background: linear-gradient(90deg, #006adc, #c054ff 61.5%, #ff387b); }
+.ed-app .tl-clip.is-selected .tl-handle::after { border-color: #fff; }
