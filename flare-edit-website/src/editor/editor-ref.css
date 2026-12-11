@@ -3650,13 +3650,26 @@ body.is-dragging-media .ed-app .tl-dropzone,
    Audio inspector (Filmora): Volume · Channels · Balance · Fades · Pitch · EQ
    ====================================================================== */
 .au .fz-sec__body { gap: 4px; }
+/* Two lines per row so the controls get the full panel width:
+   label ............ value unit ◇
+   [L] ======== slider ======== [R]                                      */
 .au-row {
   display: grid;
-  grid-template-columns: 110px minmax(0, 1fr) 40px 16px 16px;
+  grid-template-columns: minmax(0, 1fr) auto auto 16px;
+  grid-template-areas:
+    'lab val unit kf'
+    'ctl ctl ctl ctl';
   align-items: center;
-  gap: 6px;
-  min-height: 34px;
+  column-gap: 6px;
+  row-gap: 6px;
+  padding: 5px 0 4px;
 }
+.au-row > .au-row__lab { grid-area: lab; }
+.au-row > .au-row__ctl { grid-area: ctl; }
+.au-row > .au-row__val { grid-area: val; min-width: 40px; white-space: nowrap; }
+.au-row > .au-row__unit { grid-area: unit; min-width: 12px; }
+.au-row > :nth-child(5) { grid-area: kf; justify-self: end; }
+.au-row__ctl .fz-range { min-width: 0; height: 18px; }
 .au-row.is-disabled { opacity: 0.45; }
 .au-row__lab {
   display: inline-flex;
@@ -3681,14 +3694,15 @@ body.is-dragging-media .ed-app .tl-dropzone,
   cursor: help;
 }
 .au-row__ctl { display: flex; align-items: center; gap: 7px; min-width: 0; }
-.au-row__ctl em { font-size: 11.5px; font-style: normal; color: #a2a2a2; }
+.au-row__ctl em { flex: none; width: 10px; text-align: center; font-size: 11.5px; font-weight: 600; font-style: normal; color: #a2a2a2; }
 .au-row__ctl .fz-range { flex: 1; min-width: 0; }
 .au-row__val { font-size: 12px; font-variant-numeric: tabular-nums; color: #e9e9e9; text-align: right; }
 .au-row__unit { font-size: 11px; color: #888888; }
 .au-row__pad { width: 16px; }
-.au-row--field,
-.au-row--eq { grid-template-columns: 110px minmax(0, 1fr); }
-.au-row--eq { grid-template-columns: 110px minmax(0, 1fr) auto; }
+.au-row--field { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'lab' 'sel'; }
+.au-row--eq { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'lab lab' 'sel btn'; }
+.au-row > .au-select { grid-area: sel; min-width: 0; }
+.au-row > .au-btn { grid-area: btn; }
 .au-select {
   width: 100%;
   height: 30px;
