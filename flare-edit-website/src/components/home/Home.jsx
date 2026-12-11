@@ -346,40 +346,91 @@ function Hero() {
   const enter = useEnter();
   const promo = usePromotion();
   return (
-    <section className="fh-hero" id="top" aria-labelledby="fh-hero-title">
-      <div className="fh-hero__frame">
-        <img className="fh-hero__sky" src={IMG.sky} alt="" aria-hidden="true" />
-        <div className="fh-hero__copy">
-          <button type="button" className="fh-badge" data-in onClick={() => go('pricing')}>
-            {promo ? (
-              <>
-                V2 – Free for 1 Year <b>PLUS free until {promoDate(promo.ends_at)}</b>
-              </>
-            ) : (
-              <>
-                New accounts <b>get PLUS free for 1 year</b>
-              </>
-            )}
+    <section className="fh-hero fh-hero--poster" id="top" aria-labelledby="fh-hero-title">
+      <div className="px-hero">
+        <span className="px-glow px-glow--1" aria-hidden="true" />
+        <span className="px-glow px-glow--2" aria-hidden="true" />
+        <span className="px-glow px-glow--3" aria-hidden="true" />
+        <span className="px-glow px-glow--4" aria-hidden="true" />
+        <div className="px-copy">
+          <button type="button" className="px-offer" data-in onClick={() => go('pricing')}>
+            <b className="px-offer__badge">PLUS FREE · 1 YEAR</b>
+            <span>
+              {promo
+                ? `PLUS is free on your account until ${promoDate(promo.ends_at)} — no card, no catch.`
+                : 'Cinematic transitions, titles & effects — FREE. Yes, really.'}
+            </span>
           </button>
-          <h1 id="fh-hero-title" data-in style={{ '--d': '60ms' }}>
-            Turn Raw Clips Into
+          <h1 id="fh-hero-title" className="px-title" data-in style={{ '--d': '60ms' }}>
+            YOUR CREATIVITY.
             <br />
-            Stunning Videos Instantly.
+            <span className="px-grad">WITHOUT LIMITS.</span>
           </h1>
-          <p className="fh-hero__sub" data-in style={{ '--d': '100ms' }}>
-            Cut, colour-grade, caption and export studio-quality videos in your browser or on Windows. No installs to
-            wait for, no learning curve — just drag in your clips and create.
+          <p className="px-sub" data-in style={{ '--d': '100ms' }}>
+            Meet FLARE EDIT — Your AI-Powered Video Editor.
           </p>
-          <div className="fh-hero__ctas" data-in style={{ '--d': '160ms' }}>
-            <button className="fh-btn fh-btn--dark" onClick={enter}>
-              <Roll>Start Editing</Roll>
-              <ArrowDot light />
+          <div className="px-ctas" data-in style={{ '--d': '160ms' }}>
+            <button className="px-cta" onClick={enter}>
+              START CREATING FOR FREE
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
             </button>
-            <SecondAction />
+            <SecondAction className="fh-btn fh-btn--white px-second" />
+          </div>
+          <p className="px-tagline" data-in style={{ '--d': '200ms' }}>
+            Your footage. Your prompt. Your vision.
+          </p>
+        </div>
+        <div className="px-stage" data-in style={{ '--d': '220ms' }}>
+          <figure className="px-card px-card--l">
+            <img src="/landing/filmmaker.jpg" alt="A creator filming with a camera rig" decoding="async" />
+            <figcaption>Creators</figcaption>
+          </figure>
+          <figure className="px-card px-card--r">
+            <img src="/editor-samples/moto-09.jpg" alt="A motocross rider mid-jump against a blue sky" decoding="async" />
+            <figcaption>Athletes</figcaption>
+          </figure>
+          <figure className="px-card px-card--b">
+            <img src="/stock/people-fashion.jpg" alt="An artist portrait in colourful light" decoding="async" />
+            <figcaption>Artists</figcaption>
+          </figure>
+          <div className="px-laptop">
+            <div className="px-laptop__lid">
+              <img
+                src="/hero/flare-edit-editor-poster.webp"
+                alt="The FLARE EDIT editor with a motocross project: transitions panel, preview, media and a multi-track timeline"
+                width="1600"
+                height="940"
+              />
+            </div>
+            <div className="px-laptop__base" />
           </div>
         </div>
-        <Arc />
-        <div className="fh-hero__mist" aria-hidden="true" />
+        <ul className="px-feats" data-in style={{ '--d': '260ms' }}>
+          {[
+            ['ai', 'AI-Powered Creative Tools'],
+            ['edit', 'Professional Video Editing'],
+            ['blend', 'Cinematic Transitions & Effects'],
+            ['tl', 'Multi-Track Timeline'],
+            ['exp', 'Export in 4K, 8K & 10K'],
+            ['dev', 'Web & Windows Desktop App'],
+          ].map(([k, label]) => (
+            <li key={k}>
+              <i className="px-feats__ic" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  {k === 'ai' && <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 3v4M21 5h-4" />}
+                  {k === 'edit' && <path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM20.2 6 3 11l-.9-2.4a2 2 0 0 1 1.3-2.5l13.5-4a2 2 0 0 1 2.5 1.3zM6.2 5.3l3.1 3.9M12.4 3.4l3.1 4" />}
+                  {k === 'blend' && <path d="M9 2a7 7 0 1 0 0 14A7 7 0 0 0 9 2zM15 8a7 7 0 1 0 0 14 7 7 0 0 0 0-14z" />}
+                  {k === 'tl' && <path d="M4 4h11v4H4zM8 10h12v4H8zM4 16h9v4H4z" />}
+                  {k === 'exp' && <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />}
+                  {k === 'dev' && <path d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 21h8M12 17v4" />}
+                </svg>
+              </i>
+              {label}
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
