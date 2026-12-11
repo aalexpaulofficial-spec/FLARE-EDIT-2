@@ -1,6 +1,6 @@
 [package]
 name = "flare-edit"
-version = "1.0.26"
+version = "1.0.27"
 description = "FLARE EDIT by FLAMESONE — Windows desktop app"
 authors = ["FLAMESONE"]
 edition = "2021"

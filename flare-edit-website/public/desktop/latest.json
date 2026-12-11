@@ -1,11 +1,11 @@
 {
-  "version": "1.0.26",
-  "notes": "Stock library now has BMW videos and photos; the sample project is the cinematic BMW film",
-  "pub_date": "2026-12-11T16:51:47.177Z",
+  "version": "1.0.27",
+  "notes": "Bike media removed: BMW previews across the library and the BMW sample everywhere",
+  "pub_date": "2026-12-11T17:07:36.816Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MU8rVC9Oa0N6dHZSWHRVRkhEeHhnUlI2dGcvL2lUVWpzSWt6UjFwZzZYaWpENmxQa2R4dlBVVy9MVVMrVWd0TXY0YkM5THhiNndmM29JWklDeXR5SXdNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDA3ODkwCWZpbGU6RkxBUkUgRURJVF8xLjAuMjZfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4yNgpwYVZRKzdJODJnd2FsMllnS2xRa2d4VDc5QzczeFJrN1gxRkFsMWFZbDNxWFFDei9CT2kxV0hTQmU1Y2RnTngxVTAwR2FoZXl6UEIvVGpkNytCWjlBdz09Cg==",
-      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.26_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUhkOVpYRDRxM25ZaUdSNWorbEpGbEVGODJHV1BIZCtSSVMxeEVYcTl4cnNESlFvWjBBRFA1VGt6WFNqWGFBT016ZlhkZW1MYnhPd3kxNWkyZms4RGd3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDA4ODQxCWZpbGU6RkxBUkUgRURJVF8xLjAuMjdfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4yNwpKQkJKWUI1U0svSkdvUjZMeTMzU0xydkVMMDlIQlVHZWtodnhpRWk5SGdwcjExaHNHNlU5YWpWa3B4c0M4QzlGM0NqZGp2M1VrMHc3Y0JCdjF6RE9DQT09Cg==",
+      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.27_x64-setup.exe"
     }
   }
 }
