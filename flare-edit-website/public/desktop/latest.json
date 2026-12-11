@@ -1,11 +1,11 @@
 {
-  "version": "1.0.24",
-  "notes": "FLARE EDIT 1.0.24: Sharper exports — footage enlarged for 4K, 8K and 10K is upscaled with sharpening, and the Export window shows quality rising with resolution. Full-width sliders in the Audio, Color, Speed and Crop panels. Small titles on the canvas are easy to drag. The sample project now shows transitions, filters, effects, colour, slow motion, titles, sound effects and a photo collage.",
-  "pub_date": "2026-12-11T13:24:55.777Z",
+  "version": "1.0.25",
+  "notes": "New cinematic sample project: a BMW short film that shows every editing category",
+  "pub_date": "2026-12-11T15:12:39.614Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MU1HL3l2eUl6dlJHVDJjK1k5TXE2Nk1BWDdTMG5UemdaSmQ5c1h5MGlYSURnZFFHREJlVVIxY0ZjbExKUjlpc09vaFNwcmZ6OFUzSGFMUEc0ZktKRndBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTk1NDYyCWZpbGU6RkxBUkUgRURJVF8xLjAuMjRfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4yNApJcllaazhGWmNnd0d1anRVaXdNZHBvZUJkWUI2alZSLzVabllOVEdVbjREQWVUWXh1YVltbzdyMzhLR0ZxMnJjMzJXRXF1TDA4ZGdvb1hUcEVHTW9BZz09Cg==",
-      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.24_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUhIM2RIN0ZVZm4rREt2aWM1cEt2MHBjYkFsU29kWUpmdzdEaTVaWmJjTWdOTGFRZCt3WVhFZk9EKzFiMzZlMWI2TXNVdHZyUU9sNjdRZTlYTzFwWEEwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDAxOTEzCWZpbGU6RkxBUkUgRURJVF8xLjAuMjVfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4yNQpna3oxOC9RRHZzM1EwcmJ4N1NqVngwcC8vdU80WTBiMmFaNnNLUll1YXczUnFXVUpWQVdERmNjeEFzakY2aDhFcFBMVDRFMVNpTjJucmdBNXVab2ZDQT09Cg==",
+      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.25_x64-setup.exe"
     }
   }
 }
