@@ -1,11 +1,11 @@
 {
-  "version": "1.0.21",
-  "notes": "Stay signed in when FLARE EDIT updates; sign-in return page is now white; plans rebalanced and resolution options tidied",
-  "pub_date": "2026-12-11T08:23:43.788Z",
+  "version": "1.0.22",
+  "notes": "Update notifications while you edit, without interrupting exports; your open project is saved and reopens after updating",
+  "pub_date": "2026-12-11T09:48:47.468Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUVWOXJRZXVCWUdKcDUwUXhMVG9jaklPdWdMb0hVMG9nVm55V3NkVVRyaStOdXErQnhJT1NTa1hSVkdnSU5VSVJqWXNZbVh2aDA4QUpaWkc0c3dZRHcwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTczMTY2CWZpbGU6RkxBUkUgRURJVF8xLjAuMjFfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4yMQp5VDBrcndpOVhBL1krYitRWTVESnkxRUh1WUF1YlhRYmFBT3Yyc1VFK292a0krNG1tdkpGd3hmVTJWZ01rODBWczMvbnhIN3pxR293M29Va1BReWdEdz09Cg==",
-      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.21_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUtNbnhhT1hxT2NCQmdmcDJ0d3E0bUl5RE41a1pEcUZmN3lMTFdEWFpiaERtZXk4QkoyVkgwYWdJT0lCVXhPc0xLcWpxeThHOVpMVE5SRXBPQlBIemdFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTgyNTAxCWZpbGU6RkxBUkUgRURJVF8xLjAuMjJfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4yMgp6U1h3T2l1MnBvNElOSG5nMUhLbEtTS1JKVDIwMDlzcFliZzRock5XMG1nTS95ZU1ndUgxbWl1cTRwL2JWZDl4aGhhVjJSQUQyVWxUYldVV0E5dVNDdz09Cg==",
+      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.22_x64-setup.exe"
     }
   }
 }
