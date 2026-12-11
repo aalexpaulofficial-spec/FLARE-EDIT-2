@@ -511,3 +511,8 @@
 .ed-app .aix-tr__swap { width: 30px; height: 32px; display: grid; place-items: center; border-radius: 7px; border: 1px solid rgba(127, 129, 133, 0.35); background: transparent; color: inherit; cursor: pointer; }
 .ed-app .aix-tr__swap:disabled { opacity: 0.4; cursor: default; }
 .ed-app .aix-tr__swap svg { width: 16px; height: 16px; }
+
+/* Project Settings: resolution as a 3 x 2 grid so every option (and its plan tag) fits */
+.ed-app .stg__seg.stg__seg--res { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
+.ed-app .stg__seg.stg__seg--res button { min-width: 0; height: 34px; padding: 0 4px; gap: 5px; white-space: nowrap; }
+.ed-app .stg__seg.stg__seg--res button > span { font-size: 12.5px; }

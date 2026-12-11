@@ -213,7 +213,7 @@ function Settings({ onClose }) {
 
       <div className="stg__sec">
         <span className="stg__lab">Resolution</span>
-        <div className="stg__seg" role="radiogroup" aria-label="Resolution">
+        <div className="stg__seg stg__seg--res" role="radiogroup" aria-label="Resolution">
           {RES.map((r) => (
             <button
               key={r.id}
