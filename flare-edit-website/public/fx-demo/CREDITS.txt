@@ -43,10 +43,6 @@ pet-dog-beach.jpg  Oscar Sutton  https://unsplash.com/photos/yihlaRCCvd4
 pet-dog-jump.jpg  Ron Fung  https://unsplash.com/photos/VQJXJ4IaU_o
 pet-cat.jpg  Zoë Gayah Jonker  https://unsplash.com/photos/G7kUPmzi80E
 pet-cat-eyes.jpg  Wietse Jongsma  https://unsplash.com/photos/-zHNifD7GZA
-holi-crowd.jpg  John Thomas  https://unsplash.com/photos/LtE6W_JVTGc
-holi-colours.jpg  Dibakar Roy  https://unsplash.com/photos/QROlcp4oPiU
-diwali-lamps.jpg  Udayaditya Barua  https://unsplash.com/photos/xisPXJqwQkA
-diwali-circle.jpg  Suchandra Roy Chowdhury  https://unsplash.com/photos/cM8X2DDvnGE
 stadium-night.jpg  Eduard Delputte  https://unsplash.com/photos/65yjpk2HSlA
 football-grass.jpg  Connor Coyne  https://unsplash.com/photos/OgqWLzWRSaI
 xmas-tree.jpg  Morgane Le Breton  https://unsplash.com/photos/Ym4my-Xj8EY
