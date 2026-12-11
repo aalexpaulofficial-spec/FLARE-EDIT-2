@@ -228,6 +228,28 @@
   -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
 }
 
+/* Small / tiny selection boxes: a bigger invisible grab area around the box, and the
+   four corner handles sit just outside it, so dragging the box always moves it */
+.ed-app .xform.is-small::before,
+.ed-app .xform.is-tiny::before { content: ''; position: absolute; inset: -10px; cursor: move; }
+.ed-app .xform.is-tiny::before { inset: -14px; }
+.ed-app .xform.is-small .xform__h,
+.ed-app .xform.is-tiny .xform__h { z-index: 1; width: 10px; height: 10px; margin: -5px 0 0 -5px; }
+.ed-app .xform.is-small .xform__h--nw,
+.ed-app .xform.is-tiny .xform__h--nw { transform: translate(-12px, -12px); }
+.ed-app .xform.is-small .xform__h--ne,
+.ed-app .xform.is-tiny .xform__h--ne { transform: translate(12px, -12px); }
+.ed-app .xform.is-small .xform__h--se,
+.ed-app .xform.is-tiny .xform__h--se { transform: translate(12px, 12px); }
+.ed-app .xform.is-small .xform__h--sw,
+.ed-app .xform.is-tiny .xform__h--sw { transform: translate(-12px, 12px); }
+.ed-app .xform.is-small .xform__rot-line,
+.ed-app .xform.is-tiny .xform__rot-line { top: -36px; height: 26px; }
+.ed-app .xform.is-small .xform__rot,
+.ed-app .xform.is-tiny .xform__rot { top: -44px; z-index: 1; }
+.ed-app .xform.is-small .xform__label,
+.ed-app .xform.is-tiny .xform__label { left: calc(50% + 14px); bottom: calc(100% + 26px); }
+
 /* Canvas selection box: white handles (visible on any footage) and a name tag that clears the corner handle */
 .ed-app .xform__h,
 .ed-app .xform__rot { background: #fff; box-shadow: 0 0 0 1.5px #c054ff, 0 1px 4px rgba(0, 0, 0, 0.45); }

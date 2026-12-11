@@ -296,6 +296,10 @@ function SelectionBox({ stage, canvas }) {
   const b = engine.clipBox(clip);
   const w = b.w * d.scale;
   const h = b.h * d.scale;
+  // Small boxes (a short title, a shrunk picture): the handles move outside the box so the
+  // whole box stays free to grab and drag; tiny boxes keep just the corner handles.
+  const size = w < 40 || h < 26 ? 'is-tiny' : w < 90 || h < 48 ? 'is-small' : '';
+  const handles = size ? ['nw', 'ne', 'se', 'sw'] : ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
   const start = (mode) => (e) => e.button === 0 && beginTransform(e, clip, mode, stage.current, canvas.current);
   // A title (or picture) above the selected clip wins the click: select / drag / edit that one instead.
   const topAt = (e) => {
@@ -315,7 +319,7 @@ function SelectionBox({ stage, canvas }) {
   };
   return (
     <div
-      className={`xform ${track?.locked ? 'is-locked' : ''}`}
+      className={`xform ${size} ${track?.locked ? 'is-locked' : ''}`}
       style={{ left: d.left + b.x * d.scale - w / 2, top: d.top + b.y * d.scale - h / 2, width: w, height: h, transform: `rotate(${b.rot}deg)` }}
       onPointerDown={onMove}
       onDoubleClick={(e) => {
@@ -326,7 +330,7 @@ function SelectionBox({ stage, canvas }) {
       title={clip.kind === 'text' ? 'Double-click to edit the text' : undefined}
     >
       <span className="xform__label">{clip.kind === 'text' ? 'Title' : clip.name || 'Clip'} · {Math.round(clip.transform.scale * 100)}%</span>
-      {['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'].map((p) => (
+      {handles.map((p) => (
         <i key={p} className={`xform__h xform__h--${p}`} onPointerDown={start('scale')} />
       ))}
       <span className="xform__rot-line" />
