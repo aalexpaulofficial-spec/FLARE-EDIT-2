@@ -118,24 +118,24 @@ fn respond(s: &mut TcpStream, status: &str, kind: &str, title: &str, text: &str)
     };
     let fine = if kind == "wait" { "" } else { "You can close this tab." };
     let body = format!(
-        r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="dark"><title>{title} — FLARE EDIT</title>
+        r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light"><title>{title} — FLARE EDIT</title>
 <style>
 *{{box-sizing:border-box}}
-html,body{{margin:0;min-height:100%;color:#fff;font:15px/1.6 Inter,'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;-webkit-font-smoothing:antialiased}}
-body{{background:radial-gradient(60% 50% at 15% 0%,rgba(0,106,220,.28),transparent 70%),radial-gradient(55% 50% at 90% 100%,rgba(255,56,123,.22),transparent 70%),radial-gradient(70% 60% at 50% 40%,rgba(192,84,255,.18),transparent 70%),#07040d}}
+html,body{{margin:0;min-height:100%;color:#14161a;font:15px/1.6 Inter,'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;-webkit-font-smoothing:antialiased}}
+body{{background:#ffffff}}
 main{{min-height:100vh;display:grid;place-items:center;padding:24px}}
-.card{{position:relative;overflow:hidden;width:100%;max-width:460px;padding:42px 34px 30px;text-align:center;border-radius:24px;background:radial-gradient(90% 60% at 50% 0%,rgba(192,84,255,.22),transparent 70%),#161238;border:1px solid rgba(255,255,255,.09);box-shadow:0 30px 80px -30px rgba(0,0,0,.8),0 0 0 1px rgba(192,84,255,.12)}}
+.card{{position:relative;overflow:hidden;width:100%;max-width:460px;padding:42px 34px 30px;text-align:center;border-radius:24px;background:#ffffff;border:1px solid #e6e7ec;box-shadow:0 24px 60px -28px rgba(20,22,40,.22)}}
 .card:before{{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#006adc,#c054ff 61.5%,#ff387b)}}
-img{{display:block;width:68px;height:68px;margin:0 auto 18px;border-radius:16px;filter:drop-shadow(0 10px 24px rgba(192,84,255,.45))}}
-.eyebrow{{display:inline-block;margin-bottom:10px;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#ffb3d1}}
-h1{{margin:0 0 10px;font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.01em;background:linear-gradient(90deg,#fff 0%,#e2c6ff 55%,#ffb3d1 100%);-webkit-background-clip:text;background-clip:text;color:transparent}}
-p{{margin:0 auto;max-width:380px;color:#d4d0ec}}
-.chip{{display:inline-flex;align-items:center;gap:9px;margin-top:22px;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}}
+img{{display:block;width:68px;height:68px;margin:0 auto 18px;border-radius:16px;filter:drop-shadow(0 8px 18px rgba(192,84,255,.25))}}
+.eyebrow{{display:inline-block;margin-bottom:10px;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#b0306f}}
+h1{{margin:0 0 10px;font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.01em;color:#14161a}}
+p{{margin:0 auto;max-width:380px;color:#4a4d57}}
+.chip{{display:inline-flex;align-items:center;gap:9px;margin-top:22px;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;color:#14161a;background:#f4f5f8;border:1px solid #e3e5ea}}
 .chip i{{width:8px;height:8px;border-radius:50%}}
 .chip.ok i{{background:#c054ff;box-shadow:0 0 0 0 rgba(192,84,255,.7);animation:pulse 1.4s ease-out infinite}}
 .chip.err i{{background:#ff387b}}
 @keyframes pulse{{0%{{box-shadow:0 0 0 0 rgba(192,84,255,.7)}}100%{{box-shadow:0 0 0 10px rgba(192,84,255,0)}}}}
-small{{display:block;margin-top:18px;font-size:12.5px;color:#9a94b8}}
+small{{display:block;margin-top:18px;font-size:12.5px;color:#7a7d88}}
 p:empty,small:empty{{display:none}}
 </style></head>
 <body><main><div class="card"><img src="data:image/png;base64,{logo}" alt="FLARE EDIT"><span class="eyebrow">{eyebrow}</span><h1>{title}</h1><p>{text}</p><span class="chip {chip_class}"><i></i>{chip}</span><small>{fine}</small></div></main>
