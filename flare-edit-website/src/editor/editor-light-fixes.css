@@ -232,12 +232,12 @@
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
 }
 .fe-gate-over .fe-gate__box {
-  position: relative; width: 100%; max-width: 460px; gap: 12px; padding: 40px 34px 34px; border-radius: 24px;
+  position: relative; overflow: hidden; width: 100%; max-width: 460px; gap: 12px; padding: 42px 34px 34px; border-radius: 24px;
   background: radial-gradient(90% 60% at 50% 0%, rgba(192, 84, 255, 0.22), transparent 70%), #161238;
   border: 1px solid rgba(255, 255, 255, 0.09); box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(192, 84, 255, 0.12);
 }
 .fe-gate-over .fe-gate__box::before {
-  content: ''; position: absolute; left: 24px; right: 24px; top: 0; height: 2px; border-radius: 2px;
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px;
   background: linear-gradient(90deg, #006adc, #c054ff 61.5%, #ff387b);
 }
 .fe-gate-over .fe-gate__logo { width: 64px; height: 64px; filter: drop-shadow(0 10px 24px rgba(192, 84, 255, 0.45)); }
