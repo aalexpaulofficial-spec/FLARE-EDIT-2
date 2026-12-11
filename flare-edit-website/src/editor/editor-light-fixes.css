@@ -478,13 +478,16 @@
 .ed-app .viewer.is-fullscreen .transport {
   bottom: 0;
   height: 46px;
-  background: rgba(14, 14, 14, 0.86);
-  backdrop-filter: blur(8px);
+  /* White bar with black controls (same look as the normal editor), not a dark strip */
+  background: rgba(255, 255, 255, 0.94);
+  border-top: 1px solid rgba(20, 22, 26, 0.08);
+  backdrop-filter: blur(12px);
+  color: #14161a;
 }
 .ed-app .viewer.is-fullscreen .vr-scrub {
   bottom: 46px;
   height: 30px;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(14, 14, 14, 0.86));
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.94));
 }
 .ed-app .viewer.is-fullscreen.is-bar-hidden .vr-scrub,
 .ed-app .viewer.is-fullscreen.is-bar-hidden .transport {
