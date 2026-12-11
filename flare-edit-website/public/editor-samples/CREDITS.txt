@@ -28,3 +28,4 @@ Trimmed and re-encoded (1080p, 30 fps, no audio) for the editor sample project:
   car-06.mp4  Arthur .c                https://www.pexels.com/video/dramatic-highway-drive-at-sunset-30764435/
   car-07.mp4  Jorge Zaldívar Marroquín https://www.pexels.com/video/a-black-bmw-car-driving-down-the-road-16532416/
 BMW is a trademark of Bayerische Motoren Werke AG; the footage is used as sample media only, with no endorsement implied.
+car-01.jpg … car-07.jpg are still frames taken from car-01 … car-07.mp4 above (same authors, same Pexels License); used as Stock photos and video posters.

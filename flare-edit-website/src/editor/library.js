@@ -364,22 +364,25 @@ export function interpretPrompt(prompt) {
 /** Ready-to-use stock photos bundled in /public/stock (Unsplash License — free to use, no credit required). */
 /**
  * Stock library (Stock panel). Every file is bundled with the site and licensed for commercial use —
- * photos: Unsplash License, videos: Pexels License (see /public/editor-samples/CREDITS.txt).
+ * photos and videos: Pexels License — BMW stock footage and stills taken from it (see /public/editor-samples/CREDITS.txt).
  */
 export const STOCK_PHOTOS = [
-  { id: 'st-moto-01', name: 'Motocross Jump', src: '/editor-samples/moto-01.jpg' },
-  { id: 'st-moto-03', name: 'Dirt Track Turn', src: '/editor-samples/moto-03.jpg' },
-  { id: 'st-moto-05', name: 'Rider Portrait', src: '/editor-samples/moto-05.jpg' },
-  { id: 'st-moto-06', name: 'Race Action', src: '/editor-samples/moto-06.jpg' },
-  { id: 'st-moto-07', name: 'Sunset Ride', src: '/editor-samples/moto-07.jpg' },
-  { id: 'st-moto-09', name: 'Helmet Close-up', src: '/editor-samples/moto-09.jpg' },
-  { id: 'st-moto-10', name: 'Off-road Trail', src: '/editor-samples/moto-10.jpg' },
-  { id: 'st-moto-11', name: 'Paddock', src: '/editor-samples/moto-11.jpg' },
+  { id: 'st-car-01', name: 'BMW Emblem', src: '/editor-samples/car-01.jpg' },
+  { id: 'st-car-02', name: 'Headlight Reveal', src: '/editor-samples/car-02.jpg' },
+  { id: 'st-car-03', name: 'Red Coupe Garage', src: '/editor-samples/car-03.jpg' },
+  { id: 'st-car-04', name: 'M3 Wheels', src: '/editor-samples/car-04.jpg' },
+  { id: 'st-car-05', name: 'M3 at Dusk', src: '/editor-samples/car-05.jpg' },
+  { id: 'st-car-06', name: 'Sunset Highway', src: '/editor-samples/car-06.jpg' },
+  { id: 'st-car-07', name: 'Blue Coupe Drive', src: '/editor-samples/car-07.jpg' },
 ];
 export const STOCK_VIDEOS = [
-  { id: 'st-ride-01', kind: 'video', name: 'Track Race', src: '/editor-samples/ride-01.mp4', poster: '/editor-samples/moto-02.jpg' },
-  { id: 'st-ride-02', kind: 'video', name: 'Pack Start', src: '/editor-samples/ride-02.mp4', poster: '/editor-samples/moto-04.jpg' },
-  { id: 'st-ride-03', kind: 'video', name: 'Berm Turn', src: '/editor-samples/ride-03.mp4', poster: '/editor-samples/moto-08.jpg' },
+  { id: 'st-carv-01', kind: 'video', name: 'BMW Emblem', src: '/editor-samples/car-01.mp4', poster: '/editor-samples/car-01.jpg' },
+  { id: 'st-carv-02', kind: 'video', name: 'Headlight Reveal', src: '/editor-samples/car-02.mp4', poster: '/editor-samples/car-02.jpg' },
+  { id: 'st-carv-03', kind: 'video', name: 'Red Coupe Garage', src: '/editor-samples/car-03.mp4', poster: '/editor-samples/car-03.jpg' },
+  { id: 'st-carv-04', kind: 'video', name: 'M3 Wheels', src: '/editor-samples/car-04.mp4', poster: '/editor-samples/car-04.jpg' },
+  { id: 'st-carv-05', kind: 'video', name: 'M3 at Dusk', src: '/editor-samples/car-05.mp4', poster: '/editor-samples/car-05.jpg' },
+  { id: 'st-carv-06', kind: 'video', name: 'Sunset Highway', src: '/editor-samples/car-06.mp4', poster: '/editor-samples/car-06.jpg' },
+  { id: 'st-carv-07', kind: 'video', name: 'Blue Coupe Drive', src: '/editor-samples/car-07.mp4', poster: '/editor-samples/car-07.jpg' },
 ];
 /** Clean solid backgrounds (colour clips — any length, any resolution). */
 export const STOCK_COLORS = [
