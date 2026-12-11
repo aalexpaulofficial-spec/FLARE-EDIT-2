@@ -62,6 +62,30 @@ export function previewDefault() {
 const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
+/** An SVG unsharp kernel (strength a) usable as a canvas filter: `url(#id)`. Created once per strength. */
+function sharpenFilter(a) {
+  const id = `fe-sharpen-${Math.round(a * 100)}`;
+  if (document.getElementById(id)) return id;
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('width', '0');
+  svg.setAttribute('height', '0');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
+  const filter = document.createElementNS(NS, 'filter');
+  filter.id = id;
+  filter.setAttribute('color-interpolation-filters', 'sRGB');
+  const m = document.createElementNS(NS, 'feConvolveMatrix');
+  m.setAttribute('order', '3');
+  m.setAttribute('kernelMatrix', `0 ${-a} 0 ${-a} ${1 + 4 * a} ${-a} 0 ${-a} 0`);
+  m.setAttribute('edgeMode', 'duplicate');
+  m.setAttribute('preserveAlpha', 'true');
+  filter.appendChild(m);
+  svg.appendChild(filter);
+  document.body.appendChild(svg);
+  return id;
+}
+
 export { kfValue } from './keyframes.js';
 import { kfValue } from './keyframes.js';
 
@@ -849,6 +873,46 @@ class Engine {
     el.currentTime = time;
   }
 
+  /**
+   * Export upscaler: when a source is drawn k× larger than its own pixels (k ≥ 1.5), return a
+   * 2× (or k×, if smaller) copy made with high-quality smoothing plus an unsharp kernel, so edges
+   * stay crisp in 4K–10K exports of lower-resolution footage. Null when no enlargement is needed.
+   */
+  upscaled(src, k) {
+    if (!(k >= 1.5) || typeof document === 'undefined') return null;
+    const w0 = src.videoWidth || src.naturalWidth || src.width;
+    const h0 = src.videoHeight || src.naturalHeight || src.height;
+    if (!w0 || !h0 || w0 * h0 > 4096 * 2304) return null;
+    // One sharpened 2× step; a second one for big enlargements (≥ 6×, e.g. 540p → 8K / 10K),
+    // never beyond 4096 px wide so it stays fast.
+    const steps = k >= 6 && w0 * 4 <= 4096 * 1.05 ? 2 : 1;
+    let cur = src;
+    let cw = w0;
+    let ch = h0;
+    for (let i = 0; i < steps; i++) {
+      const f = i === 0 && steps === 1 ? Math.min(2, k) : 2;
+      const w = Math.round(cw * f);
+      const h = Math.round(ch * f);
+      const key = i ? 'upCanvas2' : 'upCanvas';
+      const c = this[key] || (this[key] = document.createElement('canvas'));
+      if (c.width !== w || c.height !== h) {
+        c.width = w;
+        c.height = h;
+      }
+      const g = c.getContext('2d');
+      g.imageSmoothingEnabled = true;
+      g.imageSmoothingQuality = 'high';
+      g.clearRect(0, 0, w, h);
+      g.filter = `url(#${sharpenFilter(steps === 2 ? 0.4 : k >= 2.5 ? 0.42 : 0.3)})`;
+      g.drawImage(cur, 0, 0, w, h);
+      g.filter = 'none';
+      cur = c;
+      cw = w;
+      ch = h;
+    }
+    return { c: cur, f: cw / w0 };
+  }
+
   sourceFor(clip, p, local) {
     if (clip.kind === 'video') {
       const el = this.els.get(clip.id);
@@ -1100,7 +1164,11 @@ class Engine {
           l.drawImage(tmp, dx, dy, dw, dh);
           l.imageSmoothingEnabled = true;
         } else {
-          l.drawImage(src, sx, sy, sw, sh, dx, dy, dw, dh);
+          // Export only: footage enlarged ≥ 1.5× (e.g. 1080p in a 4K / 8K / 10K export) is first
+          // upscaled 2× with a light sharpen, so a bigger export comes out crisper, never softer.
+          const up = this.offline && !clip.ai?.bg ? this.upscaled(src, Math.abs(dw * scale) / sw) : null;
+          if (up) l.drawImage(up.c, sx * up.f, sy * up.f, sw * up.f, sh * up.f, dx, dy, dw, dh);
+          else l.drawImage(src, sx, sy, sw, sh, dx, dy, dw, dh);
         }
         l.filter = 'none';
 

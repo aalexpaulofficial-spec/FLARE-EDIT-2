@@ -444,6 +444,16 @@ function ExportModal() {
                   {srcRes.tier > T ? ` (FLARE EDIT ${planTag(srcRes.tier)})` : ''}.
                 </p>
               )}
+              {offline && hwState === 'ok' && (
+                <p className="xp-note xp-note--quality">
+                  <b>{RES_SHORT[res]} quality:</b> {W}×{H}, {(videoBitrate(W, H, fps, quality) / 1e6).toFixed(1)} Mb/s
+                  {Number(res) > 720 ? ` — ${Math.round((W * H) / (1280 * 720))}× the pixels and ${Math.round(videoBitrate(W, H, fps, quality) / videoBitrate(1280, 720, fps, quality))}× the bit rate of 720p` : ''}. Higher
+                  resolution always means more detail, never less.
+                  {need && Number(res) >= need * 1.5
+                    ? ` Your footage is ${need}p, so it is enlarged with sharpening; titles, effects and graphics render at full ${RES_SHORT[res]} detail.`
+                    : ''}
+                </p>
+              )}
               {offline && hwState === 'ok' && Number(res) >= 4320 && !codecs.find((x) => x.codec === codec)?.hardware && (
                 <p className="xp-note">
                   {RES_SHORT[res]} is encoded on the CPU as {CODEC_LABEL[codec] || codec} — it takes longer than 4K. Play it with VLC, a modern browser or the Windows Media Player app.
