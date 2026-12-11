@@ -255,14 +255,31 @@ function SelectionBox({ stage, canvas }) {
   const w = b.w * d.scale;
   const h = b.h * d.scale;
   const start = (mode) => (e) => e.button === 0 && beginTransform(e, clip, mode, stage.current, canvas.current);
+  // A title (or picture) above the selected clip wins the click: select / drag / edit that one instead.
+  const topAt = (e) => {
+    const x = (e.clientX - d.sr.left - d.left) / d.scale;
+    const y = (e.clientY - d.sr.top - d.top) / d.scale;
+    const hit = engine.hitTest(x, y);
+    return hit && hit.id !== clip.id ? hit : null;
+  };
+  const onMove = (e) => {
+    if (e.button !== 0) return;
+    const other = topAt(e);
+    if (other && other.kind === 'text') {
+      select(other.id);
+      return beginTransform(e, other, 'move', stage.current, canvas.current);
+    }
+    start('move')(e);
+  };
   return (
     <div
       className={`xform ${track?.locked ? 'is-locked' : ''}`}
       style={{ left: d.left + b.x * d.scale - w / 2, top: d.top + b.y * d.scale - h / 2, width: w, height: h, transform: `rotate(${b.rot}deg)` }}
-      onPointerDown={start('move')}
+      onPointerDown={onMove}
       onDoubleClick={(e) => {
         e.stopPropagation();
-        openTextEdit(clip);
+        const other = topAt(e);
+        openTextEdit(other?.kind === 'text' ? other : clip);
       }}
       title={clip.kind === 'text' ? 'Double-click to edit the text' : undefined}
     >

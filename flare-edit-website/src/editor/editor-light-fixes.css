@@ -404,3 +404,20 @@
 .ed-app .aix-sec__title:has(> .ai-lock) > .aix-sec__name { grid-area: name; }
 .ed-app .aix-sec__title:has(> .ai-lock) > .ai-lock { grid-area: lock; justify-self: start; }
 .ed-app .aix-sec__title:has(> .ai-lock) > svg { grid-area: chev; }
+
+/* ---------- Render button while rendering: dark-purple track + FLARE gradient fill, white text at every % ---------- */
+.ed-app .tlr-bar .tlr-render .vr-render.is-busy,
+.ed-app .tlr-bar .tlr-render .vr-render.is-busy:hover {
+  color: #fff;
+  font-weight: 600;
+  text-shadow: 0 1px 2px rgba(20, 16, 38, 0.45);
+  border: 1px solid rgba(192, 84, 255, 0.55);
+  background:
+    linear-gradient(90deg, #006adc 0%, #c054ff 61.5%, #ff387b 100%) 0 0 / var(--pct) 100% no-repeat,
+    #2a2153;
+  box-shadow: 0 1px 4px rgba(122, 47, 214, 0.25);
+}
+.ed-app .tlr-bar .tlr-render .vr-render.is-busy .vr-render__spin {
+  border-color: rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+}

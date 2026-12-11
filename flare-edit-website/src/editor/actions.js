@@ -1,6 +1,6 @@
 import { CHROMA_DEFAULT } from './engine/srcfx.js';
 import {
-  getProject, getUI, update, setUI, toast, undo, makeClip, uid, clipEnd, clipDuration, freeSlot, overlaps, trackAccepts, VISUAL_KINDS, renumberTracks,
+  getProject, getUI, update, setUI, toast, undo, makeClip, uid, clipEnd, clipDuration, freeSlot, overlaps, trackAccepts, VISUAL_KINDS, renumberTracks, checkpoint,
 } from './store.js';
 import { timeStore } from './timeStore.js';
 import { engine } from './engine/engine.js';
@@ -1300,3 +1300,35 @@ export function jumpToEdit(dir) {
   if (next != null) engine.seek(next);
 }
 
+
+/* ------------------------------------------------------------------ */
+/* Arrow keys on the canvas: move the selected picture / title on screen */
+/* ------------------------------------------------------------------ */
+let lastNudge = 0;
+/** Move the selected visual clip on the canvas by (dx, dy) frame pixels. Returns false when there is nothing to move. */
+export function nudgeCanvas(dx, dy) {
+  const id = getUI().selectedId;
+  const clip = id && getProject().clips.find((c) => c.id === id);
+  if (!clip || !(VISUAL_KINDS.has(clip.kind) || clip.kind === 'text')) return false; // pictures, videos and titles
+  const track = getProject().tracks.find((t) => t.id === clip.trackId);
+  if (track?.locked) {
+    toast('Track is locked', 'Unlock the track to move this clip.');
+    return true;
+  }
+  engine.pause();
+  const local = timeStore.get().t - clip.start;
+  const val = (p) => {
+    const f = clip.keyframes?.[p];
+    if (!f?.length) return clip.transform?.[p] ?? 0;
+    if (local <= f[0].t) return f[0].v;
+    for (let i = 1; i < f.length; i++) if (local <= f[i].t) return f[i - 1].v + ((f[i].v - f[i - 1].v) * (local - f[i - 1].t)) / (f[i].t - f[i - 1].t || 1);
+    return f[f.length - 1].v;
+  };
+  const now = Date.now();
+  if (now - lastNudge > 700) checkpoint(); // one undo step per burst of presses
+  lastNudge = now;
+  const live = { history: false };
+  if (dx) setTransform(clip.id, 'x', +(val('x') + dx / engine.W).toFixed(5), live);
+  if (dy) setTransform(clip.id, 'y', +(val('y') + dy / engine.H).toFixed(5), live);
+  return true;
+}

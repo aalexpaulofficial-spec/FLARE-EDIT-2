@@ -10,7 +10,7 @@ import AIEditor from './components/AIEditor.jsx';
 import { restorePanelWidths } from './components/ui.jsx';
 import { getProject, getUI, setUI, undo, redo, toast, useProject } from './store.js';
 import { engine } from './engine/engine.js';
-import { splitAtPlayhead, deleteClip, duplicateClip, copyClip, pasteClip, selectAll, deleteSelection, copySelection, tier, requireFeature, nudgeSelection, jumpToEdit } from './actions.js';
+import { splitAtPlayhead, deleteClip, duplicateClip, copyClip, pasteClip, selectAll, deleteSelection, copySelection, tier, requireFeature, nudgeSelection, nudgeCanvas, jumpToEdit } from './actions.js';
 import { timeStore, FPS, setFPS } from './timeStore.js';
 import { editionById } from './features.js';
 import { update } from './store.js';
@@ -41,6 +41,8 @@ async function bootProjects(e) {
   loadSampleProject();
 }
 
+let lastArea = 'timeline';
+const arrowStep = (k, s) => [k === 'arrowleft' ? -s : k === 'arrowright' ? s : 0, k === 'arrowup' ? -s : k === 'arrowdown' ? s : 0];
 function useShortcuts() {
   useEffect(() => {
     const onKey = (e) => {
@@ -105,6 +107,9 @@ function useShortcuts() {
         e.preventDefault();
         if (e.shiftKey) requireFeature('enhancedTimeline', 'Ripple delete') && deleteClip(undefined, true);
         else deleteClip();
+      } else if (k.startsWith('arrow') && !e.altKey && lastArea === 'canvas' && nudgeCanvas(...arrowStep(k, e.shiftKey ? 10 : 1))) {
+        // picked on the preview → arrows moved it on screen: 1 px (Shift = 10 px)
+        e.preventDefault();
       } else if (k === 'arrowup' || k === 'arrowdown') {
         // selected clip → the track above / below; nothing selected → previous / next edit point
         e.preventDefault();
@@ -142,8 +147,17 @@ function useShortcuts() {
         else setUI({ selectedId: null, multiSel: [], modal: null });
       }
     };
+    // Arrow keys follow where the clip was picked: the preview (move on screen) or the timeline (move in time / tracks).
+    const onDown = (e) => {
+      if (e.target.closest?.('.viewer__stage')) lastArea = 'canvas';
+      else if (e.target.closest?.('.timeline, .tl-clip')) lastArea = 'timeline';
+    };
+    window.addEventListener('pointerdown', onDown, true);
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('pointerdown', onDown, true);
+    };
   }, []);
 }
 
