@@ -38,10 +38,13 @@ const GROUP_H = 26;
 const BAR_H = 34;
 
 /** Animated properties of a clip, grouped in display order. */
+const TRANSFORM = ['x', 'y', 'scale', 'rotation', 'opacity']; // always listed, like Filmora — animated or not
+
 export function kfProps(clip) {
-  const props = Object.entries(clip?.keyframes || {})
+  const animated = Object.entries(clip?.keyframes || {})
     .filter(([, a]) => a?.length)
     .map(([k]) => k);
+  const props = [...TRANSFORM, ...animated.filter((k) => !TRANSFORM.includes(k))];
   const groups = [];
   for (const [, name] of GROUPS) {
     const list = props.filter((p) => groupOf(p) === name);
@@ -61,7 +64,8 @@ export function kfPanelHeight(clip) {
 export function KeyframeHead({ clip }) {
   const sel = useUI((u) => u.kfProp);
   const groups = kfProps(clip);
-  const active = sel && clip.keyframes?.[sel]?.length ? sel : groups[0]?.[1][0];
+  const all = groups.flatMap(([, l]) => l);
+  const active = all.includes(sel) ? sel : firstAnimated(clip, all);
   return (
     <div className="kfp-head">
       {groups.map(([name, list]) => (
@@ -74,9 +78,20 @@ export function KeyframeHead({ clip }) {
           ))}
         </div>
       ))}
-      <div className="kfp-head__graph">{active ? propLabel(active) : ''}</div>
+      <div className="kfp-head__graph">Curve</div>
     </div>
   );
+}
+
+/** The property shown in the graph by default: the first one that has keyframes. */
+const firstAnimated = (clip, all) => all.find((p) => clip.keyframes?.[p]?.length) || all[0];
+
+/** Current (un-animated) value of a property, for the flat line of a property without keyframes. */
+function baseValue(clip, prop) {
+  if (prop.startsWith('color.')) return clip.color?.[prop.slice(6)] ?? 0;
+  if (prop.startsWith('audio.')) return clip[prop.slice(6)] ?? (prop === 'audio.volume' ? 1 : 0);
+  if (prop.startsWith('chroma.')) return clip.chroma?.[prop.slice(7)] ?? 0;
+  return clip.transform?.[prop] ?? (prop === 'scale' || prop === 'opacity' ? 1 : 0);
 }
 
 export default function KeyframePanel({ clipId, zoom }) {
@@ -87,8 +102,10 @@ export default function KeyframePanel({ clipId, zoom }) {
   if (!clip) return null;
   const groups = kfProps(clip);
   if (!groups.length) return null;
-  const prop = sel && clip.keyframes?.[sel]?.length ? sel : groups[0][1][0];
-  const frames = clip.keyframes[prop];
+  const all = groups.flatMap(([, l]) => l);
+  const prop = all.includes(sel) ? sel : firstAnimated(clip, all);
+  const frames = clip.keyframes?.[prop] || [];
+  const base = baseValue(clip, prop);
   const dur = clipDuration(clip);
   const W = Math.max(40, dur * zoom);
   const local = t - clip.start;
@@ -97,7 +114,7 @@ export default function KeyframePanel({ clipId, zoom }) {
   // value range of the graph, padded so points never touch the edges
   const sample = [];
   const N = Math.max(24, Math.min(400, Math.round(W / 3)));
-  for (let i = 0; i <= N; i++) sample.push(kfValue(frames, (i / N) * dur, frames[0].v));
+  for (let i = 0; i <= N; i++) sample.push(kfValue(frames, (i / N) * dur, frames[0]?.v ?? base));
   let lo = Math.min(...sample, ...frames.map((f) => f.v));
   let hi = Math.max(...sample, ...frames.map((f) => f.v));
   if (hi - lo < 1e-6) {
@@ -118,7 +135,7 @@ export default function KeyframePanel({ clipId, zoom }) {
   };
 
   const seekTo = (tt) => engine.seek(clip.start + Math.min(dur - 0.001, Math.max(0, tt)));
-  const write = (fn, history = false) => setClip(clip.id, (c) => fn(c.keyframes[prop]), history ? undefined : { history: false });
+  const write = (fn, history = false) => setClip(clip.id, (c) => fn(((c.keyframes ||= {})[prop] ||= [])), history ? undefined : { history: false });
 
   const dragPoint = (i) => (e) => {
     if (e.button !== 0) return;
@@ -170,6 +187,7 @@ export default function KeyframePanel({ clipId, zoom }) {
   const target = atHead >= 0 ? atHead : frames.reduce((k, f, i) => (f.t <= local ? i : k), 0);
   const curCurve = frames[target]?.ease || 'linear';
   const setCurve = (id) =>
+    frames.length > 1 &&
     write((a) => {
       if (id === 'linear') delete a[target].ease;
       else a[target].ease = id;
@@ -191,7 +209,7 @@ export default function KeyframePanel({ clipId, zoom }) {
             return (
               <div key={p} className={`kfp-row ${p === prop ? 'is-on' : ''}`} onClick={() => setUI({ kfProp: p })}>
                 <span className="kfp-row__line" />
-                {(clip.keyframes[p] || []).map((f) => (
+                {(clip.keyframes?.[p] || []).map((f) => (
                   <button
                     key={f.t}
                     type="button"
@@ -215,7 +233,7 @@ export default function KeyframePanel({ clipId, zoom }) {
         <span className="kfp-bar__name">{propLabel(prop)}</span>
         <span className="kfp-bar__curves" role="radiogroup" aria-label="Keyframe curve">
           {CURVES.map(([id, label, icon]) => (
-            <button key={id} type="button" role="radio" aria-checked={curCurve === id} className={curCurve === id ? 'is-on' : ''} title={`${label} — from this keyframe to the next`} onClick={() => setCurve(id)}>
+            <button key={id} type="button" role="radio" aria-checked={curCurve === id} className={curCurve === id && frames.length > 1 ? 'is-on' : ''} disabled={frames.length < 2} title={`${label} — from this keyframe to the next`} onClick={() => setCurve(id)}>
               <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 {icon}
               </svg>
@@ -241,6 +259,7 @@ export default function KeyframePanel({ clipId, zoom }) {
       <div className="kfp-graph" style={{ height: GRAPH_H }}>
         <span className="kfp-graph__hi">{fmt(hi - pad)}</span>
         <span className="kfp-graph__lo">{fmt(lo + pad)}</span>
+        {!frames.length && <span className="kfp-graph__empty">No keyframes on {propLabel(prop)} yet — click ◆ above to add one at the playhead, or double-click here</span>}
         <svg ref={svg} width={W} height={GRAPH_H} onDoubleClick={addAt} aria-label={`${propLabel(prop)} curve — drag points, double-click to add a keyframe`}>
           {[0.25, 0.5, 0.75].map((k) => (
             <line key={k} className="kfp-graph__grid" x1="0" x2={W} y1={GRAPH_H * k} y2={GRAPH_H * k} />
