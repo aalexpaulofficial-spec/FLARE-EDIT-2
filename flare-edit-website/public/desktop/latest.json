@@ -1,11 +1,11 @@
 {
-  "version": "1.0.18",
-  "notes": "Keyframe panel in the timeline: every Transform property, curve graph and curve presets. Cleaner menus and selected-clip border.",
-  "pub_date": "2026-12-11T04:56:55.564Z",
+  "version": "1.0.19",
+  "notes": "56 new split, strobe, warp and spin transitions; 20 glow & neon titles; AI Translation for captions (AI > Captions); 54 photo templates, 26 romantic/anime/light transitions and 33 frames & overlays; full-screen player bar auto-hides; Split Screen buttons tidied",
+  "pub_date": "2026-12-11T06:34:20.999Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MU5lYTlWQk01M3hVdGphMkErRVM3dTljVlY4akEzUXlFNDhRK0lIYitoV1FPVXhjdlZ3dnJ1d3hJTTNRK0toMGg4OFpNdVhFWlZscmdRV2QyWk4rQ0F3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTY0OTYyCWZpbGU6RkxBUkUgRURJVF8xLjAuMThfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4xOApJUGg1OFdVUzVrUENuS2xObVN2S0FXNEppVXV6VHczTStHSVplUktJZk96cjIyMGlhMC9BbndWdjYyT3dSNGtFSjk0NDQ3YXM3aFZ3MVVGRm4raERBQT09Cg==",
-      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.18_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MVBaUkRycDgxS0lsYXlXY1ZKaGlFVUNkMVRsanFacUZyTWx5VUt1cjhDU0EwS2IzNC9LWG8zanU5c2VGdnpTM00zMzhTaGkzQzdYdHczSmRTTmplcXc0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTcwNzcwCWZpbGU6RkxBUkUgRURJVF8xLjAuMTlfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4xOQphM25YRFRSWnBMY2FIQzVSWWJYOUJmVGlMYW1QREd2cTJNRWpRaVZNWW5iTUt6OEtBdEtCdXBNUzdmZ0s2UGIzMXlUUnM0ZURFdlhIUXUvY0VhNU1BUT09Cg==",
+      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.19_x64-setup.exe"
     }
   }
 }
