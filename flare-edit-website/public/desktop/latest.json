@@ -1,11 +1,11 @@
 {
-  "version": "1.0.22",
-  "notes": "Update notifications while you edit, without interrupting exports; your open project is saved and reopens after updating",
-  "pub_date": "2026-12-11T09:48:47.468Z",
+  "version": "1.0.23",
+  "notes": "FLARE EDIT 1.0.23: Updates now download by themselves in the background — just restart to install. White full-screen player bar. New splash screens. Clearer timeline clips: teal audio, full names, and a card with name, length and delete on short clips.",
+  "pub_date": "2026-12-11T12:50:55.755Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUtNbnhhT1hxT2NCQmdmcDJ0d3E0bUl5RE41a1pEcUZmN3lMTFdEWFpiaERtZXk4QkoyVkgwYWdJT0lCVXhPc0xLcWpxeThHOVpMVE5SRXBPQlBIemdFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTgyNTAxCWZpbGU6RkxBUkUgRURJVF8xLjAuMjJfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4yMgp6U1h3T2l1MnBvNElOSG5nMUhLbEtTS1JKVDIwMDlzcFliZzRock5XMG1nTS95ZU1ndUgxbWl1cTRwL2JWZDl4aGhhVjJSQUQyVWxUYldVV0E5dVNDdz09Cg==",
-      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.22_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUhBSkp6a016QkVubnN3R0tJbmpJWWlpeVRnS3BEaE84c2lhUmVIL2FaWEtuM2ZMU2lQc0Y4SEtnL2JwZ05JU01tY3J6b2NsRXRHZkd4aWF3VlFtREFZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTkzNDQwCWZpbGU6RkxBUkUgRURJVF8xLjAuMjNfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4yMwoxQXRUL3RDQUF3NHpMZURjTUFVTytyRUpyemNBYVc4NDN0ZzYyOTBIYXRWU3lYZWRESEJFeE5jRGxkbWZEbE1sRzh6ejdtUE1aMUJzTWxjQmxNNzhCZz09Cg==",
+      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.23_x64-setup.exe"
     }
   }
 }
