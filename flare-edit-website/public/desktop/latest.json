@@ -1,11 +1,11 @@
 {
-  "version": "1.0.17",
-  "notes": "New look for the sign-in page that opens in your browser, and a clearer signed-out screen.",
-  "pub_date": "2026-12-11T04:40:10.657Z",
+  "version": "1.0.18",
+  "notes": "Keyframe panel in the timeline: every Transform property, curve graph and curve presets. Cleaner menus and selected-clip border.",
+  "pub_date": "2026-12-11T04:56:55.564Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUxQYnlNajRweXFYZmdUWkloWDFkWitmbEpialVOVU9XR3ErcDlMK2xqMEdUZ1hZakc0cWs3YXhlSmw2UHVya3l2OU94S0NQZ2FHMzM3VDhXSXNrOFFnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTYzOTI1CWZpbGU6RkxBUkUgRURJVF8xLjAuMTdfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4xNwoyQ2JVR2UwNFg0KzB3VmxocXA4SEFPdVZBempDWnpVTUU2dTNVd0xXUHF3Vk1RYlNUbXd3aWg3ZDA4dHV6MGFNeHlEdkJDa0FNcW5lblRhVG00bGZBUT09Cg==",
-      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.17_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MU5lYTlWQk01M3hVdGphMkErRVM3dTljVlY4akEzUXlFNDhRK0lIYitoV1FPVXhjdlZ3dnJ1d3hJTTNRK0toMGg4OFpNdVhFWlZscmdRV2QyWk4rQ0F3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTY0OTYyCWZpbGU6RkxBUkUgRURJVF8xLjAuMThfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4xOApJUGg1OFdVUzVrUENuS2xObVN2S0FXNEppVXV6VHczTStHSVplUktJZk96cjIyMGlhMC9BbndWdjYyT3dSNGtFSjk0NDQ3YXM3aFZ3MVVGRm4raERBQT09Cg==",
+      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.18_x64-setup.exe"
     }
   }
 }
