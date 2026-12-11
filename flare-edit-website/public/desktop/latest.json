@@ -1,11 +1,11 @@
 {
-  "version": "1.0.20",
-  "notes": "Plans rebalanced: each paid plan unlocks more titles, transitions, effects, filters and split screens; Project Settings resolution options tidied into a grid",
-  "pub_date": "2026-12-11T06:51:22.382Z",
+  "version": "1.0.21",
+  "notes": "Stay signed in when FLARE EDIT updates; sign-in return page is now white; plans rebalanced and resolution options tidied",
+  "pub_date": "2026-12-11T08:23:43.788Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUg5a1VKdU1OZTJDQmlJeFkvd3VIZE8yMUtDL0J6UXplbFpDTldPZUg5U09QTjYrWjJMUlVBWjIwQ1k2NzRmZGZycml3aHMrU1d5YzZtU09xSzJ5eEEwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTcxODUzCWZpbGU6RkxBUkUgRURJVF8xLjAuMjBfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4yMApueDZ3L0k3SXdlaEU2dStZbzE5bkNpYmszeEQzNlQ1ZjZXTzdNUFQzaHcrN2RjUXNZZXp1YlMzdGIranNtVnF4Ti9PWE9vSFVsZ25uejJ0My83L0pCUT09Cg==",
-      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.20_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUVWOXJRZXVCWUdKcDUwUXhMVG9jaklPdWdMb0hVMG9nVm55V3NkVVRyaStOdXErQnhJT1NTa1hSVkdnSU5VSVJqWXNZbVh2aDA4QUpaWkc0c3dZRHcwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTczMTY2CWZpbGU6RkxBUkUgRURJVF8xLjAuMjFfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4yMQp5VDBrcndpOVhBL1krYitRWTVESnkxRUh1WUF1YlhRYmFBT3Yyc1VFK292a0krNG1tdkpGd3hmVTJWZ01rODBWczMvbnhIN3pxR293M29Va1BReWdEdz09Cg==",
+      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.21_x64-setup.exe"
     }
   }
 }
