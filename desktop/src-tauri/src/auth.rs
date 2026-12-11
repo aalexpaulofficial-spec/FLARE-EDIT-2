@@ -87,33 +87,58 @@ fn handle(mut s: TcpStream) -> Option<String> {
     let path = target.split('?').next().unwrap_or("");
 
     if method != "GET" || path != "/auth-callback" {
-        respond(&mut s, "404 Not Found", "Not found", "");
+        respond(&mut s, "404 Not Found", "err", "Not found", "");
         return None;
     }
     let query = target.split_once('?').map(|(_, q)| q).unwrap_or("");
     let has = |k: &str| query.split('&').any(|kv| kv.split('=').next() == Some(k));
     if has("code") {
         // The app still has to redeem the code, so don't promise success here — it reports the outcome.
-        respond(&mut s, "200 OK", "Back to FLARE EDIT", "FLARE EDIT is finishing your sign-in. You can close this tab and return to the app.");
+        respond(&mut s, "200 OK", "ok", "Back to FLARE EDIT", "FLARE EDIT is finishing your sign-in — head back to the app to keep creating.");
         Some(target.to_string())
     } else if has("error") || has("error_description") {
         let cancelled = query.contains("access_denied");
         let text = if cancelled { "Sign-in was cancelled. Return to FLARE EDIT to try again." } else { "Sign-in didn’t complete. Return to FLARE EDIT to see what happened and try again." };
-        respond(&mut s, "200 OK", if cancelled { "Sign-in cancelled" } else { "Sign-in didn’t complete" }, text);
+        respond(&mut s, "200 OK", "err", if cancelled { "Sign-in cancelled" } else { "Sign-in didn’t complete" }, text);
         Some(target.to_string())
     } else {
         // Some errors arrive in the #fragment, which browsers don't send: bounce it into the query.
-        respond(&mut s, "200 OK", "Finishing sign-in…", "");
+        respond(&mut s, "200 OK", "wait", "Finishing sign-in…", "");
         None
     }
 }
 
-fn respond(s: &mut TcpStream, status: &str, title: &str, text: &str) {
+fn respond(s: &mut TcpStream, status: &str, kind: &str, title: &str, text: &str) {
     let logo = include_str!("logo.b64").trim();
+    // Same dark FLARE EDIT look as the app's congratulations screen and emails.
+    let (eyebrow, chip, chip_class) = match kind {
+        "ok" => ("FLARE EDIT for Windows", "Signing you in to the app", "ok"),
+        "err" => ("FLARE EDIT for Windows", "Nothing was changed", "err"),
+        _ => ("FLARE EDIT for Windows", "One moment", "ok"),
+    };
+    let fine = if kind == "wait" { "" } else { "You can close this tab." };
     let body = format!(
-        r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>{title} — FLARE EDIT</title>
-<style>html,body{{margin:0;height:100%;background:#07040d;color:#f4f1fb;font:16px/1.5 system-ui,Segoe UI,sans-serif}}main{{min-height:100%;display:grid;place-items:center;text-align:center;padding:24px}}img{{display:inline-block;width:56px;height:56px;border-radius:14px;margin-bottom:18px}}h1{{margin:0 0 8px;font-size:26px}}p{{margin:0;color:#b9b2c9;max-width:420px}}</style></head>
-<body><main><div><img src="data:image/png;base64,{logo}" alt="FLARE EDIT"><h1>{title}</h1><p>{text}</p></div></main>
+        r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="dark"><title>{title} — FLARE EDIT</title>
+<style>
+*{{box-sizing:border-box}}
+html,body{{margin:0;min-height:100%;color:#fff;font:15px/1.6 Inter,'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;-webkit-font-smoothing:antialiased}}
+body{{background:radial-gradient(60% 50% at 15% 0%,rgba(0,106,220,.28),transparent 70%),radial-gradient(55% 50% at 90% 100%,rgba(255,56,123,.22),transparent 70%),radial-gradient(70% 60% at 50% 40%,rgba(192,84,255,.18),transparent 70%),#07040d}}
+main{{min-height:100vh;display:grid;place-items:center;padding:24px}}
+.card{{position:relative;overflow:hidden;width:100%;max-width:460px;padding:42px 34px 30px;text-align:center;border-radius:24px;background:radial-gradient(90% 60% at 50% 0%,rgba(192,84,255,.22),transparent 70%),#161238;border:1px solid rgba(255,255,255,.09);box-shadow:0 30px 80px -30px rgba(0,0,0,.8),0 0 0 1px rgba(192,84,255,.12)}}
+.card:before{{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#006adc,#c054ff 61.5%,#ff387b)}}
+img{{display:block;width:68px;height:68px;margin:0 auto 18px;border-radius:16px;filter:drop-shadow(0 10px 24px rgba(192,84,255,.45))}}
+.eyebrow{{display:inline-block;margin-bottom:10px;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#ffb3d1}}
+h1{{margin:0 0 10px;font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.01em;background:linear-gradient(90deg,#fff 0%,#e2c6ff 55%,#ffb3d1 100%);-webkit-background-clip:text;background-clip:text;color:transparent}}
+p{{margin:0 auto;max-width:380px;color:#d4d0ec}}
+.chip{{display:inline-flex;align-items:center;gap:9px;margin-top:22px;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}}
+.chip i{{width:8px;height:8px;border-radius:50%}}
+.chip.ok i{{background:#c054ff;box-shadow:0 0 0 0 rgba(192,84,255,.7);animation:pulse 1.4s ease-out infinite}}
+.chip.err i{{background:#ff387b}}
+@keyframes pulse{{0%{{box-shadow:0 0 0 0 rgba(192,84,255,.7)}}100%{{box-shadow:0 0 0 10px rgba(192,84,255,0)}}}}
+small{{display:block;margin-top:18px;font-size:12.5px;color:#9a94b8}}
+p:empty,small:empty{{display:none}}
+</style></head>
+<body><main><div class="card"><img src="data:image/png;base64,{logo}" alt="FLARE EDIT"><span class="eyebrow">{eyebrow}</span><h1>{title}</h1><p>{text}</p><span class="chip {chip_class}"><i></i>{chip}</span><small>{fine}</small></div></main>
 <script>if(location.hash.length>1&&!location.search)location.replace('/auth-callback?'+location.hash.slice(1));</script></body></html>"#
     );
     let _ = write!(
