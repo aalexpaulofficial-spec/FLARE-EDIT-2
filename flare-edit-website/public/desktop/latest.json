@@ -1,11 +1,11 @@
 {
-  "version": "1.0.23",
-  "notes": "FLARE EDIT 1.0.23: Updates now download by themselves in the background — just restart to install. White full-screen player bar. New splash screens. Clearer timeline clips: teal audio, full names, and a card with name, length and delete on short clips.",
-  "pub_date": "2026-12-11T12:50:55.755Z",
+  "version": "1.0.24",
+  "notes": "FLARE EDIT 1.0.24: Sharper exports — footage enlarged for 4K, 8K and 10K is upscaled with sharpening, and the Export window shows quality rising with resolution. Full-width sliders in the Audio, Color, Speed and Crop panels. Small titles on the canvas are easy to drag. The sample project now shows transitions, filters, effects, colour, slow motion, titles, sound effects and a photo collage.",
+  "pub_date": "2026-12-11T13:24:55.777Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUhBSkp6a016QkVubnN3R0tJbmpJWWlpeVRnS3BEaE84c2lhUmVIL2FaWEtuM2ZMU2lQc0Y4SEtnL2JwZ05JU01tY3J6b2NsRXRHZkd4aWF3VlFtREFZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTkzNDQwCWZpbGU6RkxBUkUgRURJVF8xLjAuMjNfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4yMwoxQXRUL3RDQUF3NHpMZURjTUFVTytyRUpyemNBYVc4NDN0ZzYyOTBIYXRWU3lYZWRESEJFeE5jRGxkbWZEbE1sRzh6ejdtUE1aMUJzTWxjQmxNNzhCZz09Cg==",
-      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.23_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MU1HL3l2eUl6dlJHVDJjK1k5TXE2Nk1BWDdTMG5UemdaSmQ5c1h5MGlYSURnZFFHREJlVVIxY0ZjbExKUjlpc09vaFNwcmZ6OFUzSGFMUEc0ZktKRndBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTk1NDYyCWZpbGU6RkxBUkUgRURJVF8xLjAuMjRfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4yNApJcllaazhGWmNnd0d1anRVaXdNZHBvZUJkWUI2alZSLzVabllOVEdVbjREQWVUWXh1YVltbzdyMzhLR0ZxMnJjMzJXRXF1TDA4ZGdvb1hUcEVHTW9BZz09Cg==",
+      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.24_x64-setup.exe"
     }
   }
 }
