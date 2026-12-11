@@ -17,3 +17,14 @@ Videos — Pexels License (https://www.pexels.com/license/), free to use and mod
   ride-01.mp4  Tom Fisk              https://www.pexels.com/video/motocross-race-on-dirt-track-12941383/
   ride-02.mp4  Tom Fisk              https://www.pexels.com/video/people-riding-motocross-9132992/
   ride-03.mp4  Harvey Tan Villarino  https://www.pexels.com/video/motocross-racer-tackling-dirt-track-curves-32399067/
+
+Cinematic car sample (BMW) — Pexels License (https://www.pexels.com/license/), free to use and modify.
+Trimmed and re-encoded (1080p, 30 fps, no audio) for the editor sample project:
+  car-01.mp4  K                        https://www.pexels.com/video/close-up-of-vintage-car-emblem-31220642/
+  car-02.mp4  CALI_ MEDIA _            https://www.pexels.com/video/sleek-bmw-m3-showcasing-innovative-design-30678639/
+  car-03.mp4  Emre Vonal               https://www.pexels.com/video/red-bmw-car-inside-the-parking-garage-14481511/
+  car-04.mp4  CALI_ MEDIA _            https://www.pexels.com/video/dynamic-bmw-m3-in-a-parking-lot-30604139/
+  car-05.mp4  CALI_ MEDIA _            https://www.pexels.com/video/bmw-m3-driving-on-scenic-street-at-dusk-30604039/
+  car-06.mp4  Arthur .c                https://www.pexels.com/video/dramatic-highway-drive-at-sunset-30764435/
+  car-07.mp4  Jorge Zaldívar Marroquín https://www.pexels.com/video/a-black-bmw-car-driving-down-the-road-16532416/
+BMW is a trademark of Bayerische Motoren Werke AG; the footage is used as sample media only, with no endorsement implied.
