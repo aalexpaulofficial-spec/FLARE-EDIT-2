@@ -1,11 +1,11 @@
 {
-  "version": "1.0.28",
-  "notes": "New in AI Tools: Video Watermark Remover (FLARE CLEAN 1.0). Remove your own logo, preview stamp or timestamp from a video — fixed or moving — right on your PC. Nothing is uploaded; the AI networks download once on first use.",
-  "pub_date": "2026-12-12T15:27:35.388Z",
+  "version": "1.0.29",
+  "notes": "Video Watermark Remover is now for PRO (10 videos a month) and ULTRA (unlimited).",
+  "pub_date": "2026-12-12T16:22:24.584Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MU5FTE5JRkdWa2FFWHZHYlF3T2dyUDNMZUc5c1JXdHJlbVZiemtGZDBZbEExdHVscXFnTU1qSzdqRTRLcU1tdW9Zb2dUNXZzcjMrd0RqYXBDSHdXSmc4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDg5MjIzCWZpbGU6RkxBUkUgRURJVF8xLjAuMjhfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4yOApmTGdaUWpqMjhKWVNHRmlESGZWc0JEUXo4MXQwZ05kcnFkWjZmb3UvUUZUbFl0SkhFMGduNDBWQVZkT0xoQ2I0MnF5VVB4ZjErak9wQ2Rmbm8zVWlDUT09Cg==",
-      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.28_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MVAyY3djZU5JNkovKzF0RlZOQ29VVUdTTTF2Qk1aT21kay9sa01UWmZ3U1FQbjlGNkpGeW1ZL2hKSktWWStoeE5yWUR5ZVZqNXF6NEtubm82c2cyMkFZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDkyNTI0CWZpbGU6RkxBUkUgRURJVF8xLjAuMjlfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4yOQpwSzRlcFNEWVBEWUlnNHlVL2xUMTNhcmVEUktiVjh4WDRkaWdLNno4cTJ2VjNSNFZETFJSSlRtK0tvc0FVL24xS0p1VnYzb0djaXNhL29sek1ZdGNBdz09Cg==",
+      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.29_x64-setup.exe"
     }
   }
 }
