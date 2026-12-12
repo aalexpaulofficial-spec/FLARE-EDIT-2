@@ -11,6 +11,10 @@ export const PERIODS = ['m1', 'm10', 'm20', 'm48'];
 export const MONTHS = { m1: 1, m10: 10, m20: 20, m48: 48 };
 export const PERIOD_DAYS = Object.fromEntries(PERIODS.map((p) => [p, MONTHS[p] * 30]));
 export const BEST_PERIOD = 'm48';
+/** Launch offer: new accounts can claim PLUS free for 1 year until this moment (31 Dec 2026, 11:59:59 PM IST).
+ *  Same date as FREE_YEAR_OFFER_ENDS in api/account/welcome.js — the server stops the claim then. */
+export const FREE_YEAR_OFFER_ENDS = '2026-12-31T23:59:59+05:30';
+
 export const BONUS_DAYS = { plus: 365, pro: 365, ultra: 0 };
 export const GST_RATE = { INR: 0.18, USD: 0 };
 /** AI generation credits a month (FLARE VISION / FLARE MOTION) — same as api/_lib/credits.js. */

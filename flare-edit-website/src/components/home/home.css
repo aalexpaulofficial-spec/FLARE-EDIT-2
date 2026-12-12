@@ -363,6 +363,170 @@ html:has(body.fh-body) {
   font-weight: 400;
   line-height: 26px;
 }
+/* Launch offer (hero): "Newly launched — PLUS free for 1 year" + live countdown to 31 Dec */
+@property --fh-launch-a {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+.fh-launch {
+  --fh-launch-a: 0deg;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 7px 7px 7px 8px;
+  border-radius: 100px;
+  background: rgba(14, 16, 32, 0.55);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  color: #fff !important;
+  text-decoration: none !important;
+  box-shadow: 0 18px 50px -18px rgba(123, 77, 255, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.12) inset;
+  isolation: isolate;
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+/* rotating gradient ring */
+.fh-launch::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(from var(--fh-launch-a), #7b4dff, #c44bd8, #ff7fc8, #ffb15c, #5be0ff, #7b4dff);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: fh-launch-spin 4s linear infinite;
+}
+@keyframes fh-launch-spin {
+  to {
+    --fh-launch-a: 360deg;
+  }
+}
+.fh-launch:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 24px 60px -18px rgba(196, 75, 216, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.18) inset;
+}
+.fh-launch__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px 6px 10px;
+  border-radius: 100px;
+  background: linear-gradient(100deg, #7b4dff, #c44bd8 55%, #ff7fc8);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.fh-launch__tag i {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff;
+}
+.fh-launch__tag i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #fff;
+  animation: fh-launch-ping 1.6s var(--ease) infinite;
+}
+@keyframes fh-launch-ping {
+  70%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.fh-launch__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+  text-align: left;
+}
+.fh-launch__text b {
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.fh-launch__text small {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  opacity: 0.72;
+  white-space: nowrap;
+}
+.fh-launch__clock {
+  display: flex;
+  gap: 5px;
+}
+.fh-launch__unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 44px;
+  padding: 4px 6px 3px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+}
+.fh-launch__unit b {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.fh-launch__unit small {
+  font-family: var(--font-ui);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+.fh-launch__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 100px;
+  background: #fff;
+  color: #1a1530;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+@media (max-width: 860px) {
+  .fh-launch {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    padding: 10px 12px 12px;
+    border-radius: 22px;
+  }
+  .fh-launch__text {
+    align-items: center;
+    text-align: center;
+  }
+  .fh-launch__cta {
+    flex-basis: 100%;
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fh-launch::before,
+  .fh-launch__tag i::after {
+    animation: none;
+  }
+}
+
 .fh-hero h1 {
   max-width: 900px;
   font-size: 72px;

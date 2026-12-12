@@ -4,7 +4,7 @@ import { useToast } from '../Toast.jsx';
 import { LegalLink } from '../../legal/LegalLink.jsx';
 import { DOCS, legalHref } from '../../legal/docs.js';
 import { VERSIONS, priceLabel, versionName } from '../../data/versions.js';
-import { priceIn, fmtIn, dealIn, perMonthIn, payCurrency, setPayCurrency, PAY_METHODS, BEST_PERIOD, MONTHS, BONUS_DAYS, checkoutUrl } from '../../data/pricing.js';
+import { priceIn, fmtIn, dealIn, perMonthIn, payCurrency, setPayCurrency, PAY_METHODS, BEST_PERIOD, MONTHS, BONUS_DAYS, checkoutUrl, FREE_YEAR_OFFER_ENDS } from '../../data/pricing.js';
 import { usePromotion, promoDate } from '../../lib/promo.js';
 import { WINDOWS_DOWNLOAD } from '../../data/desktop.js';
 import { isDesktop } from '../../lib/platform.js';
@@ -342,6 +342,62 @@ function Arc() {
   );
 }
 
+const OFFER_END = Date.parse(FREE_YEAR_OFFER_ENDS);
+const offerOpen = () => Date.now() < OFFER_END;
+
+/** Time left until the launch offer ends, ticking every second → { d, h, m, s } or null once it has ended. */
+function useCountdown(end) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (Date.now() >= end) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [end]);
+  const left = Math.max(0, end - now);
+  if (!left) return null;
+  const sec = Math.floor(left / 1000);
+  return { d: Math.floor(sec / 86400), h: Math.floor(sec / 3600) % 24, m: Math.floor(sec / 60) % 60, s: sec % 60 };
+}
+
+/**
+ * Hero launch offer: "Newly launched — FLARE EDIT PLUS free for 1 year", with a live countdown to
+ * FREE_YEAR_OFFER_ENDS (the server stops the claim at the same moment). Hidden once it has ended.
+ */
+function LaunchOffer() {
+  const t = useCountdown(OFFER_END);
+  if (!t) return null;
+  const pad = (n) => String(n).padStart(2, '0');
+  const parts = [
+    [t.d, t.d === 1 ? 'day' : 'days'],
+    [pad(t.h), 'hrs'],
+    [pad(t.m), 'min'],
+    [pad(t.s), 'sec'],
+  ];
+  return (
+    <a className="fh-launch" href="/account.html?view=signup" data-in aria-label={`Newly launched: FLARE EDIT PLUS free for 1 year. Offer ends 31 December — ${t.d} days ${t.h} hours ${t.m} minutes left. Create your free account.`}>
+      <span className="fh-launch__tag">
+        <i aria-hidden="true" />
+        Newly launched
+      </span>
+      <span className="fh-launch__text">
+        <b>PLUS free for 1 year</b>
+        <small>Offer ends 31 Dec</small>
+      </span>
+      <span className="fh-launch__clock" aria-hidden="true">
+        {parts.map(([v, l]) => (
+          <span key={l} className="fh-launch__unit">
+            <b>{v}</b>
+            <small>{l}</small>
+          </span>
+        ))}
+      </span>
+      <span className="fh-launch__cta" aria-hidden="true">
+        Claim free <Icon name="arrowRight" size={14} />
+      </span>
+    </a>
+  );
+}
+
 function Hero() {
   const enter = useEnter();
   const promo = usePromotion();
@@ -350,6 +406,9 @@ function Hero() {
       <div className="fh-hero__frame">
         <img className="fh-hero__sky" src={IMG.sky} alt="" aria-hidden="true" />
         <div className="fh-hero__copy">
+          {!promo && offerOpen() ? (
+            <LaunchOffer />
+          ) : (
           <button type="button" className="fh-badge" data-in onClick={() => go('pricing')}>
             {promo ? (
               <>
@@ -357,10 +416,11 @@ function Hero() {
               </>
             ) : (
               <>
-                New accounts <b>get PLUS free for 1 year</b>
+                Free forever <b>no card · no watermark</b>
               </>
             )}
           </button>
+          )}
           <h1 id="fh-hero-title" data-in style={{ '--d': '60ms' }}>
             Turn Raw Clips Into
             <br />
@@ -928,7 +988,7 @@ function Plan({ v, cur, i }) {
   const months = MONTHS[best];
   const deal = paid ? dealIn(v.id, best, cur) : null;
   const bonus = paid && BONUS_DAYS[v.id] > 0;
-  const freeYear = v.id === 'plus'; // every new account gets PLUS free for its first year
+  const freeYear = v.id === 'plus' && offerOpen(); // launch offer: new accounts get PLUS free for their first year (until 31 Dec)
   const start = () => {
     if (freeYear) {
       toast('PLUS free for 1 year', 'Create your account, then claim PLUS free for 365 days from your dashboard — no card needed.');

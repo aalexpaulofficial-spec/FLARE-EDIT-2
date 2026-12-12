@@ -12,9 +12,12 @@ import { sendEmail } from '../_lib/email.js';
 import * as T from '../_lib/templates.js';
 
 const FREE_YEAR_DAYS = 365;
+/** Launch offer closes at this moment (31 Dec 2026, 11:59:59 PM IST) — same as src/data/pricing.js › FREE_YEAR_OFFER_ENDS. */
+const FREE_YEAR_OFFER_ENDS = Date.parse('2026-12-31T23:59:59+05:30');
 
 /** Can this account still claim the free year? A Free account that never had a plan, not on the older promotion. */
 async function canClaim(profile) {
+  if (Date.now() > FREE_YEAR_OFFER_ENDS) return false; // the launch offer has ended
   if (!profile || !['free', 'lionz'].includes(profile.plan_id) || profile.plan_expires_at) return false;
   return !(await promotionFor(profile));
 }
