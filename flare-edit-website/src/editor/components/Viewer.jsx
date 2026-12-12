@@ -972,12 +972,6 @@ export default function Viewer() {
               <path d="M8.8 4.5v15M15.2 4.5v15M2.5 9.5h19M2.5 14.5h19" />
             </svg>
           </button>
-          <button className="vr-tbtn" onClick={takeSnapshot} title="Snapshot — save the current frame as PNG" aria-label="Save frame as PNG">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
-              <circle cx="12" cy="13" r="3" />
-            </svg>
-          </button>
           <div className="vr-vol">
             <button
               onClick={() => {
