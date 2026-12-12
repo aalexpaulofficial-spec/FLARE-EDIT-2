@@ -50,7 +50,7 @@ export const AI_TOOL_TIER = {
   reframe: 2, grade: 2, background: 2,
   mosaic: 3, relight: 3, portrait: 3,
   erase: 4,
-  watermark: 1, // Video Watermark Remover (runs on the device; per-plan limits in the editor)
+  watermark: 3, // Video Watermark Remover (PRO and ULTRA only; runs on the device; per-plan limits in the editor)
 };
 
 const IMAGE_SIZE = { '16:9': 'landscape_16_9', '9:16': 'portrait_16_9', '1:1': 'square_hd', '4:5': 'portrait_4_3' };

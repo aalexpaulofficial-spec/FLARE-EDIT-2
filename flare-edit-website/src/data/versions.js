@@ -28,7 +28,7 @@ export const VERSIONS = [
     accent: '#AFBDFF',
     icon: 'sparkle',
     features: ['340+ transitions & 190+ animated titles', '180+ effects, 110+ filters & 50 split screens', 'Keyframes, masks & colour grading', 'Speed controls', 'Smart reframe, AI colour grade & background removal', '4 video + 4 audio tracks', '720p & 1080p HD export — no watermark', '20 AI credits a month — FLARE VISION images & 480p FLARE MOTION video (coming soon)', '+1 year free with every purchase'],
-    locked: ['Multi-layer compositing & blend modes', '2K, 4K, 8K & 10K export', 'AI Face Mosaic, Relight & Object Remover'],
+    locked: ['Multi-layer compositing & blend modes', '2K, 4K, 8K & 10K export', 'AI Face Mosaic, Relight & Object Remover', 'AI Video Watermark Remover'],
   },
   {
     id: 'pro',
@@ -41,7 +41,7 @@ export const VERSIONS = [
     colors: ['#7B4DFF', '#C4B5FD'],
     accent: '#CDBFFF',
     icon: 'layers',
-    features: ['430+ transitions & 230+ titles', '220+ effects, 140+ filters & 60+ split screens', 'Multi-layer compositing & blend modes', 'Cinematic colour, precision & pro audio tools', 'AI Face Mosaic, Relight & Portrait Cutout', '8 video + 8 audio tracks', '2K (1440p) export — no watermark', '60 AI credits a month — images & 720p video (coming soon)', '+1 year free with every purchase'],
+    features: ['430+ transitions & 230+ titles', '220+ effects, 140+ filters & 60+ split screens', 'Multi-layer compositing & blend modes', 'Cinematic colour, precision & pro audio tools', 'AI Face Mosaic, Relight & Portrait Cutout', 'AI Video Watermark Remover — 20 videos a month, up to 5 min & 1440p', '8 video + 8 audio tracks', '2K (1440p) export — no watermark', '60 AI credits a month — images & 720p video (coming soon)', '+1 year free with every purchase'],
     locked: ['The complete library', '4K, 8K & 10K export', 'AI Object Remover', 'Unlimited tracks'],
   },
   {
@@ -56,7 +56,7 @@ export const VERSIONS = [
     accent: '#F6B0E6',
     icon: 'aiChip',
     featured: true,
-    features: ['The complete library — all 479 transitions, 269 titles, 246 effects, 169 filters & 72 split screens', 'Unlimited video & audio tracks', '4K, 8K & 10K export — no watermark', 'Every AI tool, including AI Object Remover', 'AI video editing assistant', 'Intelligent captions & smart reframing', '200 AI credits a month — FLARE VISION, FLARE MOTION 720p & AI video editing (coming soon)'],
+    features: ['The complete library — all 479 transitions, 269 titles, 246 effects, 169 filters & 72 split screens', 'Unlimited video & audio tracks', '4K, 8K & 10K export — no watermark', 'Every AI tool, including AI Object Remover', 'Unlimited AI Video Watermark Remover — up to 20 min & 4K', 'AI video editing assistant', 'Intelligent captions & smart reframing', '200 AI credits a month — FLARE VISION, FLARE MOTION 720p & AI video editing (coming soon)'],
     locked: [],
   },
 ];

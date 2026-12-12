@@ -768,7 +768,7 @@ export default function WatermarkStudio({ modal }) {
                   I own this video or have permission to edit it, and the marked overlay is mine to remove (e.g. my own logo, a preview stamp, a timestamp). I’m not removing an AI-content label, content credentials or someone else’s copyright notice.
                 </span>
               </label>
-              {left <= 0 && <p className="wms-err">You’ve used this month’s {L.monthly} videos on {editionByTier(tier).name}. It resets on the 1st, or upgrade for more.</p>}
+              {left <= 0 && <p className="wms-err">You’ve used this month’s {L.monthly === 1 ? 'video' : `${L.monthly} videos`} on {editionByTier(tier).name}. It resets on the 1st, or upgrade for more.</p>}
               {!running && (
                 <button className="wms-btn wms-btn--go wms-btn--wide" disabled={!ready || !!busyMsg} onClick={remove}>
                   Remove watermark

@@ -1,5 +1,6 @@
 /*
  * Video Watermark Remover — per-plan limits (tier 1 FREE … 4 ULTRA, see features.js).
+ * Only PRO (20 videos a month) and ULTRA (unlimited) include it — AI_TOOL_TIER.watermark = 3.
  *
  * Processing runs entirely on the user's device, so these limits keep jobs to a size the plan
  * promises and the device can handle. Monthly usage is counted on this device per account
@@ -8,9 +9,9 @@
 import { getSession } from '../../lib/account.js';
 
 export const WM_LIMITS = {
-  1: { seconds: 15, bytes: 200e6, shortSide: 1080, qualities: ['fast'], monthly: 3 },
-  2: { seconds: 60, bytes: 1e9, shortSide: 1080, qualities: ['fast', 'balanced'], monthly: 20 },
-  3: { seconds: 300, bytes: 2e9, shortSide: 1440, qualities: ['fast', 'balanced', 'ultra'], monthly: 60 },
+  1: { seconds: 0, bytes: 0, shortSide: 1080, qualities: [], monthly: 0 }, // FREE: not included (AI_TOOL_TIER.watermark = 3)
+  2: { seconds: 0, bytes: 0, shortSide: 1080, qualities: [], monthly: 0 }, // PLUS: not included
+  3: { seconds: 300, bytes: 2e9, shortSide: 1440, qualities: ['fast', 'balanced', 'ultra'], monthly: 20 },
   4: { seconds: 1200, bytes: 4e9, shortSide: 2160, qualities: ['fast', 'balanced', 'ultra'], monthly: Infinity },
 };
 export const limitsFor = (tier) => WM_LIMITS[Math.max(1, Math.min(4, tier || 1))];
@@ -31,7 +32,7 @@ export function checkVideo(tier, info, size) {
 }
 export function limitsText(tier) {
   const L = limitsFor(tier);
-  return `${fmtDur(L.seconds)} · ${fmtSize(L.bytes)} · up to ${resLabel(L.shortSide)} · ${L.monthly === Infinity ? 'unlimited' : `${L.monthly} videos`} a month`;
+  return `${fmtDur(L.seconds)} · ${fmtSize(L.bytes)} · up to ${resLabel(L.shortSide)} · ${L.monthly === Infinity ? 'unlimited' : `${L.monthly} ${L.monthly === 1 ? 'video' : 'videos'}`} a month`;
 }
 
 /* -------------------------------- monthly usage (this device) -------------------------------- */
