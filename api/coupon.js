@@ -1,16 +1,16 @@
 /**
  * POST /api/coupon  { code }   (signed-in, verified users only)
- * Redeems one of the FLARE EDIT coupon codes (_lib/coupons.js). Every code unlocks ULTRA
- * (which includes PLUS and PRO); the plan the browser sends is ignored.
+ * Redeems one of the FLARE EDIT coupon codes (_lib/coupons.js). Each code unlocks its own plan
+ * (Supabase › coupons.plan_id — ULTRA by default, e.g. PRO); the plan the browser sends is ignored.
  *   admin code  → permanent access, administrators only
- *   timed codes → their number of months from redemption (stacked on top of ULTRA time already owned)
+ *   timed codes → their number of months from redemption (stacked on time already owned on the same plan)
  * Each account can use each code once, and each code only for its first `maxUses` accounts.
  */
 import { preflight, handle, json, readJson, HttpError } from './_lib/http.js';
-import { requireUser, getPlan, getProfile, rpc, db, notify } from './_lib/supabase.js';
+import { requireUser, getPlan, getProfile, effectiveTier, rpc, db, notify } from './_lib/supabase.js';
 import { sendEmail } from './_lib/email.js';
 import * as T from './_lib/templates.js';
-import { findCoupon, findDiscount, redemptionFilter, isAdmin, addMonths, COUPON_PLAN } from './_lib/coupons.js';
+import { findCoupon, findDiscount, redemptionFilter, isAdmin, addMonths } from './_lib/coupons.js';
 
 export const POST = handle(async (request) => {
   const user = await requireUser(request);
@@ -34,14 +34,17 @@ export const POST = handle(async (request) => {
   const taken = await db(`coupon_redemptions?${which}&select=user_id`);
   if (new Set(taken.map((r) => r.user_id)).size >= limit) throw new HttpError(409, LIMIT_MSG);
 
-  const plan = await getPlan(COUPON_PLAN);
+  const plan = await getPlan(coupon.plan);
   if (!plan) throw new HttpError(500, 'Plan not available.');
   const profile = await getProfile(user.id);
-  if (profile?.plan_id === COUPON_PLAN && !profile.plan_expires_at) throw new HttpError(409, 'Your account already has permanent FLARE EDIT ULTRA access.');
+  if (profile && profile.plan_id !== 'free' && profile.plan_id !== 'lionz' && !profile.plan_expires_at)
+    throw new HttpError(409, 'Your account already has permanent FLARE EDIT access — this code isn’t needed.');
+  // Never swap a running higher plan for a lower one (e.g. a PRO code on an ULTRA account).
+  if ((await effectiveTier(profile)) > plan.tier) throw new HttpError(409, `You already have a higher plan than ${plan.name}. Keep this code for later, or share it with someone else.`);
 
-  // Timed codes stack on ULTRA time the account already has; otherwise they start now.
+  // Timed codes stack on time the account already has on the same plan; otherwise they start now.
   const now = new Date();
-  const ownExp = profile?.plan_id === COUPON_PLAN && profile.plan_expires_at ? new Date(profile.plan_expires_at) : null;
+  const ownExp = profile?.plan_id === plan.id && profile.plan_expires_at ? new Date(profile.plan_expires_at) : null;
   const from = ownExp && ownExp > now ? ownExp : now;
   const expires = coupon.months ? addMonths(from, coupon.months).toISOString() : null;
 
@@ -74,7 +77,7 @@ export const POST = handle(async (request) => {
   }
 
   const until = expires ? `valid until ${T.date(expires)}` : 'no expiry';
-  await notify(user.id, 'plan', `${plan.name} unlocked`, `${coupon.label} — ${until}. PLUS, PRO and ULTRA features are all included.`);
+  await notify(user.id, 'plan', `${plan.name} unlocked`, `${coupon.label} — ${until}. ${plan.id === 'ultra' ? 'PLUS, PRO and ULTRA features are all included.' : `Everything in ${plan.name} is included.`}`);
   await sendEmail({
     to: profile?.email || user.email,
     userId: user.id,

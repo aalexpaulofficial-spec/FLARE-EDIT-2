@@ -68,7 +68,7 @@ export function quote(planId, period, currency, percentOff = 0) {
   const base = priceFor(planId, p, cur);
   if (!base) return null;
   const regular = regularFor(planId, p, cur);
-  const pct = Math.max(0, Math.min(90, Math.floor(Number(percentOff) || 0)));
+  const pct = Math.max(0, Math.min(100, Math.floor(Number(percentOff) || 0))); // 100 = free (activated without Razorpay)
   const couponOff = Math.round((base * pct) / 100);
   const total = base - couponOff;
   const tax = GST_RATE[cur] ? Math.round(total - total / (1 + GST_RATE[cur])) : 0; // included in the price

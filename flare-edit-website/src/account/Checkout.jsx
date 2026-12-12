@@ -159,7 +159,7 @@ export default function Checkout({ session, demo = false }) {
 
   if (done) {
     const first = (acc?.full_name || '').trim().split(/\s+/)[0];
-    const paidLine = `Paid ${fmtIn(done.amount, cur)} for ${PLAN_NAME[plan]} · ${months} ${months === 1 ? 'month' : 'months'}${bonusDays ? ' + 1 year free' : ''}${done.receipt ? ` · Receipt ${done.receipt}` : ''}. Your receipt is on its way to your inbox — nothing renews automatically.`;
+    const paidLine = `${done.amount === 0 ? 'Activated with a 100% discount code — nothing was charged —' : `Paid ${fmtIn(done.amount, cur)}`} for ${PLAN_NAME[plan]} · ${months} ${months === 1 ? 'month' : 'months'}${bonusDays ? ' + 1 year free' : ''}${done.receipt ? ` · Receipt ${done.receipt}` : ''}. ${done.amount === 0 ? 'A confirmation is on its way to your inbox' : 'Your receipt is on its way to your inbox'} — nothing renews automatically.`;
     return (
       <div className="co">
         <Header />
@@ -356,7 +356,7 @@ export default function Checkout({ session, demo = false }) {
                     </button>
                   )}
                 </div>
-                {couponMsg ? <p className={`co-msg co-msg--${couponMsg.kind}`}>{couponMsg.text}</p> : <p className="co-coupon__hint">Access codes that unlock ULTRA are redeemed on your Dashboard, not here.</p>}
+                {couponMsg ? <p className={`co-msg co-msg--${couponMsg.kind}`}>{couponMsg.text}</p> : <p className="co-coupon__hint">Access codes that unlock a plan are redeemed on your Dashboard, not here.</p>}
               </form>
 
               {!verified && <p className="co-msg co-msg--error">Please verify your email address first — check your inbox (and the spam folder).</p>}
@@ -366,7 +366,7 @@ export default function Checkout({ session, demo = false }) {
 
               <button type="button" className="co-btn co-btn--grad co-btn--block" disabled={paying || !verified || !!blocked || lower} onClick={pay}>
                 <Lock />
-                {paying ? 'Opening secure payment…' : isDesktop() ? `Pay ${fmtIn(payable, cur)} in your browser` : `Pay ${fmtIn(payable, cur)}`}
+                {payable === 0 ? (paying ? 'Activating…' : isDesktop() ? 'Activate free in your browser' : `Activate ${PLAN_NAME[plan]} free`) : paying ? 'Opening secure payment…' : isDesktop() ? `Pay ${fmtIn(payable, cur)} in your browser` : `Pay ${fmtIn(payable, cur)}`}
               </button>
 
               <ul className="co-facts">

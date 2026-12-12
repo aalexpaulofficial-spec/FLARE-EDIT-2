@@ -113,6 +113,7 @@ export async function checkoutPlan(planId, period = 'm48', currency = 'USD', cou
     throw Object.assign(new Error('Finish the payment in your browser — your plan unlocks here automatically once it’s paid.'), { external: true });
   }
   const order = await api('/razorpay/order', { plan: planId, period, currency, ...(coupon ? { coupon } : {}) });
+  if (order.free) return order; // 100% discount code: activated on the server, nothing to pay
   await loadRazorpay();
   return new Promise((resolve, reject) => {
     // Razorpay keeps its window open after a failed attempt so the user can retry — remember the

@@ -1,11 +1,13 @@
 /**
- * FLARE EDIT coupon codes. Every code unlocks FLARE EDIT ULTRA, which includes PLUS and PRO.
+ * FLARE EDIT coupon codes. Access codes unlock a plan (coupons.plan_id — ULTRA by default, e.g. PRO);
+ * the admin code always unlocks permanent ULTRA.
  *
  * The codes live in Supabase, table public.coupons, and are managed in the dashboard
  * (Table Editor → coupons), with no deploy needed:
  *   code      — what people type (stored trimmed, upper-case); renaming it keeps the usage count
  *   kind      — 'admin' (permanent ULTRA, verified administrator accounts only) or 'timed'
- *   months    — how long a 'timed' code gives ULTRA, counted from redemption
+ *   months    — how long a 'timed' code gives its plan, counted from redemption
+ *   plan_id   — which plan a 'timed' code unlocks ('pro' or 'ultra'; default 'ultra')
  *   max_uses  — how many accounts may use the code in total (0 = closed)
  *   active    — off = the code is refused
  * Each account can redeem each code once. Redemptions are recorded in coupon_redemptions (with the
@@ -38,7 +40,7 @@ const ADMIN_EMAIL_SHA256 = Object.freeze([
 
 export const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 export const normCode = (code) => String(code || '').trim().toUpperCase();
-const labelOf = (c) => (c.kind === 'admin' ? 'Administrator access' : `${c.months}-month access`);
+const labelOf = (c) => (c.kind === 'admin' ? 'Administrator access' : `${c.months}-month ${String(c.plan || COUPON_PLAN).toUpperCase()} access`);
 const tableMissing = (e) => /\(404\)|PGRST205|Could not find the table|does not exist/.test(String(e?.message || e));
 
 /**
@@ -49,18 +51,23 @@ export async function findCoupon(code) {
   const hash = sha256(normCode(code));
   let rows;
   try {
-    rows = await db(`coupons?code_hash=eq.${hash}&select=id,kind,months,max_uses,active&limit=1`);
+    // plan_id (which plan a timed code unlocks) comes from supabase/migrations/2026-12-12-coupon-plans.sql;
+    // until that has run, every code unlocks ULTRA as before.
+    rows = await db(`coupons?code_hash=eq.${hash}&select=id,kind,months,max_uses,active,plan_id&limit=1`).catch((e) =>
+      /plan_id/.test(String(e?.message || e)) ? db(`coupons?code_hash=eq.${hash}&select=id,kind,months,max_uses,active&limit=1`) : Promise.reject(e),
+    );
   } catch (e) {
     if (!tableMissing(e)) throw e; // a real database error: don't fall back to old codes
     const b = BUILT_IN[hash];
-    return b ? { ...b, hash, label: labelOf(b), fromTable: false } : null;
+    return b ? { ...b, plan: COUPON_PLAN, hash, label: labelOf(b), fromTable: false } : null;
   }
   const r = rows[0];
   if (!r || !r.active) return null;
   const kind = r.kind === 'admin' ? 'admin' : 'timed';
   const months = kind === 'admin' ? null : Number(r.months);
   if (kind === 'timed' && !(Number.isInteger(months) && months >= 1)) return null; // misconfigured row
-  const c = { id: r.id, hash, kind, months, maxUses: Math.max(0, Number(r.max_uses) || 0), fromTable: true };
+  const plan = kind === 'admin' ? COUPON_PLAN : String(r.plan_id || COUPON_PLAN);
+  const c = { id: r.id, hash, kind, months, plan, maxUses: Math.max(0, Number(r.max_uses) || 0), fromTable: true };
   return { ...c, label: labelOf(c) };
 }
 
@@ -130,7 +137,7 @@ export async function restoreAfterCoupon(userId) {
 }
 
 /**
- * Discount codes for the checkout (coupons.kind = 'discount'): percent_off (1–90) off the price,
+ * Discount codes for the checkout (coupons.kind = 'discount'): percent_off (1–100; 100 = the plan for free) off the price,
  * optionally only for some plans (coupons.plans, e.g. {pro,ultra}; empty = every paid plan).
  * Same limits as other codes: max_uses accounts in total, once per account, active switch.
  * → { id, hash, percentOff, plans, maxUses } or null (unknown, switched off, or the columns don't exist yet).
@@ -147,7 +154,7 @@ export async function findDiscount(code) {
   }
   const r = rows?.[0];
   const pct = Math.floor(Number(r?.percent_off) || 0);
-  if (!r || !r.active || pct < 1 || pct > 90) return null;
+  if (!r || !r.active || pct < 1 || pct > 100) return null;
   return { id: r.id, hash, percentOff: pct, plans: Array.isArray(r.plans) && r.plans.length ? r.plans : null, maxUses: Math.max(0, Number(r.max_uses) || 0) };
 }
 

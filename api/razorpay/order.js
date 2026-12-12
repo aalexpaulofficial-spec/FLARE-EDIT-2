@@ -14,18 +14,19 @@ import { requireUser, getPlan, getProfile, effectiveTier, promotionFor, db } fro
 import { rzp, keyId } from '../_lib/razorpay.js';
 import { normPeriod, normCurrency, quote as makeQuote } from '../_lib/prices.js';
 import { findDiscount, discountProblem, findCoupon, isAdmin } from '../_lib/coupons.js';
+import { activateFree } from '../_lib/billing.js';
 
 const REUSE_MS = 15 * 60e3;
 
 /**
- * A code that isn't a discount: access codes (ULTRA for months, or the administrator code) are
+ * A code that isn't a discount: access codes (a plan for some months, or the administrator code) are
  * redeemed in the Dashboard, never at checkout — say so instead of "not valid". The admin code is
  * only acknowledged for administrator accounts, so its existence isn't revealed to anyone else.
  */
 async function notDiscountMessage(code, user) {
   const access = await findCoupon(code).catch(() => null);
   if (access && (access.kind !== 'admin' || isAdmin(user)))
-    return 'This is an access code, not a discount. Redeem it on your Dashboard under “Have an access code?” to unlock FLARE EDIT ULTRA — nothing to pay.';
+    return 'This is an access code, not a discount. Redeem it on your Dashboard under “Have an access code?” to unlock its plan — nothing to pay.';
   return 'That code isn’t valid.';
 }
 
@@ -68,6 +69,18 @@ export const POST = handle(async (request) => {
   if (!user.email_confirmed_at && !user.confirmed_at) throw new HttpError(403, 'Please verify your email address before purchasing a plan.');
   if (blocked) throw new HttpError(409, blocked);
   if (code && !discount) throw new HttpError(400, couponError);
+
+  // 100%-off code: nothing to charge (Razorpay can't take ₹0) — activate the plan directly.
+  if (q.total === 0) {
+    if (!discount || discount.percentOff < 100) throw new HttpError(400, 'This plan has no price set.');
+    try {
+      const r = await activateFree({ userId: user.id, plan, quote: q, discount });
+      return json({ free: true, plan: plan.id, quote: q, ...r });
+    } catch (e) {
+      if (e.status) throw new HttpError(e.status, e.message);
+      throw e;
+    }
+  }
 
   const notes = { user_id: user.id, plan_id: plan.id, period, months: String(q.months), product: 'FLARE EDIT', ...(discount ? { coupon_id: discount.id, percent_off: String(discount.percentOff) } : {}) };
 

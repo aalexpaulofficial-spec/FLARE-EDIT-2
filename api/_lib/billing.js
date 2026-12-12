@@ -2,6 +2,7 @@
  * Payment finalisation shared by /api/razorpay/verify (browser callback) and /api/razorpay/webhook.
  * Whichever arrives first activates the plan; the other becomes a no-op (status guard + per-payment idempotency).
  */
+import { randomUUID } from 'node:crypto';
 import { db, one, rpc, getProfile, getPlan, notify } from './supabase.js';
 import { rzp } from './razorpay.js';
 import { sendEmail } from './email.js';
@@ -96,6 +97,73 @@ export async function finalizePayment(orderId, paymentId) {
     }),
   ]);
   return { already: false, row: paid, activation: act };
+}
+
+/**
+ * A 100%-off discount code: nothing to charge, so Razorpay is skipped and the plan is activated here.
+ * The code is recorded as redeemed FIRST (same race guard as /api/coupon): if the same account sends it
+ * twice at once, or two accounts take its last place, only the earliest redemption wins.
+ * A ₹0 / $0 row is written to payments (method 'coupon') so it shows in Billing with a receipt number.
+ */
+export async function activateFree({ userId, plan, quote, discount }) {
+  const hash = discount.hash;
+  const [mine] = await db('coupon_redemptions', { method: 'POST', body: { user_id: userId, plan_id: plan.id, coupon_id: discount.id, code_hash: hash }, prefer: 'return=representation' });
+  const drop = () => db(`coupon_redemptions?id=eq.${mine.id}`, { method: 'DELETE', prefer: 'return=minimal' });
+  const all = await db(`coupon_redemptions?coupon_id=eq.${encodeURIComponent(discount.id)}&select=id,user_id&order=created_at.asc,id.asc`);
+  const firstOfMine = all.find((r) => r.user_id === userId);
+  const order = [...new Set(all.map((r) => r.user_id))];
+  if (firstOfMine?.id !== mine.id) {
+    await drop();
+    throw Object.assign(new Error('You have already used this code.'), { status: 409 });
+  }
+  if (order.indexOf(userId) >= discount.maxUses) {
+    await drop();
+    throw Object.assign(new Error('This code has reached its limit.'), { status: 409 });
+  }
+
+  const receipt = receiptNo();
+  const now = new Date().toISOString();
+  let row;
+  let act;
+  try {
+    [row] = await db('payments', {
+      method: 'POST',
+      body: { user_id: userId, plan_id: plan.id, amount_paise: 0, currency: quote.currency, status: 'paid', razorpay_order_id: `free_${randomUUID()}`, method: 'coupon', paid_at: now, receipt_no: receipt },
+      prefer: 'return=representation',
+    });
+    act = await rpc('activate_plan', { p_user: userId, p_plan: plan.id, p_source: 'payment', p_payment: row.id });
+  } catch (e) {
+    if (row) await db(`payments?id=eq.${row.id}`, { method: 'DELETE', prefer: 'return=minimal' }).catch(() => {});
+    await drop().catch(() => {});
+    throw e;
+  }
+  const period = quote.period;
+  const paidDays = daysOf(period);
+  const bonusDays = BONUS_DAYS[plan.id] || 0;
+  const extraDays = paidDays + bonusDays - DAYS_PER_MONTH;
+  if (act.expires_at && !act.duplicate && extraDays > 0) {
+    const exp = new Date(new Date(act.expires_at).getTime() + extraDays * 864e5).toISOString();
+    await db(`profiles?id=eq.${userId}`, { method: 'PATCH', body: { plan_expires_at: exp }, prefer: 'return=minimal' });
+    await db(`subscriptions?id=eq.${act.subscription_id}`, { method: 'PATCH', body: { expires_at: exp }, prefer: 'return=minimal' });
+    act.expires_at = exp;
+  }
+  try {
+    const [cur] = await db(`profiles?id=eq.${userId}&select=ai_credits_until`);
+    const from = Math.max(Date.now(), cur?.ai_credits_until ? new Date(cur.ai_credits_until).getTime() : 0);
+    await db(`profiles?id=eq.${userId}`, { method: 'PATCH', body: { ai_credits_until: new Date(from + paidDays * 864e5).toISOString() }, prefer: 'return=minimal' });
+  } catch (e) {
+    console.warn('[ai credits]', e.message);
+  }
+
+  const profile = await getProfile(userId);
+  await notify(userId, 'plan', act.renewal ? `${plan.name} renewed` : `${plan.name} activated`, `With a 100% discount code — nothing was charged.${act.expires_at ? ` Valid until ${T.date(act.expires_at)}.` : ''}`);
+  await sendEmail({
+    to: profile?.email,
+    userId,
+    kind: act.renewal ? 'plan_renewed' : 'plan_activated',
+    template: T.planActivated({ name: profile?.full_name, planId: plan.id, planName: plan.name, expiresAt: act.expires_at, renewal: act.renewal, kind: 'code', paidLine: `${T.paidLine({ planName: plan.name, period, bonusDays, amountPaise: 0, currency: quote.currency, receiptNo: receipt })} 100% discount code — nothing was charged.` }),
+  });
+  return { receipt, expiresAt: act.expires_at || null, renewal: !!act.renewal };
 }
 
 /** Record a failed payment (from the webhook) and tell the user. */

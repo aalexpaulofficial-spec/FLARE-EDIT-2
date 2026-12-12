@@ -1502,7 +1502,7 @@ export function Dashboard({ session, demo }) {
         <form className="fed-coupon" onSubmit={applyCode}>
           <label htmlFor="fed-coupon-code">
             <b>Have an access code?</b>
-            <span>Access codes unlock FLARE EDIT ULTRA. Discount codes are entered at checkout.</span>
+            <span>Access codes unlock a FLARE EDIT plan for free. Discount codes are entered at checkout.</span>
           </label>
           <div>
             <input id="fed-coupon-code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Enter coupon code" autoComplete="off" spellCheck={false} />
