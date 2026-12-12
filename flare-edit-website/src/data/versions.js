@@ -41,7 +41,7 @@ export const VERSIONS = [
     colors: ['#7B4DFF', '#C4B5FD'],
     accent: '#CDBFFF',
     icon: 'layers',
-    features: ['430+ transitions & 230+ titles', '220+ effects, 140+ filters & 60+ split screens', 'Multi-layer compositing & blend modes', 'Cinematic colour, precision & pro audio tools', 'AI Face Mosaic, Relight & Portrait Cutout', 'AI Video Watermark Remover — 20 videos a month, up to 5 min & 1440p', '8 video + 8 audio tracks', '2K (1440p) export — no watermark', '60 AI credits a month — images & 720p video (coming soon)', '+1 year free with every purchase'],
+    features: ['430+ transitions & 230+ titles', '220+ effects, 140+ filters & 60+ split screens', 'Multi-layer compositing & blend modes', 'Cinematic colour, precision & pro audio tools', 'AI Face Mosaic, Relight & Portrait Cutout', 'AI Video Watermark Remover — 10 videos a month, up to 5 min & 1440p', '8 video + 8 audio tracks', '2K (1440p) export — no watermark', '60 AI credits a month — images & 720p video (coming soon)', '+1 year free with every purchase'],
     locked: ['The complete library', '4K, 8K & 10K export', 'AI Object Remover', 'Unlimited tracks'],
   },
   {
