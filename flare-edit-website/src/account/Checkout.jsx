@@ -356,7 +356,7 @@ export default function Checkout({ session, demo = false }) {
                     </button>
                   )}
                 </div>
-                {couponMsg && <p className={`co-msg co-msg--${couponMsg.kind}`}>{couponMsg.text}</p>}
+                {couponMsg ? <p className={`co-msg co-msg--${couponMsg.kind}`}>{couponMsg.text}</p> : <p className="co-coupon__hint">Access codes that unlock ULTRA are redeemed on your Dashboard, not here.</p>}
               </form>
 
               {!verified && <p className="co-msg co-msg--error">Please verify your email address first — check your inbox (and the spam folder).</p>}

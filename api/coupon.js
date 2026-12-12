@@ -10,7 +10,7 @@ import { preflight, handle, json, readJson, HttpError } from './_lib/http.js';
 import { requireUser, getPlan, getProfile, rpc, db, notify } from './_lib/supabase.js';
 import { sendEmail } from './_lib/email.js';
 import * as T from './_lib/templates.js';
-import { findCoupon, redemptionFilter, isAdmin, addMonths, COUPON_PLAN } from './_lib/coupons.js';
+import { findCoupon, findDiscount, redemptionFilter, isAdmin, addMonths, COUPON_PLAN } from './_lib/coupons.js';
 
 export const POST = handle(async (request) => {
   const user = await requireUser(request);
@@ -19,7 +19,11 @@ export const POST = handle(async (request) => {
   if (!user.email_confirmed_at && !user.confirmed_at) throw new HttpError(403, 'Please verify your email address before using a coupon.');
 
   const coupon = await findCoupon(code); // Supabase › coupons (code, months, max_uses, active)
-  if (!coupon) throw new HttpError(400, 'That coupon code isn’t valid.');
+  if (!coupon) {
+    // Discount codes only work at checkout, on a paid plan — point there instead of "not valid".
+    if (await findDiscount(code).catch(() => null)) throw new HttpError(400, 'This is a discount code for the checkout. Choose a plan, then enter it under “Discount code” on the payment page.');
+    throw new HttpError(400, 'That coupon code isn’t valid.');
+  }
   if (coupon.kind === 'admin' && !isAdmin(user)) throw new HttpError(403, 'That coupon code isn’t valid.'); // don't reveal it exists
 
   const which = redemptionFilter(coupon);

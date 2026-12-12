@@ -13,9 +13,21 @@ import { preflight, handle, json, readJson, HttpError } from '../_lib/http.js';
 import { requireUser, getPlan, getProfile, effectiveTier, promotionFor, db } from '../_lib/supabase.js';
 import { rzp, keyId } from '../_lib/razorpay.js';
 import { normPeriod, normCurrency, quote as makeQuote } from '../_lib/prices.js';
-import { findDiscount, discountProblem } from '../_lib/coupons.js';
+import { findDiscount, discountProblem, findCoupon, isAdmin } from '../_lib/coupons.js';
 
 const REUSE_MS = 15 * 60e3;
+
+/**
+ * A code that isn't a discount: access codes (ULTRA for months, or the administrator code) are
+ * redeemed in the Dashboard, never at checkout — say so instead of "not valid". The admin code is
+ * only acknowledged for administrator accounts, so its existence isn't revealed to anyone else.
+ */
+async function notDiscountMessage(code, user) {
+  const access = await findCoupon(code).catch(() => null);
+  if (access && (access.kind !== 'admin' || isAdmin(user)))
+    return 'This is an access code, not a discount. Redeem it on your Dashboard under “Have an access code?” to unlock FLARE EDIT ULTRA — nothing to pay.';
+  return 'That code isn’t valid.';
+}
 
 export const POST = handle(async (request) => {
   const user = await requireUser(request);
@@ -32,7 +44,7 @@ export const POST = handle(async (request) => {
   const code = String(body.coupon || '').trim();
   if (code) {
     discount = await findDiscount(code);
-    couponError = discount ? await discountProblem(discount, user.id, plan.id) : 'That code isn’t valid.';
+    couponError = discount ? await discountProblem(discount, user.id, plan.id) : await notDiscountMessage(code, user);
     if (couponError) discount = null;
   }
   const q = makeQuote(plan.id, period, currency, discount?.percentOff || 0);
