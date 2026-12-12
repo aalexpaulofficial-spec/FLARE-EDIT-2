@@ -23,6 +23,7 @@ export const AI_TOOL_TIER = {
   relight: 3, // Relight
   portrait: 3, // AI Portrait Cutout
   erase: 4, // AI Object Remover
+  watermark: 1, // Video Watermark Remover (every plan; per-plan limits in wm/limits.js)
 };
 export const AI_TOOL_LABEL = {
   enhance: 'Auto enhance',
@@ -35,6 +36,7 @@ export const AI_TOOL_LABEL = {
   relight: 'Relight',
   portrait: 'AI Portrait Cutout',
   erase: 'AI Object Remover',
+  watermark: 'Video Watermark Remover',
 };
 
 /** Tier the server confirmed for this account (null until it answers). */

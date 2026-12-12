@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+const WatermarkStudio = lazy(() => import('./WatermarkStudio.jsx'));
 import { useUI, setUI, useProject, projectDuration, ASPECTS, update, dismissToast } from '../store.js';
 import { editionById, FEATURE_TIER } from '../features.js';
 import { setVersion, tier, requireFeature } from '../actions.js';
@@ -642,6 +643,12 @@ export function Modals() {
   if (modal.type === 'shortcuts') return <ShortcutsModal />;
   if (modal.type === 'projects') return <ProjectsHome modal={modal} />;
   if (modal.type === 'about') return <AboutUpdates />;
+  if (modal.type === 'watermark')
+    return (
+      <Suspense fallback={null}>
+        <WatermarkStudio modal={modal} />
+      </Suspense>
+    );
   if (modal.type === 'vfxpreview') return <VfxPreviewModal modal={modal} />;
   if (modal.type === 'fxpreview') return modal.kind === 'title' ? <TitlePreviewModal modal={modal} /> : modal.kind === 'split' ? <SplitPreviewModal modal={modal} /> : <FxPreviewModal modal={modal} />;
   return null;

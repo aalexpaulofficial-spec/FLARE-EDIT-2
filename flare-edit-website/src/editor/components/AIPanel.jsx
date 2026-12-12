@@ -12,6 +12,7 @@ import { AiClipTools, AiLock } from './AiTools.jsx';
 import AiTranslate from './AiTranslate.jsx';
 import { aiToolLocked, requireAiTool, syncAiAccess } from '../ai/tiers.js';
 import { useTime } from '../timeStore.js';
+import '../wm/wm.css';
 
 /*
  * AI Tools — one sidebar (reference layout): the prompt card with its tabs
@@ -541,6 +542,24 @@ export default function AIPanel() {
 
       {(
         <div className="aix-tools">
+          <Section tool="watermark" title="Video Watermark Remover" dot>
+            <div className="wmc">
+              <div className="wmc__demo" style={{ backgroundImage: 'url(/editor-samples/car-06.jpg)' }} aria-hidden="true">
+                <div className="wmc__ink">
+                  <span className="wmc__mark">© MY STUDIO</span>
+                </div>
+                <i className="wmc__line" />
+                <span className="wmc__tag">FLARE CLEAN 1.0</span>
+              </div>
+              <p className="aix-note">Remove your own logo, preview stamp or timestamp from a video — fixed or moving. Runs on this device; nothing is uploaded.</p>
+              <button
+                className="aix-go aix-go--sm"
+                onClick={() => requireAiTool('watermark') && setUI({ modal: { type: 'watermark', clipId: clip?.kind === 'video' ? clip.id : null } })}
+              >
+                {clip?.kind === 'video' ? 'Open with selected clip' : 'Open Watermark Remover'}
+              </button>
+            </div>
+          </Section>
           <Section
             tool="background"
             title="Background removal"

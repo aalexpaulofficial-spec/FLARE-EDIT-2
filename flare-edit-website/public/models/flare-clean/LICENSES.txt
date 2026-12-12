@@ -1,0 +1,38 @@
+FLARE CLEAN 1.0 — FLAMESONE's on-device video watermark & overlay removal engine
+==============================================================================
+
+FLARE CLEAN is FLAMESONE's own pipeline (src/editor/wm/): overlay detection, temporal tracking,
+motion-compensated reconstruction from neighbouring frames, temporal-consistency smoothing and
+encoding. Pixels that no neighbouring frame can reveal are filled by an inpainting network.
+The network weights below are third-party open-source models, redistributed under their licenses
+and renamed for FLARE CLEAN. They are not trained by FLAMESONE.
+
+flare-clean-1.0-fast.onnx  (used by Fast and Balanced)
+  Model:   MI-GAN — "MI-GAN: A Simple Baseline for Image Inpainting on Mobile Devices" (ICCV 2023)
+  Authors: Picsart AI Research (PAIR)
+  Source:  https://huggingface.co/andraniksargsyan/migan  (file migan_pipeline_v2.onnx)
+           https://github.com/Picsart-AI-Research/MI-GAN
+  License: MIT License — Copyright (c) 2024 Picsart AI Research (PAIR)
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy of this software
+    and associated documentation files (the "Software"), to deal in the Software without
+    restriction, including without limitation the rights to use, copy, modify, merge, publish,
+    distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+    The above copyright notice and this permission notice shall be included in all copies or
+    substantial portions of the Software.
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING
+    BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+    NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+    DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+flare-clean-1.0-ultra.onnx.part0 … part4  (joined in the browser; used by Ultra Quality)
+  Model:   LaMa (big-lama) — "Resolution-robust Large Mask Inpainting with Fourier Convolutions" (WACV 2022)
+  Authors: Roman Suvorov et al., Samsung AI Center Moscow
+  Source:  https://huggingface.co/Carve/LaMa-ONNX  (file lama_fp32.onnx, ONNX port by Carve)
+           https://github.com/advimman/lama
+  License: Apache License 2.0 — https://www.apache.org/licenses/LICENSE-2.0
+           Changes: the ONNX file is split into five parts for hosting; weights are unchanged.
+
+Not used (licenses forbid commercial use): ProPainter (S-Lab License 1.0), E2FGVI (CC BY-NC 4.0).
