@@ -15,7 +15,7 @@
 import { Input, ALL_FORMATS, BlobSource, CanvasSink, Conversion, Output, Mp4OutputFormat, BufferTarget, QUALITY_VERY_HIGH } from 'mediabunny';
 import { detectOverlays, gradient, luma, patchOf, trackStep, dilate, components } from './vision.js';
 import { FrameCrop, QUALITY, ringPointsBox, matchMotion, propagate } from './reconstruct.js';
-import { loadModel, inpaint, modelCached, MODEL_FILES } from './model.js';
+import { loadModel, inpaint, modelCached, MODEL_FILES, setModelBase } from './model.js';
 
 let cancelled = false;
 let activeConversion = null;
@@ -33,6 +33,7 @@ self.onmessage = async (e) => {
     return;
   }
   cancelled = false;
+  setModelBase(msg.modelBase);
   const progress = (p) => post({ id: msg.id, type: 'progress', ...p });
   try {
     let result;

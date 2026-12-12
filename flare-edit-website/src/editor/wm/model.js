@@ -10,7 +10,11 @@
  */
 import * as ort from 'onnxruntime-web/webgpu';
 
-const BASE = '/models/flare-clean/';
+let BASE = '/models/flare-clean/';
+/** The Windows app doesn't bundle the networks: it downloads them from the website once. */
+export function setModelBase(url) {
+  if (url) BASE = url;
+}
 const CACHE = 'flare-clean-1.0';
 export const MODEL_FILES = {
   fast: { files: ['flare-clean-1.0-fast.onnx'], bytes: 28079181, label: 'FLARE CLEAN 1.0 · Fast network' },
@@ -34,7 +38,7 @@ async function fetchModel(kind, onProgress) {
   const parts = [];
   let done = 0;
   for (const name of spec.files) {
-    const url = new URL(BASE + name, self.location.origin).href;
+    const url = new URL(BASE + name, self.location.href).href;
     let res = cache ? await cache.match(url) : null;
     if (!res) {
       const net = await fetch(url);
@@ -69,7 +73,7 @@ async function fetchModel(kind, onProgress) {
 export async function modelCached(kind) {
   try {
     const cache = await caches.open(CACHE);
-    for (const name of MODEL_FILES[kind].files) if (!(await cache.match(new URL(BASE + name, self.location.origin).href))) return false;
+    for (const name of MODEL_FILES[kind].files) if (!(await cache.match(new URL(BASE + name, self.location.href).href))) return false;
     return true;
   } catch {
     return false;

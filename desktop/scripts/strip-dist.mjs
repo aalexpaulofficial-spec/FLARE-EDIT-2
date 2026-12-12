@@ -9,3 +9,8 @@ for (const f of readdirSync(dir)) {
   if (/\.(exe|sig|dmg)$/.test(f) || f === 'latest.json') rmSync(resolve(dir, f));
 }
 console.log('dist/desktop:', readdirSync(dir).join(', '));
+
+// FLARE CLEAN networks (236 MB) stay on the website: the app downloads them on first use and caches them.
+const models = resolve(dirname(fileURLToPath(import.meta.url)), '../../flare-edit-website/dist/models/flare-clean');
+rmSync(models, { recursive: true, force: true });
+console.log('dist/models/flare-clean removed (downloaded on first use)');

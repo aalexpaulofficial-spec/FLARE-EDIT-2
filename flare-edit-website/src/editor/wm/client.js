@@ -2,6 +2,8 @@
  * Main-thread side of FLARE CLEAN: one worker per workspace, promise-based requests with
  * progress callbacks, and a real cancel (the worker stops decoding / encoding immediately).
  */
+import { isDesktop, WEB_ORIGIN } from '../../lib/platform.js';
+
 let worker = null;
 let seq = 0;
 const pending = new Map();
@@ -35,7 +37,7 @@ export function request(type, payload = {}, onProgress) {
   const id = ++seq;
   return new Promise((resolve, reject) => {
     pending.set(id, { resolve, reject, onProgress });
-    w.postMessage({ id, type, ...payload });
+    w.postMessage({ id, type, modelBase: isDesktop() ? `${WEB_ORIGIN}/models/flare-clean/` : undefined, ...payload });
   });
 }
 
