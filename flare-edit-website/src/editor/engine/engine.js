@@ -281,6 +281,16 @@ class Engine {
       // Live media → liveBus → master. Muted while rendered playback plays the pre-mixed soundtrack.
       this.liveBus = this.ac.createGain();
       this.liveBus.connect(this.master);
+      // Level meter taps: master → splitter → one analyser per channel (L, R).
+      const split = this.ac.createChannelSplitter(2);
+      this.master.connect(split);
+      this.meterTaps = [0, 1].map((ch) => {
+        const a = this.ac.createAnalyser();
+        a.fftSize = 1024;
+        split.connect(a, ch);
+        return a;
+      });
+      this.meterBuf = new Float32Array(1024);
       this.els.forEach((el) => this.connectAudio(el));
       loadPitchWorklet(this.ac); // ready before anyone touches Pitch
     }
@@ -295,6 +305,21 @@ class Engine {
     src.connect(chain.input);
     chain.output.connect(this.liveBus || this.master);
     this.nodes.set(el, chain);
+  }
+
+  /** Current peak level per channel in dB ([L, R]); -Infinity when silent or audio isn't running. */
+  meterLevels() {
+    if (!this.meterTaps || this.ac?.state !== 'running') return [-Infinity, -Infinity];
+    return this.meterTaps.map((a) => {
+      const b = this.meterBuf;
+      a.getFloatTimeDomainData(b);
+      let pk = 0;
+      for (let i = 0; i < b.length; i++) {
+        const v = Math.abs(b[i]);
+        if (v > pk) pk = v;
+      }
+      return pk > 0 ? 20 * Math.log10(pk) : -Infinity;
+    });
   }
 
   setVolume(v) {

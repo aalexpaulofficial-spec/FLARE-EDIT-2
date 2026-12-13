@@ -23,6 +23,7 @@ import { filterById } from '../engine/filters.js';
 import { splitById, polyLabel } from '../splits.js';
 import { DRAG_TYPE, dragState } from './Panels.jsx';
 import RenderButton from './RenderButton.jsx';
+import AudioMeter from './AudioMeter.jsx';
 import { takeSnapshot } from './Viewer.jsx';
 import { SEG } from '../engine/rendercache.js';
 import { gradient } from '../../lib/color.js';
@@ -1547,6 +1548,16 @@ export default function Timeline() {
   const p = useProject();
   const zoom = useUI((u) => u.zoom);
   const snapping = useUI((u) => u.snapping);
+  // Audio meter at the right end: open by default on desktop, folded on phones; the choice is remembered.
+  const [meterMin, setMeterMin] = useState(() => {
+    const v = localStorage.getItem('fe-meter-min');
+    return v == null ? window.matchMedia('(max-width: 760px)').matches : v === '1';
+  });
+  const toggleMeter = () =>
+    setMeterMin((m) => {
+      localStorage.setItem('fe-meter-min', m ? '0' : '1');
+      return !m;
+    });
   const snapGuide = useUI((u) => u.snapGuide);
   const selectedId = useUI((u) => u.selectedId);
   const multiSel = useUI((u) => u.multiSel);
@@ -1987,7 +1998,7 @@ export default function Timeline() {
   ];
 
   return (
-    <section className="timeline" data-snap={snapping ? '1' : '0'}>
+    <section className="timeline" data-snap={snapping ? '1' : '0'} style={{ '--meter-w': meterMin ? '26px' : '76px' }}>
       <div className="tl-resizer" onPointerDown={startResize} title="Drag to resize the timeline" />
       <div className="tl-bar tlr-bar">
         <div className="tlr-tools" ref={toolsRef}>
@@ -2239,6 +2250,7 @@ export default function Timeline() {
           <PlayheadLine zoom={zoom} />
         </div>
       </div>
+      <AudioMeter collapsed={meterMin} onToggle={toggleMeter} />
       {markerMenu && <MarkerMenu key={markerMenu.id} menu={markerMenu} onClose={closeMarkerMenu} />}
       {trackMenu && <TrackMenu menu={trackMenu} onClose={() => setTrackMenu(null)} />}
       {clipMenu && <ClipMenu key={clipMenu.id} menu={clipMenu} onClose={closeClipMenu} />}

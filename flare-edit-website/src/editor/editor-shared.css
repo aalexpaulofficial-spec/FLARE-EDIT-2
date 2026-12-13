@@ -257,3 +257,133 @@ html[data-ed-theme='light'] .ed-app .tlr-bar .tlr-tools { scrollbar-color: rgba(
   html[data-ed-theme='light'] .ed-app .tl-bar.tlr-bar { scrollbar-color: rgba(33, 37, 41, 0.35) transparent; }
   .ed-app .tl-bar.tlr-bar::-webkit-scrollbar { display: block !important; height: 6px; }
 }
+
+/* ---------- Audio meter (L / R, 0 to -54 dB) at the right end of the timeline ---------- */
+.ed-app .tl-scroll { margin-right: calc(var(--meter-w, 0px) + 4px) !important; }
+.ed-app .tl-meter {
+  grid-area: tracks;
+  justify-self: end;
+  align-self: stretch;
+  width: var(--meter-w, 76px);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 8px 0 0 0;
+  background: #181818;
+  color: #9a9a9a;
+  font: 500 10px/1 'Inter Tight', Inter, system-ui, sans-serif;
+  user-select: none;
+  overflow: hidden;
+}
+.ed-app .tl-meter__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 26px;
+  padding: 0 4px 0 8px;
+  flex: none;
+  font-size: 11px;
+  color: #cfcfcf;
+}
+.ed-app .tl-meter__head button,
+.ed-app .tl-meter--min {
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.ed-app .tl-meter__head button { width: 20px; height: 20px; border-radius: 5px; }
+.ed-app .tl-meter__head button:hover { background: rgba(192, 84, 255, 0.18); color: #c054ff; }
+.ed-app .tl-meter__body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 4px;
+  padding: 6px 4px 6px 8px;
+}
+.ed-app .tl-meter__chans { display: flex; gap: 5px; }
+.ed-app .tl-meter__ch { display: flex; flex-direction: column; align-items: center; width: 12px; }
+.ed-app .tl-meter__ch b { height: 16px; padding-top: 5px; font-weight: 500; color: #9a9a9a; }
+.ed-app .tl-meter__track {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border-radius: 2px;
+  background: #0d1114;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+}
+.ed-app .tl-meter__fill {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(100% 0 0 0);
+  /* -60…-18 green, -18…-6 yellow, above -6 red (fixed to the scale; the clip reveals it) */
+  background: linear-gradient(to top, #1fbf6a 0%, #3ddc84 70%, #e8d24a 70%, #e8d24a 90%, #f0503c 90%);
+  will-change: clip-path;
+}
+.ed-app .tl-meter__peak {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  margin-bottom: -1px;
+  background: #e8e8e8;
+  opacity: 0;
+}
+.ed-app .tl-meter__peak.is-clip { background: #ff4b3a; }
+.ed-app .tl-meter__track i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.ed-app .tl-meter__scale {
+  position: relative;
+  flex: 1;
+  margin-bottom: 16px;
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+}
+.ed-app .tl-meter__scale span {
+  position: absolute;
+  left: 0;
+  transform: translateY(50%);
+  padding-left: 6px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ed-app .tl-meter__scale span::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 4px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.3);
+}
+.ed-app .tl-meter__scale em { position: absolute; left: 4px; bottom: -13px; font-style: normal; }
+.ed-app .tl-meter--min {
+  grid-auto-flow: row;
+  align-content: start;
+  gap: 8px;
+  padding-top: 8px;
+}
+.ed-app .tl-meter--min span { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 10px; letter-spacing: 0.04em; }
+.ed-app .tl-meter--min:hover { color: #c054ff; }
+
+html[data-ed-theme='light'] .ed-app .tl-meter { background: #ffffff; color: #6b7280; box-shadow: inset 1px 0 0 rgba(33, 37, 41, 0.08); }
+html[data-ed-theme='light'] .ed-app .tl-meter__head { color: #212529; }
+html[data-ed-theme='light'] .ed-app .tl-meter__ch b { color: #6b7280; }
+html[data-ed-theme='light'] .ed-app .tl-meter__track { background: #eef0f3; box-shadow: inset 0 0 0 1px rgba(33, 37, 41, 0.08); }
+html[data-ed-theme='light'] .ed-app .tl-meter__track i { background: rgba(33, 37, 41, 0.07); }
+html[data-ed-theme='light'] .ed-app .tl-meter__peak { background: #212529; }
+html[data-ed-theme='light'] .ed-app .tl-meter__scale { border-left-color: rgba(33, 37, 41, 0.18); }
+html[data-ed-theme='light'] .ed-app .tl-meter__scale span::before { background: rgba(33, 37, 41, 0.35); }
+
+@media (max-width: 760px) {
+  .ed-app .tl-meter { border-radius: 10px; }
+  .ed-app .tl-meter__scale span { font-size: 9px; padding-left: 5px; }
+}
