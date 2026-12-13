@@ -1,11 +1,11 @@
 {
-  "version": "1.0.30",
-  "notes": "Editor Dark / Light theme, copy & paste effects and size, Ctrl+A drag across tracks, colour sliders fixed in the light theme.",
-  "pub_date": "2026-12-13T16:48:43.993Z",
+  "version": "1.0.31",
+  "notes": "Purple playhead with a draggable Split badge, Ctrl+click to select and move several clips, a tidy × on every clip and transition in Light and Dark, and cleaner clip names.",
+  "pub_date": "2026-12-13T17:55:06.716Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUpQcGdOL2ZGcDZuWnpud3pLZG9sVzl4REZiV216aytFczZaaExLKzJ0cDE4Zm9xd1M4Q0xJQk5vSzV6UXJHMUJRWG0zNk1SZGlFZVA2T2R3WGtXYmc4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MTgwNDk2CWZpbGU6RkxBUkUgRURJVF8xLjAuMzBfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4zMApyaDRZN1ZORzREOGlZazJseHlCOHJlZEV6OWpoUVA4TzZYUnM3WmI2NmgrQUYvaDJaTzZLU3p6YStBZDErYU5jU3Zab1NaL01ZYXpHZWtrc0FGU0RDZz09Cg==",
-      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.30_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUtDWll4UW1lRFVydUZheFdpNEVZeHNCbkpUL2JJRjFBNGVuUS9TNkVDSnIyL2dOSi9tMlhCcHIvQ3F4ZXc4STQ0WmlERUEvbThNY0tLRi9tMHpPU3dNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MTg0NDY4CWZpbGU6RkxBUkUgRURJVF8xLjAuMzFfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4zMQo2ZDlRb0tPa1BkU3ZQLzdyNmxBVDB4OG42akRhRjFEV3Z4QkUvQW03RWlUSDJ5MXV5a01tNUgxWmFFb3hUd2xkYXh0WDlwRjU1VlJLYWd1UTZpcnpEZz09Cg==",
+      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.31_x64-setup.exe"
     }
   }
 }

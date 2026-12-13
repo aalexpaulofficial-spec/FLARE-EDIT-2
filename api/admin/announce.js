@@ -23,7 +23,7 @@ function authorized(request) {
 export const POST = handle(async (request) => {
   if (!authorized(request)) throw new HttpError(401, 'unauthorized');
   const { title, body = '', link = null, kind = 'announcement', email = false, template = null, downloadUrl = null } = await readJson(request);
-  if (template && !['desktop_app', 'enjoy_plus'].includes(template)) throw new HttpError(400, 'template must be "desktop_app" or "enjoy_plus".');
+  if (template && !['desktop_app', 'enjoy_plus', 'edit_anywhere'].includes(template)) throw new HttpError(400, 'template must be "desktop_app", "enjoy_plus" or "edit_anywhere".');
   if (!title || String(title).length > 140) throw new HttpError(400, 'A title (max 140 characters) is required.');
   if (!['announcement', 'feature'].includes(kind)) throw new HttpError(400, 'kind must be "announcement" or "feature".');
 
@@ -32,9 +32,9 @@ export const POST = handle(async (request) => {
   let sent = 0;
   if (email) {
     const users = await db('profiles?select=id,email,full_name&email_updates=is.true&email=not.is.null');
-    const installer = template === 'desktop_app' ? downloadUrl || (await latestInstallerUrl()) : null;
+    const installer = template === 'desktop_app' || template === 'edit_anywhere' ? downloadUrl || (await latestInstallerUrl()) : null;
     for (const u of users) {
-      const r = await sendEmail({ to: u.email, userId: u.id, kind: 'product_update', template: template === 'desktop_app' ? T.desktopAppGuide({ name: u.full_name, downloadUrl: installer }) : template === 'enjoy_plus' ? T.enjoyPlus({ name: u.full_name }) : T.productUpdate({ name: u.full_name, title, body, link }) });
+      const r = await sendEmail({ to: u.email, userId: u.id, kind: 'product_update', template: template === 'edit_anywhere' ? T.editAnywhere({ name: u.full_name, downloadUrl: installer }) : template === 'desktop_app' ? T.desktopAppGuide({ name: u.full_name, downloadUrl: installer }) : template === 'enjoy_plus' ? T.enjoyPlus({ name: u.full_name }) : T.productUpdate({ name: u.full_name, title, body, link }) });
       if (r.status === 'sent') sent++;
     }
   }
