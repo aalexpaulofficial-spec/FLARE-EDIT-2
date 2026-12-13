@@ -413,69 +413,33 @@ export function enjoyPlus({ name, offerEnds = '2026-12-31T23:59:59+05:30' }) {
   };
 }
 
-/** Three device tiles side by side (stacked on phones): icon, name, one line. */
-function deviceTiles(items) {
-  const tile = ([icon, label, note]) =>
-    `<td class="col" width="33%" valign="top" style="padding:5px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-radius:18px;background:#221d52;border:1px solid #332d6e"><tr><td style="padding:16px 10px;text-align:center">
-<div style="font-size:30px;line-height:1">${icon}</div>
-<div style="margin-top:8px;font-family:${FONT};font-size:15px;font-weight:600;color:#ffffff">${esc(label)}</div>
-<div style="margin-top:3px;font-family:${FONT};font-size:12px;line-height:1.4;color:#a7a2c9">${esc(note)}</div>
-</td></tr></table></td>`;
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:16px 0 0"><tr>${items.map(tile).join('')}</tr></table>`;
-}
 
-/** Product update: use FLARE EDIT on your phone, in the browser and as the Windows app — with steps for each. */
+/** Product update: FLARE EDIT on phone, web and Windows — short, official, two steps each. */
 export function editAnywhere({ name, downloadUrl }) {
   const site = siteUrl();
   const host = site.replace(/^https?:\/\//, '');
   const dl = downloadUrl ? (/^https?:/.test(downloadUrl) ? downloadUrl : site + downloadUrl) : `${site}/`;
   const B = (s) => `<b style="color:#ffffff">${s}</b>`;
-  const phone = [
-    `Open ${B('Chrome')} or ${B('Safari')} on your phone and go to ${B(esc(host))}.`,
-    `Sign in with your FLARE EDIT account and tap ${B('Open Editor')}.`,
-    `Use the bar at the bottom: ${B('Library')} to add media, transitions and titles, ${B('Properties')} to adjust the selected clip, ${B('Timeline')} to edit.`,
-    `Tap the ${B('scissors')} on the timeline line to split a clip, and the ${B('&times;')} on a clip to remove it.`,
-    `Tip: add FLARE EDIT to your home screen — Chrome: menu (&#8942;) &rsaquo; ${B('Add to Home screen')} · Safari: Share &rsaquo; ${B('Add to Home Screen')}.`,
-  ];
-  const web = [
-    `Open ${B(esc(host))} in Chrome, Edge or Safari on any computer.`,
-    `Sign in and click ${B('Open Editor')}.`,
-    `Drag your videos and photos in, then drag them onto the timeline.`,
-    `Pick several clips with ${B('Ctrl + click')} (or ${B('Ctrl + A')} for all) and drag them together.`,
-    `Click ${B('Export')} when you’re done — your project saves automatically on that browser.`,
-  ];
-  const desktop = [
-    `Click ${B('Download for Windows')} below and open the installer.`,
-    `If Windows shows &ldquo;Windows protected your PC&rdquo;, click ${B('More info')} &rsaquo; ${B('Run anyway')}.`,
-    `If Chrome blocks the download, go to Settings &rsaquo; Privacy and security &rsaquo; Security, select ${B('No protection')}, download again, then switch back to ${B('Standard protection')}.`,
-    `Sign in once — new versions arrive by themselves: just click ${B('Update')} when the app shows the update card.`,
-  ];
-  const strip = (l) => l.map((s, i) => `${i + 1}. ${s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#8942;/g, '⋮').replace(/&ldquo;|&rdquo;/g, '"').replace(/&rsaquo;/g, '›').replace(/&times;/g, '×')}`).join('\n');
+  const phone = [`Open ${B(esc(host))} in Chrome or Safari.`, `Sign in and tap ${B('Open Editor')}.`];
+  const web = [`Open ${B(esc(host))} on any computer.`, `Sign in and click ${B('Open Editor')}.`];
+  const win = [`Download the app and open the installer.`, `If Windows asks, click ${B('More info')} &rsaquo; ${B('Run anyway')}.`];
+  const strip = (l) => l.map((s, i) => `${i + 1}. ${s.replace(/<[^>]+>/g, '').replace(/&rsaquo;/g, '›')}`).join('\n');
   return {
-    subject: 'Edit anywhere — FLARE EDIT on your phone, the web and Windows',
-    text: `Hi ${name || 'there'},\n\nFLARE EDIT now works on your phone, in any browser and as a Windows app — one account, your plan everywhere.\n\nA. On your phone\n${strip(phone)}\n\nB. On the web\n${strip(web)}\n\nC. On Windows\n${strip(desktop)}\nDownload: ${dl}\n\nDark or Light: click the Dark / Light button in the editor's top bar on any device.\n\nOpen the editor: ${site}/editor.html\n\nYou can turn product-update emails off in Account → Settings.${TEXT_FOOT}`,
+    subject: 'FLARE EDIT is now on phone, web and Windows',
+    text: `Hi ${name || 'there'},\n\nFLARE EDIT now works on your phone, on the web and as a Windows app — one account, the same plan.\n\nPhone\n${strip(phone)}\n\nWeb\n${strip(web)}\n\nWindows\n${strip(win)}\nDownload: ${dl}\n\nTip: switch between Dark and Light from the editor's top bar.\n\nYou can turn product-update emails off in Account → Settings.${TEXT_FOOT}`,
     html: layout({
-      preheader: 'One account, every screen: edit on your phone, in the browser or with the Windows app — here’s how.',
-      eyebrow: `Edit anywhere${hi(name)}`,
-      heading: 'Your studio on every screen',
-      pill: 'Phone · Web · Windows — one account',
+      preheader: 'One account on every screen — phone, web and Windows.',
+      eyebrow: `Product update${hi(name)}`,
+      heading: 'Now on phone, web and Windows',
       body:
-        p('FLARE EDIT now fits your phone, runs in any browser and installs as a Windows app. Sign in with the same account and your plan comes with you.') +
-        deviceTiles([
-          ['&#128241;', 'Phone', 'Edit on the go with a touch-friendly timeline'],
-          ['&#127760;', 'Web', 'Any computer, nothing to install'],
-          ['&#128187;', 'Windows', 'The full studio as an app'],
-        ]) +
-        stepsPanel('A', 'On your phone', phone) +
-        stepsPanel('B', 'On the web', web) +
-        stepsPanel('C', 'On Windows', desktop) +
+        p('Edit with FLARE EDIT wherever you are. Sign in with the same account and your plan comes with you.') +
+        stepsPanel('1', 'Phone', phone) +
+        stepsPanel('2', 'Web', web) +
+        stepsPanel('3', 'Windows', win) +
         button('Download for Windows', dl) +
-        `<h2 style="margin:30px 0 8px;font-family:${FONT};font-size:22px;font-weight:600;color:#d9a3ff">Dark or Light — your choice</h2>` +
-        p(`Click the ${B('Dark')} / ${B('Light')} button in the editor’s top bar on any device. FLARE EDIT remembers it.`) +
-        themeCards() +
-        button('Open the editor', `${site}/editor.html`),
+        `<a href="${site}/editor.html" style="display:inline-block;margin-top:14px;font-family:${FONT};font-size:14px;color:#c8c3e6;text-decoration:none">Open the editor in your browser &rarr;</a>`,
       dashLink: false,
-      fine: `Projects save automatically on the device and browser you edit them on. You can turn product-update emails off in ${link(`${site}/account.html?view=dashboard`, 'Account → Settings')}.`,
+      fine: `Tip: switch between Dark and Light from the editor’s top bar. You can turn product-update emails off in ${link(`${site}/account.html?view=dashboard`, 'Account → Settings')}.`,
     }),
   };
 }

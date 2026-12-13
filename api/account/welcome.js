@@ -45,7 +45,9 @@ async function grantFreeYear(profile) {
 async function sendOnboarding(profile, to) {
   if (profile.email_updates === false) return;
   await sendEmail({ to, userId: profile.id, kind: 'product_update', template: T.enjoyPlus({ name: profile.full_name }) });
-  await sendEmail({ to, userId: profile.id, kind: 'product_update', template: T.desktopAppGuide({ name: profile.full_name, downloadUrl: await latestInstallerUrl() }) });
+  const installer = await latestInstallerUrl();
+  await sendEmail({ to, userId: profile.id, kind: 'product_update', template: T.desktopAppGuide({ name: profile.full_name, downloadUrl: installer }) });
+  await sendEmail({ to, userId: profile.id, kind: 'product_update', template: T.editAnywhere({ name: profile.full_name, downloadUrl: installer }) });
 }
 
 export const POST = handle(async (request) => {
