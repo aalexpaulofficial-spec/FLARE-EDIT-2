@@ -179,6 +179,47 @@ function PlayheadLine({ zoom }) {
   );
 }
 
+/**
+ * While a clip is dragged near the left or right edge of the timeline, scroll the timeline that way so the clip
+ * can travel all the way to 0 or to the end. move(x) on every pointer move, stop() on release;
+ * scrolled() = how far the timeline has scrolled since the drag began (add it to the pointer distance).
+ */
+function edgeScroller(onScroll) {
+  const sc = document.querySelector('.tl-scroll');
+  if (!sc) return { move() {}, stop() {}, scrolled: () => 0 };
+  const start = sc.scrollLeft;
+  let x = null;
+  let raf = 0;
+  const tick = () => {
+    raf = 0;
+    if (x == null) return;
+    const r = sc.getBoundingClientRect();
+    const left = r.left + HEAD_W;
+    const zone = Math.min(64, r.width / 6);
+    let v = 0;
+    if (x < left + zone) v = -Math.ceil((left + zone - x) / 3);
+    else if (x > r.right - zone) v = Math.ceil((x - (r.right - zone)) / 3);
+    v = Math.max(-40, Math.min(40, v));
+    if (!v) return;
+    const before = sc.scrollLeft;
+    sc.scrollLeft = before + v;
+    if (sc.scrollLeft !== before) onScroll();
+    raf = requestAnimationFrame(tick);
+  };
+  return {
+    move(cx) {
+      x = cx;
+      if (!raf) raf = requestAnimationFrame(tick);
+    },
+    stop() {
+      x = null;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    },
+    scrolled: () => sc.scrollLeft - start,
+  };
+}
+
 const MARKER_COLORS = ['#ff5a4f', '#4f8bff', '#dbff02', '#ffffff', '#ff9f43', '#3ddc97', '#5be0ff', '#a1a3a5'];
 
 /** Marker flag on the ruler: click = jump, drag = move, right-click = menu. */
@@ -545,6 +586,7 @@ function ClipView({ clip, track, zoom, media, selected, joinedIn, titles, select
       return best;
     };
     let started = false;
+    let lastEv = null; // last pointer event — replayed while the timeline auto-scrolls at the edges
     let guide = null;
     const onMove = (ev) => {
       if (!started) {
@@ -553,7 +595,9 @@ function ClipView({ clip, track, zoom, media, selected, joinedIn, titles, select
         checkpoint();
         document.body.classList.add('is-dragging');
       }
-      const d = (ev.clientX - sx) / zoom;
+      lastEv = ev;
+      edge.move(ev.clientX);
+      const d = (ev.clientX - sx + edge.scrolled()) / zoom;
       update(
         (p) => {
           const c = p.clips.find((x) => x.id === clip.id);
@@ -612,6 +656,7 @@ function ClipView({ clip, track, zoom, media, selected, joinedIn, titles, select
     };
     const onUp = () => {
       window.removeEventListener('pointermove', onMove);
+      edge.stop();
       window.removeEventListener('pointerup', onUp);
       document.body.classList.remove('is-dragging');
       if (getUI().snapGuide != null) setUI({ snapGuide: null });
@@ -641,6 +686,7 @@ function ClipView({ clip, track, zoom, media, selected, joinedIn, titles, select
       }
       if (mode !== 'move' && kids.length) clampTitles(clip.id); // keep titles inside the trimmed clip
     };
+    const edge = edgeScroller(() => lastEv && onMove(lastEv));
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
   };
@@ -657,6 +703,7 @@ function ClipView({ clip, track, zoom, media, selected, joinedIn, titles, select
     const rows = [...new Set([...document.querySelectorAll('[data-track]')].map((el) => el.dataset.track))];
     const startRow = rows.indexOf(clip.trackId);
     let started = false;
+    let lastEv = null; // last pointer event — replayed while the timeline auto-scrolls at the edges
     const onMove = (ev) => {
       if (!started) {
         if (Math.abs(ev.clientX - sx) < 3 && Math.abs(ev.clientY - sy) < 3) return;
@@ -664,7 +711,9 @@ function ClipView({ clip, track, zoom, media, selected, joinedIn, titles, select
         checkpoint();
         document.body.classList.add('is-dragging');
       }
-      const d = Math.max(-minStart, (ev.clientX - sx) / zoom);
+      lastEv = ev;
+      edge.move(ev.clientX);
+      const d = Math.max(-minStart, (ev.clientX - sx + edge.scrolled()) / zoom);
       const el = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('[data-track]');
       const hoverRow = el ? rows.indexOf(el.dataset.track) : -1;
       const dRow = startRow >= 0 && hoverRow >= 0 ? hoverRow - startRow : null;
@@ -694,6 +743,7 @@ function ClipView({ clip, track, zoom, media, selected, joinedIn, titles, select
     };
     const onUp = () => {
       window.removeEventListener('pointermove', onMove);
+      edge.stop();
       window.removeEventListener('pointerup', onUp);
       document.body.classList.remove('is-dragging');
       if (!started) return;
@@ -713,6 +763,7 @@ function ClipView({ clip, track, zoom, media, selected, joinedIn, titles, select
         toast('Clips can’t overlap on the same track', 'The selection went back to where it was — drop it on an empty track or a free spot.');
       }
     };
+    const edge = edgeScroller(() => lastEv && onMove(lastEv));
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
   };

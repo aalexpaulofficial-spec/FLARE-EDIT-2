@@ -234,3 +234,26 @@ html[data-ed-theme='dark'] .ed-app .tl-junction__x { border-color: #1b1726; }
 .ed-app .tl-clip.is-narrow .tl-clip__tr > :not(.tl-clip__del) { display: none !important; }
 .ed-app .tl-clip.is-tiny .tl-clip__tr { right: auto; left: 50%; transform: translateX(-50%); }
 .ed-app .tl-clip.is-tiny .tl-clip__tr .tl-clip__del { width: 16px; height: 16px; font-size: 12px; }
+
+/* ==== Timeline scrollbars: clearly visible in Light and Dark (web, phone and the Windows app) ==== */
+.ed-app .tl-scroll { scrollbar-width: auto; scrollbar-color: rgba(255, 255, 255, 0.38) rgba(255, 255, 255, 0.06); }
+html[data-ed-theme='light'] .ed-app .tl-scroll { scrollbar-color: rgba(33, 37, 41, 0.38) rgba(33, 37, 41, 0.06); }
+.ed-app .tl-scroll:hover { scrollbar-color: #c054ff rgba(192, 84, 255, 0.10); }
+
+/* Timeline toolbar: when the buttons don't fit, the strip scrolls sideways with a visible thin bar
+   (drag it, swipe on touch, or use the mouse wheel) instead of cutting "+ Video / + Audio" off. */
+.ed-app .tlr-bar .tlr-tools {
+  overflow-x: auto !important;
+  overflow-y: hidden;
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
+  padding-bottom: 2px;
+}
+html[data-ed-theme='light'] .ed-app .tlr-bar .tlr-tools { scrollbar-color: rgba(33, 37, 41, 0.35) transparent; }
+.ed-app .tlr-bar .tlr-tools::-webkit-scrollbar { display: block !important; height: 6px; }
+.ed-app .tlr-bar .tlr-tools > * { flex-shrink: 0; }
+@media (max-width: 760px) {
+  .ed-app .tl-bar.tlr-bar { scrollbar-width: thin !important; scrollbar-color: rgba(255, 255, 255, 0.35) transparent; }
+  html[data-ed-theme='light'] .ed-app .tl-bar.tlr-bar { scrollbar-color: rgba(33, 37, 41, 0.35) transparent; }
+  .ed-app .tl-bar.tlr-bar::-webkit-scrollbar { display: block !important; height: 6px; }
+}
