@@ -1,0 +1,164 @@
+/*
+ * Editor layout rules that both themes need (short clips, the floating name card, small selection boxes,
+ * slider rows in a narrow panel). Always loaded; editor-light-fixes.css repeats them with light colours.
+ */
+/* very short clips: no room for both — keep the × and hide the duration */
+.ed-app .tl-clip.is-narrow .tl-clip__dur { display: none; }
+
+
+/* Color / HDR / Speed sliders: in a narrow panel the label, value and ◇ sit
+   on one line and the slider takes the whole width underneath */
+.ed-app .inspector .fz { container-type: inline-size; }
+@container (max-width: 380px) {
+  .ed-app .inspector .fz-row:not(.fz-row--wb):not(.fz-row--field):has(> .fz-range) {
+    grid-template-columns: minmax(0, 1fr) auto 16px;
+    grid-template-areas: 'lab val kf' 'rng rng rng';
+    row-gap: 6px;
+    padding: 4px 0 3px;
+  }
+  .ed-app .inspector .fz-row:has(> .fz-range) > .fz-row__lab { grid-area: lab; }
+  .ed-app .inspector .fz-row:has(> .fz-range) > .fz-range { grid-area: rng; height: 18px; }
+  .ed-app .inspector .fz-row:has(> .fz-range) > .fz-row__val { grid-area: val; min-width: 40px; white-space: nowrap; }
+  .ed-app .inspector .fz-row:has(> .fz-range) > :nth-child(4) { grid-area: kf; justify-self: end; }
+}
+
+}
+
+/* Small / tiny selection boxes: a bigger invisible grab area around the box, and the
+   four corner handles sit just outside it, so dragging the box always moves it */
+.ed-app .xform.is-small::before,
+.ed-app .xform.is-tiny::before { content: ''; position: absolute; inset: -10px; cursor: move; }
+.ed-app .xform.is-tiny::before { inset: -14px; }
+.ed-app .xform.is-small .xform__h,
+.ed-app .xform.is-tiny .xform__h { z-index: 1; width: 10px; height: 10px; margin: -5px 0 0 -5px; }
+.ed-app .xform.is-small .xform__h--nw,
+.ed-app .xform.is-tiny .xform__h--nw { transform: translate(-12px, -12px); }
+.ed-app .xform.is-small .xform__h--ne,
+.ed-app .xform.is-tiny .xform__h--ne { transform: translate(12px, -12px); }
+.ed-app .xform.is-small .xform__h--se,
+.ed-app .xform.is-tiny .xform__h--se { transform: translate(12px, 12px); }
+.ed-app .xform.is-small .xform__h--sw,
+.ed-app .xform.is-tiny .xform__h--sw { transform: translate(-12px, 12px); }
+.ed-app .xform.is-small .xform__rot-line,
+.ed-app .xform.is-tiny .xform__rot-line { top: -36px; height: 26px; }
+.ed-app .xform.is-small .xform__rot,
+.ed-app .xform.is-tiny .xform__rot { top: -44px; z-index: 1; }
+.ed-app .xform.is-small .xform__label,
+.ed-app .xform.is-tiny .xform__label { left: calc(50% + 14px); bottom: calc(100% + 26px); }
+
+
+/* Names shorten with "…" instead of being cut off mid-letter. */
+.ed-app .tl-clip__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Narrow clips: give the whole width to the name (no space kept for a duration that isn't shown). */
+.ed-app .tl-clip.is-narrow .tl-clip__label { right: 0 !important; padding-left: 4px; gap: 3px; }
+.ed-app .tl-clip.is-narrow .tlr-atile,
+.ed-app .tl-clip.is-narrow .tlr-tile { display: none; }
+.ed-app .tl-clip.is-tiny .tl-clip__label { display: none; }
+/* Their name · length · × live in the floating card instead, so the in-clip × can't cover them. */
+.ed-app .tl-clip.is-narrow .tl-clip__tr .tl-clip__del { display: none !important; }
+
+/* Floating card above a narrow clip (hover or selected): name · exact length · × */
+.ed-app .tl-peek {
+  position: absolute;
+  top: -20px;
+  z-index: 40;
+  display: none;
+  align-items: center;
+  gap: 7px;
+  height: 24px;
+  padding: 0 3px 0 8px;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #16171d;
+  box-shadow: 0 8px 20px -8px rgba(20, 22, 26, 0.4), 0 0 0 1px rgba(20, 22, 26, 0.09);
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.ed-app .tl-clip.is-narrow:hover + .tl-peek,
+.ed-app .tl-peek.is-on,
+.ed-app .tl-peek:hover { display: flex; }
+body.is-dragging .ed-app .tl-peek,
+.ed-app.is-dragging .tl-peek { display: none !important; }
+.ed-app .tl-peek::before { content: ''; width: 8px; height: 8px; flex: none; border-radius: 50%; background: #2f6bff; }
+.ed-app .tl-peek--audio::before { background: #18ad90; }
+.ed-app .tl-peek--text::before { background: #8b4dff; }
+.ed-app .tl-peek--effect::before { background: #ff9a1f; }
+.ed-app .tl-peek--mograph::before { background: #ff3d8b; }
+.ed-app .tl-peek__name { max-width: 190px; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.ed-app .tl-peek__dur { font-style: normal; color: #6b6e78; font-variant-numeric: tabular-nums; }
+.ed-app .tl-peek__del {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: #f1f2f5;
+  color: #4a4d57;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+.ed-app .tl-peek__del:hover { background: #ff3d5a; color: #ffffff; }
+
+/* dark theme: the floating name card in dark colours */
+html[data-ed-theme='dark'] .ed-app .tl-peek { background: #26232f; color: #ffffff; box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.1); }
+html[data-ed-theme='dark'] .ed-app .tl-peek__dur { color: #a7a2c9; }
+html[data-ed-theme='dark'] .ed-app .tl-peek__del { background: #3a3645; color: #e6e3f5; }
+html[data-ed-theme='dark'] .ed-app .tl-peek__del:hover { background: #ff3d5a; color: #ffffff; }
+
+/* Track header column: the width the timeline code measures with (Timeline.jsx › HEAD_W), so the
+   playhead in the ruler and in the tracks are one line (it used to drift when the window changed size). */
+.ed-app .tl-head,
+.ed-app .tl-corner { width: var(--tl-head-w, 140px); min-width: var(--tl-head-w, 140px); }
+
+/* Split button attached to the playhead knob (in the ruler) */
+.ed-app .tl-ph-split {
+  position: absolute;
+  top: 1px;
+  left: 10px;
+  z-index: 7;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 8px 0 6px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #006adc 0%, #c054ff 61.5%, #ff387b 100%);
+  color: #ffffff;
+  font: 600 11px/1 Inter, system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 4px 12px -4px rgba(192, 84, 255, 0.7);
+}
+.ed-app .tl-ph-split svg { width: 12px; height: 12px; }
+.ed-app .tl-ph-split:hover { filter: brightness(1.1); }
+.ed-app .tl-ph-handle .tl-ph-split { transform: none; }
+
+/* Remove-transition ×: inside the corner (it was half outside and got cut off), bigger, always findable */
+.ed-app .tl-junction__x {
+  top: 3px;
+  right: 3px;
+  z-index: 8;
+  width: 20px;
+  height: 20px;
+  font-size: 14px;
+  font-weight: 700;
+  background: #ff3d5a;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+.ed-app .tl-tr--live .tl-junction__x { top: 3px; right: 3px; }
+.ed-app .tl-tr--in .tl-junction__x { right: auto; left: 3px; }
+/* touch screens have no hover: keep it on */
+@media (hover: none) {
+  .ed-app .tl-junction .tl-junction__x,
+  .ed-app .tl-tr--live .tl-junction__x { display: grid; place-items: center; }
+}

@@ -311,16 +311,16 @@ export function MediaPanel() {
 
       <LibHead
         icon={FolderIcon}
-        title="Video"
+        title="Images & Video"
         onAdd={() => vIn.current.click()}
-        addTitle="Import video"
+        addTitle="Import images or video"
         open={openV}
         setOpen={setOpenV}
       />
       {openV &&
         (videos.length === 0 ? (
           <button className="lib-drop" onClick={() => vIn.current.click()}>
-            <strong>Import video</strong>
+            <strong>Import images or video</strong>
             <span>Drop files here or click to browse</span>
           </button>
         ) : (

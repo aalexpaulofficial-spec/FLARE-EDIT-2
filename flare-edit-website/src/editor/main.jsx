@@ -10,6 +10,7 @@ import './editor.css';
 import './editor-ref.css';
 import './editor-theme.css';
 import './editor-maxs.css';
+import './editor-shared.css';
 import './editor-mobile.css';
 import { initTheme } from './theme.js';
 

@@ -93,8 +93,6 @@
   .ed-app .tl-scroll { grid-area: tracks; margin: 0; border-radius: 10px; min-height: 0; }
   .ed-app .tl-resizer { display: none; }
   /* narrow track headers (84 px — Timeline.jsx HEAD_W) so clips get the room */
-  .ed-app .tl-head,
-  .ed-app .tl-corner { width: 84px; min-width: 84px; }
   .ed-app .tl-head.tlr-head {
     grid-template-columns: repeat(3, 22px);
     column-gap: 2px;

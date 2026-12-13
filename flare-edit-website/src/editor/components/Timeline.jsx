@@ -35,6 +35,8 @@ function CornerTime() {
 
 /** Track header column width (px) — narrower on phones (≤ 760 px), see editor-mobile.css. */
 export const HEAD_W = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 760px)').matches ? 84 : 140;
+// The CSS track-header column uses the same width (editor-shared.css › --tl-head-w), so the playhead lines line up.
+if (typeof document !== 'undefined') document.documentElement.style.setProperty('--tl-head-w', `${HEAD_W}px`);
 const RULER_H = 26;
 const ROW_GAP = 4;
 // Video rows are taller: clip name + a lane for its titles + its effect chips.
@@ -91,6 +93,24 @@ function PlayheadHandle({ zoom }) {
       <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true">
         <path d="M1 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v7l-6 7-6-7V2z" fill="#FF7FC8" />
       </svg>
+      {/* Split, attached to the playhead: cuts the clip under it (same as Ctrl+B). */}
+      <button
+        type="button"
+        className="tl-ph-split"
+        title="Split the clip at the playhead (Ctrl+B)"
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={(e) => {
+          e.stopPropagation();
+          splitAtPlayhead();
+        }}
+      >
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="4" cy="4" r="2" />
+          <circle cx="4" cy="12" r="2" />
+          <path d="M5.6 5.2 14 12M5.6 10.8 14 4" />
+        </svg>
+        Split
+      </button>
     </div>
   );
 }
