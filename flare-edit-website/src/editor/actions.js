@@ -991,7 +991,7 @@ export const clearSlot = (clipId, i) => setSlot(clipId, i, emptySlot());
 /** What "Copy effects" carries: effects, filter, colour, grade, LUT, chroma key and blend mode. */
 const EFFECT_KEYS = ['effects', 'filter', 'color', 'grade', 'lut', 'chroma', 'blend'];
 let fxClipboard = null; // { values, from }
-let sizeClipboard = null; // { scale, rect, fit, crop, from }
+let sizeClipboard = null; // { dur, from } — the clip's length on the timeline
 export const hasEffectsClipboard = () => !!fxClipboard;
 export const hasSizeClipboard = () => !!sizeClipboard;
 const shortName = (c) => (c.name || c.kind).replace(/\.[a-z0-9]{2,4}$/i, '');
@@ -1036,30 +1036,58 @@ export function pasteEffects(id = getUI().selectedId) {
   return true;
 }
 
+/** Copy size = the clip's length on the timeline (seconds). */
 export function copySize(id = getUI().selectedId) {
   const c = getProject().clips.find((x) => x.id === id);
   if (!canCarryLook(c)) return toast('Nothing to copy', 'Pick a video or image clip.'), false;
-  sizeClipboard = { scale: c.transform?.scale ?? 1, rect: structuredClone(c.rect ?? null), fit: c.fit, crop: structuredClone(c.crop ?? null), from: shortName(c) };
-  toast('Size copied', `${Math.round(sizeClipboard.scale * 100)}% of “${sizeClipboard.from}” — right-click another clip › Paste size.`);
+  sizeClipboard = { dur: clipDuration(c), from: shortName(c) };
+  toast('Size copied', `${sizeClipboard.dur.toFixed(1)}s — the length of “${sizeClipboard.from}”. Right-click another clip › Paste size.`);
   return true;
 }
 
+/**
+ * Paste size: the clip(s) get the copied length on the timeline. A video can't run past the end of its
+ * file, so it stops there. Clips after it on the same track move right when it grows, so nothing overlaps.
+ */
 export function pasteSize(id = getUI().selectedId) {
   if (!sizeClipboard) return toast('Nothing to paste', 'Right-click a clip › Copy size first.'), false;
   const targets = pasteTargets(id);
   if (!targets.length) return toast('Can’t paste here', 'Size goes on video and image clips.'), false;
-  const ids = new Set(targets.map((c) => c.id));
+  const want = sizeClipboard.dur;
+  let short = 0;
   update((p) => {
-    for (const c of p.clips) {
-      if (!ids.has(c.id)) continue;
-      c.transform = { ...(c.transform || {}), scale: sizeClipboard.scale };
-      if (c.keyframes?.scale) delete c.keyframes.scale; // a fixed size, not an animated one
-      c.rect = structuredClone(sizeClipboard.rect);
-      if (sizeClipboard.fit) c.fit = sizeClipboard.fit;
-      c.crop = structuredClone(sizeClipboard.crop);
+    for (const t of [...targets].sort((x, y) => y.start - x.start)) {
+      const c = p.clips.find((x) => x.id === t.id);
+      if (!c) continue;
+      const sp = c.speed || 1;
+      const old = clipDuration(c);
+      let out = c.in + want * sp;
+      if (c.kind === 'video') {
+        const m = p.media.find((x) => x.id === c.mediaId);
+        if (m?.duration && out > m.duration) {
+          out = m.duration;
+          short++;
+        }
+      }
+      c.out = out;
+      const delta = clipDuration(c) - old;
+      if (delta > 1e-6) {
+        // make room: push the later clips on this track (and the titles riding on them) to the right
+        const oldEnd = c.start + old;
+        const later = p.clips.filter((o) => o.id !== c.id && !o.parentId && o.trackId === c.trackId && o.start >= oldEnd - 1e-6);
+        const ids = new Set(later.map((o) => o.id));
+        for (const o of p.clips) if (ids.has(o.id) || ids.has(o.parentId)) o.start += delta;
+      }
+      // titles on this clip stay inside it
+      for (const k of p.clips.filter((o) => o.parentId === c.id)) {
+        const end = c.start + clipDuration(c);
+        if (k.start >= end) k.start = Math.max(c.start, end - clipDuration(k));
+        if (k.start + clipDuration(k) > end) k.out = k.in + (end - k.start) * (k.speed || 1);
+      }
     }
   });
-  toast('Size pasted', `${ids.size} clip${ids.size === 1 ? '' : 's'} now have the same size as “${sizeClipboard.from}”.`, 'info', { action: { label: 'Undo', run: undo } });
+  const n = targets.length;
+  toast('Size pasted', `${n} clip${n === 1 ? '' : 's'} now ${want.toFixed(1)}s long, like “${sizeClipboard.from}”.${short ? ` ${short} video${short === 1 ? ' is' : 's are'} shorter than that, so ${short === 1 ? 'it stops' : 'they stop'} at the end of the file.` : ''}`, 'info', { action: { label: 'Undo', run: undo } });
   return true;
 }
 

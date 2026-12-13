@@ -93,24 +93,6 @@ function PlayheadHandle({ zoom }) {
       <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true">
         <path d="M1 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v7l-6 7-6-7V2z" fill="#FF7FC8" />
       </svg>
-      {/* Split, attached to the playhead: cuts the clip under it (same as Ctrl+B). */}
-      <button
-        type="button"
-        className="tl-ph-split"
-        title="Split the clip at the playhead (Ctrl+B)"
-        onPointerDown={(e) => e.stopPropagation()}
-        onClick={(e) => {
-          e.stopPropagation();
-          splitAtPlayhead();
-        }}
-      >
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <circle cx="4" cy="4" r="2" />
-          <circle cx="4" cy="12" r="2" />
-          <path d="M5.6 5.2 14 12M5.6 10.8 14 4" />
-        </svg>
-        Split
-      </button>
     </div>
   );
 }
@@ -148,7 +130,28 @@ function PlayheadLine({ zoom }) {
     return () => (ro.disconnect(), mo.disconnect());
   }, []);
   const hidden = t * zoom < sl - 1;
-  return <div ref={ref} className="tl-ph-line" style={{ transform: `translateX(${HEAD_W + t * zoom}px)`, visibility: hidden ? 'hidden' : undefined, ...(h ? { bottom: 'auto', height: h } : null) }} />;
+  return (
+    <div ref={ref} className="tl-ph-line" style={{ transform: `translateX(${HEAD_W + t * zoom}px)`, visibility: hidden ? 'hidden' : undefined, ...(h ? { bottom: 'auto', height: h } : null) }}>
+      {/* Split, on the playhead line: cuts the clip under it (same as Ctrl+B). */}
+      <button
+        type="button"
+        className="tl-ph-split"
+        title="Split the clip at the playhead (Ctrl+B)"
+        aria-label="Split"
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={(e) => {
+          e.stopPropagation();
+          splitAtPlayhead();
+        }}
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="7" cy="18" r="3" />
+          <circle cx="17" cy="18" r="3" />
+          <path d="M8.8 15.6 17 4M15.2 15.6 7 4" />
+        </svg>
+      </button>
+    </div>
+  );
 }
 
 const MARKER_COLORS = ['#ff5a4f', '#4f8bff', '#dbff02', '#ffffff', '#ff9f43', '#3ddc97', '#5be0ff', '#a1a3a5'];
@@ -2308,8 +2311,8 @@ function ClipMenu({ menu, onClose }) {
           <div className="tkm__sep" />
           <MenuItem icon={MI.fx} label="Copy effects" hint="Copy this clip's effects, filter and colour" onClick={() => go(() => copyEffects(clip.id))} />
           <MenuItem icon={MI.fx} label="Paste effects" disabled={!hasEffectsClipboard()} hint={hasEffectsClipboard() ? `Give ${many ? 'the selected clips' : 'this clip'} the copied effects` : 'Copy effects from a clip first'} onClick={() => go(() => pasteEffects(clip.id))} />
-          <MenuItem icon={MI.size} label="Copy size" hint="Copy this clip's size on screen" onClick={() => go(() => copySize(clip.id))} />
-          <MenuItem icon={MI.size} label="Paste size" disabled={!hasSizeClipboard()} hint={hasSizeClipboard() ? `Make ${many ? 'the selected clips' : 'this clip'} the same size` : 'Copy size from a clip first'} onClick={() => go(() => pasteSize(clip.id))} />
+          <MenuItem icon={MI.size} label="Copy size" hint="Copy this clip's length on the timeline" onClick={() => go(() => copySize(clip.id))} />
+          <MenuItem icon={MI.size} label="Paste size" disabled={!hasSizeClipboard()} hint={hasSizeClipboard() ? `Make ${many ? 'the selected clips' : 'this clip'} the same length on the timeline` : 'Copy size from a clip first'} onClick={() => go(() => pasteSize(clip.id))} />
           <div className="tkm__sep" />
         </>
       )}
