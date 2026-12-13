@@ -10,8 +10,9 @@ import './editor.css';
 import './editor-ref.css';
 import './editor-theme.css';
 import './editor-maxs.css';
-import './editor-light.css';
-import './editor-light-fixes.css';
+import { initTheme } from './theme.js';
+
+initTheme(); // light (default) or dark — the light override sheets are added only for light
 
 const root = createRoot(document.getElementById('root'));
 

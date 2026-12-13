@@ -8,6 +8,7 @@ import { priceIn, fmtIn, dealIn, perMonthIn, payCurrency, setPayCurrency, PAY_ME
 import { usePromotion, promoDate } from '../../lib/promo.js';
 import { WINDOWS_DOWNLOAD } from '../../data/desktop.js';
 import { isDesktop } from '../../lib/platform.js';
+import InstallSteps, { openInstallSteps } from './InstallSteps.jsx';
 import './home.css';
 
 /**
@@ -131,7 +132,7 @@ const WinGlyph = () => (
 function SecondAction({ className = 'fh-btn fh-btn--white' }) {
   if (WINDOWS_DOWNLOAD.url && !isDesktop())
     return (
-      <a className={className} href={WINDOWS_DOWNLOAD.url} download aria-label={`Download FLARE EDIT for Windows ${WINDOWS_DOWNLOAD.version || ''} — Windows only`}>
+      <a className={className} href={WINDOWS_DOWNLOAD.url} download onClick={openInstallSteps} aria-label={`Download FLARE EDIT for Windows ${WINDOWS_DOWNLOAD.version || ''} — Windows only`}>
         <WinGlyph />
         <Roll>Download for Windows</Roll>
       </a>
@@ -421,7 +422,6 @@ function Hero() {
             )}
           </button>
           )}
-          <WhatsAppStrip />
           <h1 id="fh-hero-title" data-in style={{ '--d': '60ms' }}>
             Turn Raw Clips Into
             <br />
@@ -1227,7 +1227,7 @@ function Footer() {
             <h4>{title}</h4>
             <ul>
               {links.map(([l, a]) => (
-                <li key={l}>{typeof a === 'string' ? <a href={a}>{l}</a> : <button onClick={a}>{l}</button>}</li>
+                <li key={l}>{typeof a === 'string' ? <a href={a} {...(a === WINDOWS_DOWNLOAD.url ? { download: true, onClick: openInstallSteps } : {})}>{l}</a> : <button onClick={a}>{l}</button>}</li>
               ))}
             </ul>
           </nav>
@@ -1242,58 +1242,6 @@ function Footer() {
 }
 
 /* ------------------------------------------------------------------- page */
-
-/* ------------------------------------------------------------- WhatsApp channel */
-const WHATSAPP_CHANNEL = 'https://whatsapp.com/channel/0029VbCyK7lFHWq8gndYqX0o';
-
-/** The WhatsApp logo (glyph), drawn as an SVG so it stays sharp at any size. */
-function WhatsAppLogo({ size = 24 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path
-        fill="currentColor"
-        d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"
-      />
-    </svg>
-  );
-}
-
-/** Under the launch countdown: "Join our WhatsApp channel" — free PRO & ULTRA plan codes and discount coupons are shared there. */
-function WhatsAppStrip() {
-  return (
-    <a className="fh-wa" href={WHATSAPP_CHANNEL} target="_blank" rel="noopener noreferrer" data-in style={{ '--d': '30ms' }}>
-      <span className="fh-wa__brand" aria-hidden="true">
-        <span className="fh-wa__logo fh-wa__logo--flare">
-          <img src="/brand/flare-edit-logo-96.png" alt="" width="26" height="26" />
-        </span>
-        <span className="fh-wa__plus">+</span>
-        <span className="fh-wa__logo fh-wa__logo--wa">
-          <WhatsAppLogo size={22} />
-        </span>
-      </span>
-      <span className="fh-wa__copy">
-        <small>Official FLARE EDIT WhatsApp Channel</small>
-        <b>
-          Get <em>FREE PRO &amp; ULTRA</em> plan codes + discount coupons
-        </b>
-      </span>
-      <span className="fh-wa__btn">
-        <WhatsAppLogo size={18} />
-        Join on WhatsApp
-      </span>
-    </a>
-  );
-}
-
-/** Small floating WhatsApp button (bottom-right) on the landing page. */
-function WhatsAppFloat() {
-  return (
-    <a className="fh-wa-float" href={WHATSAPP_CHANNEL} target="_blank" rel="noopener noreferrer" aria-label="Join the FLARE EDIT WhatsApp channel for free PRO & ULTRA codes and discount coupons">
-      <WhatsAppLogo size={28} />
-      <span className="fh-wa-float__tip">Free PRO &amp; ULTRA codes + coupons</span>
-    </a>
-  );
-}
 
 export default function Home() {
   const root = useRef(null);
@@ -1322,7 +1270,7 @@ export default function Home() {
         <Faq />
       </main>
       <Footer />
-      <WhatsAppFloat />
+      <InstallSteps />
     </div>
   );
 }

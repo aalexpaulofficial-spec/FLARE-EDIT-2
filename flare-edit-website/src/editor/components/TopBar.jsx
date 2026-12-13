@@ -5,6 +5,7 @@ import { engine } from '../engine/engine.js';
 import { toggleFullscreen, isFullscreen } from './Viewer.jsx';
 import ToolRail from './ToolRail.jsx';
 import { saveProject, fmtAgo } from '../projects.js';
+import { useTheme, toggleTheme } from '../theme.js';
 
 /** Save status for the project pill: Saving… · Saved just now · Unsaved changes. */
 function useSaveStatus() {
@@ -29,6 +30,7 @@ export default function TopBar() {
   const [saved, savedCls] = useSaveStatus();
   const hasContent = useProject((p) => p.clips.length > 0 || p.media.length > 0);
   const input = useRef(null);
+  const theme = useTheme();
 
   const preview = () => {
     if (!hasClips) return;
@@ -80,6 +82,24 @@ export default function TopBar() {
       </div>
 
       <div className="rb-right">
+        <button
+          className="rb-btn rb-btn--text rb-btn--theme"
+          onClick={toggleTheme}
+          title={theme === 'dark' ? 'Switch to the light theme' : 'Switch to the dark (black) theme'}
+          aria-label={theme === 'dark' ? 'Light theme' : 'Dark theme'}
+        >
+          {theme === 'dark' ? (
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+              <circle cx="8" cy="8" r="3" />
+              <path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
+              <path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1Z" />
+            </svg>
+          )}
+          {theme === 'dark' ? 'Light' : 'Dark'}
+        </button>
         <button className="rb-btn rb-btn--text" onClick={preview} disabled={!hasClips} title="Play the whole edit full screen">
           <svg viewBox="0 0 16 16" fill="currentColor">
             <path d="M5 3.5v9l7-4.5z" />

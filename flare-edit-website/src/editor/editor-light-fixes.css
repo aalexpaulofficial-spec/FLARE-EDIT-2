@@ -642,3 +642,10 @@ body.is-dragging .ed-app .tl-peek,
   cursor: pointer;
 }
 .ed-app .tl-peek__del:hover { background: #ff3d5a; color: #ffffff; }
+
+/* Colour / Light sliders (Filmora-style rows): the general light slider fill must not paint over their own
+   track (colour gradients for Temperature, Tint, Vibrance… and the purple fill for the others). */
+.ed-app input[type='range'].fz-range { background: transparent; box-shadow: none; }
+.ed-app .fz-range.has-track::-webkit-slider-runnable-track { background: var(--track); box-shadow: inset 0 0 0 1px rgba(33, 37, 41, 0.08); }
+.ed-app .fz-range.has-track::-moz-range-track { background: var(--track); }
+.ed-app .fz-range:not(.has-track)::-moz-range-track { background: linear-gradient(90deg, #c054ff var(--pct), rgb(213, 215, 219) var(--pct)); }

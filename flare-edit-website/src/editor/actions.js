@@ -987,6 +987,82 @@ export const clearSlot = (clipId, i) => setSlot(clipId, i, emptySlot());
 /* Multi-selection (Ctrl+A)                                            */
 /* ------------------------------------------------------------------ */
 /** Select every clip on the timeline (titles riding on clips come along with their clip). */
+/* ---------------------------------------------------- Copy / paste effects and size (clip right-click menu) */
+/** What "Copy effects" carries: effects, filter, colour, grade, LUT, chroma key and blend mode. */
+const EFFECT_KEYS = ['effects', 'filter', 'color', 'grade', 'lut', 'chroma', 'blend'];
+let fxClipboard = null; // { values, from }
+let sizeClipboard = null; // { scale, rect, fit, crop, from }
+export const hasEffectsClipboard = () => !!fxClipboard;
+export const hasSizeClipboard = () => !!sizeClipboard;
+const shortName = (c) => (c.name || c.kind).replace(/\.[a-z0-9]{2,4}$/i, '');
+const canCarryLook = (c) => c && !c.parentId && VISUAL_KINDS.has(c.kind);
+
+/** Clips a paste goes to: every selected clip when the right-clicked one is part of the selection, else just that one. */
+function pasteTargets(id) {
+  const ui = getUI();
+  const ids = ui.multiSel?.length && ui.multiSel.includes(id) ? ui.multiSel : [id];
+  const p = getProject();
+  return ids.map((x) => p.clips.find((c) => c.id === x)).filter(canCarryLook);
+}
+
+export function copyEffects(id = getUI().selectedId) {
+  const c = getProject().clips.find((x) => x.id === id);
+  if (!canCarryLook(c)) return toast('Nothing to copy', 'Pick a video or image clip.'), false;
+  const values = {};
+  for (const k of EFFECT_KEYS) if (c[k] !== undefined) values[k] = structuredClone(c[k]);
+  fxClipboard = { values, from: shortName(c) };
+  const n = (c.effects?.length || 0) + (c.filter ? 1 : 0) + (c.lut ? 1 : 0);
+  toast('Effects copied', `${n ? `${n} effect${n === 1 ? '' : 's'} and` : 'The'} colour settings of “${fxClipboard.from}” — right-click another clip › Paste effects.`);
+  return true;
+}
+
+export function pasteEffects(id = getUI().selectedId) {
+  if (!fxClipboard) return toast('Nothing to paste', 'Right-click a clip › Copy effects first.'), false;
+  const targets = pasteTargets(id);
+  if (!targets.length) return toast('Can’t paste here', 'Effects go on video and image clips.'), false;
+  const ids = new Set(targets.map((c) => c.id));
+  update((p) => {
+    for (const c of p.clips) {
+      if (!ids.has(c.id)) continue;
+      const dur = clipDuration(c);
+      for (const [k, v] of Object.entries(fxClipboard.values)) c[k] = structuredClone(v);
+      // Time-ranged effects: keep the ones that start inside this clip, trimmed to its length; fresh ids.
+      c.effects = (c.effects || [])
+        .filter((fx) => fx.start == null || fx.start < dur)
+        .map((fx) => ({ ...fx, id: uid('fx'), ...(fx.start != null && fx.dur != null ? { dur: Math.min(fx.dur, dur - fx.start) } : {}) }));
+    }
+  });
+  toast('Effects pasted', `${ids.size} clip${ids.size === 1 ? '' : 's'} now use the effects of “${fxClipboard.from}”.`, 'info', { action: { label: 'Undo', run: undo } });
+  return true;
+}
+
+export function copySize(id = getUI().selectedId) {
+  const c = getProject().clips.find((x) => x.id === id);
+  if (!canCarryLook(c)) return toast('Nothing to copy', 'Pick a video or image clip.'), false;
+  sizeClipboard = { scale: c.transform?.scale ?? 1, rect: structuredClone(c.rect ?? null), fit: c.fit, crop: structuredClone(c.crop ?? null), from: shortName(c) };
+  toast('Size copied', `${Math.round(sizeClipboard.scale * 100)}% of “${sizeClipboard.from}” — right-click another clip › Paste size.`);
+  return true;
+}
+
+export function pasteSize(id = getUI().selectedId) {
+  if (!sizeClipboard) return toast('Nothing to paste', 'Right-click a clip › Copy size first.'), false;
+  const targets = pasteTargets(id);
+  if (!targets.length) return toast('Can’t paste here', 'Size goes on video and image clips.'), false;
+  const ids = new Set(targets.map((c) => c.id));
+  update((p) => {
+    for (const c of p.clips) {
+      if (!ids.has(c.id)) continue;
+      c.transform = { ...(c.transform || {}), scale: sizeClipboard.scale };
+      if (c.keyframes?.scale) delete c.keyframes.scale; // a fixed size, not an animated one
+      c.rect = structuredClone(sizeClipboard.rect);
+      if (sizeClipboard.fit) c.fit = sizeClipboard.fit;
+      c.crop = structuredClone(sizeClipboard.crop);
+    }
+  });
+  toast('Size pasted', `${ids.size} clip${ids.size === 1 ? '' : 's'} now have the same size as “${sizeClipboard.from}”.`, 'info', { action: { label: 'Undo', run: undo } });
+  return true;
+}
+
 export function selectAll() {
   const ids = getProject().clips.filter((c) => !c.parentId).map((c) => c.id);
   if (!ids.length) return toast('Nothing to select', 'The timeline is empty.');

@@ -7,6 +7,7 @@
  * shows a "Claim" card until the user clicks it. Kept in this function (Vercel plan: 12 functions max).
  */
 import { preflight, handle, json, readJson, HttpError } from '../_lib/http.js';
+import { latestInstallerUrl } from '../_lib/desktop.js';
 import { requireUser, getProfile, db, rpc, notify, promotionFor } from '../_lib/supabase.js';
 import { sendEmail } from '../_lib/email.js';
 import * as T from '../_lib/templates.js';
@@ -37,6 +38,16 @@ async function grantFreeYear(profile) {
   return exp;
 }
 
+/**
+ * After the welcome email: the "Enjoy PLUS" email (transitions, titles, effects, filters, split screens) and
+ * "How to download the Windows app" email. Skipped when product-update emails are switched off.
+ */
+async function sendOnboarding(profile, to) {
+  if (profile.email_updates === false) return;
+  await sendEmail({ to, userId: profile.id, kind: 'product_update', template: T.enjoyPlus({ name: profile.full_name }) });
+  await sendEmail({ to, userId: profile.id, kind: 'product_update', template: T.desktopAppGuide({ name: profile.full_name, downloadUrl: await latestInstallerUrl() }) });
+}
+
 export const POST = handle(async (request) => {
   const user = await requireUser(request);
   if (!user.email_confirmed_at && !user.confirmed_at) return json({ ok: false, reason: 'unverified' });
@@ -63,6 +74,7 @@ export const POST = handle(async (request) => {
 
   await notify(user.id, 'account', 'Welcome to FLARE EDIT', freeYearOffer ? 'Your account is ready — claim FLARE EDIT PLUS free for your first year from your dashboard.' : 'Your account is ready. Upgrade any time from ₹99 / $1.49 a month.', freeYearOffer ? '/account.html?view=dashboard' : '/editor.html');
   const r = await sendEmail({ to: profile.email || user.email, userId: user.id, kind: 'welcome', template: T.welcome({ name: profile.full_name, freeYearOffer }) });
+  await sendOnboarding(profile, profile.email || user.email).catch((e) => console.error('[onboarding emails]', e.message));
   return json({ ok: true, email: r.status, freeYearOffer });
 });
 

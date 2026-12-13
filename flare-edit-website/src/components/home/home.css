@@ -2396,170 +2396,134 @@ html:has(body.fh-body) {
   .fh-arc__card { width: 27%; border-radius: 8px; }
 }
 
-/* ------------------------------------------------------------- WhatsApp channel (hero, under the countdown) */
-.fh-wa {
-  display: inline-flex;
-  align-items: center;
-  gap: 16px;
-  margin-top: -10px;
-  padding: 8px 8px 8px 10px;
-  border-radius: 100px;
-  color: #fff !important;
-  text-decoration: none !important;
-  background:
-    radial-gradient(120% 160% at 0% 0%, rgba(37, 211, 102, 0.45), transparent 60%),
-    linear-gradient(110deg, rgba(8, 52, 36, 0.82), rgba(15, 26, 46, 0.82) 55%, rgba(40, 20, 84, 0.82));
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 18px 44px -18px rgba(37, 211, 102, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
-  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
-}
-.fh-wa:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 24px 54px -18px rgba(37, 211, 102, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.2) inset;
-}
-.fh-wa__brand {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.fh-wa__logo {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 13px;
-}
-.fh-wa__logo--flare {
-  background: rgba(255, 255, 255, 0.1);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16) inset;
-}
-.fh-wa__logo--wa {
-  background: #25d366;
-  color: #fff;
-  box-shadow: 0 10px 24px -8px rgba(37, 211, 102, 0.9);
-  animation: fh-wa-bob 3.2s ease-in-out infinite;
-}
-@keyframes fh-wa-bob {
-  50% {
-    transform: translateY(-3px);
-  }
-}
-.fh-wa__plus {
-  font-size: 16px;
-  opacity: 0.6;
-}
-.fh-wa__copy {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  line-height: 1.2;
-  text-align: left;
-}
-.fh-wa__copy small {
-  font-family: var(--font-ui);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #7ff0a8;
-}
-.fh-wa__copy b {
-  font-size: 16px;
-  font-weight: 700;
-}
-.fh-wa__copy em {
-  font-style: normal;
-  background: linear-gradient(90deg, #7ff0a8, #5be0ff 50%, #c4b5fd);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.fh-wa__btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 11px 18px;
-  border-radius: 100px;
-  background: #25d366;
-  color: #fff;
-  font-family: var(--font-ui);
-  font-size: 14px;
-  font-weight: 700;
-  white-space: nowrap;
-  box-shadow: 0 12px 28px -12px rgba(37, 211, 102, 0.95);
-}
-.fh-wa:hover .fh-wa__btn {
-  background: #1ebe5b;
-}
-@media (max-width: 860px) {
-  .fh-wa {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px;
-    margin-top: -6px;
-    padding: 12px 12px 12px;
-    border-radius: 22px;
-  }
-  .fh-wa__copy {
-    align-items: center;
-    text-align: center;
-  }
-  .fh-wa__btn {
-    flex-basis: 100%;
-    justify-content: center;
-  }
-}
-/* floating button */
-.fh-wa-float {
+/* ------------------------------------------------------------- Windows install steps (after Download for Windows) */
+.fh-inst {
   position: fixed;
-  right: 22px;
-  bottom: 22px;
-  z-index: 60;
+  inset: 0;
+  z-index: 1000;
   display: grid;
   place-items: center;
-  width: 58px;
-  height: 58px;
-  border-radius: 50%;
-  background: #25d366;
-  color: #fff !important;
-  box-shadow: 0 14px 34px -8px rgba(37, 211, 102, 0.75), 0 0 0 4px rgba(37, 211, 102, 0.18);
-  transition: transform 0.2s var(--ease);
+  padding: 20px;
+  background: rgba(15, 20, 30, 0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: fh-inst-in 0.25s var(--ease);
 }
-.fh-wa-float:hover {
-  transform: scale(1.07);
+@keyframes fh-inst-in {
+  from { opacity: 0; }
 }
-.fh-wa-float__tip {
-  position: absolute;
-  right: 70px;
-  padding: 8px 12px;
-  border-radius: 12px;
-  background: #11161f;
-  color: #fff;
+.fh-inst__card {
+  position: relative;
+  width: min(1080px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  padding: 32px;
+  border-radius: 22px;
+  background: #fff;
+  color: var(--ink);
   font-family: var(--font-ui);
-  font-size: 13px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.25);
+}
+.fh-inst__x {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--soft);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--mute);
+}
+.fh-inst__tag {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 99px;
+  background: #e8f5ec;
+  color: #1a7f3c;
+  font-size: 12px;
   font-weight: 600;
-  white-space: nowrap;
-  opacity: 0;
-  transform: translateX(6px);
-  pointer-events: none;
-  transition: opacity 0.2s, transform 0.2s;
 }
-.fh-wa-float:hover .fh-wa-float__tip,
-.fh-wa-float:focus-visible .fh-wa-float__tip {
-  opacity: 1;
-  transform: none;
+.fh-inst h3 {
+  margin: 12px 0 6px;
+  font-family: var(--font);
+  font-size: 28px;
 }
-@media (prefers-reduced-motion: reduce) {
-  .fh-wa__logo--wa {
-    animation: none;
-  }
+.fh-inst__lead {
+  margin: 0 0 22px;
+  color: var(--mute);
 }
-@media (max-width: 860px) {
-  .fh-wa-float {
-    right: 16px;
-    bottom: 16px;
-    width: 52px;
-    height: 52px;
-  }
+.fh-inst__cols {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+.fh-inst section {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--soft);
+}
+.fh-inst h4 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+.fh-inst h4 span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--grad);
+  color: #fff;
+  font-size: 14px;
+}
+.fh-inst ol {
+  margin: 0;
+  padding-left: 22px;
+  display: grid;
+  gap: 8px;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+.fh-inst code,
+.fh-inst kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  font-size: 13px;
+}
+.fh-inst__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+}
+.fh-inst__foot a {
+  color: var(--blue);
+  font-size: 14px;
+}
+.fh-inst__ok {
+  padding: 11px 26px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+@media (max-width: 960px) {
+  .fh-inst__cols { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 700px) {
+  .fh-inst__card { padding: 24px 18px; }
+  .fh-inst__cols { grid-template-columns: 1fr; }
 }

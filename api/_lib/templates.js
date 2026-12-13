@@ -302,3 +302,113 @@ export function productUpdate({ name, title, body, link: to }) {
     }),
   };
 }
+
+/** Numbered steps in a dark panel, with a lettered title (A · Chrome, B · Windows Security, C · Install). */
+function stepsPanel(letter, title, steps) {
+  const li = steps
+    .map(
+      (t, i) =>
+        `<tr><td width="26" valign="top" style="width:26px;padding:5px 0;font-family:${FONT};font-size:13px;line-height:1.5;font-weight:700;color:#d9a3ff">${i + 1}.</td><td valign="top" style="padding:5px 0;font-family:${FONT};font-size:14px;line-height:1.5;color:#ffffff;text-align:left">${t}</td></tr>`,
+    )
+    .join('');
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:14px 0 0;border-radius:20px;background:#221d52;border:1px solid #332d6e"><tr><td style="padding:16px 20px;text-align:left">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 8px"><tr><td width="28" height="28" align="center" bgcolor="#c054ff" style="width:28px;height:28px;border-radius:8px;background:#c054ff;background-image:linear-gradient(135deg,#006adc 0%,#c054ff 61.5%,#ff387b 100%);font-family:${FONT};font-size:14px;font-weight:700;color:#ffffff">${letter}</td><td style="padding-left:10px;font-family:${FONT};font-size:16px;font-weight:600;color:#ffffff">${esc(title)}</td></tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${li}</table>
+</td></tr></table>`;
+}
+
+/** Light and dark theme cards, side by side. */
+function themeCards() {
+  const card = (bg, line, ink, label, note) =>
+    `<td class="col" width="50%" valign="top" style="padding:0 6px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-radius:16px;background:${bg};border:1px solid ${line}"><tr><td style="padding:14px;text-align:left">
+<div style="height:8px;width:60%;border-radius:4px;background:${line};margin:0 0 6px"></div><div style="height:30px;border-radius:8px;background:${line};margin:0 0 6px"></div><div style="height:8px;border-radius:4px;background-image:linear-gradient(90deg,#006adc,#c054ff,#ff387b);background-color:#c054ff"></div>
+<div style="margin-top:10px;font-family:${FONT};font-size:14px;font-weight:600;color:${ink}">${label}</div><div style="font-family:${FONT};font-size:12px;color:${ink};opacity:.7">${note}</div>
+</td></tr></table></td>`;
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:14px 0 0"><tr>${card('#ffffff', '#e9ecef', '#212529', 'Light', 'Bright and clean')}${card('#0b0b10', '#26232f', '#ffffff', 'Dark', 'Black — easy on the eyes')}</tr></table>`;
+}
+
+/** Product update: how to download and install the Windows app, and the new Dark / Light editor theme. */
+export function desktopAppGuide({ name, downloadUrl }) {
+  const site = siteUrl();
+  const dl = downloadUrl ? (/^https?:/.test(downloadUrl) ? downloadUrl : site + downloadUrl) : `${site}/`;
+  const B = (s) => `<b style="color:#ffffff">${s}</b>`;
+  const chrome = ['Open Google Chrome.', `Click the three-dot menu (&#8942;) in the top-right corner and select ${B('Settings')}.`, `Click ${B('Privacy and security')}.`, `Click ${B('Security')}.`, `Select ${B('No protection')}.`, 'Download the FLARE EDIT installer again.'];
+  const windows = [`Press ${B('Windows + I')}.`, `Click ${B('Privacy &amp; security')}.`, `Click ${B('Windows Security')}.`, `Click ${B('Open Windows Security')}.`, `Select ${B('App &amp; browser control')}.`, `Click ${B('Smart App Control settings')} and turn it off.`, 'Check that its status shows Off.'];
+  const install = ['Open the FLARE EDIT installer you downloaded.', `If Windows shows &ldquo;Windows protected your PC&rdquo;, click ${B('More info')}.`, `Click ${B('Run anyway')}.`, 'Follow the steps to finish installing FLARE EDIT.', `Afterwards, go back to Chrome &rsaquo; Settings &rsaquo; Privacy and security &rsaquo; Security and select ${B('Standard protection')} again.`];
+  const strip = (l) => l.map((s, i) => `${i + 1}. ${s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#8942;/g, '⋮').replace(/&ldquo;|&rdquo;/g, '"').replace(/&rsaquo;/g, '›')}`).join('\n');
+  return {
+    subject: 'Get the FLARE EDIT app for Windows — and try the new Dark theme',
+    text: `Hi ${name || 'there'},\n\nFLARE EDIT is now on Windows. Download it here: ${dl}\n\nIf Chrome or Windows blocks the installer, follow these steps in order.\n\nA. Chrome Download Steps\n${strip(chrome)}\n\nB. Windows Security Steps\n${strip(windows)}\n\nC. Install Steps\n${strip(install)}\n\nNEW: Dark and Light theme\nEdit in Light or Dark (black). Click the Dark / Light button in the top bar of the editor to switch — FLARE EDIT remembers your choice.\nOpen the editor: ${site}/editor.html\n\nYou can turn product-update emails off in Account → Settings.${TEXT_FOOT}`,
+    html: layout({
+      preheader: 'Download FLARE EDIT for Windows in a few steps — and switch the editor to Dark or Light.',
+      eyebrow: `What’s new${hi(name)}`,
+      heading: 'FLARE EDIT is on Windows',
+      pill: 'New: Dark & Light theme',
+      body:
+        p('Edit with the full FLARE EDIT studio as an app on your Windows PC — same account, same plan.') +
+        button('Download for Windows', dl) +
+        p(`<span style="display:block;margin-top:18px">If Chrome or Windows blocks the installer, follow these steps in order.</span>`) +
+        stepsPanel('A', 'Chrome Download Steps', chrome) +
+        stepsPanel('B', 'Windows Security Steps', windows) +
+        stepsPanel('C', 'Install Steps', install) +
+        `<h2 style="margin:32px 0 8px;font-family:${FONT};font-size:22px;font-weight:600;color:#d9a3ff">Edit in Dark or Light</h2>` +
+        p(`The editor now comes in two themes. Click the ${B('Dark')} / ${B('Light')} button in the top bar of the editor to switch — FLARE EDIT remembers your choice.`) +
+        themeCards() +
+        button('Open the editor', `${site}/editor.html`),
+      dashLink: false,
+      fine: `You can turn product-update emails off in ${link(`${site}/account.html?view=dashboard`, 'Account → Settings')}.`,
+    }),
+  };
+}
+
+/** Library category tiles, three across (two on phones): big number, name, one line. */
+function categoryTiles(items) {
+  const tile = ([n, label, note]) =>
+    `<td class="col" width="33%" valign="top" style="padding:5px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-radius:16px;background:#221d52;border:1px solid #332d6e"><tr><td style="padding:14px 12px;text-align:center">
+<div style="font-family:${FONT};font-size:24px;font-weight:700;color:#ffb3d1">${esc(n)}</div>
+<div style="margin-top:2px;font-family:${FONT};font-size:14px;font-weight:600;color:#ffffff">${esc(label)}</div>
+<div style="margin-top:3px;font-family:${FONT};font-size:12px;line-height:1.4;color:#a7a2c9">${esc(note)}</div>
+</td></tr></table></td>`;
+  const rowsOf = [];
+  for (let i = 0; i < items.length; i += 3) rowsOf.push(`<tr>${items.slice(i, i + 3).map(tile).join('')}</tr>`);
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:10px 0 0">${rowsOf.join('')}</table>`;
+}
+
+/** Product update: "Enjoy FLARE EDIT PLUS" — cinematic transitions and the library categories, free for a year until the offer ends. */
+export function enjoyPlus({ name, offerEnds = '2026-12-31T23:59:59+05:30' }) {
+  const site = siteUrl();
+  const dash = `${site}/account.html?view=dashboard`;
+  const open = Date.now() < Date.parse(offerEnds);
+  const ends = date(offerEnds);
+  const tiles = [
+    ['340+', 'Transitions', 'Cinematic whip pans, light leaks & glitches'],
+    ['190+', 'Animated titles', 'Titles, lower thirds & captions that move'],
+    ['180+', 'Effects', 'Glow, shake, retro, film & viral effects'],
+    ['110+', 'Filters', 'Cinematic colour looks in one click'],
+    ['50', 'Split screens', 'Two, three or four videos on one screen'],
+    ['HD', '1080p export', 'No watermark, ever'],
+  ];
+  const more = ['Keyframes, masks & colour grading', 'Speed controls & smart reframe', 'AI colour grade & background removal', '4 video + 4 audio tracks'];
+  return {
+    subject: open ? `Enjoy FLARE EDIT PLUS — cinematic transitions and more, free for 1 year` : 'Enjoy FLARE EDIT PLUS — cinematic transitions and more',
+    text: `Hi ${name || 'there'},\n\nMake every video look cinematic with FLARE EDIT PLUS.\n\n${tiles.map(([n, l, d]) => `• ${n} ${l} — ${d}`).join('\n')}\n${more.map((m) => `• ${m}`).join('\n')}\n\n${open ? `Newly launched: claim PLUS free for 1 year from your dashboard — no card, nothing is charged. Offer ends ${ends}.\nClaim it: ${dash}\n\nAlready on PLUS, PRO or ULTRA? Open the editor and start creating: ${site}/editor.html` : `Get PLUS: ${site}/#pricing\nOpen the editor: ${site}/editor.html`}\n\nYou can turn product-update emails off in Account → Settings.${TEXT_FOOT}`,
+    html: layout({
+      preheader: open ? `340+ cinematic transitions, 190+ animated titles, effects, filters and split screens — PLUS free for 1 year until ${ends}.` : '340+ cinematic transitions, 190+ animated titles, effects, filters and split screens.',
+      eyebrow: `Enjoy PLUS${hi(name)}`,
+      heading: 'Make every video look cinematic',
+      color: PLAN_TITLE_COLOR.plus,
+      pill: open ? `PLUS free for 1 year · ends ${ends}` : 'FLARE EDIT PLUS',
+      body:
+        p('FLARE EDIT PLUS opens the creative library — cinematic transitions, animated titles, effects, filters and split screens, all sorted into categories so you find the right look in seconds.') +
+        categoryTiles(tiles) +
+        `<div style="margin:18px 0 0;font-family:${FONT};font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#ffb3d1">Also in PLUS</div>` +
+        perks(more) +
+        (open
+          ? p(`<span style="display:block;margin-top:22px">Newly launched: ${b('claim PLUS free for 1 year')} — one click on your dashboard, no card, nothing is ever charged.</span>`) + button('Claim PLUS free for 1 year', dash)
+          : button('Get FLARE EDIT PLUS', `${site}/#pricing`)) +
+        `<a href="${site}/editor.html" style="display:inline-block;margin-top:14px;font-family:${FONT};font-size:14px;color:#c8c3e6;text-decoration:none">Already on PLUS, PRO or ULTRA? Open the editor &rarr;</a>`,
+      dashLink: false,
+      fine: `You can turn product-update emails off in ${link(dash, 'Account → Settings')}.`,
+    }),
+  };
+}

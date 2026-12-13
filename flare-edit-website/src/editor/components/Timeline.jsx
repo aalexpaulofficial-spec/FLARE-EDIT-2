@@ -9,7 +9,7 @@ import { engine } from '../engine/engine.js';
 import { loadImg } from './FxLibrary.jsx';
 import { renderTransition } from '../engine/fxpack.js';
 import {
-  select, addMedia, addTitle, addGenerated, applyEffect, applyFilter, addFilterLayer, applyTransition, addSplitClip, addMask, insertTrack, renameTrack, deleteTrack, splitAtPlayhead, splitAt, deleteClip, duplicateClip, detachAudio, copyClip, pasteClip, hasClipboard, deleteSelection, addTrack, setTrack, requireFeature, tier, setClip,
+  select, addMedia, addTitle, addGenerated, applyEffect, applyFilter, addFilterLayer, applyTransition, addSplitClip, addMask, insertTrack, renameTrack, deleteTrack, splitAtPlayhead, splitAt, deleteClip, duplicateClip, detachAudio, copyClip, pasteClip, hasClipboard, copyEffects, pasteEffects, hasEffectsClipboard, copySize, pasteSize, hasSizeClipboard, deleteSelection, addTrack, setTrack, requireFeature, tier, setClip,
   clampTitles, canHostTitle, videoLayerFor, addEffectLayer, seek, openTextEdit,
   keyframeTimes, keyframeCurveAt, selectAllKeyframes, deleteKeyframeAt, deleteAllKeyframes, copyKeyframeAt, pasteKeyframe, hasKeyframeClipboard, setKeyframeCurve,
 } from '../actions.js';
@@ -585,23 +585,47 @@ function ClipView({ clip, track, zoom, media, selected, joinedIn, titles, select
   /** Drag a Ctrl+A / multi selection: every selected clip (and its titles) moves by the same amount. */
   const groupDrag = (e, ids) => {
     const sx = e.clientX;
+    const sy = e.clientY;
     const p0 = getProject();
     const set = new Set(ids);
-    const origs = p0.clips.filter((c) => set.has(c.id) || set.has(c.parentId)).map((c) => ({ id: c.id, start: c.start }));
+    const origs = p0.clips.filter((c) => set.has(c.id) || set.has(c.parentId)).map((c) => ({ id: c.id, start: c.start, trackId: c.trackId, parentId: c.parentId }));
     const minStart = Math.min(...origs.map((o) => o.start));
+    // Track rows top → bottom, as drawn. Moving the pointer N rows moves every clip N rows (when that track takes it).
+    const rows = [...new Set([...document.querySelectorAll('[data-track]')].map((el) => el.dataset.track))];
+    const startRow = rows.indexOf(clip.trackId);
     let started = false;
     const onMove = (ev) => {
       if (!started) {
-        if (Math.abs(ev.clientX - sx) < 3) return;
+        if (Math.abs(ev.clientX - sx) < 3 && Math.abs(ev.clientY - sy) < 3) return;
         started = true;
         checkpoint();
         document.body.classList.add('is-dragging');
       }
       const d = Math.max(-minStart, (ev.clientX - sx) / zoom);
+      const el = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('[data-track]');
+      const hoverRow = el ? rows.indexOf(el.dataset.track) : -1;
+      const dRow = startRow >= 0 && hoverRow >= 0 ? hoverRow - startRow : null;
       update((p) => {
+        const trackFor = (o, kind) => {
+          if (dRow == null) return null; // pointer off the tracks: keep the rows they had
+          const t = p.tracks.find((x) => x.id === rows[rows.indexOf(o.trackId) + dRow]);
+          return t && !t.locked && trackAccepts(t, kind) ? t.id : o.trackId;
+        };
         for (const o of origs) {
           const c = p.clips.find((x) => x.id === o.id);
-          if (c) c.start = o.start + d;
+          if (!c) continue;
+          c.start = o.start + d;
+          if (!o.parentId) {
+            const tid = trackFor(o, c.kind);
+            if (tid) c.trackId = tid;
+          }
+        }
+        for (const o of origs) {
+          // titles ride on their clip's track
+          if (!o.parentId) continue;
+          const c = p.clips.find((x) => x.id === o.id);
+          const host = p.clips.find((x) => x.id === o.parentId);
+          if (c && host) c.trackId = host.trackId;
         }
       }, { history: false });
     };
@@ -611,15 +635,19 @@ function ClipView({ clip, track, zoom, media, selected, joinedIn, titles, select
       document.body.classList.remove('is-dragging');
       if (!started) return;
       const p = getProject();
-      const clash = p.clips.some((c) => set.has(c.id) && p.clips.some((o) => !set.has(o.id) && !o.parentId && o.trackId === c.trackId && o.start < clipEnd(c) - 1e-6 && clipEnd(o) > c.start + 1e-6));
+      // Any overlap on a track — with other clips, or between selected clips that landed on the same track.
+      const clash = p.clips.some((c) => set.has(c.id) && p.clips.some((o) => o.id !== c.id && !o.parentId && o.trackId === c.trackId && o.start < clipEnd(c) - 1e-6 && clipEnd(o) > c.start + 1e-6));
       if (clash) {
         update((q) => {
           for (const o of origs) {
             const c = q.clips.find((x) => x.id === o.id);
-            if (c) c.start = o.start;
+            if (c) {
+              c.start = o.start;
+              c.trackId = o.trackId;
+            }
           }
         }, { history: false });
-        toast('Clips can’t overlap on the same track', 'The selection went back to where it was.');
+        toast('Clips can’t overlap on the same track', 'The selection went back to where it was — drop it on an empty track or a free spot.');
       }
     };
     window.addEventListener('pointermove', onMove);
@@ -652,7 +680,8 @@ function ClipView({ clip, track, zoom, media, selected, joinedIn, titles, select
       onContextMenu={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        select(clip.id);
+        // Right-clicking a clip inside a multi-selection keeps the selection (Paste effects / size go to all of them).
+        if (!getUI().multiSel?.includes(clip.id)) select(clip.id);
         setUI({ clipMenu: { id: clip.id, x: e.clientX, y: e.clientY } });
       }}
       title={`${clip.name || clip.kind} · ${formatShort(dur)}`}
@@ -2172,6 +2201,13 @@ const MI = {
     </>
   ),
   close: <path d="M4 4l8 8M12 4l-8 8" />,
+  fx: <path d="M8 1.8l1.4 3.4 3.6.3-2.7 2.4.8 3.6L8 9.6l-3.1 1.9.8-3.6L3 5.5l3.6-.3zM12.5 11.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" />,
+  size: (
+    <>
+      <rect x="2.5" y="2.5" width="11" height="11" rx="1.5" strokeDasharray="2 1.6" />
+      <path d="M6 10l4-4M7 6h3v3" />
+    </>
+  ),
 };
 
 /** Close a floating menu on outside click / Escape and keep it inside the window. */
@@ -2216,6 +2252,8 @@ function ClipMenu({ menu, onClose }) {
   if (!clip) return null;
   // Only a video that really carries sound (and still has it attached) offers Detach Audio.
   const canDetach = clip.kind === 'video' && media?.hasAudio === true && !clip.audioDetached;
+  const canCarryLook = !clip.parentId && VISUAL_KINDS.has(clip.kind);
+  const many = (getUI().multiSel || []).length > 1 && getUI().multiSel.includes(clip.id);
   const go = (fn) => {
     fn();
     onClose();
@@ -2244,6 +2282,16 @@ function ClipMenu({ menu, onClose }) {
       )}
       <MenuItem icon={MI.copy} label="Copy" kbd="Ctrl+C" onClick={() => go(() => copyClip(clip.id))} />
       <MenuItem icon={MI.paste} label="Paste" kbd="Ctrl+V" disabled={!hasClipboard()} hint={hasClipboard() ? 'Paste at the playhead' : 'Copy a clip first'} onClick={() => go(() => pasteClip())} />
+      {canCarryLook && (
+        <>
+          <div className="tkm__sep" />
+          <MenuItem icon={MI.fx} label="Copy effects" hint="Copy this clip's effects, filter and colour" onClick={() => go(() => copyEffects(clip.id))} />
+          <MenuItem icon={MI.fx} label="Paste effects" disabled={!hasEffectsClipboard()} hint={hasEffectsClipboard() ? `Give ${many ? 'the selected clips' : 'this clip'} the copied effects` : 'Copy effects from a clip first'} onClick={() => go(() => pasteEffects(clip.id))} />
+          <MenuItem icon={MI.size} label="Copy size" hint="Copy this clip's size on screen" onClick={() => go(() => copySize(clip.id))} />
+          <MenuItem icon={MI.size} label="Paste size" disabled={!hasSizeClipboard()} hint={hasSizeClipboard() ? `Make ${many ? 'the selected clips' : 'this clip'} the same size` : 'Copy size from a clip first'} onClick={() => go(() => pasteSize(clip.id))} />
+          <div className="tkm__sep" />
+        </>
+      )}
       {canDetach && <MenuItem icon={MI.detach} label="Detach Audio" onClick={() => go(() => detachAudio(clip.id))} />}
       <div className="tkm__sep" />
       <MenuItem icon={MI.del} label="Delete Clip" kbd="Del" danger onClick={() => go(() => deleteClip(clip.id))} />
