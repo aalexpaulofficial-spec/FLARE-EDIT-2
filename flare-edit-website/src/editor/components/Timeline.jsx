@@ -129,19 +129,44 @@ function PlayheadLine({ zoom }) {
     mo.observe(canvas, { childList: true });
     return () => (ro.disconnect(), mo.disconnect());
   }, []);
+  const [splitTop, setSplitTop] = useState(54); // the Split badge's place on the line (just under the ruler)
   const hidden = t * zoom < sl - 1;
   return (
     <div ref={ref} className="tl-ph-line" style={{ transform: `translateX(${HEAD_W + t * zoom}px)`, visibility: hidden ? 'hidden' : undefined, ...(h ? { bottom: 'auto', height: h } : null) }}>
-      {/* Split, on the playhead line: cuts the clip under it (same as Ctrl+B). */}
+      {/* Split badge on the playhead line: tap = split the clip under it (Ctrl+B);
+          drag up / down = move the badge along the line; drag left / right = move the playhead. */}
       <button
         type="button"
-        className="tl-ph-split"
-        title="Split the clip at the playhead (Ctrl+B)"
+        className={`tl-ph-split${t * zoom - sl < 16 ? " tl-ph-split--edge" : ""}`}
+        style={{ top: splitTop }}
+        title="Split the clip at the playhead (Ctrl+B) — drag up or down to move this button"
         aria-label="Split"
-        onPointerDown={(e) => e.stopPropagation()}
-        onClick={(e) => {
+        onPointerDown={(e) => {
           e.stopPropagation();
-          splitAtPlayhead();
+          e.preventDefault();
+          const sx = e.clientX;
+          const sy = e.clientY;
+          const top0 = splitTop;
+          const t0 = timeStore.get().t;
+          const maxTop = Math.max(54, (h || ref.current?.offsetHeight || 200) - 40);
+          let moved = false;
+          const move = (ev) => {
+            const dx = ev.clientX - sx;
+            const dy = ev.clientY - sy;
+            if (!moved && Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
+            moved = true;
+            document.body.classList.add('is-dragging');
+            if (Math.abs(dy) >= Math.abs(dx) * 0.6) setSplitTop(Math.max(54, Math.min(maxTop, top0 + dy)));
+            if (Math.abs(dx) > 4) engine.seek(Math.max(0, t0 + dx / zoom));
+          };
+          const up = () => {
+            window.removeEventListener('pointermove', move);
+            window.removeEventListener('pointerup', up);
+            document.body.classList.remove('is-dragging');
+            if (!moved) splitAtPlayhead();
+          };
+          window.addEventListener('pointermove', move);
+          window.addEventListener('pointerup', up);
         }}
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

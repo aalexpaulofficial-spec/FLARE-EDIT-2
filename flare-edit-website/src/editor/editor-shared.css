@@ -114,13 +114,13 @@ html[data-ed-theme='dark'] .ed-app .tl-peek__del:hover { background: #ff3d5a; co
 .ed-app .tl-head,
 .ed-app .tl-corner { width: var(--tl-head-w, 140px); min-width: var(--tl-head-w, 140px); }
 
-/* Playhead: one coral line with a Split (scissors) badge on it, in both themes */
+/* Playhead: one brand-purple line with a draggable Split (scissors) badge on it — same in Light and Dark */
 .ed-app .tl-ph-line,
-html[data-ed-theme] .ed-app .tl-ph-line { background: #ff5b5b !important; box-shadow: none !important; }
-.ed-app .tl-ph-handle::before { background: #ff5b5b !important; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 2px 6px rgba(0, 0, 0, 0.4) !important; }
+html[data-ed-theme] .ed-app .tl-ph-line { background: #c054ff !important; box-shadow: 0 0 0 0.5px rgba(192, 84, 255, 0.35) !important; }
+.ed-app .tl-ph-handle::before { background: #c054ff !important; box-shadow: 0 0 0 2px #ffffff, 0 2px 6px rgba(0, 0, 0, 0.35) !important; }
 .ed-app .tl-ph-split {
   position: absolute;
-  top: 54px; /* just under the 46 px ruler */
+  top: 54px; /* just under the 46 px ruler; the badge can be dragged up and down */
   left: 50%;
   z-index: 9;
   display: grid;
@@ -128,18 +128,23 @@ html[data-ed-theme] .ed-app .tl-ph-line { background: #ff5b5b !important; box-sh
   width: 26px;
   height: 34px;
   padding: 0;
-  border: 0;
+  border: 2px solid #ffffff;
   border-radius: 13px;
-  background: #ff5b5b;
+  background: linear-gradient(180deg, #c054ff 0%, #8b4dff 100%);
   color: #ffffff;
   transform: translateX(-50%);
-  cursor: pointer;
+  cursor: grab;
   pointer-events: auto;
-  box-shadow: 0 4px 12px -3px rgba(255, 91, 91, 0.65);
+  touch-action: none;
+  box-shadow: 0 4px 12px -3px rgba(139, 77, 255, 0.7);
 }
-.ed-app .tl-ph-split svg { width: 16px; height: 16px; }
-.ed-app .tl-ph-split:hover { background: #ff4040; transform: translateX(-50%) scale(1.06); }
-body.is-dragging .ed-app .tl-ph-split { pointer-events: none; }
+html[data-ed-theme='dark'] .ed-app .tl-ph-split { border-color: #1b1726; }
+.ed-app .tl-ph-split svg { width: 15px; height: 15px; }
+.ed-app .tl-ph-split:hover { filter: brightness(1.08); }
+.ed-app .tl-ph-split:active { cursor: grabbing; }
+body.is-dragging .ed-app .tl-ph-split { transition: none; }
+/* At the very start of the timeline the badge sits to the right of the line so the track headers never cover it */
+.ed-app .tl-ph-split.tl-ph-split--edge { transform: translateX(-2px); }
 
 /* Remove-transition ×: inside the corner (it was half outside and got cut off), bigger, always findable */
 .ed-app .tl-junction__x {
