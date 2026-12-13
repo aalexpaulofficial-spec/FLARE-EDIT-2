@@ -8,7 +8,7 @@ import { Modals, Toasts } from './components/Modals.jsx';
 import { PlanGate } from './components/Pricing.jsx';
 import AIEditor from './components/AIEditor.jsx';
 import { restorePanelWidths } from './components/ui.jsx';
-import { getProject, getUI, setUI, undo, redo, toast, useProject } from './store.js';
+import { getProject, getUI, setUI, undo, redo, toast, useProject, useUI } from './store.js';
 import { engine } from './engine/engine.js';
 import { splitAtPlayhead, deleteClip, duplicateClip, copyClip, pasteClip, selectAll, deleteSelection, copySelection, tier, requireFeature, nudgeSelection, nudgeCanvas, jumpToEdit } from './actions.js';
 import { timeStore, FPS, setFPS } from './timeStore.js';
@@ -242,8 +242,9 @@ export default function EditorApp() {
     };
   }, []);
 
+  const mPane = useUI((u) => u.mPane);
   return (
-    <div className="ed-app">
+    <div className="ed-app" data-mpane={mPane || 'none'}>
       <TopBar />
       <div className="ed-main">
         <ToolPanel />
@@ -251,11 +252,40 @@ export default function EditorApp() {
         <SidePanel />
       </div>
       <Timeline />
+      <MobileNav />
       <AIEditor />
       <Modals />
       <PlanGate />
       <Toasts />
     </div>
+  );
+}
+
+/**
+ * Phones (≤ 760 px wide): the library and the properties panel open as sheets from the bottom
+ * (CSS: editor-mobile.css); this bar switches between them. Hidden on wider screens.
+ */
+function MobileNav() {
+  const pane = useUI((u) => u.mPane);
+  const btn = (id, label, icon) => (
+    <button type="button" className={`ed-mnav__btn ${pane === id ? 'is-on' : ''}`} onClick={() => setUI({ mPane: pane === id ? null : id })} aria-pressed={pane === id}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        {icon}
+      </svg>
+      {label}
+    </button>
+  );
+  return (
+    <nav className="ed-mnav" aria-label="Panels">
+      {btn('lib', 'Library', <path d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v4H4zM14 15h6v4h-6z" />)}
+      {btn('insp', 'Properties', <path d="M4 7h10M18 7h2M4 17h4M12 17h8M14 5v4M8 15v4" />)}
+      <button type="button" className={`ed-mnav__btn ${!pane ? 'is-on' : ''}`} onClick={() => setUI({ mPane: null })} aria-pressed={!pane}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M3 8h18M3 16h18M8 5v6M15 13v6" />
+        </svg>
+        Timeline
+      </button>
+    </nav>
   );
 }
 

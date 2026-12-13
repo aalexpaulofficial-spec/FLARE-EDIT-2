@@ -1,0 +1,172 @@
+/*
+ * FLARE EDIT on phones (≤ 760 px wide). Layout, top to bottom:
+ *   top bar (logo · Dark/Light · Export · account) + a sideways-scrolling tool strip
+ *   preview · timeline toolbar (scrolls sideways) · tracks · bottom bar (Library · Properties · Timeline)
+ * The library (.toolpanel) and properties (.side) open as sheets from the bottom, one at a time
+ * (.ed-app[data-mpane] — set by the bottom bar and by the tool strip). Wider screens are unchanged.
+ */
+.ed-mnav { display: none; }
+
+@media (max-width: 760px) {
+  .ed-app {
+    --mnav-h: 58px;
+    height: 100vh;
+    height: 100dvh;
+    width: 100vw;
+    padding: 0 6px;
+    column-gap: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(190px, 36dvh) auto minmax(0, 1fr) var(--mnav-h);
+    grid-template-areas:
+      'top'
+      'view'
+      'tlbar'
+      'tracks'
+      'mnav';
+  }
+
+  /* ---------- top bar: row 1 logo + actions, row 2 tool strip ---------- */
+  .ed-app .topbar.rb-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    height: auto;
+    padding: 6px 0 4px;
+  }
+  .ed-app .rb-left { display: contents; }
+  .ed-app .rb-center { display: none; }
+  .ed-app .rb-wordmark { order: 0; }
+  .ed-app .rb-wordmark span { display: none; }
+  .ed-app .rb-right { order: 1; margin-left: auto; gap: 4px; flex-wrap: nowrap; }
+  .ed-app .rb-right .rb-btn { height: 34px; min-width: 34px; }
+  .ed-app .rb-right .rb-btn--text { font-size: 0; gap: 0; padding: 0 9px; }
+  .ed-app .rb-right .rb-btn--text svg { width: 16px; height: 16px; }
+  .ed-app .rb-right .rb-btn--render { padding: 0 12px; font-size: 12px; }
+  .ed-app .rb-right .rb-btn--save { display: none; } /* projects save automatically */
+  .ed-app .rb-avatar { width: 34px; height: 34px; }
+
+  .ed-app .rail.rb-rail {
+    order: 2;
+    flex: 1 0 100%;
+    display: flex;
+    flex-direction: row;
+    gap: 2px;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    padding: 2px 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .ed-app .rail.rb-rail::-webkit-scrollbar { display: none; }
+  .ed-app .rail.rb-rail .rb-item {
+    flex: none;
+    width: auto;
+    min-width: 54px;
+    height: auto;
+    padding: 6px 6px 4px;
+    gap: 3px;
+  }
+  .ed-app .rail.rb-rail .rb-item__label { position: static; width: auto; height: auto; overflow: visible; clip: auto; font-size: 10px; white-space: nowrap; }
+  .ed-app .rail.rb-rail .rb-spacer { display: none; }
+  .ed-app .rail-pop { position: fixed; left: 8px; right: 8px; top: 110px; bottom: auto; width: auto; }
+
+  /* ---------- preview ---------- */
+  .ed-app .viewer { grid-area: view; margin: 0 0 6px; min-height: 0; }
+  .ed-app .vr-transport button.vr-render,
+  .ed-app .vr-transport button.vr-quality { font-size: 0; gap: 2px; padding: 0 8px; }
+  .ed-app .vr-pill__txt { display: none; }
+
+  /* ---------- timeline ---------- */
+  .ed-app .tl-bar.tlr-bar {
+    grid-area: tlbar;
+    margin: 0 0 4px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+  .ed-app .tl-bar.tlr-bar::-webkit-scrollbar { display: none; }
+  .ed-app .tl-bar.tlr-bar > * { flex-shrink: 0; }
+  .ed-app .tl-scroll { grid-area: tracks; margin: 0; border-radius: 10px; min-height: 0; }
+  .ed-app .tl-resizer { display: none; }
+  /* narrow track headers (84 px — Timeline.jsx HEAD_W) so clips get the room */
+  .ed-app .tl-head,
+  .ed-app .tl-corner { width: 84px; min-width: 84px; }
+  .ed-app .tl-head.tlr-head {
+    grid-template-columns: repeat(3, 22px);
+    column-gap: 2px;
+    row-gap: 3px;
+    padding: 0 4px 0 8px;
+  }
+  .ed-app .tl-head.tlr-head .tlr-name,
+  .ed-app .tl-head.tlr-head .tl-head__name { font-size: 11px; max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ed-app .tl-corner__tc { font-size: 12px !important; letter-spacing: 0; }
+  .ed-app .tl-head.tlr-head .tlr-hbtn { width: 20px; height: 20px; }
+
+  /* ---------- library & properties: bottom sheets ---------- */
+  .ed-app .toolpanel,
+  .ed-app .side {
+    grid-area: auto;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: var(--mnav-h);
+    z-index: 70;
+    width: auto;
+    height: 62dvh;
+    max-height: calc(100dvh - var(--mnav-h) - 40px);
+    margin: 0;
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -18px 40px -12px rgba(0, 0, 0, 0.45);
+    transform: translateY(110%);
+    visibility: hidden;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.28s;
+  }
+  .ed-app .inspector { display: block; }
+  .ed-app[data-mpane='lib'] .toolpanel,
+  .ed-app[data-mpane='insp'] .side {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* ---------- bottom bar ---------- */
+  .ed-mnav {
+    grid-area: mnav;
+    position: relative;
+    z-index: 80;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: center;
+    margin: 0 -6px;
+    padding: 0 6px env(safe-area-inset-bottom);
+    background: var(--rf-bg, #0e0e0e);
+    border-top: 1px solid rgba(127, 127, 127, 0.18);
+  }
+  .ed-mnav__btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 6px 0;
+    border: 0;
+    background: none;
+    font: 600 11px/1 var(--font-sans, inherit);
+    color: inherit;
+    opacity: 0.6;
+    cursor: pointer;
+  }
+  .ed-mnav__btn svg { width: 22px; height: 22px; }
+  .ed-mnav__btn.is-on { opacity: 1; color: #c054ff; }
+
+  /* notifications sit above the bottom bar */
+  .ed-app .lzt { left: 8px !important; right: 8px !important; bottom: calc(var(--mnav-h) + 8px) !important; width: auto !important; max-width: none !important; transform: none !important; }
+
+  /* dialogs fit the phone */
+  .ed-app .modal,
+  .ed-app [role='dialog'] > div:first-child { max-width: calc(100vw - 16px); }
+  .ed-app .tkm { max-width: calc(100vw - 16px); }
+}

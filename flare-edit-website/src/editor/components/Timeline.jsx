@@ -33,7 +33,8 @@ function CornerTime() {
   return <span className="tl-corner__tc">{formatTC(t)}</span>;
 }
 
-export const HEAD_W = 140;
+/** Track header column width (px) — narrower on phones (≤ 760 px), see editor-mobile.css. */
+export const HEAD_W = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 760px)').matches ? 84 : 140;
 const RULER_H = 26;
 const ROW_GAP = 4;
 // Video rows are taller: clip name + a lane for its titles + its effect chips.

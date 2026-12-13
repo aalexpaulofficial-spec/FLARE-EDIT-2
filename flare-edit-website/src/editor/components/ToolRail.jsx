@@ -318,7 +318,7 @@ export default function ToolRail() {
         // Every tool opens in the left panel; Project Folder is the default on entry.
         const on = t.match ? t.match.includes(panel) : panel === t.id;
         return (
-          <button key={t.id} className={`rb-item ${on ? 'is-active' : ''} ${t.small ? 'rb-item--small' : ''} ${t.ai ? 'rb-item--ai' : ''}`} onClick={() => setUI({ panel: t.id })} aria-pressed={on} title={t.title || t.label}>
+          <button key={t.id} className={`rb-item ${on ? 'is-active' : ''} ${t.small ? 'rb-item--small' : ''} ${t.ai ? 'rb-item--ai' : ''}`} onClick={() => setUI({ panel: t.id, mPane: 'lib' })} aria-pressed={on} title={t.title || t.label}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               {I[t.icon || t.id](on)}
             </svg>
