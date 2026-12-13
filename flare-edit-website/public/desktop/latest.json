@@ -1,11 +1,11 @@
 {
-  "version": "1.0.29",
-  "notes": "Video Watermark Remover is now for PRO (10 videos a month) and ULTRA (unlimited).",
-  "pub_date": "2026-12-12T16:22:24.584Z",
+  "version": "1.0.30",
+  "notes": "Editor Dark / Light theme, copy & paste effects and size, Ctrl+A drag across tracks, colour sliders fixed in the light theme.",
+  "pub_date": "2026-12-13T16:48:43.993Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MVAyY3djZU5JNkovKzF0RlZOQ29VVUdTTTF2Qk1aT21kay9sa01UWmZ3U1FQbjlGNkpGeW1ZL2hKSktWWStoeE5yWUR5ZVZqNXF6NEtubm82c2cyMkFZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDkyNTI0CWZpbGU6RkxBUkUgRURJVF8xLjAuMjlfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4yOQpwSzRlcFNEWVBEWUlnNHlVL2xUMTNhcmVEUktiVjh4WDRkaWdLNno4cTJ2VjNSNFZETFJSSlRtK0tvc0FVL24xS0p1VnYzb0djaXNhL29sek1ZdGNBdz09Cg==",
-      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.29_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUpQcGdOL2ZGcDZuWnpud3pLZG9sVzl4REZiV216aytFczZaaExLKzJ0cDE4Zm9xd1M4Q0xJQk5vSzV6UXJHMUJRWG0zNk1SZGlFZVA2T2R3WGtXYmc4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MTgwNDk2CWZpbGU6RkxBUkUgRURJVF8xLjAuMzBfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4zMApyaDRZN1ZORzREOGlZazJseHlCOHJlZEV6OWpoUVA4TzZYUnM3WmI2NmgrQUYvaDJaTzZLU3p6YStBZDErYU5jU3Zab1NaL01ZYXpHZWtrc0FGU0RDZz09Cg==",
+      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.30_x64-setup.exe"
     }
   }
 }
