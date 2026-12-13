@@ -481,6 +481,7 @@ function ClipView({ clip, track, zoom, media, selected, joinedIn, titles, select
   const kfTimes = keyframeTimes(clip);
   const kfOpen = useUI((u) => u.kfPanel === clip.id);
   const kfSel = useUI((u) => u.kfSel);
+  const solo = useUI((u) => u.selectedId === clip.id); // the small name card shows for the one selected clip, not a whole multi-selection
 
   // Filmora: a video clip carries its own sound as a waveform band under the filmstrip until it's detached.
   const videoWave = clip.kind === 'video' && !!media?.waveform && media.hasAudio !== false && !clip.audioDetached;
@@ -494,6 +495,19 @@ function ClipView({ clip, track, zoom, media, selected, joinedIn, titles, select
   const onPointerDown = (e, mode) => {
     if (e.button !== 0) return;
     e.stopPropagation();
+    // Ctrl / ⌘ / Shift + click: add this clip to the selection (or take it out). Keep holding and drag
+    // to move the whole selection left / right and up / down together.
+    if (mode === 'move' && (e.ctrlKey || e.metaKey || e.shiftKey)) {
+      const ui = getUI();
+      const cur = ui.multiSel?.length ? [...ui.multiSel] : ui.selectedId ? [ui.selectedId] : [];
+      const had = cur.includes(clip.id);
+      const next = had ? cur.filter((id) => id !== clip.id) : [...cur, clip.id];
+      if (next.length > 1) setUI({ multiSel: next, selectedId: null, maskEdit: false });
+      else if (next.length === 1) select(next[0]);
+      else select(null);
+      if (had) return; // taking a clip out of the selection never starts a drag
+      if (next.length > 1) return groupDrag(e, next);
+    }
     const group = getUI().multiSel || [];
     if (mode === 'move' && group.length > 1 && group.includes(clip.id)) return groupDrag(e, group);
     select(clip.id);
@@ -898,7 +912,7 @@ function ClipView({ clip, track, zoom, media, selected, joinedIn, titles, select
     </div>
     {narrow && (
       <span
-        className={`tl-peek tl-peek--${clip.kind} ${selected ? 'is-on' : ''}`}
+        className={`tl-peek tl-peek--${clip.kind} ${solo ? 'is-on' : ''}`}
         style={{ left: clip.start * zoom }}
         onPointerDown={(e) => e.stopPropagation()}
       >

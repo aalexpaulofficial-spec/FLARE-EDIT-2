@@ -55,7 +55,6 @@
 .ed-app .tl-clip.is-narrow .tlr-tile { display: none; }
 .ed-app .tl-clip.is-tiny .tl-clip__label { display: none; }
 /* Their name · length · × live in the floating card instead, so the in-clip × can't cover them. */
-.ed-app .tl-clip.is-narrow .tl-clip__tr .tl-clip__del { display: none !important; }
 
 /* Floating card above a narrow clip (hover or selected): name · exact length · × */
 .ed-app .tl-peek {
@@ -145,8 +144,8 @@ html[data-ed-theme='dark'] .ed-app .tl-ph-split { border-color: #1b1726; }
 .ed-app .tl-ph-split:hover { filter: brightness(1.08); }
 .ed-app .tl-ph-split:active { cursor: grabbing; }
 body.is-dragging .ed-app .tl-ph-split { transition: none; }
-/* At the very start of the timeline the badge sits to the right of the line so the track headers never cover it */
-.ed-app .tl-ph-split.tl-ph-split--edge { transform: translateX(-2px); }
+/* At the very start of the timeline (time 0) there is nothing to split, so the badge is hidden */
+.ed-app .tl-ph-split.tl-ph-split--edge { display: none; }
 
 /* Remove-transition ×: inside the corner (it was half outside and got cut off), bigger, always findable */
 .ed-app .tl-junction__x {
@@ -170,3 +169,68 @@ body.is-dragging .ed-app .tl-ph-split { transition: none; }
   .ed-app .tl-junction .tl-junction__x,
   .ed-app .tl-tr--live .tl-junction__x { display: grid; place-items: center; }
 }
+
+/* ==== Clip names, durations and × — same structure in Light, Dark and on phones ==== */
+/* Audio / title clips: the length sits bottom-right and the × top-right, so the length never has to move
+   (it used to slide left on hover / select and run into the name). */
+.ed-app .tl-clip > .tl-clip__dur { right: 8px; }
+.ed-app .tl-clip:is(:hover, .is-selected) > .tl-clip__dur { right: 14px !important; left: auto !important; }
+/* …and the name stays clear of the trim handle on the left when the clip is selected. */
+.ed-app .tl-clip--audio:is(:hover, .is-selected) > .tl-clip__label { padding-left: 14px !important; }
+html[data-ed-theme='dark'] .ed-app .tl-clip--text:is(:hover, .is-selected) .tlr-tile { left: 14px; }
+html[data-ed-theme='dark'] .ed-app .tl-clip--text:is(:hover, .is-selected) > .tl-clip__label { padding-left: 30px !important; }
+
+/* The top-right corner of every clip (length pill, keyframe button, ×) sits clear of the right trim
+   handle in both themes — in Dark the × used to hide under the handle. */
+.ed-app .tl-clip .tl-clip__tr {
+  position: absolute; top: 4px; right: 14px; z-index: 6;
+  display: flex; align-items: center; gap: 4px; max-width: calc(100% - 28px);
+  pointer-events: none;
+}
+.ed-app .tl-clip .tl-clip__tr > * { flex: none; }
+.ed-app .tl-clip .tl-clip__tr .tl-clip__badge,
+.ed-app .tl-clip .tl-clip__tr .tl-clip__dur {
+  position: static; display: inline-flex; align-items: center; height: 18px; margin: 0; padding: 0 6px;
+  border-radius: 999px; font: 600 10px/1 Inter, sans-serif; font-style: normal; font-variant-numeric: tabular-nums;
+  color: #fff; text-shadow: none; background: rgba(20, 16, 38, 0.72); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+.ed-app .tl-clip .tl-clip__tr .tl-clip__del {
+  position: static; display: grid; place-items: center; width: 18px; height: 18px; margin: 0; padding: 0;
+  border: 0; border-radius: 50%; font-size: 13px; font-weight: 600; line-height: 1; opacity: 1; pointer-events: auto; cursor: pointer;
+  color: #212529; background: #ffffff; box-shadow: 0 0 0 1px rgba(33, 37, 41, 0.18), 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.ed-app .tl-clip .tl-clip__tr .tl-clip__del:hover {
+  color: #fff; background: linear-gradient(90deg, #006adc 0%, #c054ff 61.5385%, #ff387b 100%);
+}
+.ed-app .tl-clip:not(:hover):not(.is-selected) .tl-clip__tr .tl-clip__del { display: none; }
+
+/* Remove-transition ×: a small badge centred just above the transition chip — it never covers the
+   preview, and it sits in the same place on every chip, wide or narrow. */
+.ed-app .tl-junction .tl-junction__x {
+  top: -10px;
+  right: auto;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  font-size: 13px;
+  line-height: 1;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+}
+.ed-app .tl-junction .tl-junction__x:hover,
+.ed-app .tl-tr--live .tl-junction__x:hover { background: #e0213f; }
+html[data-ed-theme='dark'] .ed-app .tl-junction__x { border-color: #1b1726; }
+
+/* Projects screen: Continue / Open / Rename / Delete — the headline font sits low in its line box,
+   so centre the letters optically (same in Light and Dark). */
+.pjh-card__acts button { display: inline-flex; align-items: center; justify-content: center; height: 28px; padding: 0 12px 2px; line-height: 1; }
+
+/* Every clip gets the same × — short ones too (it used to live only on the floating name card).
+   Short clips: top-right, clear of the trim handle. Very short clips: centred at the top. */
+.ed-app .tl-clip.is-narrow:is(:hover, .is-selected) .tl-clip__tr .tl-clip__del { display: grid !important; }
+.ed-app .tl-clip.is-narrow:not(:hover):not(.is-selected) .tl-clip__tr .tl-clip__del { display: none !important; }
+.ed-app .tl-clip.is-narrow .tl-clip__tr { right: 12px; max-width: none; z-index: 7; }
+.ed-app .tl-clip.is-narrow .tl-clip__tr > :not(.tl-clip__del) { display: none !important; }
+.ed-app .tl-clip.is-tiny .tl-clip__tr { right: auto; left: 50%; transform: translateX(-50%); }
+.ed-app .tl-clip.is-tiny .tl-clip__tr .tl-clip__del { width: 16px; height: 16px; font-size: 12px; }

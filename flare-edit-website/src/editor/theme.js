@@ -25,7 +25,9 @@ let observer = null;
 
 function keepLast() {
   const head = document.head;
-  if (!tags.length || head.lastElementChild === tags[tags.length - 1]) return;
+  // Already last (or another copy of the light sheets is last, e.g. after a hot reload) — nothing to do,
+  // so two copies can never keep moving each other forever.
+  if (!tags.length || head.lastElementChild?.dataset?.edLight != null) return;
   observer?.disconnect();
   for (const t of tags) head.appendChild(t);
   observer?.observe(head, { childList: true });
