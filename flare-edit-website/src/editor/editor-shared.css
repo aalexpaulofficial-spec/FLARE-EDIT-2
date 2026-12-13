@@ -117,6 +117,8 @@ html[data-ed-theme='dark'] .ed-app .tl-peek__del:hover { background: #ff3d5a; co
 /* Playhead: one brand-purple line with a draggable Split (scissors) badge on it — same in Light and Dark */
 .ed-app .tl-ph-line,
 html[data-ed-theme] .ed-app .tl-ph-line { background: #c054ff !important; box-shadow: 0 0 0 0.5px rgba(192, 84, 255, 0.35) !important; }
+.ed-app .tl-ruler .tl-ph-handle::after,
+html[data-ed-theme] .ed-app .tl-ruler .tl-ph-handle::after { background: #c054ff !important; box-shadow: none !important; }
 .ed-app .tl-ph-handle::before { background: #c054ff !important; box-shadow: 0 0 0 2px #ffffff, 0 2px 6px rgba(0, 0, 0, 0.35) !important; }
 .ed-app .tl-ph-split {
   position: absolute;
