@@ -1,11 +1,11 @@
 {
-  "version": "1.0.31",
-  "notes": "Purple playhead with a draggable Split badge, Ctrl+click to select and move several clips, a tidy × on every clip and transition in Light and Dark, and cleaner clip names.",
-  "pub_date": "2026-12-13T17:55:06.716Z",
+  "version": "1.0.32",
+  "notes": "Clearer timeline scrollbars in Light and Dark, a scrollable toolbar, and the timeline now scrolls while you drag a clip to either edge.",
+  "pub_date": "2026-12-13T19:09:49.116Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUtDWll4UW1lRFVydUZheFdpNEVZeHNCbkpUL2JJRjFBNGVuUS9TNkVDSnIyL2dOSi9tMlhCcHIvQ3F4ZXc4STQ0WmlERUEvbThNY0tLRi9tMHpPU3dNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MTg0NDY4CWZpbGU6RkxBUkUgRURJVF8xLjAuMzFfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4zMQo2ZDlRb0tPa1BkU3ZQLzdyNmxBVDB4OG42akRhRjFEV3Z4QkUvQW03RWlUSDJ5MXV5a01tNUgxWmFFb3hUd2xkYXh0WDlwRjU1VlJLYWd1UTZpcnpEZz09Cg==",
-      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.31_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUdwVlkyWU0zNkJLWFMxQS9oRDc0QVV0SGExdmxTMmV2Z0o0dkZ1M1VheVdVRkoySkkzKzE2TTBHdkRYalpCVlNmMitCNER4QUNKQkx0ckJESkV6OEFNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MTg4OTY3CWZpbGU6RkxBUkUgRURJVF8xLjAuMzJfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4zMgpFVHlJeWtwdlNINFBXRldIYm1qL1JOQWIrbDZ6dWRNNzB4Z0xDZHF4QjAzODlyRTRoc1ZrZ1VMNEhONU5jS1VBSlVUZHlWaG1RYTI5alltVFlYZGFEUT09Cg==",
+      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.32_x64-setup.exe"
     }
   }
 }
