@@ -1,11 +1,11 @@
 {
-  "version": "1.0.32",
-  "notes": "Clearer timeline scrollbars in Light and Dark, a scrollable toolbar, and the timeline now scrolls while you drag a clip to either edge.",
-  "pub_date": "2026-12-13T19:09:49.116Z",
+  "version": "1.0.33",
+  "notes": "Audio meter (L/R, 0 to -54 dB) at the right end of the timeline, with a minimise button",
+  "pub_date": "2026-12-13T19:40:29.621Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUdwVlkyWU0zNkJLWFMxQS9oRDc0QVV0SGExdmxTMmV2Z0o0dkZ1M1VheVdVRkoySkkzKzE2TTBHdkRYalpCVlNmMitCNER4QUNKQkx0ckJESkV6OEFNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MTg4OTY3CWZpbGU6RkxBUkUgRURJVF8xLjAuMzJfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4zMgpFVHlJeWtwdlNINFBXRldIYm1qL1JOQWIrbDZ6dWRNNzB4Z0xDZHF4QjAzODlyRTRoc1ZrZ1VMNEhONU5jS1VBSlVUZHlWaG1RYTI5alltVFlYZGFEUT09Cg==",
-      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.32_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUMrdFR1MkxtbmZxcURITzhyN1dIdjk4YUswQUc5aWUrSlRod252ZFlSa202dFFvZjZuN3dVVitaYkdnQVhBMThnUG1Sb2libFZiK3QzT0tjek0vN3c4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MTkwODAwCWZpbGU6RkxBUkUgRURJVF8xLjAuMzNfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4zMwpoV3hpL1FacGlGdTV4cU41ZzJkbnljTlUxaHB0S1o0Wkw1aGFxWEQ5RER0L09uekNRTzZZV2QzS0xNQVFLR2llV0NWODQ3b3E4UFpUazB3V2RXSW9EUT09Cg==",
+      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.33_x64-setup.exe"
     }
   }
 }
