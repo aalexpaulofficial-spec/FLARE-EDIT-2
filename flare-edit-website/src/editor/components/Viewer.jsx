@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import AiToolOverlay from './AiToolOverlay.jsx';
 import Icon from '../../components/Icon.jsx';
 import { useProject, useUI, update, setUI, getProject, getUI, checkpoint, clipEnd, toast } from '../store.js';
@@ -635,6 +635,17 @@ export default function Viewer() {
   const [vol, setVol] = useState(1);
   const [dropFx, setDropFx] = useState(false);
   const [menu, setMenu] = useState(null);
+  // Keep an open transport menu inside the screen (phones: the HD menu is wider than the space left of its button).
+  useLayoutEffect(() => {
+    if (!menu) return;
+    const m = document.querySelector('.vr-transport .vr-menu');
+    if (!m) return;
+    m.style.transform = '';
+    const r = m.getBoundingClientRect();
+    const pad = 8;
+    const dx = r.left < pad ? pad - r.left : r.right > innerWidth - pad ? innerWidth - pad - r.right : 0;
+    if (dx) m.style.transform = `translateX(${Math.round(dx)}px)`;
+  }, [menu]);
   const guides = useUI((u) => !!u.safeArea);
   const grid = useUI((u) => !!u.gridGuides);
   const setGuides = (v) => setUI({ safeArea: v });

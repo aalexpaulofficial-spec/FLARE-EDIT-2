@@ -387,3 +387,9 @@ html[data-ed-theme='light'] .ed-app .tl-meter__scale span::before { background: 
   .ed-app .tl-meter { border-radius: 10px; }
   .ed-app .tl-meter__scale span { font-size: 9px; padding-left: 5px; }
 }
+
+/* Phones: the preview quality (HD) menu fits the screen width; Viewer.jsx nudges it inside the edges. */
+@media (max-width: 760px) {
+  .ed-app .vr-transport .vr-menu--q { width: min(440px, calc(100vw - 16px)); max-width: calc(100vw - 16px); }
+  .ed-app .vr-transport .vr-menu--q .vr-opt__text small { white-space: normal; }
+}
