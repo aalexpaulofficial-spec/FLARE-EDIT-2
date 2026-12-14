@@ -516,7 +516,7 @@ const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigat
 const MOD = isMac ? '⌘' : 'Ctrl';
 
 /** Every shortcut the editor actually handles (see useShortcuts in EditorApp.jsx), grouped Filmora-style. */
-const SHORTCUT_GROUPS = [
+export const SHORTCUT_GROUPS = [
   {
     id: 'play',
     title: 'Playback',

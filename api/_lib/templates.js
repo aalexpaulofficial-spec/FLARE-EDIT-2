@@ -189,7 +189,7 @@ export function paymentReceipt({ name, planName, amountPaise, currency = 'INR', 
 /** What each plan unlocks — the same list as the congratulations screen on the website. */
 export const PLAN_PERKS = {
   plus: ['Cinematic transitions', 'Premium animated titles & lower thirds', 'Advanced effects & filters', 'Keyframes, masks & colour grading', 'Speed controls & smart reframe', '4 video + 4 audio tracks'],
-  pro: ['Everything in PLUS', 'Multi-layer compositing & blend modes', 'Cinematic filters & colour tools', 'Professional audio tools', '2K (1440p) export', '8 video + 8 audio tracks'],
+  pro: ['Everything in PLUS', 'Multi-layer compositing & advanced blend modes', 'Cinematic filters & colour tools', 'Professional audio tools', '2K (1440p) export', '8 video + 8 audio tracks'],
   ultra: ['The complete creative library', 'Every AI tool unlocked', 'AI Object Remover', 'Intelligent captions & smart reframing', '4K, 8K & 10K export', 'Unlimited video & audio tracks'],
 };
 const PLAN_TITLE_COLOR = { plus: '#2563ff', pro: '#6d4bff', ultra: '#e5246f' };

@@ -35,7 +35,7 @@ export const FEATURE_TIER = {
   titleAnimations: 2,
   // V3 — FLARE EDIT PRO
   multiLayer: 3,
-  blendModes: 3,
+  blendModes: 3, // advanced blend modes only — the basic set (Normal…Color Burn) is free
   cinematicColor: 3,
   precision: 3,
   proAudio: 3,
@@ -55,7 +55,7 @@ export const FEATURE_LABEL = {
   enhancedTimeline: 'Enhanced timeline',
   titleAnimations: 'Animated titles',
   multiLayer: 'Multi-layer compositing',
-  blendModes: 'Blend modes',
+  blendModes: 'Advanced blend modes',
   cinematicColor: 'Cinematic color tools',
   precision: 'Precision controls',
   proAudio: 'Professional audio tools',

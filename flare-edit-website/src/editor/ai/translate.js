@@ -43,7 +43,7 @@ const busy = (label, progress = null) => setUI({ busy: label ? { label, progress
 
 const device = () => ('gpu' in navigator ? 'webgpu' : 'wasm');
 let whisper;
-async function loadWhisper(onProgress) {
+export async function loadWhisper(onProgress) {
   if (whisper) return whisper;
   whisper = await loadPipeline({ local: false }, async ({ pipeline }) => {
     const dev = device();

@@ -311,7 +311,9 @@ export default function ToolRail() {
   const side = useUI((u) => u.side);
   const version = useUI((u) => u.version);
   const ed = EDITIONS.find((e) => e.id === version) || EDITIONS[EDITIONS.length - 1];
-  const [settings, setSettings] = useState(false);
+  // In UI state so Universal Search (Ctrl/Cmd+K) can open Settings too.
+  const settings = useUI((u) => !!u.settingsOpen);
+  const setSettings = (v) => setUI((u) => ({ settingsOpen: typeof v === 'function' ? v(!!u.settingsOpen) : v }));
   return (
     <nav className="rail rb-rail" aria-label="Tools">
       {RAIL.map((t) => {

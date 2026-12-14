@@ -4,7 +4,7 @@ import { setClip, setAudioValue, toggleKeyframe, requireFeature } from '../actio
 import { Diamond } from './InspectorRef.jsx';
 import { FSection } from './FilmoraColor.jsx';
 import {
-  EQ_PRESETS, EQ_LABELS, EQ_MIN, EQ_MAX, CHANNEL_MODES, eqGains, dbToGain, gainToDb, volumeAt, panAt,
+  EQ_PRESETS, EQ_LABELS, EQ_MIN, EQ_MAX, CHANNEL_MODES, eqGains, dbToGain, gainToDb, volumeAt, panAt, DENOISE_DEFAULT,
 } from '../engine/audiofx.js';
 
 const live = { history: false };
@@ -210,6 +210,29 @@ export default function AudioInspector({ clip, t, locked }) {
           </button>
         )}
       </FSection>
+      {/* Basic Noise Cancellation — included on every plan (FREE too). Same processing in preview and export. */}
+      <div id="fe-noise-cancel" data-search-target="noise">
+        <FSection
+          title="Noise Cancellation"
+          on={!!clip.denoise?.on}
+          onToggle={(on) => set((c) => void (c.denoise = { amount: c.denoise?.amount ?? DENOISE_DEFAULT, on }))}
+        >
+          <ARow
+            label="Intensity"
+            value={clip.denoise?.amount ?? DENOISE_DEFAULT}
+            min={0}
+            max={100}
+            step={1}
+            reset={DENOISE_DEFAULT}
+            display={String(Math.round(clip.denoise?.amount ?? DENOISE_DEFAULT))}
+            unit="%"
+            disabled={off || !clip.denoise?.on}
+            help="Removes steady background noise (hiss, hum, fan, wind, room noise). Plays live in the preview and is applied in the export."
+            onChange={(v, opts) => set((c) => void (c.denoise = { on: true, amount: Math.round(v) }), opts)}
+          />
+          <p className="au-note">{clip.denoise?.on ? 'On — listen in the preview; the export uses the same setting.' : 'Tick the box to remove background noise from this clip.'}</p>
+        </FSection>
+      </div>
     </div>
   );
 }

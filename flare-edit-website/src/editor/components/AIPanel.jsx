@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useProject, useUI, setUI, getProject, toast } from '../store.js';
 import { setVersion, selectedClip, addMedia } from '../actions.js';
 import { PLAN_NAME } from '../../lib/account.js';
-import { autoCaptions, setBackground, smartReframe, sceneDetect, sceneDetectOff, autoEnhance, autoEnhanceOff } from '../ai/runtime.js';
+import { setBackground, smartReframe, sceneDetect, sceneDetectOff, autoEnhance, autoEnhanceOff } from '../ai/runtime.js';
 import { gradeFromPrompt } from '../ai/scene.js';
 import { MODEL_INFO, FLARE_LIVE, flareConfig, runFlare, removeResult } from '../ai/flare.js';
 import { mediaFiles } from '../engine/media.js';
@@ -10,6 +10,7 @@ import { timeStore } from '../timeStore.js';
 import { DRAG_TYPE, dragState } from './Panels.jsx';
 import { AiClipTools, AiLock } from './AiTools.jsx';
 import AiTranslate from './AiTranslate.jsx';
+import AutoCaptions from './AutoCaptions.jsx';
 import { aiToolLocked, requireAiTool, syncAiAccess } from '../ai/tiers.js';
 import { useTime } from '../timeStore.js';
 import '../wm/wm.css';
@@ -431,20 +432,7 @@ export default function AIPanel() {
     ),
     transcribe: (
       <div className="aix-box">
-        <div className="aix-info">
-          {clip && (clip.kind === 'video' || clip.kind === 'audio') ? (
-            <>
-              <b>{(clip.name || clip.kind).replace(/\.[a-z0-9]{2,4}$/i, '')}</b>
-              <span>On-device speech recognition listens to this clip and places timed captions on the timeline.</span>
-            </>
-          ) : (
-            <span>Select a video or audio clip with speech. It is transcribed on your device and added as timed caption clips you can edit.</span>
-          )}
-        </div>
-        <button className="aix-go" disabled={disabled} onClick={() => requireAiTool('captions') && autoCaptions(clip?.id)}>
-          <Wand />
-          {capLocked ? <>Generate captions <AiLock tool="captions" /></> : 'Generate captions'}
-        </button>
+        <AutoCaptions disabled={disabled} />
         <AiTranslate disabled={disabled} />
       </div>
     ),

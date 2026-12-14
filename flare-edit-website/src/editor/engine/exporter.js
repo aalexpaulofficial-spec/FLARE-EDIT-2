@@ -7,7 +7,7 @@
  * WebCodecs. Audio is mixed offline with the same volumes, fades, EQ and speed.
  * The file is exactly frames / fps long.
  */
-import { createChain, loadPitchWorklet, needsPitch, volumeAt, panAt } from './audiofx.js';
+import { createChain, loadPitchWorklet, needsWorklet, volumeAt, panAt } from './audiofx.js';
 import { srcHooks, needsFaces, needsMask } from './srcfx.js';
 import { renderProject } from '../splits.js';
 import {
@@ -170,7 +170,7 @@ export async function mixAudio(duration, sampleRate = 48000) {
     // Identical chain to the preview. The preview keeps pitch when speed changes (preservesPitch),
     // so here the pitch shifter also cancels the pitch change that playbackRate introduces.
     const speedSemis = Math.abs(speed - 1) > 1e-3 ? -12 * Math.log2(speed) : 0;
-    if (needsPitch(c) || speedSemis) await loadPitchWorklet(ctx);
+    if (needsWorklet(c) || speedSemis) await loadPitchWorklet(ctx);
     const chain = createChain(ctx);
     chain.apply(c, speedSemis);
     // Volume (keyframes) × fades and balance (keyframes), sampled every 20 ms like the preview.

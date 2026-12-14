@@ -6,6 +6,7 @@ import { toggleFullscreen, isFullscreen } from './Viewer.jsx';
 import ToolRail from './ToolRail.jsx';
 import { saveProject, fmtAgo } from '../projects.js';
 import { useTheme, toggleTheme } from '../theme.js';
+import UniversalSearch, { SearchButton } from './UniversalSearch.jsx';
 
 /** Save status for the project pill: Saving… · Saved just now · Unsaved changes. */
 function useSaveStatus() {
@@ -82,6 +83,8 @@ export default function TopBar() {
       </div>
 
       <div className="rb-right">
+        <SearchButton />
+        <UniversalSearch />
         <button
           className="rb-btn rb-btn--text rb-btn--theme"
           onClick={toggleTheme}
@@ -98,7 +101,7 @@ export default function TopBar() {
               <path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1Z" />
             </svg>
           )}
-          {theme === 'dark' ? 'Light' : 'Dark'}
+          <span className="rb-btn__lbl">{theme === 'dark' ? 'Light' : 'Dark'}</span>
         </button>
         <button className="rb-btn rb-btn--text" onClick={preview} disabled={!hasClips} title="Play the whole edit full screen">
           <svg viewBox="0 0 16 16" fill="currentColor">

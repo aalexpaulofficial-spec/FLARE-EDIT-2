@@ -5,7 +5,7 @@ import './celebrate.css';
 /** What each plan unlocks — shown on the congratulations screen (and in the matching email). */
 export const PLAN_PERKS = {
   plus: ['Cinematic transitions', 'Premium animated titles & lower thirds', 'Advanced effects & filters', 'Keyframes, masks & colour grading', 'Speed controls & smart reframe', '4 video + 4 audio tracks'],
-  pro: ['Everything in PLUS', 'Multi-layer compositing & blend modes', 'Cinematic filters & colour tools', 'Professional audio tools', '2K (1440p) export', '8 video + 8 audio tracks'],
+  pro: ['Everything in PLUS', 'Multi-layer compositing & advanced blend modes', 'Cinematic filters & colour tools', 'Professional audio tools', '2K (1440p) export', '8 video + 8 audio tracks'],
   ultra: ['The complete creative library', 'Every AI tool unlocked', 'AI Object Remover', 'Intelligent captions & smart reframing', '4K, 8K & 10K export', 'Unlimited video & audio tracks'],
 };
 

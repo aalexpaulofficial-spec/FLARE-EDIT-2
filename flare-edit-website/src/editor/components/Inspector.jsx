@@ -77,16 +77,25 @@ function TrDuration({ value, max, onCommit }) {
   );
 }
 
+/** Blend modes. The basic set is free on every plan; entries marked `true` are the advanced ones (PRO). */
 const BLENDS = [
   ['source-over', 'Normal'],
-  ['screen', 'Screen'],
   ['multiply', 'Multiply'],
+  ['screen', 'Screen'],
   ['overlay', 'Overlay'],
-  ['lighten', 'Lighten'],
   ['darken', 'Darken'],
-  ['color-dodge', 'Color Dodge'],
+  ['lighten', 'Lighten'],
   ['soft-light', 'Soft Light'],
+  ['hard-light', 'Hard Light'],
   ['difference', 'Difference'],
+  ['color-dodge', 'Color Dodge'],
+  ['color-burn', 'Color Burn'],
+  ['exclusion', 'Exclusion', true],
+  ['lighter', 'Add (Linear Dodge)', true],
+  ['hue', 'Hue', true],
+  ['saturation', 'Saturation', true],
+  ['color', 'Color', true],
+  ['luminosity', 'Luminosity', true],
 ];
 
 const live = { history: false };

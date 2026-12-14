@@ -257,20 +257,31 @@ export function CompositeSection({ clip, t, blends, blendLocked }) {
         <span className="ri-lab">Blend Mode</span>
         <Diamond disabled />
       </div>
-      <div className="ri-select">
+      <div className="ri-select" id="fe-blend-mode" data-search-target="blend">
         <select
-          value={clip.blend}
+          value={clip.blend || 'source-over'}
+          aria-label="Blend mode"
           onChange={(e) => {
-            if (blendLocked && !requireFeature('blendModes')) return;
+            const adv = blends.find(([v]) => v === e.target.value)?.[2];
+            if (adv && blendLocked && !requireFeature('blendModes')) return;
             setClip(clip.id, (c) => void (c.blend = e.target.value));
           }}
         >
-          {blends.map(([v, l]) => (
-            <option key={v} value={v}>
-              {l}
-              {blendLocked && v !== 'source-over' ? ' 🔒' : ''}
-            </option>
-          ))}
+          <optgroup label="Basic">
+            {blends.filter((b) => !b[2]).map(([v, l]) => (
+              <option key={v} value={v}>
+                {l}
+              </option>
+            ))}
+          </optgroup>
+          <optgroup label={blendLocked ? 'Advanced · PRO' : 'Advanced'}>
+            {blends.filter((b) => b[2]).map(([v, l]) => (
+              <option key={v} value={v}>
+                {l}
+                {blendLocked ? ' 🔒' : ''}
+              </option>
+            ))}
+          </optgroup>
         </select>
       </div>
       <div className="ri-row ri-row--head">

@@ -426,6 +426,13 @@ function LibrarySections({ groups, all, kind, renderCard, lead = [], extra = [],
   useLibVersion();
   const [q, setQ] = useState("");
   const [chip, setChip] = useState("All");
+  // Universal Search (Ctrl/Cmd+K) opens this panel on one item: show it by filtering to its name.
+  const focus = useUI((u) => u.libFocus);
+  useEffect(() => {
+    if (focus?.kind !== kind) return;
+    setQ(focus.q);
+    setChip("All");
+  }, [focus?.n, focus?.kind, focus?.q, kind]);
   const byId = new Map(all.map((x) => [x.id, x]));
   const needle = q.trim().toLowerCase();
   const chips = buildChips(kind, groups, all, extra);
@@ -499,6 +506,15 @@ function TitlesPanel() {
   return (
     <div className="panel">
       <PanelHead title="Titles" />
+      <div className="acx-card" id="fe-titles-captions">
+        <div>
+          <b>Auto Captions</b>
+          <span>Turn speech into editable captions · SRT import & export · free</span>
+        </div>
+        <button type="button" onClick={() => setUI({ panel: "ai", aiTab: "transcribe", mPane: "lib" })}>
+          Open
+        </button>
+      </div>
       <p className="panel__hint">
         Drag a title onto the timeline — it lands on the video layer where you
         drop it, or on a new layer created above. Click to add at the playhead.
@@ -901,4 +917,14 @@ export default function ToolPanel() {
       <PanelResizer side="left" />
     </aside>
   );
+}
+
+/** Ids each library panel actually lists (Universal Search only offers items you can find there). */
+export function libraryVisibleIds() {
+  const ids = (groups) => new Set(groups.flatMap(([, l]) => l.map((x) => (typeof x === "string" ? x : x.id))));
+  return {
+    transitions: ids(TRANSITION_GROUPS),
+    effects: ids(EFFECT_GROUPS),
+    titles: new Set([...ids(TITLE_REF_GROUPS), "default"]),
+  };
 }

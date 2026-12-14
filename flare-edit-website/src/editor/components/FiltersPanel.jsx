@@ -132,6 +132,13 @@ export default function FiltersPanel({ onDragStart }) {
   const target = clip && FILTERABLE.has(clip.kind) ? clip : null;
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('All');
+  // Universal Search (Ctrl/Cmd+K) opens Filters on one filter.
+  const focus = useUI((u) => u.libFocus);
+  useEffect(() => {
+    if (focus?.kind !== 'filters') return;
+    setQ(focus.q);
+    setCat('All');
+  }, [focus?.n, focus?.kind, focus?.q]);
   useEffect(() => previewOff, []); // leaving the panel ends any hover preview
   const applied = target?.filter ? filterById(target.filter.id) : null;
   const needle = q.trim().toLowerCase();

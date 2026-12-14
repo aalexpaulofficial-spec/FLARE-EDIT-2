@@ -456,7 +456,8 @@ export async function transcribeFile(file, from, to, onProgress) {
  */
 const STOCK = /^(thank you|thanks for watching|you|bye|okay|\[.*\]|\(.*\)|♪+|\.+)[.!]*$/i;
 function dropHallucinations(chunks) {
-  const norm = (t) => t.toLowerCase().replace(/[^a-z0-9' ]/g, '').trim();
+  // Unicode letters/marks/digits, so Hindi, Kannada, Telugu… lines aren't mistaken for empty ones.
+  const norm = (t) => t.toLowerCase().replace(/[^\p{L}\p{M}\p{N}' ]/gu, '').trim();
   const kept = chunks.filter((c) => norm(c.text) && !STOCK.test(c.text.trim()));
   if (!kept.length) return [];
   const counts = new Map();
@@ -468,61 +469,164 @@ function dropHallucinations(chunks) {
   return kept.filter((c, i) => i === 0 || norm(c.text) !== norm(kept[i - 1].text));
 }
 
-export async function autoCaptions(clipId) {
+/** A clip is an auto/imported caption (new ones carry `caption: true`; older ones only the name). */
+export const isCaptionClip = (c) => c.kind === 'text' && (c.caption || c.name === 'Caption');
+export const CAPTION_STYLE = { font: 'Inter', weight: 600, size: 46, color: '#ffffff', align: 'center', x: 0.5, y: 0.88, bg: 'rgba(5,6,26,0.62)', shadow: true, animation: 'none', letter: 0, italic: false };
+
+/** Clips with sound to caption. scope: 'selected' | 'timeline'. */
+function speechClips(scope, clipId) {
   const p = getProject();
-  const clip = p.clips.find((c) => c.id === clipId) || p.clips.find((c) => (c.kind === 'audio' || c.kind === 'video') && p.media.find((m) => m.id === c.mediaId)?.hasAudio !== false);
-  if (!clip || !clip.mediaId) return toast('Select a clip with speech', 'Auto Captions transcribes the audio of a video or audio clip.');
-  const file = mediaFiles.get(clip.mediaId);
-  if (!file) return toast('Original file unavailable', 'Re-import the media to caption it.');
+  const hasAudio = (c) => (c.kind === 'audio' || c.kind === 'video') && c.mediaId && !c.muted && p.media.find((m) => m.id === c.mediaId)?.hasAudio !== false;
+  if (scope === 'timeline') return p.clips.filter(hasAudio).sort((a, b) => a.start - b.start);
+  const c = p.clips.find((x) => x.id === clipId);
+  if (c) return hasAudio(c) ? [c] : [];
+  const any = p.clips.find(hasAudio);
+  return any ? [any] : [];
+}
+
+/** Put timed captions ({ s, e, text } in seconds of the clip's source) on one caption track over `clip`. */
+function placeCaptionClips(d, clip, chunks, style) {
+  d.clips = d.clips.filter((c) => !(isCaptionClip(c) && c.start < clipEnd(clip) && clipEnd(c) > clip.start));
+  const sp = clip.speed || 1;
+  let captionTrack = d.tracks.find((t) => t.id === d.clips.find(isCaptionClip)?.trackId) || null;
+  let placed = 0;
+  chunks.forEach((ch, i) => {
+    const start = clip.start + Math.max(0, ch.s - clip.in) / sp;
+    const next = chunks[i + 1]?.s;
+    const end = clip.start + ((ch.e ?? next ?? ch.s + 2.5) - clip.in) / sp;
+    const dur = Math.max(0.6, Math.min(end, clipEnd(clip)) - start);
+    if (start >= clipEnd(clip) - 0.05) return;
+    // Keep all captions on one track; fall back to placement rules if that spot is taken.
+    const fits = captionTrack && !d.clips.some((c) => c.trackId === captionTrack.id && start < clipEnd(c) - 1e-6 && start + dur > c.start + 1e-6);
+    const track = fits ? captionTrack : titleTrackFor(d, captionTrack?.id, start, dur).track;
+    captionTrack ||= track;
+    placed++;
+    d.clips.push(makeClip('text', { trackId: track.id, name: 'Caption', caption: true, start, out: dur, text: { ...CAPTION_STYLE, ...style, content: ch.text.trim() } }));
+  });
+  return placed;
+}
+
+/** Style of the captions already on the timeline, so new ones match edits the user made. */
+function currentCaptionStyle() {
+  const c = getProject().clips.find(isCaptionClip);
+  if (!c) return {};
+  const { content, ...rest } = c.text || {};
+  return rest;
+}
+
+/**
+ * Auto Captions (free on every plan, runs on this device): speech → timed, editable caption clips.
+ * opts: { scope: 'selected' | 'timeline', lang: label from LANGS (default English) }
+ * English uses the small English Whisper model; other languages the multilingual Whisper model.
+ */
+export async function autoCaptions(clipId, opts = {}) {
+  const scope = opts.scope || 'selected';
+  const clips = speechClips(scope, clipId);
+  if (!clips.length) return toast(scope === 'timeline' ? 'No clips with sound on the timeline' : 'Select a clip with speech', 'Auto Captions transcribes the audio of video and audio clips.');
+  const langLabel = opts.lang || 'English (US)';
+  const english = /^English/.test(langLabel);
   try {
-    busy('Downloading the speech-recognition model (first run only)…', 0);
-    const pipe = await loadASR((e) => {
-      if (e.status === 'progress' && e.total) busy('Downloading the speech-recognition model (first run only)…', e.loaded / e.total);
-    });
-    busy('Listening & transcribing…');
-    const maxLen = Math.min(clip.out, clip.in + 600);
-    const audio = await audio16k(file, clip.in, maxLen);
-    const res = await pipe(audio, { chunk_length_s: 30, stride_length_s: 5, return_timestamps: true });
-    const chunks = (res.chunks || []).filter((c) => c.text?.trim());
-    if (!chunks.length) {
-      toast('No speech detected', 'Try a clip with clear dialogue.');
-      return;
+    let pipe;
+    let lang = {};
+    const dl = english ? 'Downloading the speech-recognition model (first run only)…' : 'Downloading the multilingual speech model (first run only)…';
+    busy(dl, 0);
+    const onProgress = (e) => e.status === 'progress' && e.total && busy(dl, e.loaded / e.total);
+    if (english) pipe = await loadASR(onProgress);
+    else {
+      const { loadWhisper, LANGS } = await import('./translate.js');
+      const L = LANGS.find((x) => x[0] === langLabel);
+      pipe = await loadWhisper(onProgress);
+      lang = L ? { language: L[1], task: 'transcribe' } : {};
     }
+    const style = currentCaptionStyle();
     let placed = 0;
-    update((d) => {
-      // Captions are title clips on a Titles track (created automatically when needed).
-      d.clips = d.clips.filter((c) => !(c.kind === 'text' && c.name === 'Caption' && c.start < clipEnd(clip) && clipEnd(c) > clip.start));
-      const sp = clip.speed || 1;
-      let captionTrack = null;
-      chunks.forEach((ch, i) => {
-        const [s, e] = ch.timestamp;
-        const start = clip.start + s / sp;
-        const next = chunks[i + 1]?.timestamp?.[0];
-        const end = clip.start + (e ?? next ?? s + 2.5) / sp;
-        const dur = Math.max(0.6, end - start);
-        // Keep all captions on one track; fall back to placement rules if that spot is taken.
-        const fitsCaption = captionTrack && !d.clips.some((c) => c.trackId === captionTrack.id && start < clipEnd(c) - 1e-6 && start + dur > c.start + 1e-6);
-        const track = fitsCaption ? captionTrack : titleTrackFor(d, captionTrack?.id, start, dur).track;
-        captionTrack ||= track;
-        placed++;
-        d.clips.push(
-          makeClip('text', {
-            trackId: track.id,
-            name: 'Caption',
-            start,
-            out: dur,
-            text: { content: ch.text.trim(), font: 'Inter', weight: 600, size: 46, color: '#ffffff', align: 'center', x: 0.5, y: 0.88, bg: 'rgba(5,6,26,0.62)', shadow: true, animation: 'none', letter: 0, italic: false },
-          }),
-        );
+    let missing = 0;
+    for (const [i, clip] of clips.entries()) {
+      const file = mediaFiles.get(clip.mediaId);
+      if (!file) {
+        missing++;
+        continue;
+      }
+      busy(`Listening & transcribing${clips.length > 1 ? ` (clip ${i + 1} of ${clips.length})` : ''}…`);
+      const audio = await audio16k(file, clip.in, Math.min(clip.out, clip.in + 600));
+      const res = await pipe(audio, { chunk_length_s: 30, stride_length_s: 5, return_timestamps: true, ...lang });
+      const raw = (res.chunks || []).filter((c) => c.text?.trim());
+      const chunks = dropHallucinations(
+        raw.map((c, j) => {
+          const s0 = c.timestamp?.[0] ?? 0;
+          const e0 = c.timestamp?.[1] ?? raw[j + 1]?.timestamp?.[0] ?? s0 + 2.5;
+          return { start: clip.in + s0, end: clip.in + Math.max(e0, s0 + 0.4), text: c.text.trim() };
+        }),
+      ).map((c) => ({ s: c.start, e: c.end, text: c.text }));
+      if (!chunks.length) continue;
+      update((d) => {
+        placed += placeCaptionClips(d, clip, chunks, style);
       });
-    });
-    toast(`${placed} captions created`, 'Added as title clips on a video layer above the footage — click one to edit its text.');
+    }
+    if (!placed) return toast(missing ? 'Original file unavailable' : 'No speech detected', missing ? 'Re-import the media to caption it.' : 'Try a clip with clear dialogue.');
+    toast(`${placed} captions created`, 'Edit the words, timing and style in AI Tools › Captions, or click a caption on the timeline.');
   } catch (e) {
     console.error(e);
     toast('Captioning failed', e.message || 'The speech model could not run on this device.', 'error');
   } finally {
     busy(null);
   }
+}
+
+/* ---------------------------- SRT ---------------------------- */
+const srtTime = (t) => {
+  const ms = Math.max(0, Math.round(t * 1000));
+  const p = (n, w = 2) => String(n).padStart(w, '0');
+  return `${p(Math.floor(ms / 3600000))}:${p(Math.floor(ms / 60000) % 60)}:${p(Math.floor(ms / 1000) % 60)},${p(ms % 1000, 3)}`;
+};
+/** All caption clips on the timeline as SRT text (timeline time). */
+export function captionsToSrt(p = getProject()) {
+  return p.clips
+    .filter(isCaptionClip)
+    .sort((a, b) => a.start - b.start)
+    .map((c, i) => `${i + 1}\n${srtTime(c.start)} --> ${srtTime(clipEnd(c))}\n${(c.text?.content || '').trim()}\n`)
+    .join('\n');
+}
+const parseTime = (s) => {
+  const m = s.trim().match(/(?:(\d+):)?(\d+):(\d+)[,.](\d{1,3})/);
+  return m ? (+(m[1] || 0)) * 3600 + +m[2] * 60 + +m[3] + +m[4].padEnd(3, '0') / 1000 : NaN;
+};
+/** Parse SRT (or WebVTT) text → [{ start, end, text }]. */
+export function parseSrt(text) {
+  const out = [];
+  for (const block of String(text).replace(/\r/g, '').split(/\n\s*\n/)) {
+    const lines = block.split('\n').filter((l) => l.trim() && !/^WEBVTT/.test(l));
+    const ti = lines.findIndex((l) => l.includes('-->'));
+    if (ti < 0) continue;
+    const [a, b] = lines[ti].split('-->');
+    const start = parseTime(a);
+    const end = parseTime(b);
+    const body = lines.slice(ti + 1).join('\n').replace(/<[^>]+>/g, '').trim();
+    if (Number.isFinite(start) && Number.isFinite(end) && end > start && body) out.push({ start, end, text: body });
+  }
+  return out;
+}
+/** Import SRT/VTT text as caption clips at their timeline times. Returns the number added. */
+export function importSrt(text) {
+  const cues = parseSrt(text);
+  if (!cues.length) {
+    toast('No captions found', 'The file has no SRT/VTT timings.', 'error');
+    return 0;
+  }
+  const style = currentCaptionStyle();
+  update((d) => {
+    let track = null;
+    for (const q of cues) {
+      const dur = q.end - q.start;
+      d.clips = d.clips.filter((c) => !(isCaptionClip(c) && c.start < q.end - 1e-6 && clipEnd(c) > q.start + 1e-6));
+      const fits = track && !d.clips.some((c) => c.trackId === track.id && q.start < clipEnd(c) - 1e-6 && q.end > c.start + 1e-6);
+      const tr = fits ? track : titleTrackFor(d, track?.id, q.start, dur).track;
+      track ||= tr;
+      d.clips.push(makeClip('text', { trackId: tr.id, name: 'Caption', caption: true, start: q.start, out: dur, text: { ...CAPTION_STYLE, ...style, content: q.text } }));
+    }
+  });
+  toast(`${cues.length} captions imported`, 'Edit them in AI Tools › Captions or on the timeline.');
+  return cues.length;
 }
 
 /* ------------------------------------------------------------------ */
