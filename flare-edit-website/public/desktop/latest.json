@@ -1,11 +1,11 @@
 {
-  "version": "1.0.33",
-  "notes": "Audio meter (L/R, 0 to -54 dB) at the right end of the timeline, with a minimise button",
-  "pub_date": "2026-12-13T19:40:29.621Z",
+  "version": "1.0.34",
+  "notes": "AI Translation in the Captions tab now laid out correctly in the Dark theme",
+  "pub_date": "2026-12-14T04:21:48.591Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUMrdFR1MkxtbmZxcURITzhyN1dIdjk4YUswQUc5aWUrSlRod252ZFlSa202dFFvZjZuN3dVVitaYkdnQVhBMThnUG1Sb2libFZiK3QzT0tjek0vN3c4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MTkwODAwCWZpbGU6RkxBUkUgRURJVF8xLjAuMzNfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4zMwpoV3hpL1FacGlGdTV4cU41ZzJkbnljTlUxaHB0S1o0Wkw1aGFxWEQ5RER0L09uekNRTzZZV2QzS0xNQVFLR2llV0NWODQ3b3E4UFpUazB3V2RXSW9EUT09Cg==",
-      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.33_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUZNclM1WER6VFNET3NmSnlRay9GUXRrTXFQZ2ZhaE41b3BRZDVIN2VnR1hSVzJ6bmFBaTlYSjhycTc0NjE1RkhFZmQ1RlZzU0dxV0N3eFo1cmNkY0E0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MjIyMDkyCWZpbGU6RkxBUkUgRURJVF8xLjAuMzRfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4zNAo5c0dFRWM2WXhYUEFVYjlQVkFxeG1Dd2IwbnN5Qmk4emR6ZXU4R3VNbkkvUThaQ3VtKzBZT3RJeVhQaFBQZ0RRWERpRWt2ZTNvWmVPbUIwTnZnbGNBUT09Cg==",
+      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.34_x64-setup.exe"
     }
   }
 }
