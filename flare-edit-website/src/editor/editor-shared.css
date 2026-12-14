@@ -393,3 +393,17 @@ html[data-ed-theme='light'] .ed-app .tl-meter__scale span::before { background: 
   .ed-app .vr-transport .vr-menu--q { width: min(440px, calc(100vw - 16px)); max-width: calc(100vw - 16px); }
   .ed-app .vr-transport .vr-menu--q .vr-opt__text small { white-space: normal; }
 }
+
+/* Phones: effect / transition preview — controls stack so "Clip start / Clip end" and the buttons fit. */
+@media (max-width: 760px) {
+  .ed-app .modal.fxpv,
+  .modal.fxpv { width: calc(100vw - 24px); padding: 18px 16px 16px; }
+  .fxpv__controls { flex-direction: column; align-items: stretch; gap: 12px; }
+  .fxpv__field { width: 100%; }
+  .fxpv__field input[type='range'] { min-width: 0; }
+  .fxpv__seg { display: flex !important; width: 100%; margin-left: 0 !important; }
+  .fxpv__seg button { flex: 1 1 0; min-width: 0; height: 34px; white-space: nowrap; }
+  .fxpv__foot { flex-wrap: wrap; }
+  .fxpv__hint { flex: 1 1 100%; }
+  .fxpv__foot .btn { flex: 1 1 0; min-width: 0; padding: 0 10px; white-space: nowrap; }
+}
