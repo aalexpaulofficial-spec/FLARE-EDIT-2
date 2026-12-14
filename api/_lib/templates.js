@@ -17,22 +17,22 @@ export const date = (d) =>
   d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' }) : '—';
 
 const FONT = "'Stack Sans Headline','Inter','Segoe UI',Helvetica,Arial,sans-serif";
-const ACCENT = '#c054ff';
+const ACCENT = '#2563ff';
 export const SUPPORT_EMAIL = 'flamesoneofficial@gmail.com';
 
 function button(label, href) {
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:26px 0 4px"><tr><td align="center" bgcolor="#c054ff" style="border-radius:999px;background:#c054ff;background-image:linear-gradient(90deg,#006adc 0%,#c054ff 61.5%,#ff387b 100%)">
-<a href="${esc(href)}" target="_blank" style="display:block;padding:16px 26px;font-family:${FONT};font-size:16px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:999px">${esc(label)} &rarr;</a></td></tr></table>`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:24px auto 4px"><tr><td align="center" bgcolor="#2563ff" style="border-radius:12px;background:#2563ff;background-image:linear-gradient(135deg,#2563ff 0%,#6d4bff 100%);box-shadow:0 10px 24px -8px rgba(37,99,255,.55)">
+<a href="${esc(href)}" target="_blank" style="display:inline-block;padding:15px 32px;font-family:${FONT};font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:12px">${esc(label)} &rarr;</a></td></tr></table>`;
 }
 
 /** Label / value list in a dark panel (receipts, plan details). */
 function rows(pairs) {
-  const cell = (i) => (i ? 'border-top:1px solid #332d6e;' : '');
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:18px 0 6px;border-radius:20px;background:#221d52;border:1px solid #332d6e">
+  const cell = (i) => (i ? 'border-top:1px solid #e3e9f5;' : '');
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:18px 0 6px;border-radius:20px;background:#f5f8ff;border:1px solid #e3e9f5">
 ${pairs
   .map(
     ([k, v], i) =>
-      `<tr><td align="left" style="padding:12px 18px;font-family:${FONT};font-size:13px;color:#a7a2c9;text-align:left;${cell(i)}">${esc(k)}</td><td align="right" style="padding:12px 18px;font-family:${FONT};font-size:14px;font-weight:600;color:#ffffff;text-align:right;word-break:normal;overflow-wrap:anywhere;${cell(i)}">${esc(v)}</td></tr>`,
+      `<tr><td align="left" style="padding:12px 18px;font-family:${FONT};font-size:13px;color:#64748b;text-align:left;${cell(i)}">${esc(k)}</td><td align="right" style="padding:12px 18px;font-family:${FONT};font-size:14px;font-weight:600;color:#0f172a;text-align:right;word-break:normal;overflow-wrap:anywhere;${cell(i)}">${esc(v)}</td></tr>`,
   )
   .join('\n')}
 </table>`;
@@ -42,60 +42,87 @@ ${pairs
 function perks(list) {
   const half = Math.ceil(list.length / 2);
   const col = (l) =>
-    l.map((t) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td width="22" valign="top" style="width:22px;padding:6px 0;font-family:${FONT};font-size:14px;line-height:1.4;font-weight:700;color:#7ee2b8">&#10003;</td><td valign="top" style="padding:6px 0;font-family:${FONT};font-size:14px;line-height:1.4;color:#ffffff;text-align:left">${esc(t)}</td></tr></table>`).join('');
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 0;border-radius:20px;background:#221d52;border:1px solid #332d6e"><tr>
+    l.map((t) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td width="22" valign="top" style="width:22px;padding:6px 0;font-family:${FONT};font-size:14px;line-height:1.4;font-weight:700;color:#10b981">&#10003;</td><td valign="top" style="padding:6px 0;font-family:${FONT};font-size:14px;line-height:1.4;color:#0f172a;text-align:left">${esc(t)}</td></tr></table>`).join('');
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 0;border-radius:20px;background:#f5f8ff;border:1px solid #e3e9f5"><tr>
 <td class="col col1" width="50%" valign="top" style="padding:14px 10px 14px 20px;text-align:left">${col(list.slice(0, half))}</td>
 <td class="col col2" width="50%" valign="top" style="padding:14px 20px 14px 10px;text-align:left">${col(list.slice(half))}</td>
 </tr></table>`;
 }
 
 /**
- * Every FLARE EDIT email — the same design as the "FLARE EDIT PLUS is yours" dialog on the website: a dark card with
- * a purple / pink glow, the logo, a small pink eyebrow line, a big lilac heading, optional pill, light text, a gradient
- * button and a quiet last line; Help & Support and the footer sit below on the light page.
- * Exported (as emailLayout) so the Supabase sign-in emails are generated from it too: scripts/build-email-templates.mjs.
+ * Every FLARE EDIT email — a bright, all-white layout: logo bar, a big heading (optionally with the FLARE EDIT editor
+ * shown in an app window), white body with soft blue cards, a blue button, Help & Support and a light footer.
+ * Exported (as emailLayout) so the Supabase sign-in emails are generated from it too: supabase/email-templates/build.mjs.
  */
-function layout({ preheader, eyebrow = '', heading, pill = '', body, fine = '', color = '#d9a3ff', footNote = 'You received this because you have a FLARE EDIT account.', dashLink = true }) {
+function layout({ preheader, eyebrow = '', heading, pill = '', body, fine = '', color = '#0f172a', footNote = 'You received this because you have a FLARE EDIT account.', dashLink = true, hero = '' }) {
   const site = siteUrl();
   const host = esc(site.replace(/^https?:\/\//, ''));
   const plainHeading = esc(String(heading).replace(/<[^>]+>/g, ''));
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="x-apple-disable-message-reformatting"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><link href="https://fonts.googleapis.com/css2?family=Stack+Sans+Headline:wght@400;500;600;700&display=swap" rel="stylesheet"><title>${plainHeading}</title><style>@media only screen and (max-width:620px){.pad{padding:32px 20px 26px !important}.col{display:block !important;width:auto !important;padding:0 20px !important}.col1{padding-top:14px !important}.col2{padding-bottom:14px !important}.sup td{display:block !important;text-align:left !important}}</style></head>
-<body style="margin:0;padding:0;background:#f4f6f8">
+  const heroImg = hero === true ? `${site}/email/editor-hero.jpg` : hero;
+  const navLink = (href, label) => `<a href="${href}" style="font-family:${FONT};font-size:13px;font-weight:600;color:#475569;text-decoration:none">${label}</a>`;
+  const footLink = (href, label) => `<a href="${href}" style="color:#475569;text-decoration:none">${label}</a>`;
+  const dot = (c) => `<span style="display:inline-block;width:9px;height:9px;margin-right:5px;border-radius:50%;background:${c}"></span>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="x-apple-disable-message-reformatting"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><link href="https://fonts.googleapis.com/css2?family=Stack+Sans+Headline:wght@400;500;600;700&display=swap" rel="stylesheet"><title>${plainHeading}</title><style>@media only screen and (max-width:620px){.pad{padding:26px 20px !important}.hpad{padding:30px 20px 6px !important}.h1{font-size:28px !important}.col{display:block !important;width:auto !important;padding:0 20px !important}.col1{padding-top:14px !important}.col2{padding-bottom:14px !important}.sup td{display:block !important;text-align:left !important}.nav{display:none !important}.ph{display:block !important;width:100% !important;padding:0 0 14px !important}.split td{display:block !important;width:100% !important;padding:0 !important}.split img{margin-bottom:14px !important}}</style></head>
+<body style="margin:0;padding:0;background:#ffffff">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all">${esc(preheader)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f6f8"><tr><td align="center" style="padding:32px 14px">
-<table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px">
-<tr><td bgcolor="#161238" style="background-color:#161238;background-image:radial-gradient(90% 60% at 50% 0%,rgba(192,84,255,.55),transparent 70%),radial-gradient(80% 60% at 100% 100%,rgba(255,56,123,.35),transparent 70%),linear-gradient(180deg,#1b1748 0%,#120f2e 100%);border-radius:32px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="pad" align="center" style="padding:40px 36px 30px;text-align:center">
-<a href="${site}" style="text-decoration:none"><img src="https://flareedit.com/brand/flare-edit-icon-180.png" width="68" height="68" alt="FLARE EDIT" style="display:block;margin:0 auto 18px;width:68px;height:68px;border:0;border-radius:18px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#d9a3ff"></a>
-${eyebrow ? `<div style="font-family:${FONT};font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#ffb3d1">${esc(eyebrow)}</div>` : ''}
-<h1 style="margin:10px 0 12px;font-family:${FONT};font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-.01em;color:${color}">${heading}</h1>
-${pill ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto 16px"><tr><td style="padding:7px 16px;border-radius:999px;background:#2a2560;border:1px solid #3d3780;font-family:${FONT};font-size:13px;font-weight:600;color:#ffffff">${esc(pill)}</td></tr></table>` : ''}
-<div style="font-family:${FONT};font-size:15px;line-height:1.6;color:#d4d0ec">${body}</div>
-${dashLink ? `<a href="${site}/account.html?view=dashboard" style="display:inline-block;margin-top:14px;font-family:${FONT};font-size:14px;color:#c8c3e6;text-decoration:none">Go to your dashboard</a>` : ''}
-${fine ? `<p style="margin:16px 0 0;font-family:${FONT};font-size:12.5px;line-height:1.55;color:#a7a2c9">${fine}</p>` : ''}
-</td></tr></table>
-</td></tr>
-<tr><td style="padding:20px 4px 0">
-<table role="presentation" class="sup" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #e9ecef;border-radius:14px"><tr>
-<td style="padding:14px 18px;font-family:${FONT};font-size:13px;line-height:1.55;color:#495057"><b style="color:#212529">Help &amp; Support</b><br>Questions about your account, plan or a payment? Write to ${SUPPORT_EMAIL}.</td>
-<td align="right" style="padding:14px 18px;white-space:nowrap"><a href="mailto:${SUPPORT_EMAIL}?subject=FLARE%20EDIT%20support" style="font-family:${FONT};font-size:13px;font-weight:600;color:#006adc;text-decoration:none">Contact Support &rarr;</a></td>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff"><tr><td align="center" style="padding:20px 12px 28px">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#ffffff">
+<tr><td style="padding:6px 24px 18px;border-bottom:1px solid #eef2f7">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+<td align="left"><a href="${site}" style="text-decoration:none"><img src="https://flareedit.com/brand/flare-edit-icon-180.png" width="32" height="32" alt="FLARE EDIT" style="display:inline-block;vertical-align:middle;width:32px;height:32px;border:0;border-radius:9px"><span style="display:inline-block;vertical-align:middle;margin-left:10px;font-family:${FONT};font-size:17px;font-weight:700;letter-spacing:.02em;color:#0f172a">FLARE EDIT</span></a></td>
+<td class="nav" align="right" style="white-space:nowrap">${navLink(`${site}/editor.html`, 'Editor')}&nbsp;&nbsp;&nbsp;&nbsp;${navLink(`${site}/#pricing`, 'Pricing')}&nbsp;&nbsp;&nbsp;&nbsp;${navLink(`${site}/account.html?view=dashboard`, 'Account')}</td>
 </tr></table>
 </td></tr>
-<tr><td style="padding:18px 10px 0;font-family:${FONT};font-size:12px;line-height:1.6;color:#8a939c;text-align:center">
-FLARE EDIT by FLAMESONE &middot; <a href="${site}" style="color:#6c7783">${host}</a>${dashLink ? ` &middot; <a href="${site}/account.html?view=dashboard" style="color:#6c7783">Your dashboard</a>` : ''}<br>
-${footNote}
+<tr><td class="hpad" align="center" style="padding:40px 40px 8px;text-align:center">
+${eyebrow ? `<div style="margin:0 0 14px;font-family:${FONT};font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#ff5a5f">${esc(eyebrow)}</div>` : ''}
+<h1 class="h1" style="margin:0 0 12px;font-family:${FONT};font-size:36px;line-height:1.12;font-weight:700;letter-spacing:-.02em;color:${color}">${heading}</h1>
+${pill ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:4px auto 0"><tr><td style="padding:7px 16px;border-radius:999px;background:#eef3ff;font-family:${FONT};font-size:13px;font-weight:600;color:#2563ff">${esc(pill)}</td></tr></table>` : ''}
+${heroImg ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 0;border:1px solid #e3e9f5;border-radius:14px;background:#ffffff;box-shadow:0 18px 40px -12px rgba(37,99,255,.28)"><tr><td align="left" style="padding:9px 12px;background:#f5f8ff;border-bottom:1px solid #e3e9f5;border-radius:14px 14px 0 0;line-height:9px">${dot('#ff5f57')}${dot('#febc2e')}${dot('#28c840')}</td></tr><tr><td style="padding:0"><img src="${esc(heroImg)}" width="518" alt="The FLARE EDIT video editor" style="display:block;width:100%;height:auto;border:0;border-radius:0 0 14px 14px"></td></tr></table>` : ''}
+</td></tr>
+<tr><td class="pad" align="center" style="padding:26px 44px 26px;text-align:center">
+<div style="font-family:${FONT};font-size:15.5px;line-height:1.65;color:#475569">${body}</div>
+${dashLink ? `<a href="${site}/account.html?view=dashboard" style="display:inline-block;margin-top:14px;font-family:${FONT};font-size:14px;font-weight:600;color:#2563ff;text-decoration:none">Go to your dashboard &rarr;</a>` : ''}
+${fine ? `<p style="margin:18px 0 0;font-family:${FONT};font-size:12.5px;line-height:1.6;color:#94a3b8">${fine}</p>` : ''}
+</td></tr>
+<tr><td style="padding:0 24px 24px">
+<table role="presentation" class="sup" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #e3e9f5;border-radius:14px"><tr>
+<td style="padding:14px 18px;font-family:${FONT};font-size:13px;line-height:1.55;color:#475569;text-align:left"><b style="color:#0f172a">Need help?</b><br>Questions about your account, plan or a payment? Write to ${SUPPORT_EMAIL}.</td>
+<td align="right" style="padding:14px 18px;white-space:nowrap"><a href="mailto:${SUPPORT_EMAIL}?subject=FLARE%20EDIT%20support" style="font-family:${FONT};font-size:13px;font-weight:600;color:#2563ff;text-decoration:none">Contact Support &rarr;</a></td>
+</tr></table>
+</td></tr>
+<tr><td align="center" style="padding:22px 24px 0;border-top:1px solid #eef2f7;text-align:center;font-family:${FONT};font-size:12px;line-height:1.7;color:#94a3b8">
+<div style="margin-bottom:6px;font-size:13px">${footLink(site, host)} &nbsp;&middot;&nbsp; ${footLink(`${site}/editor.html`, 'Editor')} &nbsp;&middot;&nbsp; ${footLink(`${site}/account.html?view=dashboard`, 'Dashboard')} &nbsp;&middot;&nbsp; ${footLink(`mailto:${SUPPORT_EMAIL}`, 'Support')}</div>
+${footNote}<br>&copy; ${new Date().getFullYear()} FLAMESONE &middot; FLARE EDIT
 </td></tr>
 </table></td></tr></table></body></html>`;
 }
+
+/** Three real photos with a label under each — "what you can make" (one per row on phones). */
+function photoCards(items) {
+  const site = siteUrl();
+  const card = ([img, title, note]) => `<td class="ph" width="33%" valign="top" style="padding:0 6px"><img src="${site}/email/${img}" width="168" alt="${esc(title)}" style="display:block;width:100%;height:auto;border:0;border-radius:12px">
+<div style="margin-top:9px;font-family:${FONT};font-size:14px;font-weight:700;color:#0f172a;text-align:left">${esc(title)}</div><div style="margin-top:2px;font-family:${FONT};font-size:12.5px;line-height:1.45;color:#64748b;text-align:left">${esc(note)}</div></td>`;
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 0"><tr>${items.map(card).join('')}</tr></table>`;
+}
+
+/** Photo on the left, short heading + text on the right (stacked on phones). */
+function photoSplit(img, title, text) {
+  const site = siteUrl();
+  return `<table role="presentation" class="split" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:26px 0 0;border-radius:16px;background:#f5f8ff"><tr>
+<td width="46%" valign="middle" style="padding:14px 0 14px 14px"><img src="${site}/email/${img}" width="236" alt="" style="display:block;width:100%;height:auto;border:0;border-radius:12px"></td>
+<td valign="middle" style="padding:18px 20px;text-align:left"><div style="font-family:${FONT};font-size:18px;line-height:1.3;font-weight:700;color:#0f172a">${title}</div><div style="margin-top:6px;font-family:${FONT};font-size:14px;line-height:1.55;color:#475569">${text}</div></td>
+</tr></table>`;
+}
+const sectionTitle = (t) => `<div style="margin:30px 0 4px;font-family:${FONT};font-size:20px;font-weight:700;color:#0f172a">${t}</div>`;
 export { layout as emailLayout };
 
 /** Plain-text footer shared by every email. */
 const TEXT_FOOT = `\n\nHelp & Support: ${SUPPORT_EMAIL}\n— FLAMESONE · FLARE EDIT`;
 
 const p = (s) => `<p style="margin:0 auto 14px;max-width:440px">${s}</p>`;
-const b = (s) => `<b style="color:#ffffff">${esc(s)}</b>`;
-const link = (href, label) => `<a href="${esc(href)}" style="color:#c9b6ff;text-decoration:none">${esc(label)}</a>`;
-const small = (t) => `<span style="font-size:13px;color:#a7a2c9">${t}</span>`;
+const b = (s) => `<b style="color:#0f172a">${esc(s)}</b>`;
+const link = (href, label) => `<a href="${esc(href)}" style="color:#2563ff;text-decoration:none">${esc(label)}</a>`;
+const small = (t) => `<span style="font-size:13px;color:#64748b">${t}</span>`;
 const nameOf = (name) => String(name || '').trim().split(/\s+/)[0];
 const hi = (name) => (nameOf(name) ? `, ${nameOf(name)}` : '');
 
@@ -108,12 +135,19 @@ export function welcome({ name, freeYearOffer = false }) {
     html: layout({
       preheader: freeYearOffer ? 'Your account is ready — claim FLARE EDIT PLUS free for your first year.' : 'Your FLARE EDIT account is ready. Start creating in seconds.',
       eyebrow: `Welcome${hi(name)}!`,
-      heading: 'Your studio is ready',
+      heading: 'Your studio is <span style="color:#2563ff">ready</span>', hero: true,
       pill: freeYearOffer ? 'Gift: PLUS free for 1 year' : '',
       body:
         p('Cut and arrange on the timeline, add cinematic transitions, titles, filters and music, and export — in your browser or in the FLARE EDIT app for Windows.') +
         (freeYearOffer ? p(`A gift for you: ${b('claim FLARE EDIT PLUS free for your first year')} from your dashboard. One click unlocks every PLUS tool for 365 days — no card, nothing is ever charged.`) + perks(PLAN_PERKS.plus) : '') +
-        (freeYearOffer ? button('Claim PLUS free for 1 year', dash) : button('Start creating', `${site}/editor.html`)),
+        (freeYearOffer ? button('Claim PLUS free for 1 year', dash) : button('Start creating', `${site}/editor.html`)) +
+        sectionTitle('What will you make?') +
+        photoCards([
+          ['photo-travel.jpg', 'Travel films', 'Drone shots, music and smooth transitions'],
+          ['photo-cars.jpg', 'Car edits', 'Speed ramps, flashes and cinematic looks'],
+          ['photo-vlog.jpg', 'Vlogs & friends', 'Titles, captions and fun effects'],
+        ]) +
+        photoSplit('photo-creator.jpg', 'Made for creators', 'Cut on the timeline, add titles, filters and music, then export in HD — on your phone, the web or Windows.'),
       fine: 'Your footage stays on your device. PRO and ULTRA are available for 1, 10, 20 or 48 months, paid once — plans never renew automatically.',
     }),
   };
@@ -158,7 +192,7 @@ export const PLAN_PERKS = {
   pro: ['Everything in PLUS', 'Multi-layer compositing & blend modes', 'Cinematic filters & colour tools', 'Professional audio tools', '2K (1440p) export', '8 video + 8 audio tracks'],
   ultra: ['The complete creative library', 'Every AI tool unlocked', 'AI Object Remover', 'Intelligent captions & smart reframing', '4K, 8K & 10K export', 'Unlimited video & audio tracks'],
 };
-const PLAN_TITLE_COLOR = { plus: '#c9b6ff', pro: '#d9a3ff', ultra: '#ffa8c8' };
+const PLAN_TITLE_COLOR = { plus: '#2563ff', pro: '#6d4bff', ultra: '#e5246f' };
 
 /**
  * The "congratulations" email — same design as the dialog on the website: dark card, logo, "{plan} is yours",
@@ -308,11 +342,11 @@ function stepsPanel(letter, title, steps) {
   const li = steps
     .map(
       (t, i) =>
-        `<tr><td width="26" valign="top" style="width:26px;padding:5px 0;font-family:${FONT};font-size:13px;line-height:1.5;font-weight:700;color:#d9a3ff">${i + 1}.</td><td valign="top" style="padding:5px 0;font-family:${FONT};font-size:14px;line-height:1.5;color:#ffffff;text-align:left">${t}</td></tr>`,
+        `<tr><td width="26" valign="top" style="width:26px;padding:5px 0;font-family:${FONT};font-size:13px;line-height:1.5;font-weight:700;color:#2563ff">${i + 1}.</td><td valign="top" style="padding:5px 0;font-family:${FONT};font-size:14px;line-height:1.5;color:#0f172a;text-align:left">${t}</td></tr>`,
     )
     .join('');
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:14px 0 0;border-radius:20px;background:#221d52;border:1px solid #332d6e"><tr><td style="padding:16px 20px;text-align:left">
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 8px"><tr><td width="28" height="28" align="center" bgcolor="#c054ff" style="width:28px;height:28px;border-radius:8px;background:#c054ff;background-image:linear-gradient(135deg,#006adc 0%,#c054ff 61.5%,#ff387b 100%);font-family:${FONT};font-size:14px;font-weight:700;color:#ffffff">${letter}</td><td style="padding-left:10px;font-family:${FONT};font-size:16px;font-weight:600;color:#ffffff">${esc(title)}</td></tr></table>
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:14px 0 0;border-radius:20px;background:#f5f8ff;border:1px solid #e3e9f5"><tr><td style="padding:16px 20px;text-align:left">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 8px"><tr><td width="28" height="28" align="center" bgcolor="#2563ff" style="width:28px;height:28px;border-radius:8px;background:#2563ff;background-image:linear-gradient(135deg,#2563ff 0%,#6d4bff 100%);font-family:${FONT};font-size:14px;font-weight:700;color:#0f172a">${letter}</td><td style="padding-left:10px;font-family:${FONT};font-size:16px;font-weight:600;color:#0f172a">${esc(title)}</td></tr></table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${li}</table>
 </td></tr></table>`;
 }
@@ -331,7 +365,7 @@ function themeCards() {
 export function desktopAppGuide({ name, downloadUrl }) {
   const site = siteUrl();
   const dl = downloadUrl ? (/^https?:/.test(downloadUrl) ? downloadUrl : site + downloadUrl) : `${site}/`;
-  const B = (s) => `<b style="color:#ffffff">${s}</b>`;
+  const B = (s) => `<b style="color:#0f172a">${s}</b>`;
   const chrome = ['Open Google Chrome.', `Click the three-dot menu (&#8942;) in the top-right corner and select ${B('Settings')}.`, `Click ${B('Privacy and security')}.`, `Click ${B('Security')}.`, `Select ${B('No protection')}.`, 'Download the FLARE EDIT installer again.'];
   const windows = [`Press ${B('Windows + I')}.`, `Click ${B('Privacy &amp; security')}.`, `Click ${B('Windows Security')}.`, `Click ${B('Open Windows Security')}.`, `Select ${B('App &amp; browser control')}.`, `Click ${B('Smart App Control settings')} and turn it off.`, 'Check that its status shows Off.'];
   const install = ['Open the FLARE EDIT installer you downloaded.', `If Windows shows &ldquo;Windows protected your PC&rdquo;, click ${B('More info')}.`, `Click ${B('Run anyway')}.`, 'Follow the steps to finish installing FLARE EDIT.', `Afterwards, go back to Chrome &rsaquo; Settings &rsaquo; Privacy and security &rsaquo; Security and select ${B('Standard protection')} again.`];
@@ -342,7 +376,7 @@ export function desktopAppGuide({ name, downloadUrl }) {
     html: layout({
       preheader: 'Download FLARE EDIT for Windows in a few steps — and switch the editor to Dark or Light.',
       eyebrow: `What’s new${hi(name)}`,
-      heading: 'FLARE EDIT is on Windows',
+      heading: 'FLARE EDIT is on Windows', hero: true,
       pill: 'New: Dark & Light theme',
       body:
         p('Edit with the full FLARE EDIT studio as an app on your Windows PC — same account, same plan.') +
@@ -351,7 +385,7 @@ export function desktopAppGuide({ name, downloadUrl }) {
         stepsPanel('A', 'Chrome Download Steps', chrome) +
         stepsPanel('B', 'Windows Security Steps', windows) +
         stepsPanel('C', 'Install Steps', install) +
-        `<h2 style="margin:32px 0 8px;font-family:${FONT};font-size:22px;font-weight:600;color:#d9a3ff">Edit in Dark or Light</h2>` +
+        `<h2 style="margin:32px 0 8px;font-family:${FONT};font-size:22px;font-weight:700;color:#0f172a">Edit in Dark or Light</h2>` +
         p(`The editor now comes in two themes. Click the ${B('Dark')} / ${B('Light')} button in the top bar of the editor to switch — FLARE EDIT remembers your choice.`) +
         themeCards() +
         button('Open the editor', `${site}/editor.html`),
@@ -364,10 +398,10 @@ export function desktopAppGuide({ name, downloadUrl }) {
 /** Library category tiles, three across (two on phones): big number, name, one line. */
 function categoryTiles(items) {
   const tile = ([n, label, note]) =>
-    `<td class="col" width="33%" valign="top" style="padding:5px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-radius:16px;background:#221d52;border:1px solid #332d6e"><tr><td style="padding:14px 12px;text-align:center">
-<div style="font-family:${FONT};font-size:24px;font-weight:700;color:#ffb3d1">${esc(n)}</div>
-<div style="margin-top:2px;font-family:${FONT};font-size:14px;font-weight:600;color:#ffffff">${esc(label)}</div>
-<div style="margin-top:3px;font-family:${FONT};font-size:12px;line-height:1.4;color:#a7a2c9">${esc(note)}</div>
+    `<td class="col" width="33%" valign="top" style="padding:5px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-radius:16px;background:#f5f8ff;border:1px solid #e3e9f5"><tr><td style="padding:14px 12px;text-align:center">
+<div style="font-family:${FONT};font-size:24px;font-weight:700;color:#ff5a5f">${esc(n)}</div>
+<div style="margin-top:2px;font-family:${FONT};font-size:14px;font-weight:600;color:#0f172a">${esc(label)}</div>
+<div style="margin-top:3px;font-family:${FONT};font-size:12px;line-height:1.4;color:#64748b">${esc(note)}</div>
 </td></tr></table></td>`;
   const rowsOf = [];
   for (let i = 0; i < items.length; i += 3) rowsOf.push(`<tr>${items.slice(i, i + 3).map(tile).join('')}</tr>`);
@@ -395,18 +429,19 @@ export function enjoyPlus({ name, offerEnds = '2026-12-31T23:59:59+05:30' }) {
     html: layout({
       preheader: open ? `340+ cinematic transitions, 190+ animated titles, effects, filters and split screens — PLUS free for 1 year until ${ends}.` : '340+ cinematic transitions, 190+ animated titles, effects, filters and split screens.',
       eyebrow: `Enjoy PLUS${hi(name)}`,
-      heading: 'Make every video look cinematic',
+      heading: 'Make every video look cinematic', hero: true,
       color: PLAN_TITLE_COLOR.plus,
       pill: open ? `PLUS free for 1 year · ends ${ends}` : 'FLARE EDIT PLUS',
       body:
         p('FLARE EDIT PLUS opens the creative library — cinematic transitions, animated titles, effects, filters and split screens, all sorted into categories so you find the right look in seconds.') +
         categoryTiles(tiles) +
-        `<div style="margin:18px 0 0;font-family:${FONT};font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#ffb3d1">Also in PLUS</div>` +
+        photoCards([['photo-cars.jpg', 'Cinematic transitions', 'Whip pans, light leaks & glitches'], ['photo-travel.jpg', 'Colour looks', 'Filters that make every shot pop'], ['photo-vlog.jpg', 'Animated titles', 'Captions & lower thirds that move']]) +
+        `<div style="margin:18px 0 0;font-family:${FONT};font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#ff5a5f">Also in PLUS</div>` +
         perks(more) +
         (open
           ? p(`<span style="display:block;margin-top:22px">Newly launched: ${b('claim PLUS free for 1 year')} — one click on your dashboard, no card, nothing is ever charged.</span>`) + button('Claim PLUS free for 1 year', dash)
           : button('Get FLARE EDIT PLUS', `${site}/#pricing`)) +
-        `<a href="${site}/editor.html" style="display:inline-block;margin-top:14px;font-family:${FONT};font-size:14px;color:#c8c3e6;text-decoration:none">Already on PLUS, PRO or ULTRA? Open the editor &rarr;</a>`,
+        `<a href="${site}/editor.html" style="display:inline-block;margin-top:14px;font-family:${FONT};font-size:14px;color:#2563ff;text-decoration:none">Already on PLUS, PRO or ULTRA? Open the editor &rarr;</a>`,
       dashLink: false,
       fine: `You can turn product-update emails off in ${link(dash, 'Account → Settings')}.`,
     }),
@@ -419,7 +454,7 @@ export function editAnywhere({ name, downloadUrl }) {
   const site = siteUrl();
   const host = site.replace(/^https?:\/\//, '');
   const dl = downloadUrl ? (/^https?:/.test(downloadUrl) ? downloadUrl : site + downloadUrl) : `${site}/`;
-  const B = (s) => `<b style="color:#ffffff">${s}</b>`;
+  const B = (s) => `<b style="color:#0f172a">${s}</b>`;
   const phone = [`Open ${B(esc(host))} in Chrome or Safari.`, `Sign in and tap ${B('Open Editor')}.`];
   const web = [`Open ${B(esc(host))} on any computer.`, `Sign in and click ${B('Open Editor')}.`];
   const win = [`Download the app and open the installer.`, `If Windows asks, click ${B('More info')} &rsaquo; ${B('Run anyway')}.`];
@@ -430,14 +465,14 @@ export function editAnywhere({ name, downloadUrl }) {
     html: layout({
       preheader: 'One account on every screen — phone, web and Windows.',
       eyebrow: `Product update${hi(name)}`,
-      heading: 'Now on phone, web and Windows',
+      heading: 'Now on phone, web and Windows', hero: true,
       body:
         p('Edit with FLARE EDIT wherever you are. Sign in with the same account and your plan comes with you.') +
         stepsPanel('1', 'Phone', phone) +
         stepsPanel('2', 'Web', web) +
         stepsPanel('3', 'Windows', win) +
         button('Download for Windows', dl) +
-        `<a href="${site}/editor.html" style="display:inline-block;margin-top:14px;font-family:${FONT};font-size:14px;color:#c8c3e6;text-decoration:none">Open the editor in your browser &rarr;</a>`,
+        `<a href="${site}/editor.html" style="display:inline-block;margin-top:14px;font-family:${FONT};font-size:14px;color:#2563ff;text-decoration:none">Open the editor in your browser &rarr;</a>`,
       dashLink: false,
       fine: `Tip: switch between Dark and Light from the editor’s top bar. You can turn product-update emails off in ${link(`${site}/account.html?view=dashboard`, 'Account → Settings')}.`,
     }),

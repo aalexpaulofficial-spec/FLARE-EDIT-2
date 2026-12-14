@@ -1,6 +1,6 @@
 /**
  * Builds the Supabase sign-in emails in this folder (verify email, reset password, magic link, change email) from the
- * same dark layout as every other FLARE EDIT email (api/_lib/templates.js). Run:
+ * same white layout as every other FLARE EDIT email (api/_lib/templates.js). Run:
  *   node supabase/email-templates/build.mjs
  * then paste each .html file into Supabase › Authentication › Email Templates.
  */
@@ -15,9 +15,9 @@ const { emailLayout } = await import(pathToFileURL(path.join(root, 'api/_lib/tem
 
 const F = "'Stack Sans Headline','Inter','Segoe UI',Helvetica,Arial,sans-serif";
 const p = (s) => `<p style="margin:0 auto 14px;max-width:440px">${s}</p>`;
-const b = (s) => `<b style="color:#ffffff">${s}</b>`;
-const button = (label) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:26px 0 4px"><tr><td align="center" bgcolor="#c054ff" style="border-radius:999px;background:#c054ff;background-image:linear-gradient(90deg,#006adc 0%,#c054ff 61.5%,#ff387b 100%)">
-<a href="{{ .ConfirmationURL }}" target="_blank" style="display:block;padding:16px 26px;font-family:${F};font-size:16px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:999px">${label} &rarr;</a></td></tr></table>`;
+const b = (s) => `<b style="color:#0f172a">${s}</b>`;
+const button = (label) => `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:24px auto 4px"><tr><td align="center" bgcolor="#2563ff" style="border-radius:12px;background:#2563ff;background-image:linear-gradient(135deg,#2563ff 0%,#6d4bff 100%);box-shadow:0 10px 24px -8px rgba(37,99,255,.55)">
+<a href="{{ .ConfirmationURL }}" target="_blank" style="display:inline-block;padding:15px 32px;font-family:${F};font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:12px">${label} &rarr;</a></td></tr></table>`;
 const footNote = 'You received this because this email address was used on FLARE EDIT.';
 // Logo copy in the project's public "email-assets" bucket: the Supabase dashboard preview only loads images from *.supabase.co.
 const LOGO = 'https://oceiogqooyhgubborjys.supabase.co/storage/v1/object/public/email-assets/flare-edit-logo.png';
@@ -57,7 +57,12 @@ const T = {
   },
 };
 
-for (const [name, t] of Object.entries(T)) {
-  fs.writeFileSync(path.join(here, `${name}.html`), emailLayout({ ...t, dashLink: false, footNote }).replace('https://flareedit.com/brand/flare-edit-icon-180.png', LOGO).replace(/\r?\n/g, '\r\n'));
-  console.log('wrote', `${name}.html`);
+/** The four sign-in emails as HTML, keyed by file name (also used by the email preview page). */
+export const signInEmails = () => Object.fromEntries(Object.entries(T).map(([name, t]) => [name, emailLayout({ ...t, dashLink: false, footNote })]));
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  for (const [name, html] of Object.entries(signInEmails())) {
+    fs.writeFileSync(path.join(here, `${name}.html`), html.replace('https://flareedit.com/brand/flare-edit-icon-180.png', LOGO).replace(/\r?\n/g, '\r\n'));
+    console.log('wrote', `${name}.html`);
+  }
 }
