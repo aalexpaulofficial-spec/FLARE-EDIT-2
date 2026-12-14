@@ -1,11 +1,11 @@
 {
-  "version": "1.0.34",
-  "notes": "AI Translation in the Captions tab now laid out correctly in the Dark theme",
-  "pub_date": "2026-12-14T04:21:48.591Z",
+  "version": "1.0.35",
+  "notes": "Free Noise Cancellation, basic blend modes for everyone, Auto Captions with languages, editing and SRT import/export, Universal Search (Ctrl+K), and Dark-theme colour sliders fixed.",
+  "pub_date": "2026-12-14T08:55:34.701Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUZNclM1WER6VFNET3NmSnlRay9GUXRrTXFQZ2ZhaE41b3BRZDVIN2VnR1hSVzJ6bmFBaTlYSjhycTc0NjE1RkhFZmQ1RlZzU0dxV0N3eFo1cmNkY0E0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MjIyMDkyCWZpbGU6RkxBUkUgRURJVF8xLjAuMzRfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4zNAo5c0dFRWM2WXhYUEFVYjlQVkFxeG1Dd2IwbnN5Qmk4emR6ZXU4R3VNbkkvUThaQ3VtKzBZT3RJeVhQaFBQZ0RRWERpRWt2ZTNvWmVPbUIwTnZnbGNBUT09Cg==",
-      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.34_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MU5ZMDE2ekxmS255dHEyTlRtM2ZCKzdSdy83d3Nya3ZQUGlTS0l6amhzWFRDTERnNGRQK3lnc3VoTTFvZFBMaFJqTkE2QlZtZVBiNk5NNGhYVUNwaWdRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MjM4NTExCWZpbGU6RkxBUkUgRURJVF8xLjAuMzVfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4zNQptVEYwVlN0WGIvLzRuWG9pdTZrQkQ1cXZiRzArQjl4QVpvaGpVVXlUcFg4dGVlMDIyOWZZVlRFRVNubUJYS0hHZ0RUZ2Q5REU5dmhaRG1UOXJxdkVEUT09Cg==",
+      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.35_x64-setup.exe"
     }
   }
 }
