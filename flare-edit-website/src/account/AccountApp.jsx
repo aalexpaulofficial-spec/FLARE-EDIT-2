@@ -5,7 +5,7 @@ import { isDesktop, webOrigin, openExternal, desktopAuthRedirect, cancelDesktopA
 import { LegalLink, LegalLinks } from '../legal/LegalLink.jsx';
 import { listProjectsOf, ownerKey, fmtAgo as agoOf, resLabel, fmtDur } from '../lib/projectstore.js';
 import { getAccount, redeemCouponCode, sendWelcome, claimFreePlus, restoreProfile, accountExists, watchAuth, PLAN_NAME, PLAN_TIER } from '../lib/account.js';
-import { PLAN_USD, PLAN_DAYS, fmtUSD, fmtMoney, normPeriod, priceIn, perMonthIn, dealIn, fmtIn, payCurrency, setPayCurrency, normCurrency, PAY_METHODS, BEST_PERIOD, BONUS_DAYS, checkoutUrl } from '../data/pricing.js';
+import { FREE_YEAR_OFFER_ENDS, PLAN_USD, PLAN_DAYS, fmtUSD, fmtMoney, normPeriod, priceIn, perMonthIn, dealIn, fmtIn, payCurrency, setPayCurrency, normCurrency, PAY_METHODS, BEST_PERIOD, BONUS_DAYS, checkoutUrl } from '../data/pricing.js';
 import Checkout from './Checkout.jsx';
 import Celebrate from './Celebrate.jsx';
 import { VERSIONS } from '../data/versions.js';
@@ -1055,7 +1055,12 @@ export function Dashboard({ session, demo }) {
   );
 
   useEffect(() => {
+    const verifiedNow = !!session.user.email_confirmed_at;
     load().then((a) => {
+      // Show the free-PLUS card as soon as the account loads — same rule as the server (api/account/welcome.js
+      // canClaim): a Free account that never had a plan, not on the older promotion, before the offer ends.
+      // The server's answer below still has the last word.
+      if (!demo && verifiedNow && a && ['free', 'lionz'].includes(a.plan_id) && !a.plan_expires_at && !a.promo && Date.now() < Date.parse(FREE_YEAR_OFFER_ENDS)) setOffer(true);
       // Arrived from a plan card on the website (?buy=pro) → open checkout once.
       const want = params().get('buy');
       if (a && want && !autoBuy.current && PLAN_USD[want] > 0 && PLAN_TIER[want] >= a.tier) {
@@ -1073,7 +1078,7 @@ export function Dashboard({ session, demo }) {
       }
     });
     if (demo) setOffer(!!params().get('offer') && demo.acc.plan_id === 'free');
-    else if (session.user.email_confirmed_at) sendWelcome().then((r) => setOffer(!!r?.freeYearOffer));
+    else if (verifiedNow) sendWelcome().then((r) => r && setOffer(!!r.freeYearOffer));
   }, [load, buy, session.user.email_confirmed_at, demo]);
 
   /** Claim FLARE EDIT PLUS free for the first year (once per account), then celebrate. */
