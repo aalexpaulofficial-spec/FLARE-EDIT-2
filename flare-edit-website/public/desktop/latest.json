@@ -1,11 +1,11 @@
 {
-  "version": "1.0.36",
-  "notes": "FLARE EDIT V2: Studio panel with Screen/Webcam Recorder and Teleprompter, Brand Kit and photo Templates, Voice Changer, Auto-Ducking, Auto-cut Silences, Beat Sync, Freeze Frame and Video Stabilization.",
-  "pub_date": "2026-12-17T13:19:14.798Z",
+  "version": "1.0.37",
+  "notes": "Studio panel tidied: removed the Mac / Android / iPhone app cards.",
+  "pub_date": "2026-12-17T13:35:22.190Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MUtUOU0yNDUwSHV5V0N5Ny9MTHVJdUZHeXV6YmRtZHUyWnJTRFU3cnplbjVZZEp5a3VKOWFYQkVYQktCNUNLdWZCTmdOcVNmTmE3M21UUTN0YXhGY3dNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NTEzNTIwCWZpbGU6RkxBUkUgRURJVF8xLjAuMzZfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4zNgo5N3RFWkxSZnFOa2RoQXAwYWdBNjFLQURCMlZlV0NvY3RuS1dkMnRuclpwMVNReVAwSWsrOWF3YWkzZXhGR01SYTV1TElpckhYaE82bFdaZS94NUhBQT09Cg==",
-      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.36_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSaU5oQkZDd0l4MU9wM25oRml1eTRqYjdUK3V3eGJOR3ZHdVhmeDVFM29CMmVLTHpacWhJWjNPZXpOWjdVb3hGeEdIU0ZDM3g1QjJkbzFlalVVMFh3YVE1bnI3QXRlNWdFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NTE0NDk0CWZpbGU6RkxBUkUgRURJVF8xLjAuMzdfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4zNwpJbTd3OTd0OElvWHZsUTdtdldPZmtpV25pYzh5NyttVTJYejNhcVdIYWJrVjZoVlpQaVY3Mk9WRkVxRGY2Z1BVVURzdTlpa016UjFGVlMxRHJydmNEZz09Cg==",
+      "url": "https://flareedit.com/desktop/FLARE-EDIT_1.0.37_x64-setup.exe"
     }
   }
 }

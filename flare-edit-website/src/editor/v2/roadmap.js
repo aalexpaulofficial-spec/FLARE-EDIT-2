@@ -11,9 +11,9 @@ export const COMING_SOON_AI = [
 ];
 
 export const COMING_SOON_APPS = [
-  { id: 'app-mac', photo: '/v2/app-mac.jpg', name: 'FLARE EDIT for Mac', icon: 'Mac', desc: 'Native app for macOS (Apple silicon and Intel).' },
-  { id: 'app-android', photo: '/v2/app-android.jpg', name: 'FLARE EDIT for Android', icon: 'And', desc: 'Edit on your Android phone and tablet — Google Play.' },
-  { id: 'app-ios', photo: '/v2/app-ios.jpg', name: 'FLARE EDIT for iPhone & iPad', icon: 'iOS', desc: 'Edit on iPhone and iPad — App Store.' },
+  { id: 'app-mac', name: 'FLARE EDIT for Mac', icon: 'Mac', desc: 'Native app for macOS (Apple silicon and Intel).' },
+  { id: 'app-android', name: 'FLARE EDIT for Android', icon: 'And', desc: 'Edit on your Android phone and tablet — Google Play.' },
+  { id: 'app-ios', name: 'FLARE EDIT for iPhone & iPad', icon: 'iOS', desc: 'Edit on iPhone and iPad — App Store.' },
 ];
 
 export const CLOUD_FEATURES = [

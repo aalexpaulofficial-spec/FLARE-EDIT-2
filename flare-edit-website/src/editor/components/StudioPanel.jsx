@@ -5,7 +5,7 @@ import {
   getBrand, setBrand, subscribeBrand, loadLogo, addLogoToVideo, addBrandTitle, LOGO_SPOTS, BRAND_FONTS,
   STARTER_TEMPLATES, TEMPLATE_CATS, applyStarterTemplate, bgColor,
 } from '../v2/studio.js';
-import { CLOUD_FEATURES, COMING_SOON_AI, COMING_SOON_APPS } from '../v2/roadmap.js';
+import { CLOUD_FEATURES, COMING_SOON_AI } from '../v2/roadmap.js';
 import { tier } from '../actions.js';
 import { canUse } from '../features.js';
 
@@ -299,8 +299,6 @@ export default function StudioPanel() {
         </Section>
         <Section id="fe-coming-soon" title="Coming soon" defaultOpen>
           <Roadmap items={COMING_SOON_AI} />
-          <span className="sx-sub">Apps</span>
-          <Roadmap items={COMING_SOON_APPS} />
         </Section>
       </div>
     </div>

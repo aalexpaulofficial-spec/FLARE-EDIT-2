@@ -9,6 +9,3 @@ ai-upscale.jpg   https://www.pexels.com/photo/274922/
 cloud-sync.jpg   https://www.pexels.com/photo/2454803/
 review-link.jpg  https://www.pexels.com/photo/8512131/
 team.jpg         https://www.pexels.com/photo/7792836/
-app-mac.jpg      https://www.pexels.com/photo/20828488/
-app-android.jpg  https://www.pexels.com/photo/5337378/
-app-ios.jpg      https://www.pexels.com/photo/1587622/
