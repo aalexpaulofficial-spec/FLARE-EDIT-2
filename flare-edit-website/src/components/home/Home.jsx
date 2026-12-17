@@ -375,14 +375,14 @@ function LaunchOffer() {
     [pad(t.s), 'sec'],
   ];
   return (
-    <a className="fh-launch" href="/account.html?view=signup" data-in aria-label={`Newly launched: FLARE EDIT PLUS free for 1 year. Offer ends 31 December — ${t.d} days ${t.h} hours ${t.m} minutes left. Create your free account.`}>
+    <a className="fh-launch" href="/account.html?view=signup" data-in aria-label={`Newly launched: FLARE EDIT PLUS free for 1 year. Offer ends 25 December — ${t.d} days ${t.h} hours ${t.m} minutes left. Create your free account.`}>
       <span className="fh-launch__tag">
         <i aria-hidden="true" />
         Newly launched
       </span>
       <span className="fh-launch__text">
         <b>PLUS free for 1 year</b>
-        <small>Offer ends 31 Dec</small>
+        <small>Offer ends 25 Dec</small>
       </span>
       <span className="fh-launch__clock" aria-hidden="true">
         {parts.map(([v, l]) => (
@@ -989,7 +989,7 @@ function Plan({ v, cur, i }) {
   const months = MONTHS[best];
   const deal = paid ? dealIn(v.id, best, cur) : null;
   const bonus = paid && BONUS_DAYS[v.id] > 0;
-  const freeYear = v.id === 'plus' && offerOpen(); // launch offer: new accounts get PLUS free for their first year (until 31 Dec)
+  const freeYear = v.id === 'plus' && offerOpen(); // launch offer: new accounts get PLUS free for their first year (until 25 Dec)
   const start = () => {
     if (freeYear) {
       toast('PLUS free for 1 year', 'Create your account, then claim PLUS free for 365 days from your dashboard — no card needed.');

@@ -13,8 +13,8 @@ import { sendEmail } from '../_lib/email.js';
 import * as T from '../_lib/templates.js';
 
 const FREE_YEAR_DAYS = 365;
-/** Launch offer closes at this moment (31 Dec 2026, 11:59:59 PM IST) — same as src/data/pricing.js › FREE_YEAR_OFFER_ENDS. */
-const FREE_YEAR_OFFER_ENDS = Date.parse('2026-12-31T23:59:59+05:30');
+/** Launch offer closes at this moment (25 Dec 2026, 11:59:59 PM IST) — same as src/data/pricing.js › FREE_YEAR_OFFER_ENDS. */
+const FREE_YEAR_OFFER_ENDS = Date.parse('2026-12-25T23:59:59+05:30');
 
 /** Can this account still claim the free year? A Free account that never had a plan, not on the older promotion. */
 async function canClaim(profile) {

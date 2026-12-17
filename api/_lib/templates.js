@@ -409,7 +409,7 @@ function categoryTiles(items) {
 }
 
 /** Product update: "Enjoy FLARE EDIT PLUS" — cinematic transitions and the library categories, free for a year until the offer ends. */
-export function enjoyPlus({ name, offerEnds = '2026-12-31T23:59:59+05:30' }) {
+export function enjoyPlus({ name, offerEnds = '2026-12-25T23:59:59+05:30' }) {
   const site = siteUrl();
   const dash = `${site}/account.html?view=dashboard`;
   const open = Date.now() < Date.parse(offerEnds);
