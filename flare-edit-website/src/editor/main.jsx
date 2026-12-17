@@ -12,6 +12,7 @@ import './editor-theme.css';
 import './editor-maxs.css';
 import './editor-shared.css';
 import './editor-mobile.css';
+import './v2/v2.css';
 import { initTheme } from './theme.js';
 
 initTheme(); // light (default) or dark — the light override sheets are added only for light

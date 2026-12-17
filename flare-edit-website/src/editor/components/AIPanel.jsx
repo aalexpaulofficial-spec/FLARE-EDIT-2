@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { COMING_SOON_AI } from '../v2/roadmap.js';
 import { useProject, useUI, setUI, getProject, toast } from '../store.js';
 import { setVersion, selectedClip, addMedia } from '../actions.js';
 import { PLAN_NAME } from '../../lib/account.js';
@@ -641,6 +642,25 @@ export default function AIPanel() {
           </button>
         </div>
       )}
+
+      {/* V2 roadmap: AI tools in the works. */}
+      <div className="aix-roadmap" id="fe-ai-soon">
+        <div className="aix-props__head">
+          <span>Coming soon</span>
+        </div>
+        <div className="sx-soon">
+          {COMING_SOON_AI.map((x) => (
+            <div key={x.id} className="sx-soon__card">
+              <span className="sx-soon__img" style={{ backgroundImage: `url(${x.photo})` }} aria-hidden="true" />
+              <span className="sx-soon__txt">
+                <span className="aix-soon__badge sx-soon__badge">Coming soon</span>
+                <b>{x.name}</b>
+                <small>{x.desc}</small>
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

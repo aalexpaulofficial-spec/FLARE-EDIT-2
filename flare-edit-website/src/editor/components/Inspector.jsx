@@ -3,6 +3,7 @@ import CaptionControls from './CaptionControls.jsx';
 import { TransformSection, CompositeSection, CropSection } from './InspectorRef.jsx';
 import { ColorInspector, FSection, FRow } from './FilmoraColor.jsx';
 import AudioInspector from './AudioInspector.jsx';
+import V2VideoTools from './V2VideoTools.jsx';
 import SplitInspector from './SplitInspector.jsx';
 const KINETIC = [
   { id: 'rise-blur', name: 'Rise + blur (per letter)' },
@@ -361,6 +362,7 @@ export default function Inspector() {
             <TransformSection clip={clip} t={t} />
             <CompositeSection clip={clip} t={t} blends={BLENDS} blendLocked={lockedAt('blendModes')} />
             {clip.kind !== 'text' && <CropSection clip={clip} />}
+            <V2VideoTools clip={clip} />
             <AiTools clip={clip} t={t} />
           </>
         )}

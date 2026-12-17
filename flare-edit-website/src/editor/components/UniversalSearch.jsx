@@ -137,6 +137,10 @@ function buildIndex() {
     E('AI Tools', 'Lens Correction', 'Fix wide-angle lens distortion', 'lens distortion fisheye gopro correction', clipSetting('video', { text: 'Lens Correction' })),
     // Audio Tools
     E('Audio Tools', 'Noise Cancellation', 'Remove background noise — hiss, hum, wind, fan', 'noise denoise cancel cancellation reduce hiss hum background clean audio', clipSetting('audio', { sel: '#fe-noise-cancel' }, withAudio, 'a clip with sound')),
+    E('Audio Tools', 'Voice Changer', 'Deep, robot, chipmunk, radio, echo, hall and more', 'voice changer robot deep chipmunk alien radio phone megaphone echo reverb hall cave monster kid effect', clipSetting('audio', { sel: '#fe-voice-changer' }, withAudio, 'a clip with sound')),
+    E('Audio Tools', 'Auto-Ducking', 'Music dips by itself while someone talks', 'duck ducking auto music lower voice background sidechain', clipSetting('audio', { sel: '#fe-auto-duck' }, withAudio, 'a clip with sound')),
+    E('Audio Tools', 'Auto-cut Silences', 'Remove pauses from a talking clip', 'silence silences pause pauses auto cut jump cut remove dead air', clipSetting('audio', { sel: '#fe-smart-cut' }, withAudio, 'a clip with sound'), 2),
+    E('Audio Tools', 'Beat Sync', 'Beat markers on the music — cut on the beat', 'beat sync bpm rhythm music markers cut on beat', clipSetting('audio', { sel: '#fe-smart-cut' }, withAudio, 'a music clip'), 2),
     E('Audio Tools', 'Volume', 'Clip loudness in dB, with keyframes', 'volume loud gain db louder quieter', clipSetting('audio', { text: 'Volume' }, withAudio, 'a clip with sound')),
     E('Audio Tools', 'Fade in / Fade out', 'Fade a clip’s sound in or out', 'audio fadein fadeout fades', clipSetting('audio', { text: 'Fade In' }, withAudio, 'a clip with sound'), 3),
     E('Audio Tools', 'Pitch', 'Raise or lower the pitch', 'pitch voice semitone', clipSetting('audio', { text: 'Pitch' }, withAudio, 'a clip with sound'), 3),
@@ -145,6 +149,12 @@ function buildIndex() {
     E('Audio Tools', 'Sound Balance', 'Pan the sound left or right', 'balance pan left right stereo', clipSetting('audio', { text: 'Sound Balance' }, withAudio, 'a clip with sound')),
     E('Audio Tools', 'Audio meter', 'Live L/R level meter next to the timeline', 'meter level db loudness vu', () => highlight({ sel: '.tl-meter' })),
     // Video Tools
+    E('Video Tools', 'Freeze Frame', 'Hold the frame under the playhead', 'freeze frame hold still pause picture', clipSetting('video', { sel: '#fe-freeze-frame' }, (c) => c.kind === 'video', 'a video clip')),
+    E('Video Tools', 'Video Stabilization', 'Smooth out shaky handheld footage', 'stabilize stabilization shaky shake steady smooth handheld gimbal', clipSetting('video', { sel: '#fe-stabilize' }, (c) => c.kind === 'video', 'a video clip'), 2),
+    E('Video Tools', 'Screen & Webcam Recorder', 'Record your screen, webcam or both', 'record recorder screen webcam camera capture tutorial facecam', () => (openPanel('studio'), highlight({ sel: '#fe-recorder' }, '.toolpanel'))),
+    E('Video Tools', 'Teleprompter', 'Read your script while you record', 'teleprompter script prompter read autocue', () => (openPanel('studio'), setUI({ v2prompter: true }), highlight({ sel: '#fe-teleprompter' }, '.toolpanel'))),
+    E('Video Tools', 'Brand Kit', 'Your logo, colours and font in one click', 'brand kit logo watermark colours colors font channel', () => (openPanel('studio'), highlight({ sel: '#fe-brand-kit' }, '.toolpanel')), 2),
+    E('Video Tools', 'Templates', 'Intro, reel hook, podcast, promo, sale, outro', 'template templates starter intro outro promo reel podcast sale', () => (openPanel('studio'), highlight({ sel: '#fe-templates' }, '.toolpanel'))),
     E('Video Tools', 'Split at playhead', 'Cut the selected clip at the playhead (Ctrl+B)', 'split cut blade razor', () => highlight({ sel: '[title^="Split"]' }, '.timeline, .ed-app')),
     E('Video Tools', 'Split Screen & Slideshows', 'Layouts that show several clips at once', 'split screen collage grid slideshow template', () => (openPanel('templates'), highlight({ sel: '.panel' }, '.toolpanel'))),
     E('Video Tools', 'Import media', 'Add videos, photos and music', 'import media upload add files project folder', () => (openPanel('media'), highlight({ sel: '.panel' }, '.toolpanel'))),

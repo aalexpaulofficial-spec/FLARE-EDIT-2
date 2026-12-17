@@ -119,6 +119,12 @@ const I = {
       <path d="M11 3 9 21M10 12h11M15.5 12v9" />
     </>
   ),
+  studio: () => (
+    <>
+      <circle cx="12" cy="9" r="3.2" />
+      <path d="M12 12.2v4M8.5 20.5h7M5.5 9a6.5 6.5 0 0 0 13 0" />
+    </>
+  ),
   presets: () => (
     <>
       <rect x="3" y="3" width="18" height="18" rx="2.5" />
@@ -139,6 +145,7 @@ export const RAIL = [
   { id: 'effects', label: 'Effects', icon: 'fx' },
   { id: 'filters', label: 'Filters', icon: 'filters' },
   { id: 'templates', label: 'Split Screen', icon: 'split', small: true },
+  { id: 'studio', label: 'Studio', title: 'Studio — Recorder, Teleprompter, Brand Kit, Templates (new in V2)', isNew: true },
 ];
 
 const ASPECT_LIST = [
@@ -325,6 +332,7 @@ export default function ToolRail() {
               {I[t.icon || t.id](on)}
             </svg>
             <span className="rb-item__label">{t.label}</span>
+            {t.isNew && <i className="rb-item__new">NEW</i>}
           </button>
         );
       })}

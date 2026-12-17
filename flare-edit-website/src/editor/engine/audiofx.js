@@ -69,8 +69,30 @@ export const gainToDb = (g) => (g <= 0.001 ? -60 : 20 * Math.log10(g));
 export const volumeAt = (c, t) => kfValue(c.keyframes?.['audio.volume'], t, c.volume ?? 1);
 export const panAt = (c, t) => kfValue(c.keyframes?.['audio.pan'], t, c.pan ?? 0);
 
-/** Pitch shift in semitones that actually has to be applied. */
-export const pitchOf = (c) => Math.max(-24, Math.min(24, c.pitch || 0));
+/* ------------------------------------------------------------------ */
+/* Voice Changer (free on every plan): clip.voice = { on, preset, mix 0…100 }                  */
+/* Built from Web Audio nodes only, so the preview and the export sound identical.             */
+/* ------------------------------------------------------------------ */
+export const VOICE_PRESETS = [
+  { id: 'deep', name: 'Deep', desc: 'Lower, fuller voice', semis: -4, lowBoost: 3 },
+  { id: 'monster', name: 'Monster', desc: 'Huge and growly', semis: -9, drive: 0.35, lowBoost: 4 },
+  { id: 'chipmunk', name: 'Chipmunk', desc: 'High and fast-sounding', semis: 7 },
+  { id: 'kid', name: 'Kid', desc: 'Younger and brighter', semis: 4, hp: 180 },
+  { id: 'robot', name: 'Robot', desc: 'Metallic ring modulation', ring: 55, semis: -1 },
+  { id: 'alien', name: 'Alien', desc: 'Wobbly sci-fi voice', ring: 18, semis: 3, delay: 0.045, fb: 0.55, wet: 0.5 },
+  { id: 'radio', name: 'Radio', desc: 'Old AM radio', band: [380, 3400], drive: 0.25 },
+  { id: 'phone', name: 'Telephone', desc: 'Phone call', band: [500, 3000], drive: 0.1 },
+  { id: 'megaphone', name: 'Megaphone', desc: 'Loud and distorted', band: [700, 2900], drive: 0.65 },
+  { id: 'echo', name: 'Echo', desc: 'Repeating echo', delay: 0.32, fb: 0.42, wet: 0.5 },
+  { id: 'hall', name: 'Hall', desc: 'Big room reverb', reverb: 2.6, wet: 0.45 },
+  { id: 'cave', name: 'Cave', desc: 'Deep cave reverb', reverb: 4.5, wet: 0.6, semis: -1 },
+];
+export const VOICE_MIX_DEFAULT = 100;
+export const voicePreset = (c) => (c?.voice?.on ? VOICE_PRESETS.find((v) => v.id === c.voice.preset) || null : null);
+const voiceMix = (c) => Math.max(0, Math.min(100, c?.voice?.mix ?? VOICE_MIX_DEFAULT)) / 100;
+
+/** Pitch shift in semitones that actually has to be applied (clip pitch + voice preset). */
+export const pitchOf = (c) => Math.max(-24, Math.min(24, (c.pitch || 0) + (voicePreset(c)?.semis || 0) * voiceMix(c)));
 export const needsPitch = (c) => Math.abs(pitchOf(c)) > 0.01;
 
 /** Noise Cancellation (free on every plan): clip.denoise = { on, amount 0…100 }. Returns 0…1. */
@@ -319,7 +341,128 @@ export function createChain(ctx) {
   let node = post;
   for (const b of eq) node = node.connect(b);
   let dnNode = null;
-  node.connect(bass).connect(treble).connect(pan).connect(gain);
+  // Voice Changer stage (between the tone controls and the balance): rebuilt only when the preset changes.
+  const vIn = ctx.createGain();
+  const vOut = ctx.createGain();
+  node.connect(bass).connect(treble).connect(vIn);
+  vIn.connect(vOut);
+  vOut.connect(pan).connect(gain);
+  let voiceKey = '';
+  let voiceNodes = [];
+  let voiceMixNodes = null;
+  const buildVoice = (pr) => {
+    try {
+      vIn.disconnect();
+    } catch {}
+    for (const n of voiceNodes) {
+      try {
+        n.stop?.();
+      } catch {}
+      try {
+        n.disconnect();
+      } catch {}
+    }
+    voiceNodes = [];
+    voiceMixNodes = null;
+    const fx = pr && (pr.band || pr.drive || pr.ring || pr.delay || pr.reverb || pr.hp || pr.lowBoost);
+    if (!fx) {
+      vIn.connect(vOut);
+      return;
+    }
+    const keep = (n) => (voiceNodes.push(n), n);
+    // dry / wet blend for the whole preset (Mix slider)
+    const dry = keep(ctx.createGain());
+    const wet = keep(ctx.createGain());
+    voiceMixNodes = { dry, wet };
+    vIn.connect(dry).connect(vOut);
+    let n = vIn;
+    const chainTo = (x) => (n = n.connect(keep(x)));
+    if (pr.hp) {
+      const f = ctx.createBiquadFilter();
+      f.type = 'highpass';
+      f.frequency.value = pr.hp;
+      chainTo(f);
+    }
+    if (pr.lowBoost) {
+      const f = ctx.createBiquadFilter();
+      f.type = 'lowshelf';
+      f.frequency.value = 220;
+      f.gain.value = pr.lowBoost;
+      chainTo(f);
+    }
+    if (pr.band) {
+      const a = ctx.createBiquadFilter();
+      a.type = 'highpass';
+      a.frequency.value = pr.band[0];
+      a.Q.value = 0.9;
+      const b = ctx.createBiquadFilter();
+      b.type = 'lowpass';
+      b.frequency.value = pr.band[1];
+      b.Q.value = 0.9;
+      chainTo(a);
+      chainTo(b);
+    }
+    if (pr.drive) {
+      const ws = ctx.createWaveShaper();
+      const k = 2 + pr.drive * 60;
+      const curve = new Float32Array(1024);
+      for (let i = 0; i < 1024; i++) {
+        const x = (i / 1023) * 2 - 1;
+        curve[i] = ((1 + k) * x) / (1 + k * Math.abs(x)) / (1 + pr.drive * 0.6);
+      }
+      ws.curve = curve;
+      ws.oversample = '2x';
+      chainTo(ws);
+    }
+    if (pr.ring) {
+      // ring modulation: the signal times a low sine → metallic robot tone
+      const rm = ctx.createGain();
+      rm.gain.value = 0;
+      const osc = keep(ctx.createOscillator());
+      osc.frequency.value = pr.ring;
+      osc.connect(rm.gain);
+      osc.start();
+      chainTo(rm);
+      const make = ctx.createGain();
+      make.gain.value = 1.3; // ring mod keeps ~0.7 of the RMS — match loudness without clipping
+      chainTo(make);
+    }
+    if (pr.delay || pr.reverb) {
+      const fxDry = keep(ctx.createGain());
+      const fxWet = keep(ctx.createGain());
+      fxDry.gain.value = 1 - (pr.wet ?? 0.4) * 0.5;
+      fxWet.gain.value = pr.wet ?? 0.4;
+      const sum = keep(ctx.createGain());
+      n.connect(fxDry).connect(sum);
+      if (pr.delay) {
+        const d = keep(ctx.createDelay(2));
+        d.delayTime.value = pr.delay;
+        const fb = keep(ctx.createGain());
+        fb.gain.value = pr.fb ?? 0.4;
+        n.connect(d);
+        d.connect(fb).connect(d);
+        d.connect(fxWet);
+      } else {
+        const conv = keep(ctx.createConvolver());
+        const len = Math.round(ctx.sampleRate * pr.reverb);
+        const ir = ctx.createBuffer(2, len, ctx.sampleRate);
+        // deterministic noise so preview and export use the same room
+        let seed = 12345;
+        for (let ch = 0; ch < 2; ch++) {
+          const d = ir.getChannelData(ch);
+          for (let i = 0; i < len; i++) {
+            seed = (seed * 16807) % 2147483647;
+            d[i] = ((seed / 2147483647) * 2 - 1) * Math.pow(1 - i / len, 2.4);
+          }
+        }
+        conv.buffer = ir;
+        n.connect(conv).connect(fxWet);
+      }
+      fxWet.connect(sum);
+      n = sum;
+    }
+    n.connect(wet).connect(vOut);
+  };
 
   let pitchNode = null;
   let mode = null;
@@ -367,6 +510,17 @@ export function createChain(ctx) {
         }
       }
       if (dnNode) dnNode.parameters.get('amount').value = dn;
+      const vp = voicePreset(c);
+      const vm = vp ? voiceMix(c) : 0;
+      const vk = vp ? vp.id : '';
+      if (vk !== voiceKey) {
+        voiceKey = vk;
+        buildVoice(vp);
+      }
+      if (voiceMixNodes) {
+        voiceMixNodes.dry.gain.value = 1 - vm;
+        voiceMixNodes.wet.gain.value = vm;
+      }
     },
   };
   return chain;

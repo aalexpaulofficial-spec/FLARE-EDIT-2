@@ -3,6 +3,8 @@ import { getProject, getUI, subscribe, clipDuration, clipEnd, projectDuration, A
 import { SEG, segRanges, segSigs, audioSig } from './rendercache.js';
 import { timeStore, FPS } from '../timeStore.js';
 import { createChain, loadPitchWorklet, volumeAt, panAt } from './audiofx.js';
+import { duckGainAt } from '../v2/analysis.js';
+import { stabAt } from '../v2/stabilize.js';
 import { renderProject, splitById, polyLabel, polyBox, slotMotion } from '../splits.js';
 import { effectById, lutById, getMasks, transitionById } from '../library.js';
 import { composeEffect, renderTransition } from './fxpack.js';
@@ -605,6 +607,7 @@ class Engine {
       let v = c.muted || c.audioDetached || track.muted || hold ? 0 : volumeAt(c, local) * (track.volume ?? 1);
       if (c.fadeIn > 0) v *= clamp(local / c.fadeIn, 0, 1);
       if (c.fadeOut > 0) v *= clamp((dur - local) / c.fadeOut, 0, 1);
+      if (c.duck?.on && v > 0) v *= duckGainAt(p, c, t); // Auto-ducking: music dips while someone speaks
       if (nodes) {
         nodes.gain.gain.value = v;
         nodes.pan.pan.value = clamp(panAt(c, local) / 100, -1, 1);
@@ -1046,6 +1049,15 @@ class Engine {
         l.closePath();
       } else l.rect(R.x, R.y, R.w, R.h);
       l.clip();
+    }
+    // V2 Stabilization: shift the picture along the smoothed camera path (zoomed to hide the edges).
+    if (clip.kind === 'video' && clip.stab?.on) {
+      const st = stabAt(clip, (clip.in || 0) + Math.max(0, local) * (clip.speed || 1));
+      if (st) {
+        l.translate(cx, cy);
+        l.scale(st.zoom, st.zoom);
+        l.translate(-cx + st.dx * R.w, -cy + st.dy * R.h);
+      }
     }
     const mv = this.maskValues(clip);
 

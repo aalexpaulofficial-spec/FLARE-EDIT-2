@@ -24,6 +24,12 @@ export const FEATURE_TIER = {
   basicTransitions: 1,
   splitScreen: 1,
   export: 1,
+  // App V2 additions on every plan (FREE too)
+  voiceChanger: 1,
+  autoDuck: 1,
+  freezeFrame: 1,
+  recorder: 1,
+  teleprompter: 1,
   // V2 — FLARE EDIT PLUS
   advancedEffects: 2,
   advancedTransitions: 2,
@@ -33,6 +39,11 @@ export const FEATURE_TIER = {
   speed: 2,
   enhancedTimeline: 2,
   titleAnimations: 2,
+  autoCut: 2, // App V2: Auto-cut Silences
+  beatSync: 2, // App V2: Beat Sync
+  stabilize: 2, // App V2: Video Stabilization
+  brandKit: 2, // App V2: Brand Kit
+  templates: 2, // App V2: premium starter templates (a few are free)
   // V3 — FLARE EDIT PRO
   multiLayer: 3,
   blendModes: 3, // advanced blend modes only — the basic set (Normal…Color Burn) is free
@@ -54,6 +65,11 @@ export const FEATURE_LABEL = {
   speed: 'Speed controls',
   enhancedTimeline: 'Enhanced timeline',
   titleAnimations: 'Animated titles',
+  autoCut: 'Auto-cut Silences',
+  beatSync: 'Beat Sync',
+  stabilize: 'Video Stabilization',
+  brandKit: 'Brand Kit',
+  templates: 'Template Library',
   multiLayer: 'Multi-layer compositing',
   blendModes: 'Advanced blend modes',
   cinematicColor: 'Cinematic color tools',

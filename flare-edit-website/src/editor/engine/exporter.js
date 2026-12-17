@@ -8,6 +8,7 @@
  * The file is exactly frames / fps long.
  */
 import { createChain, loadPitchWorklet, needsWorklet, volumeAt, panAt } from './audiofx.js';
+import { duckGainAt, prepareDucking } from '../v2/analysis.js';
 import { srcHooks, needsFaces, needsMask } from './srcfx.js';
 import { renderProject } from '../splits.js';
 import {
@@ -120,7 +121,7 @@ function toMono(buf) {
 /* Offline audio mix                                                   */
 /* ------------------------------------------------------------------ */
 const decoded = new Map(); // mediaId -> AudioBuffer | null
-async function bufferFor(media) {
+export async function bufferFor(media) {
   if (decoded.has(media.id)) return decoded.get(media.id);
   let buf = null;
   let file = mediaFiles.get(media.id);
@@ -147,6 +148,7 @@ export async function mixAudio(duration, sampleRate = 48000) {
   const p = renderProject(getProject());
   const length = Math.max(1, Math.ceil(duration * sampleRate));
   const ctx = new OfflineAudioContext(2, length, sampleRate);
+  await prepareDucking(p);
   let sources = 0;
   for (const c of p.clips) {
     if (c.kind !== 'audio' && c.kind !== 'video') continue;
@@ -180,6 +182,7 @@ export async function mixAudio(duration, sampleRate = 48000) {
       let v = volumeAt(c, local) * tv;
       if (fi > 0) v *= Math.max(0, Math.min(1, local / fi));
       if (fo > 0) v *= Math.max(0, Math.min(1, (dur - local) / fo));
+      if (c.duck?.on && v > 0) v *= duckGainAt(p, c, start + local);
       return v;
     };
     const animatedPan = !!c.keyframes?.['audio.pan']?.length;

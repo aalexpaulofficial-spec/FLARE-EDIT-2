@@ -1,11 +1,14 @@
 import { useState } from 'react';
-import { checkpoint, clipDuration } from '../store.js';
+import { checkpoint, clipDuration, useProject } from '../store.js';
 import { setClip, setAudioValue, toggleKeyframe, requireFeature } from '../actions.js';
 import { Diamond } from './InspectorRef.jsx';
 import { FSection } from './FilmoraColor.jsx';
 import {
   EQ_PRESETS, EQ_LABELS, EQ_MIN, EQ_MAX, CHANNEL_MODES, eqGains, dbToGain, gainToDb, volumeAt, panAt, DENOISE_DEFAULT,
+  VOICE_PRESETS, VOICE_MIX_DEFAULT,
 } from '../engine/audiofx.js';
+import { DUCK_DEFAULT } from '../v2/analysis.js';
+import { cutSilences, addBeatMarkers, cutOnBeats, clearBeatMarkers } from '../v2/actions2.js';
 
 const live = { history: false };
 const VOL_MIN = -60;
@@ -65,6 +68,8 @@ export default function AudioInspector({ clip, t, locked }) {
   const preset = clip.eq?.preset || 'default';
   const gains = eqGains(clip);
   const pro = (fn) => (locked ? () => requireFeature('proAudio') : fn);
+  const markers = useProject((p) => p.markers);
+  const hasBeats = markers?.some((m) => m.beatOf === clip.id);
 
   const setBand = (i, v, opts) =>
     set((c) => {
@@ -232,6 +237,98 @@ export default function AudioInspector({ clip, t, locked }) {
           />
           <p className="au-note">{clip.denoise?.on ? 'On — listen in the preview; the export uses the same setting.' : 'Tick the box to remove background noise from this clip.'}</p>
         </FSection>
+      </div>
+      {/* V2 · Voice Changer — free on every plan. */}
+      <div id="fe-voice-changer" data-search-target="voice">
+        <FSection
+          title="Voice Changer"
+          on={!!clip.voice?.on}
+          onToggle={(on) => set((c) => void (c.voice = { preset: c.voice?.preset || 'deep', mix: c.voice?.mix ?? VOICE_MIX_DEFAULT, on }))}
+        >
+          <div className="v2-banner" style={{ backgroundImage: 'url(/fx-demo/concert-stage.jpg)' }}>
+            <em>12 voices</em>
+            <b>Voice Changer</b>
+            <small>Same sound in the preview and the export</small>
+          </div>
+          <div className={`v2-voices ${off ? 'is-disabled' : ''}`} role="radiogroup" aria-label="Voice">
+            {VOICE_PRESETS.map((v) => {
+              const on = clip.voice?.on && clip.voice.preset === v.id;
+              return (
+                <button
+                  key={v.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={!!on}
+                  className={`v2-voice ${on ? 'is-on' : ''}`}
+                  disabled={off}
+                  title={v.desc}
+                  onClick={() => set((c) => void (c.voice = on ? { ...c.voice, on: false } : { on: true, preset: v.id, mix: c.voice?.mix ?? VOICE_MIX_DEFAULT }))}
+                >
+                  <b>{v.name}</b>
+                  <small>{v.desc}</small>
+                </button>
+              );
+            })}
+          </div>
+          <ARow
+            label="Mix"
+            value={clip.voice?.mix ?? VOICE_MIX_DEFAULT}
+            min={0}
+            max={100}
+            step={1}
+            reset={VOICE_MIX_DEFAULT}
+            display={String(Math.round(clip.voice?.mix ?? VOICE_MIX_DEFAULT))}
+            unit="%"
+            disabled={off || !clip.voice?.on}
+            help="How much of the changed voice you hear. 100 % = only the effect."
+            onChange={(v, opts) => set((c) => void (c.voice = { ...(c.voice || { preset: 'deep' }), on: true, mix: Math.round(v) }), opts)}
+          />
+        </FSection>
+      </div>
+      {/* V2 · Auto-Ducking — music dips by itself while someone talks. Free. */}
+      <div id="fe-auto-duck" data-search-target="duck">
+        <FSection
+          title="Auto-Ducking"
+          on={!!clip.duck?.on}
+          onToggle={(on) => set((c) => void (c.duck = { amount: c.duck?.amount ?? DUCK_DEFAULT, on }))}
+        >
+          <ARow
+            label="Lower by"
+            value={clip.duck?.amount ?? DUCK_DEFAULT}
+            min={-30}
+            max={-3}
+            step={1}
+            reset={DUCK_DEFAULT}
+            display={String(Math.round(clip.duck?.amount ?? DUCK_DEFAULT))}
+            unit="dB"
+            disabled={off || !clip.duck?.on}
+            help="Turn this on for the MUSIC clip. It gets quieter automatically whenever a voice clip plays, then comes back up."
+            onChange={(v, opts) => set((c) => void (c.duck = { on: true, amount: Math.round(v) }), opts)}
+          />
+          <p className="au-note">{clip.duck?.on ? 'This clip dips whenever another clip has speech.' : 'Use on background music so voices stay clear.'}</p>
+        </FSection>
+      </div>
+      {/* V2 · Smart cutting — Auto-cut Silences and Beat Sync (PLUS). */}
+      <div className="v2-tools" id="fe-smart-cut" data-search-target="autocut">
+        <div className="v2-tools__head">Smart Cut</div>
+        <button type="button" className="v2-tool" disabled={off} onClick={() => cutSilences(clip.id)}>
+          <b>Auto-cut Silences</b>
+          <small>Removes pauses and closes the gaps</small>
+        </button>
+        <button type="button" className="v2-tool" onClick={() => addBeatMarkers(clip.id)}>
+          <b>Find the Beat</b>
+          <small>Purple markers on every beat — clips snap to them</small>
+        </button>
+        {hasBeats && (
+          <div className="v2-tools__row">
+            <button type="button" className="v2-tool v2-tool--sm" onClick={() => cutOnBeats(clip.id)}>
+              Cut video on beats
+            </button>
+            <button type="button" className="v2-tool v2-tool--sm" onClick={() => clearBeatMarkers(clip.id)}>
+              Clear beats
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

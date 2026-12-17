@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import TopBar from './components/TopBar.jsx';
 import ToolPanel from './components/Panels.jsx';
+import V2Overlays from './components/V2Overlays.jsx';
 import Viewer, { toggleFullscreen, isFullscreen } from './components/Viewer.jsx';
 import SidePanel from './components/SidePanel.jsx';
 import Timeline from './components/Timeline.jsx';
@@ -256,6 +257,7 @@ export default function EditorApp() {
       <AIEditor />
       <Modals />
       <PlanGate />
+      <V2Overlays />
       <Toasts />
     </div>
   );

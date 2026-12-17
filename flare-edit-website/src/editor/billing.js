@@ -14,8 +14,8 @@ import { setAccess } from '../lib/access.js';
 export { fmtUSD, PLAN_DAYS, PLAN_PRICES, PERIOD_DAYS };
 
 export const PLANS = [
-  { id: 'free', tier: 1, perks: ['Cut, trim, split & arrange', 'Titles, transitions & effects', 'Auto captions, noise cancellation & basic blend modes', '1080p export'] },
-  { id: 'plus', tier: 2, perks: ['Everything in V1', 'Keyframes, masks & markers', 'Pro audio: fades, pitch & EQ'] },
+  { id: 'free', tier: 1, perks: ['Cut, trim, split & arrange', 'Titles, transitions & effects', 'Auto captions, noise cancellation & basic blend modes', 'Voice changer, auto-ducking & freeze frame', 'Screen + webcam recorder & teleprompter', '1080p export'] },
+  { id: 'plus', tier: 2, perks: ['Everything in V1', 'Keyframes, masks & markers', 'Auto-cut silences, beat sync & stabilization', 'Brand kit & template library', 'Pro audio: fades, pitch & EQ'] },
   { id: 'pro', tier: 3, perks: ['Everything in V2', 'Colour grading & LUTs', '2K export'] },
   { id: 'ultra', tier: 4, perks: ['Everything in V3', '4K, 8K & 10K export', 'FLARE AI tools & prompt editing', 'AI captions, cut-outs & reframe'] },
 ].map((p) => ({ ...p, usd: PLAN_USD[p.id] }));

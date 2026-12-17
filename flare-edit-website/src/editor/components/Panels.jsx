@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import StudioPanel from './StudioPanel.jsx';
 import { createPortal } from "react-dom";
 import Icon from "../../components/Icon.jsx";
 import {
@@ -908,6 +909,7 @@ export default function ToolPanel() {
       ai: AIPanel,
       props: PropertiesPanel,
       tools: ToolsPanel,
+      studio: StudioPanel,
     }[panel] || MediaPanel;
   return (
     <aside className="toolpanel">
