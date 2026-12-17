@@ -527,3 +527,19 @@ html[data-ed-theme='light'] .us-portal .us { background: #fff; color: #212529; b
 html[data-ed-theme='light'] .us-portal .us-bar, html[data-ed-theme='light'] .us-portal .us-foot { border-color: rgba(33, 37, 41, 0.08); }
 html[data-ed-theme='light'] .us-portal .us-item.is-sel { background: rgba(192, 84, 255, 0.1); }
 html[data-ed-theme='light'] .us-portal .us-item__ico { background: #f3ecff; color: #8a3fd1; }
+
+/* Top bar (wide screens): the side groups take the room they need and the project pill shrinks in the
+   space left between them (name and save status truncate), so the right-hand buttons never cover it. */
+@media (min-width: 961px) {
+  .ed-app .topbar.rb-top { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .ed-app .rb-center { justify-self: center; max-width: 100%; }
+  .ed-app .rb-name { flex: 0 1 auto; min-width: 0; }
+  .ed-app .rb-name input { min-width: 60px; width: auto; flex: 0 1 auto; text-overflow: ellipsis; }
+  .ed-app .rb-save { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .ed-app .rb-back { flex: none; }
+  .ed-app .rb-right { justify-content: flex-end; }
+}
+/* Laptop widths: room for the project name first — the save status hides (Ctrl+S / autosave still work). */
+@media (min-width: 961px) and (max-width: 1600px) {
+  .ed-app .rb-save { display: none; }
+}
