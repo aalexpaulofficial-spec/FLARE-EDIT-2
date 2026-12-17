@@ -478,3 +478,45 @@ export function editAnywhere({ name, downloadUrl }) {
     }),
   };
 }
+
+/** Product update: what's new for everyone (free) — noise cancellation, auto captions in Indian languages, basic blend modes, Ctrl/⌘ + K search — plus the Windows update and the PLUS offer. */
+export function newFeatures({ name, offerEnds = '2026-12-25T23:59:59+05:30' }) {
+  const site = siteUrl();
+  const dash = `${site}/account.html?view=dashboard`;
+  const open = Date.now() < Date.parse(offerEnds);
+  const ends = date(offerEnds);
+  const B = (s) => `<b style="color:#0f172a">${s}</b>`;
+  const feats = [
+    ['Noise cancellation', 'Select an audio or video clip › Audio › Noise Cancellation. Turn it on and set the intensity — fan hum, traffic and room hiss fade away.'],
+    ['Auto captions', 'AI › Captions. Pick the spoken language — English, Hindi, Kannada, Telugu, Tamil, Malayalam and more — and click Generate. Edit any line, restyle all captions at once, and import or export SRT.'],
+    ['Basic blend modes', 'Multiply, Screen, Overlay, Soft light and more — stack clips and blend them, right from the clip settings.'],
+    ['Universal search', `Press ${B('Ctrl + K')} (${B('⌘ + K')} on Mac) and type what you need — “noise”, “captions”, “fade” — FLARE EDIT takes you straight to it.`],
+  ];
+  const card = ([t, d], i) =>
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:12px 0 0;border-radius:20px;background:#f5f8ff;border:1px solid #e3e9f5"><tr><td style="padding:16px 20px;text-align:left">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 6px"><tr><td width="28" height="28" align="center" bgcolor="#2563ff" style="width:28px;height:28px;border-radius:8px;background:#2563ff;background-image:linear-gradient(135deg,#2563ff 0%,#6d4bff 100%);font-family:${FONT};font-size:14px;font-weight:700;color:#ffffff">${i + 1}</td><td style="padding-left:10px;font-family:${FONT};font-size:16px;font-weight:700;color:#0f172a">${esc(t)} <span style="display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#e7f8f0;font-size:11px;font-weight:700;letter-spacing:.06em;color:#0f9f6e;vertical-align:middle">FREE</span></td></tr></table>
+<div style="font-family:${FONT};font-size:14px;line-height:1.55;color:#475569">${d}</div>
+</td></tr></table>`;
+  const strip = (s) => s.replace(/<[^>]+>/g, '');
+  return {
+    subject: 'New in FLARE EDIT: noise cancellation, auto captions in Indian languages — free',
+    text: `Hi ${name || 'there'},\n\nFour new tools are now in FLARE EDIT — free on every plan, on the web and in the Windows app:\n\n${feats.map(([t, d], i) => `${i + 1}. ${t} — ${strip(d)}`).join('\n\n')}\n\nWindows app: open FLARE EDIT and click Update when the update card appears (version 1.0.35).\n\n${open ? `PLUS is free for 1 year if you claim it before ${ends} — no card, nothing is charged: ${dash}\n\n` : ''}Open the editor: ${site}/editor.html\n\nYou can turn product-update emails off in Account → Settings.${TEXT_FOOT}`,
+    html: layout({
+      preheader: 'Noise cancellation, auto captions in Hindi, Kannada, Telugu & Tamil, blend modes and Ctrl + K search — all free.',
+      eyebrow: `What's new${hi(name)}`,
+      heading: 'Four new tools, free for everyone', hero: true,
+      pill: 'Free on every plan · web & Windows',
+      body:
+        p('Cleaner sound, captions in your language and a faster way to find any tool. Everything below is free — no plan needed.') +
+        feats.map(card).join('') +
+        stepsPanel('↻', 'Using the Windows app?', [`Open FLARE EDIT — an ${B('Update')} card appears.`, `Click ${B('Update')}; the app restarts on version 1.0.35.`]) +
+        button('Try the new tools', `${site}/editor.html`) +
+        (open
+          ? p(`<span style="display:block;margin-top:22px">Not on PLUS yet? ${B('Claim PLUS free for 1 year')} before ${esc(ends)} — one click on your dashboard, no card, nothing is ever charged.</span>`) +
+            `<a href="${dash}" style="display:inline-block;font-family:${FONT};font-size:14px;font-weight:600;color:#2563ff;text-decoration:none">Claim PLUS free &rarr;</a>`
+          : ''),
+      dashLink: false,
+      fine: `Captions work best with clear speech; check each line before you export. You can turn product-update emails off in ${link(dash, 'Account → Settings')}.`,
+    }),
+  };
+}

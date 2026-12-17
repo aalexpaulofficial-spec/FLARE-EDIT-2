@@ -3,7 +3,8 @@
  *   Header: Authorization: Bearer <ADMIN_API_TOKEN>
  *   Body:   { "title": "…", "body": "…", "link": "/editor.html", "kind": "feature" | "announcement", "email": true,
  *             "template": "desktop_app" | "enjoy_plus" (optional — Windows app download + Dark / Light theme email,
- *             or the "Enjoy PLUS" cinematic transitions & categories email) }
+ *             or the "Enjoy PLUS" cinematic transitions & categories email, or "new_features" — noise cancellation,
+ *             auto captions, blend modes & Ctrl/⌘ + K search) }
  *         "testTo": "someone@example.com" (optional — send this email to that one address only, as a test:
  *                   nothing is posted to dashboards and no one else is emailed; the reply says sent / failed)
  * Shows in every user's dashboard and editor; with "email": true it is also emailed to users who
@@ -25,11 +26,11 @@ function authorized(request) {
 export const POST = handle(async (request) => {
   if (!authorized(request)) throw new HttpError(401, 'unauthorized');
   const { title, body = '', link = null, kind = 'announcement', email = false, template = null, downloadUrl = null, testTo = null } = await readJson(request);
-  if (template && !['desktop_app', 'enjoy_plus', 'edit_anywhere'].includes(template)) throw new HttpError(400, 'template must be "desktop_app", "enjoy_plus" or "edit_anywhere".');
+  if (template && !['desktop_app', 'enjoy_plus', 'edit_anywhere', 'new_features'].includes(template)) throw new HttpError(400, 'template must be "desktop_app", "enjoy_plus", "edit_anywhere" or "new_features".');
   if (!title || String(title).length > 140) throw new HttpError(400, 'A title (max 140 characters) is required.');
   if (!['announcement', 'feature'].includes(kind)) throw new HttpError(400, 'kind must be "announcement" or "feature".');
 
-  const pick = (u, installer) => (template === 'edit_anywhere' ? T.editAnywhere({ name: u.full_name, downloadUrl: installer }) : template === 'desktop_app' ? T.desktopAppGuide({ name: u.full_name, downloadUrl: installer }) : template === 'enjoy_plus' ? T.enjoyPlus({ name: u.full_name }) : T.productUpdate({ name: u.full_name, title, body, link }));
+  const pick = (u, installer) => (template === 'edit_anywhere' ? T.editAnywhere({ name: u.full_name, downloadUrl: installer }) : template === 'desktop_app' ? T.desktopAppGuide({ name: u.full_name, downloadUrl: installer }) : template === 'enjoy_plus' ? T.enjoyPlus({ name: u.full_name }) : template === 'new_features' ? T.newFeatures({ name: u.full_name }) : T.productUpdate({ name: u.full_name, title, body, link }));
 
   // Test: one email to one address, nothing else.
   if (testTo) {
