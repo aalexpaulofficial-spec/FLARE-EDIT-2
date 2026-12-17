@@ -4,7 +4,7 @@
  * installed and tested (see /desktop/README.md → "Releasing").
  */
 export const WINDOWS_DOWNLOAD = {
-  url: '/desktop/FLARE-EDIT_1.0.35_x64-setup.exe',
-  version: '1.0.35',
-  size: '76 MB',
+  url: '/desktop/FLARE-EDIT_1.0.36_x64-setup.exe',
+  version: '1.0.36',
+  size: '77 MB',
 };
